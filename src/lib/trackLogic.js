@@ -131,6 +131,21 @@ export const SENTRY_IGNORE_ERRORS = [
 ]
 
 /**
+ * True when an error matches SENTRY_IGNORE_ERRORS, the way Sentry matches it:
+ * a string is a substring of the message, a RegExp is tested against it.
+ * Sentry drops these anyway; monitoring.js only uses this to decide whether an
+ * early error is worth loading the SDK for straight away.
+ * @param {unknown} err
+ */
+export function isIgnoredError(err) {
+  const e = /** @type {any} */ (err)
+  const message = e && typeof e === 'object' && 'message' in e
+    ? `${e.name && e.name !== 'Error' ? `${e.name}: ` : ''}${String(e.message ?? '')}`
+    : String(err ?? '')
+  return SENTRY_IGNORE_ERRORS.some(p => (typeof p === 'string' ? message.includes(p) : p.test(message)))
+}
+
+/**
  * Sentry beforeSend: keep the uid as the only identity, drop cookies, headers
  * and the query string (invite and room ids ride in URLs).
  * @param {any} event a Sentry event

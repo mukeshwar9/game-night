@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  EVENTS, EVENT_NAMES, SENTRY_IGNORE_ERRORS, buildEvent, doNotTrack, durationSeconds,
+  EVENTS, EVENT_NAMES, SENTRY_IGNORE_ERRORS, buildEvent, doNotTrack, durationSeconds, isIgnoredError,
   normalizeMode, posthogOptions, scrubSentryEvent, sentryEnvironment, trackingAllowed,
 } from './trackLogic'
 
@@ -116,6 +116,15 @@ describe('sentry', () => {
     expect(hit('Script error.')).toBe(true)
     expect(hit('ResizeObserver loop completed with undelivered notifications.')).toBe(true)
     expect(hit('TypeError: x is undefined')).toBe(false)
+  })
+
+  it('matches thrown values against the same list (isIgnoredError)', () => {
+    expect(isIgnoredError('Script error.')).toBe(true)
+    expect(isIgnoredError(new Error('ResizeObserver loop limit exceeded'))).toBe(true)
+    expect(isIgnoredError(Object.assign(new Error('The user aborted a request.'), { name: 'AbortError' }))).toBe(true)
+    expect(isIgnoredError(new TypeError('x is undefined'))).toBe(false)
+    expect(isIgnoredError(undefined)).toBe(false)
+    expect(isIgnoredError({ message: 'Non-Error promise rejection captured with value: x' })).toBe(true)
   })
 })
 
