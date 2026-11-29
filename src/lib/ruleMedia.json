@@ -606,6 +606,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/ataxx.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -619,6 +620,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -643,7 +645,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c68cd5b5f0d9",
+      "sourceHash": "f10d3fc27ac2",
       "assetHash": "035b4afdb5db"
     },
     "battleship": {
@@ -892,6 +894,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/blockade.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -904,6 +907,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -928,7 +932,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "7b45337c1687",
+      "sourceHash": "c159361313bf",
       "assetHash": "cd6f1128cb5b"
     },
     "breakthrough": {
@@ -1074,6 +1078,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/breakthrough.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -1087,6 +1092,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -1111,7 +1117,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "097c8a0c2cd6",
+      "sourceHash": "ae8a181e0469",
       "assetHash": "931134a8c4e2"
     },
     "chainreaction": {
@@ -1258,6 +1264,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/chainReaction.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -1270,6 +1277,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -1294,7 +1302,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "aa2ea8260b4c",
+      "sourceHash": "5db38655b6ef",
       "assetHash": "0d6bc3b0e8bd"
     },
     "chainreaction6": {
@@ -1441,6 +1449,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/chainReaction.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -1453,6 +1462,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -1477,7 +1487,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "aa2ea8260b4c",
+      "sourceHash": "5db38655b6ef",
       "assetHash": "fa90fe2d4a52"
     },
     "checkers": {
@@ -1695,7 +1705,7 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "a3b0c9dc3368",
+      "sourceHash": "9a6dfce30be6",
       "assetHash": "103d26f2013d",
       "dpr": 1
     },
@@ -1842,6 +1852,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/chomp.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -1854,6 +1865,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -1878,7 +1890,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "43e95ab07cb2",
+      "sourceHash": "4901c9785250",
       "assetHash": "f3ba51abac5b"
     },
     "connectfour": {
@@ -2050,6 +2062,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -2064,6 +2077,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/connectFour.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -2076,6 +2090,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -2100,7 +2115,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "a58ea0db8d2d",
+      "sourceHash": "19881e24a8d8",
       "assetHash": "9367ed4f3b36"
     },
     "connectfourpop": {
@@ -2233,6 +2248,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -2247,6 +2263,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/connectFour.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -2259,6 +2276,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -2283,7 +2301,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "a58ea0db8d2d",
+      "sourceHash": "19881e24a8d8",
       "assetHash": "bed30742174a"
     },
     "dice": {
@@ -2387,6 +2405,7 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/hooks/room/pigSeedProtocol.js",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -2428,6 +2447,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/dice.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -2440,6 +2460,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -2464,7 +2485,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "0babb5032f7f",
+      "sourceHash": "01f44d483153",
       "assetHash": "b432534253dd"
     },
     "dice-big": {
@@ -2568,6 +2589,7 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/hooks/room/pigSeedProtocol.js",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -2609,6 +2631,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/dice.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -2621,6 +2644,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -2645,7 +2669,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "0babb5032f7f",
+      "sourceHash": "01f44d483153",
       "assetHash": "17ddd605bfc0"
     },
     "dotsandboxes": {
@@ -2792,6 +2816,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/dotsAndBoxes.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -2804,6 +2829,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -2828,7 +2854,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "acb64c5a4cdd",
+      "sourceHash": "02b4eace068a",
       "assetHash": "60365c70eb2e"
     },
     "dotsandboxes4": {
@@ -2975,6 +3001,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/dotsAndBoxes.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -2987,6 +3014,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -3011,7 +3039,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "acb64c5a4cdd",
+      "sourceHash": "02b4eace068a",
       "assetHash": "9127ac5682af"
     },
     "fibbage": {
@@ -3134,7 +3162,7 @@
         "src/lib/wordDenylist.js",
         "src/pages/FibbageDemo.jsx"
       ],
-      "sourceHash": "6c34811d6831",
+      "sourceHash": "f8141ac8c4bd",
       "assetHash": "6b6c6c493d15"
     },
     "gomoku": {
@@ -3322,6 +3350,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/gomoku.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -3334,6 +3363,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -3358,7 +3388,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "05d3e0b0eed4",
+      "sourceHash": "6541046b1758",
       "assetHash": "aa3a760fe599"
     },
     "hangwoman": {
@@ -3720,6 +3750,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/hex.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -3732,6 +3763,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -3756,7 +3788,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "003551607179",
+      "sourceHash": "9e8a412aed78",
       "assetHash": "43c9b91a9254"
     },
     "kamisado": {
@@ -3902,6 +3934,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/kamisado.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -3915,6 +3948,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -3939,7 +3973,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "29f5201e4172",
+      "sourceHash": "ad31ed24fdb9",
       "assetHash": "e23ebeeb4220"
     },
     "loa": {
@@ -4085,6 +4119,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/loa.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -4098,6 +4133,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -4122,7 +4158,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "24e3c40033e0",
+      "sourceHash": "b3bbbda50223",
       "assetHash": "751a5e881dd4"
     },
     "numbermemory": {
@@ -4247,7 +4283,7 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "a3b0c9dc3368",
+      "sourceHash": "9a6dfce30be6",
       "assetHash": "029a93d33546"
     },
     "onitama": {
@@ -4393,6 +4429,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/onitama.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -4405,6 +4442,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -4429,7 +4467,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "48d63f75d3b0",
+      "sourceHash": "b083cc864c35",
       "assetHash": "48e497060156"
     },
     "orderchaos": {
@@ -4575,6 +4613,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/orderChaos.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -4587,6 +4626,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -4611,7 +4651,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "71b2489b433c",
+      "sourceHash": "f72fba1a2aec",
       "assetHash": "be8b6f8713a2"
     },
     "pacmac": {
@@ -4946,6 +4986,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/pairs.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -4958,6 +4999,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsFaces.js",
@@ -4985,7 +5027,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "386218004625",
+      "sourceHash": "8bddc3385e09",
       "assetHash": "aa481100e150"
     },
     "pairs4": {
@@ -5133,6 +5175,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/pairs.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -5145,6 +5188,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsFaces.js",
@@ -5172,7 +5216,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "386218004625",
+      "sourceHash": "8bddc3385e09",
       "assetHash": "d3827871e017"
     },
     "quarto": {
@@ -5318,6 +5362,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/quarto.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -5330,6 +5375,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -5354,7 +5400,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b34a15d2c2e0",
+      "sourceHash": "484bff4645b3",
       "assetHash": "3b3321dd9afa"
     },
     "reaction": {
@@ -5624,6 +5670,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/santorini.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -5636,6 +5683,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -5660,7 +5708,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "8d053608579f",
+      "sourceHash": "a756805a5d4c",
       "assetHash": "e4312eca918a"
     },
     "sim": {
@@ -5806,6 +5854,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/sim.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -5818,6 +5867,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -5842,7 +5892,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "86d47b119b5f",
+      "sourceHash": "dd38b0903e26",
       "assetHash": "e772d39b1569"
     },
     "simon": {
@@ -5967,7 +6017,7 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "a3b0c9dc3368",
+      "sourceHash": "9a6dfce30be6",
       "assetHash": "2ac1432f3a13"
     },
     "sos": {
@@ -6113,6 +6163,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/sos.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -6125,6 +6176,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -6149,7 +6201,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "114e41e43709",
+      "sourceHash": "9605fd120c6c",
       "assetHash": "eb6e07324938"
     },
     "spaceduel": {
@@ -6364,7 +6416,7 @@
         "src/lib/wordDenylist.js",
         "src/pages/SpyfairDemo.jsx"
       ],
-      "sourceHash": "d5d348dddd65",
+      "sourceHash": "98533474e6c5",
       "assetHash": "c37acdcb2398"
     },
     "sumo": {
@@ -6960,6 +7012,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/ultimatettt.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -6972,6 +7025,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -6996,7 +7050,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2e04dfe541a6",
+      "sourceHash": "49bcd9639c43",
       "assetHash": "16d1cae1a9e1"
     },
     "wavelength": {
@@ -7119,7 +7173,7 @@
         "src/lib/wordDenylist.js",
         "src/pages/WavelengthDemo.jsx"
       ],
-      "sourceHash": "d3eb80ef83ef",
+      "sourceHash": "6cc4c9c40e4d",
       "assetHash": "4ea12cfb44b7"
     },
     "yavalath": {
@@ -7266,6 +7320,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/yavalath.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -7278,6 +7333,7 @@
         "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -7302,7 +7358,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f7910fb4aa68",
+      "sourceHash": "404d5dd0a3de",
       "assetHash": "307b6904ceab"
     }
   },

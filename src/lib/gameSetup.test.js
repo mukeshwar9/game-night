@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
 
 // Golden record of what every game starts from: freshGameState for a new room
 // and for a rematch (previous = the same game), each registry startRound, and
@@ -36,7 +37,7 @@ beforeAll(async () => {
   })
   vi.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000)
   registry = await import('./games')
-  if (registry.loadGameSetup) await Promise.all(registry.GAME_TYPES.map(t => registry.loadGameSetup(t.type)))
+  await Promise.all(registry.GAME_TYPES.map(t => registry.loadGameSetup(t.type)))
 })
 
 afterAll(() => { vi.restoreAllMocks() })
@@ -136,5 +137,52 @@ describe('game setup (golden)', () => {
     const record = {}
     for (const cfg of registry.GAME_TYPES) record[cfg.type] = line(describeEntry(cfg))
     expect(record).toMatchSnapshot()
+  })
+})
+
+describe('game setup loading', () => {
+  it('keeps game logic out of games.js: it imports only icons, lazy loading and motion tokens', () => {
+    const src = readFileSync(new URL('./games.js', import.meta.url), 'utf8')
+    const imports = [...src.matchAll(/^import[^'"]*from\s+'([^']+)'/gm)].map(m => m[1])
+    expect([...new Set(imports)].sort()).toEqual(['../components/GameIcons', './lazyWithRetry', './motion'])
+  })
+
+  it('points every setup loader at a module with an entry for that game', async () => {
+    for (const cfg of registry.GAME_TYPES.filter(t => t.setup)) {
+      const mod = await cfg.setup()
+      expect(mod.default[cfg.type], cfg.type).toBeTruthy()
+    }
+  })
+
+  it('resolves to the registry entry itself, once', async () => {
+    const cfg = registry.getGameConfig('reversi')
+    expect(await registry.loadGameSetup('reversi')).toBe(cfg)
+    expect(registry.loadGameSetup('hangwoman')).toBeInstanceOf(Promise)
+    expect(registry.isGameSetupLoaded('reversi')).toBe(true)
+    expect(registry.isGameSetupLoaded('hangwoman')).toBe(true) // no setup module
+  })
+
+  it('refuses to build a starting state before the setup loads', async () => {
+    vi.resetModules()
+    const fresh = await import('./games')
+    expect(fresh.isGameSetupLoaded('reversi')).toBe(false)
+    expect(() => fresh.freshGameState('reversi')).toThrow(/not loaded/)
+    expect(fresh.freshGameState('hangwoman').round).toEqual({ setter: 'X', phase: 'setting', wrongCount: 0 })
+    await fresh.loadGameSetup('reversi')
+    expect(fresh.freshGameState('reversi').board).toHaveLength(64)
+  })
+
+  it('agrees with the logic constants the registry metadata now spells out', async () => {
+    const [darts, yacht, susan, updraft, birdseye] = await Promise.all([
+      import('./dartsLogic'), import('./yachtLogic'), import('./lazySusanRound'),
+      import('./updraftConfig'), import('./birdseyeCore'),
+    ])
+    const cfg = registry.getGameConfig
+    expect([cfg('darts').minPlayers, cfg('darts').maxPlayers]).toEqual([darts.MIN_PLAYERS, darts.MAX_PLAYERS])
+    expect([cfg('yacht').minPlayers, cfg('yacht').maxPlayers]).toEqual([yacht.MIN_PLAYERS, yacht.MAX_PLAYERS])
+    expect([cfg('lazysusan').minPlayers, cfg('lazysusan').maxPlayers, cfg('lazysusan').localMaxPlayers])
+      .toEqual([susan.MIN_PLAYERS, susan.MAX_PLAYERS, susan.MAX_PLAYERS])
+    expect(cfg('updraft').matchTarget).toBe(updraft.MATCH_TARGET)
+    expect(cfg('birdseye').soloBlurb.startsWith(`${birdseye.FORTS.length} farm forts`)).toBe(true)
   })
 })

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ref, set } from 'firebase/database'
 import { db } from '../lib/firebase'
 import { generateGameId } from '../lib/gameLogic'
-import { freshGameState, getGameConfig, buildPartyRoom, PARTY_LOBBY } from '../lib/games'
+import { freshGameState, buildPartyRoom, loadGameSetup, PARTY_LOBBY } from '../lib/games'
 import { getPlayerId } from '../lib/playerId'
 import { recordRoom } from '../lib/profile'
 import { recordPlay } from '../lib/analytics'
@@ -28,7 +28,8 @@ export default function useCreateGame({ profile, avatar, onMissingName }) {
     setLoading(gameType)
     try {
       const gameId = generateGameId()
-      const cfg = getGameConfig(gameType)
+      // The game's starting state comes with its setup chunk (games.js).
+      const cfg = await loadGameSetup(gameType)
       const myId = getPlayerId()
       const now = Date.now()
       let gameData

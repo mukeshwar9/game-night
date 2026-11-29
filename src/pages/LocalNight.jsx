@@ -11,7 +11,6 @@ import { FocusPlay } from '../components/FocusStage'
 import { VideoCallShell } from '../components/VideoCallLayout'
 import { GAME_TYPES, getGameConfig, supportsLocalPlay } from '../lib/games'
 import { canFocusPage } from '../lib/focusLogic'
-import { lazyWithRetry } from '../lib/lazyWithRetry'
 import { useMusicScene } from '../lib/music'
 import { recordPlay } from '../lib/analytics'
 import { recordRecentPlay } from '../lib/recentPlays'
@@ -21,8 +20,8 @@ import {
   createNight, currentGame, currentIndex, isFinished, setPhase, recordResult, undoResult,
   standings, champions, winnerOf, gamePoints, parseNight, serializeNight,
 } from '../lib/localNightLogic'
-
-const BotBoardDemo = lazyWithRetry(() => import('./demos/BotBoardDemo'))
+// The standard-board demo waits for the game's setup chunk too (see the gate).
+import BotBoardDemo from './demos/BotBoardDemoGate'
 
 const STORAGE_KEY = 'gn-local-night'
 
