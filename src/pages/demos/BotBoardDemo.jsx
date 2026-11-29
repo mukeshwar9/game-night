@@ -8,6 +8,8 @@ import { sounds } from '../../lib/sounds'
 import { normalizeBoard } from '../../lib/gameLogic'
 import { getGameConfig, freshGameState } from '../../lib/games'
 import { pickBotMove, botDifficulties, observeDemoMove, DEFAULT_BOT_DIFFICULTY } from '../../lib/demoBots'
+import { createDemoBotClient } from '../../lib/botClient'
+import { usesBotWorker } from '../../lib/botWorkerLogic'
 import { recordRoundEnd } from '../../lib/analytics'
 import { trackGameFinished } from '../../lib/track'
 import { readBotRecord, recordBotResult, easierLevel, formatLevelRecord, describeLevelRecord } from '../../lib/botRecordLogic'
@@ -76,6 +78,9 @@ export default function BotBoardDemo({ type, mode = 'bot' }) {
   // Focus mode (registry `focus`): the board alone, full screen.
   const focusMode = useFocusMode()
   const timerRef = useRef(null)
+  // The Hard-bot worker client, created on the first Hard search and torn down on unmount.
+  const botClientRef = useRef(null)
+  useEffect(() => () => { botClientRef.current?.dispose(); botClientRef.current = null }, [])
   // Only the levels this game's bot actually distinguishes (demoBots.js).
   const levels = isLocal ? [] : botDifficulties(type)
   const [difficulty, setDifficulty] = useState(() => readDifficulty(type, levels))
@@ -174,6 +179,23 @@ export default function BotBoardDemo({ type, mode = 'bot' }) {
   useEffect(() => {
     if (isLocal) return
     if (game.status !== 'playing' || game.currentTurn !== 'O') return
+    // Hard searches run in a Web Worker (main-thread fallback inside the
+    // client) so the screen keeps animating while the bot thinks. The search
+    // overlaps the usual 600 ms pause; a result for a position that has since
+    // changed is dropped.
+    if (usesBotWorker(type, difficulty)) {
+      const snapshot = game
+      const client = (botClientRef.current ??= createDemoBotClient())
+      let live = true
+      const pause = new Promise(resolve => { timerRef.current = setTimeout(resolve, 600) })
+      Promise.all([client.request({ type, game: snapshot, botSymbol: 'O', difficulty }), pause])
+        .then(([res]) => {
+          if (!live || res.stale || res.move === null || res.move === undefined) return
+          setGame(g => (g === snapshot ? applyOne(g, res.move, 'O') || g : g))
+        })
+        .catch(err => console.error('Bot search failed', err))
+      return () => { live = false; clearTimeout(timerRef.current); client.cancel() }
+    }
     timerRef.current = setTimeout(() => {
       setGame(g => {
         if (g.status !== 'playing' || g.currentTurn !== 'O') return g
