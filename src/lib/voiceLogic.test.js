@@ -301,6 +301,40 @@ describe('video pull keys', () => {
   })
 })
 
+describe('camera audience', () => {
+  it('shows the whole party by default', async () => {
+    const { CAM_SHOW_EVERYONE_BY_DEFAULT } = await import('./voiceLogic')
+    expect(CAM_SHOW_EVERYONE_BY_DEFAULT).toBe(true)
+  })
+
+  it('tells the owner who can see them, only while the camera is on', async () => {
+    const { cameraOwnerLabel } = await import('./voiceLogic')
+    expect(cameraOwnerLabel({ camOn: true, camAll: true })).toBe('SEEN BY EVERYONE')
+    expect(cameraOwnerLabel({ camOn: true, camAll: false })).toBe('ONLY FRIENDS CAN SEE YOU')
+    expect(cameraOwnerLabel({ camOn: false, camAll: true })).toBeNull()
+  })
+
+  it('gives a non-friend viewer the reason when the owner chose friends only', async () => {
+    const { cameraViewerLabel } = await import('./voiceLogic')
+    const base = { entry: { on: true, cam: true, camAll: false }, hasVideo: false, isFriend: false }
+    expect(cameraViewerLabel(base)).toBe('CAMERA IS FRIENDS ONLY')
+    expect(cameraViewerLabel({ ...base, hasVideo: true })).toBeNull()
+    expect(cameraViewerLabel({ ...base, isFriend: true })).toBeNull()
+    expect(cameraViewerLabel({ ...base, entry: { on: true, cam: true, camAll: true } })).toBeNull()
+    expect(cameraViewerLabel({ ...base, entry: { on: true, cam: false } })).toBeNull()
+    expect(cameraViewerLabel({ ...base, entry: { on: false, cam: true } })).toBeNull()
+    expect(cameraViewerLabel({ ...base, entry: undefined })).toBeNull()
+  })
+
+  it('stays quiet when the viewer hid the video or the host turned cameras off', async () => {
+    const { cameraViewerLabel } = await import('./voiceLogic')
+    const base = { entry: { on: true, cam: true, camAll: false }, hasVideo: false, isFriend: false }
+    expect(cameraViewerLabel({ ...base, hidden: true })).toBeNull()
+    expect(cameraViewerLabel({ ...base, hideAll: true })).toBeNull()
+    expect(cameraViewerLabel({ ...base, camerasOff: true })).toBeNull()
+  })
+})
+
 describe('link quality', () => {
   it('classifies a sample', async () => {
     const { classifyLink } = await import('./voiceLogic')

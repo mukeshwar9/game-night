@@ -212,17 +212,39 @@ export function newAttemptId(now = Date.now(), rand = Math.random) {
 // (240p, 15 fps, set by the client's send encoding), published through the
 // voiceSfu `camOn` op. Captain calls: private invite-only party rooms only and
 // 13+ (both already part of voiceAccess), camera off by default every session,
-// friends first (your video goes only to people on your friends list unless you
-// choose SHOW MY VIDEO TO EVERYONE), per-viewer hide, and a host CAMERAS OFF
+// shown to the whole party by default (ticking ONLY FRIENDS CAN SEE ME narrows
+// it to the owner's friends list), per-viewer hide, and a host CAMERAS OFF
 // switch. The server resolves who may pull whose video; a client only asks.
 
 /**
  * Who sees a camera when its owner turns it on without changing the choice:
- * false = friends only (the server's friends-first rule), true = everyone in the
- * party (SHOW MY VIDEO TO EVERYONE ticked). The one place the default lives;
- * the camera sheet's tick and the controller's starting `camAll` both read it.
+ * true = everyone in the party, false = friends only (the server's friends-first
+ * rule, which "only friends can see me" turns back on). The one place the
+ * default lives; the camera sheet's tick and the controller's starting `camAll`
+ * both read it.
  */
-export const CAM_SHOW_EVERYONE_BY_DEFAULT = false
+export const CAM_SHOW_EVERYONE_BY_DEFAULT = true
+
+/** What the camera owner's own tile says about who can see them (null while their camera is off). */
+export function cameraOwnerLabel({ camOn, camAll }) {
+  if (!camOn) return null
+  return camAll ? 'SEEN BY EVERYONE' : 'ONLY FRIENDS CAN SEE YOU'
+}
+
+/**
+ * The reason a viewer sees no video on someone's tile although that person's
+ * camera is on: they chose friends only and the viewer is not on their list.
+ * Null when video is showing, when the viewer hid it themselves or the host
+ * turned cameras off (those have their own cues), or when the viewer is a
+ * friend and the picture is just still on its way.
+ * @param {{ entry: any, hasVideo: boolean, isFriend: boolean, hidden?: boolean, hideAll?: boolean, camerasOff?: boolean }} input
+ * @returns {string | null}
+ */
+export function cameraViewerLabel({ entry, hasVideo, isFriend, hidden = false, hideAll = false, camerasOff = false }) {
+  if (hasVideo || hidden || hideAll || camerasOff) return null
+  if (entry?.on !== true || entry?.cam !== true || entry?.camAll === true) return null
+  return isFriend ? null : 'CAMERA IS FRIENDS ONLY'
+}
 
 /** The camera send limits the client applies (240p-class, 15 fps, ~200 kbps). */
 export const CAMERA_LIMITS = Object.freeze({ width: 320, height: 240, frameRate: 15, maxBitrate: 200_000 })

@@ -7,7 +7,7 @@
 // camera is off every session until the player turns it on. The camera button
 // shows from the start: turning it on outside voice joins listen only, and
 // listen only always has a way back to the mic.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ref, set } from 'firebase/database'
 import { toast } from 'sonner'
 import PartyShell from '../PartyShell'
@@ -19,7 +19,8 @@ import { db } from '../../lib/firebase'
 import useBusy from '../../hooks/useBusy'
 import { getPlayerId } from '../../lib/playerId'
 import { hostUidOf } from '../../lib/night'
-import { isVoiceLive, voiceErrorText } from '../../lib/voiceLogic'
+import { isVoiceLive, voiceErrorText, cameraOwnerLabel, cameraViewerLabel } from '../../lib/voiceLogic'
+import { subscribeFriends } from '../../lib/social'
 import { cn } from '@/lib/utils'
 
 const BTN = 'shrink-0 w-11 h-11 flex items-center justify-center rounded border press transition-colors'
@@ -40,8 +41,9 @@ export default function VoiceShell({ gameId, ...shellProps }) {
   const available = !!state?.available
   const live = !!state && isVoiceLive(state.status)
 
+  const friendUids = useFriendUids()
   const baseStatus = shellProps.statusFor
-  const statusFor = state ? voiceStatus({ state, live, me, baseStatus }) : baseStatus
+  const statusFor = state ? voiceStatus({ state, live, me, baseStatus, friendUids, camerasOff: shellProps.game?.camerasOff === true }) : baseStatus
 
   if (!available) return <PartyShell {...shellProps} />
 
@@ -193,16 +195,31 @@ export default function VoiceShell({ gameId, ...shellProps }) {
   )
 }
 
-function voiceStatus({ state, live, me, baseStatus }) {
+/** The uids on my friends list, for telling "friends only" from "still loading". */
+function useFriendUids() {
+  const [uids, setUids] = useState(() => new Set())
+  useEffect(() => subscribeFriends(list => setUids(new Set(list.map(f => f.uid)))), [])
+  return uids
+}
+
+function voiceStatus({ state, live, me, baseStatus, friendUids, camerasOff }) {
   const out = {}
   for (const [uid, d] of Object.entries(state.directory || {})) {
-    out[uid] = { inVoice: !!d?.on, muted: !!d?.muted, speaking: !!state.speaking?.[uid] }
+    out[uid] = {
+      inVoice: !!d?.on, muted: !!d?.muted, speaking: !!state.speaking?.[uid],
+      cameraNote: uid === me ? null : cameraViewerLabel({
+        entry: d, hasVideo: !!state.videos?.[uid], isFriend: friendUids.has(uid),
+        hidden: !!state.hiddenVideo?.[uid], hideAll: state.hideAllVideo, camerasOff,
+      }),
+    }
   }
   if (live) out[me] = { inVoice: true, muted: state.muted, speaking: !!state.speaking?.[me] }
   for (const [uid, stream] of Object.entries(state.videos || {})) {
     out[uid] = { ...(out[uid] || {}), video: <TileVideo stream={stream} /> }
   }
   if (state.localVideo) out[me] = { ...(out[me] || {}), video: <TileVideo stream={state.localVideo} mirror /> }
+  const mine = cameraOwnerLabel({ camOn: state.cam === 'on', camAll: state.camAll })
+  if (mine) out[me] = { ...(out[me] || {}), cameraNote: mine, cameraNoteOwn: true }
   return mergeStatus(baseStatus, out)
 }
 
@@ -249,7 +266,7 @@ function CameraSheet({ initialEveryone, joinsVoice, onClose, onStart }) {
   return (
     <BottomSheet onClose={onClose} ariaLabel="Turn on your camera?" className="bg-retro-card space-y-3">
       <h2 className="font-pixel text-xs text-retro-cta">SHOW YOUR FACE?</h2>
-      <p className="font-mono text-[12px] text-retro-text">Your camera goes to the people in this private party who are on your friends list. Everyone else sees your avatar. Nothing is recorded.</p>
+      <p className="font-mono text-[12px] text-retro-text">Your camera goes to everyone in this private party. Tick the box below if only your friends should see it; everyone else then sees your avatar. Nothing is recorded.</p>
       <ul className="space-y-1 font-mono text-[11px] text-retro-dim">
         <li>· Anyone can hide your video for themselves</li>
         <li>· The host can switch cameras off for the party</li>
@@ -259,8 +276,8 @@ function CameraSheet({ initialEveryone, joinsVoice, onClose, onStart }) {
         <p className="font-mono text-[11px] text-retro-text" data-testid="cam-joins-voice">This also joins voice to listen, with your mic off. Tap the speaker any time to turn your mic on.</p>
       )}
       <label className="flex items-center gap-3 rounded border border-retro-border bg-retro-bg px-3 min-h-11">
-        <input type="checkbox" checked={everyone} onChange={(e) => setEveryone(e.target.checked)} data-testid="cam-everyone" className="accent-current text-retro-cta" />
-        <span className="font-pixel text-[8px] tracking-wider text-retro-text">SHOW MY VIDEO TO EVERYONE, NOT JUST FRIENDS</span>
+        <input type="checkbox" checked={!everyone} onChange={(e) => setEveryone(!e.target.checked)} data-testid="cam-everyone" className="accent-current text-retro-cta" />
+        <span className="font-pixel text-[8px] tracking-wider text-retro-text">ONLY FRIENDS CAN SEE ME</span>
       </label>
       <button type="button" onClick={() => onStart(everyone)} data-testid="cam-start" className="w-full min-h-11 bg-retro-cta text-retro-bg font-pixel text-[9px] tracking-wider rounded">TURN ON CAMERA</button>
       <button type="button" onClick={onClose} className="w-full min-h-11 font-pixel text-[8px] text-retro-dim">NOT NOW</button>
@@ -286,8 +303,8 @@ function SelfSheet({ gameId, game, voice, live, isHost, onEnableMic, onClose }) 
         </button>
       )}
       {state.cam === 'on' && (
-        <button type="button" onClick={() => actions.setCamAll(!state.camAll)} aria-pressed={state.camAll} data-testid="self-cam-all" className={row}>
-          {state.camAll ? 'VIDEO SHOWN TO EVERYONE · TAP FOR FRIENDS ONLY' : 'VIDEO SHOWN TO FRIENDS · TAP TO SHOW EVERYONE'}
+        <button type="button" onClick={() => actions.setCamAll(!state.camAll)} aria-pressed={!state.camAll} data-testid="self-cam-all" className={row}>
+          {state.camAll ? 'SEEN BY EVERYONE · TAP FOR FRIENDS ONLY' : 'ONLY FRIENDS CAN SEE YOU · TAP TO SHOW EVERYONE'}
         </button>
       )}
       <button type="button" onClick={() => actions.setHideAllVideo(!state.hideAllVideo)} aria-pressed={state.hideAllVideo} data-testid="hide-all-video" className={row}>
