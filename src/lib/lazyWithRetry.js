@@ -8,9 +8,18 @@ import { lazy } from 'react'
 // The sessionStorage timestamp stops a reload loop when the failure is real
 // (offline, or a chunk that is genuinely broken): a second failure inside the
 // window is rethrown so the ErrorBoundary shows its RELOAD screen instead.
+//
+// A plain reload is not enough on the web: the service worker is registered
+// with registerType 'prompt', so the old worker keeps control while the new
+// one waits, and it answers the reload with the old precached index.html,
+// which points at the same deleted chunk. So before reloading, the waiting
+// worker (found with an update check if needed) is told to SKIP_WAITING and
+// the reload waits for it to take control, with a time limit. Unregistering
+// the worker would also work but would drop the push subscription.
 
 const RELOAD_KEY = 'chunk-reload-at'
 export const RELOAD_WINDOW_MS = 30_000
+const SW_SWAP_TIMEOUT_MS = 4_000
 
 const CHUNK_ERROR_PATTERNS = [
   /Failed to fetch dynamically imported module/i, // Chromium
@@ -27,6 +36,64 @@ export function isChunkLoadError(err) {
   return CHUNK_ERROR_PATTERNS.some(re => re.test(message))
 }
 
+/**
+ * What to do about a failed import: 'reload' (start the one reload), 'wait'
+ * (a reload is already under way in this page, so let it replace the page) or
+ * 'fail' (not a stale-build error, or a reload already happened inside the
+ * window, so show the error).
+ * @param {{ error: unknown, lastReloadAt: number, now: number, reloading: boolean }} input
+ * @returns {'reload' | 'wait' | 'fail'}
+ */
+export function decideChunkRecovery({ error, lastReloadAt, now, reloading }) {
+  if (!isChunkLoadError(error)) return 'fail'
+  if (reloading) return 'wait'
+  if (now - lastReloadAt < RELOAD_WINDOW_MS) return 'fail'
+  return 'reload'
+}
+
+// Hands control to a newer service worker if there is one, so the reload is
+// served the new build. Resolves when that is done, or there is nothing to do.
+async function activateNewServiceWorker() {
+  const sw = navigator.serviceWorker
+  const reg = sw && await sw.getRegistration()
+  if (!reg) return
+  if (!reg.waiting) {
+    await reg.update().catch(() => {})
+    const installing = reg.installing
+    if (installing) {
+      await new Promise((resolve) => {
+        const done = () => {
+          if (installing.state !== 'installing') {
+            installing.removeEventListener('statechange', done)
+            resolve(undefined)
+          }
+        }
+        installing.addEventListener('statechange', done)
+        done()
+      })
+    }
+  }
+  const waiting = reg.waiting
+  if (!waiting || !sw.controller) return
+  const controlled = new Promise(resolve => sw.addEventListener('controllerchange', resolve, { once: true }))
+  waiting.postMessage({ type: 'SKIP_WAITING' })
+  await controlled
+}
+
+function reloadToNewBuild() {
+  const go = () => window.location.reload()
+  try {
+    Promise.race([
+      activateNewServiceWorker(),
+      new Promise(resolve => setTimeout(resolve, SW_SWAP_TIMEOUT_MS)),
+    ]).then(go, go)
+  } catch {
+    go()
+  }
+}
+
+let reloading = false
+
 function browserEnv() {
   return {
     now: () => Date.now(),
@@ -36,8 +103,41 @@ function browserEnv() {
     write: (value) => {
       try { sessionStorage.setItem(RELOAD_KEY, value) } catch { /* private mode */ }
     },
-    reload: () => window.location.reload(),
+    isReloading: () => reloading,
+    reload: () => {
+      reloading = true
+      reloadToNewBuild()
+    },
   }
+}
+
+/**
+ * Applies decideChunkRecovery: returns true when the page is (or already was)
+ * reloading to the new build, false when the error should be shown.
+ * `env` is injectable for tests.
+ */
+export function recoverFromStaleBuild(error, env = browserEnv()) {
+  const decision = decideChunkRecovery({
+    error,
+    lastReloadAt: Number(env.read()) || 0,
+    now: env.now(),
+    reloading: env.isReloading(),
+  })
+  if (decision === 'fail') return false
+  if (decision === 'reload') {
+    env.write(String(env.now()))
+    env.reload()
+  }
+  return true
+}
+
+// Vite fires vite:preloadError on window when a dynamic import's preloaded
+// dependencies (JS or CSS) fail to load. Start the same one reload there; the
+// error itself still reaches the import, which then waits for the reload.
+export function installStaleBuildRecovery(target = window, env = browserEnv()) {
+  target.addEventListener('vite:preloadError', (event) => {
+    recoverFromStaleBuild(/** @type {any} */ (event).payload, env)
+  })
 }
 
 // Runs `importer`; on a chunk-load failure, reloads the page at most once per
@@ -46,12 +146,7 @@ function browserEnv() {
 // a repeat failure inside the window, is rethrown. `env` is injectable for tests.
 export function importWithRetry(importer, env = browserEnv()) {
   return importer().catch((err) => {
-    if (!isChunkLoadError(err)) throw err
-    const last = Number(env.read()) || 0
-    const now = env.now()
-    if (now - last < RELOAD_WINDOW_MS) throw err
-    env.write(String(now))
-    env.reload()
+    if (!recoverFromStaleBuild(err, env)) throw err
     return new Promise(() => {})
   })
 }
