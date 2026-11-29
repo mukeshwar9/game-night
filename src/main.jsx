@@ -20,8 +20,10 @@ import { applyFont } from './lib/font'
 // too. ErrorBoundary covers render-time crashes; these cover event handlers,
 // timers and async code (telemetry.js).
 installGlobalErrorHandlers()
-// Sentry (VITE_SENTRY_DSN) starts here, ahead of the first render. Both it and
-// PostHog are no-ops without their key and load as lazy chunks (docs/ANALYTICS.md).
+// Sentry (VITE_SENTRY_DSN) is set up here, ahead of the first render: the
+// shell starts it now (native crashes), the web loads it once start-up is over
+// or the first error comes in. Both it and PostHog are no-ops without their key
+// and load as lazy chunks (docs/ANALYTICS.md).
 initMonitoring()
 // A tab left open across a deploy reloads once onto the new build when one of
 // its lazy chunks is gone (lazyWithRetry.js).
@@ -69,7 +71,8 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 
-// PostHog starts once the first screen is up; app_opened waits in its queue.
+// PostHog starts once start-up is over (first tap, or a few seconds after
+// load); app_opened waits in its queue with the time it happened.
 initTracking()
 let firstOpen = false
 try {

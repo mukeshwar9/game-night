@@ -2,11 +2,14 @@
 // Every export is a no-op until VITE_POSTHOG_KEY is set, so a build without the
 // key (CI, forks, local dev) carries no tracking and loads nothing.
 //
-// PostHog itself is a lazy chunk: initTracking() waits for an idle moment after
-// the first render, then imports it. Events fired before it is ready wait in a
-// small queue. The "no-external" build is used on purpose: the default one
-// fetches the replay recorder from PostHog's CDN, which Hosting's CSP forbids
-// and the store build should not depend on.
+// PostHog itself is a lazy chunk, loaded after start-up: on the first tap or
+// key press, or a few seconds after the page has loaded (afterStartup.js).
+// Events fired before it is ready wait in a small queue and keep the time they
+// happened. It is PostHog's standard module build; its optional parts (the
+// session recorder for a sampled session, web vitals, ...) are separate lazy
+// chunks of our own, never scripts from PostHog's CDN, which Hosting's CSP
+// forbids and the store build should not depend on (posthogClient.js,
+// posthogExtensions.js).
 //
 // Events and their allowed properties: trackLogic.js (EVENTS). The in-house
 // play counters (analytics.js) are separate and unchanged.
@@ -14,6 +17,7 @@
 import { OPT_OUT_KEY, buildEvent, doNotTrack, durationSeconds, normalizeMode, posthogOptions, trackingAllowed } from './trackLogic'
 import { nativePlatform } from './platform'
 import { monitoringConfigured, setMonitoringOptOut } from './monitoring'
+import { afterStartup } from './afterStartup'
 
 const KEY = import.meta.env?.VITE_POSTHOG_KEY || ''
 const HOST = import.meta.env?.VITE_POSTHOG_HOST || ''
@@ -72,19 +76,15 @@ function run(job) {
   if (queue.length < QUEUE_MAX) queue.push(job)
 }
 
-function whenIdle(fn) {
-  if (typeof window === 'undefined') return
-  const ric = /** @type {any} */ (window).requestIdleCallback
-  if (ric) ric(fn, { timeout: 4000 })
-  else setTimeout(fn, 1500)
-}
-
-/** Start PostHog once, after the first render. Safe to call repeatedly. */
+/**
+ * Start PostHog once, after start-up (first interaction, or shortly after the
+ * page has loaded). Safe to call repeatedly.
+ */
 export function initTracking() {
-  if (started || !allowed()) return
+  if (started || !allowed() || typeof window === 'undefined') return
   started = true
-  whenIdle(() => {
-    import('posthog-js/dist/module.full.no-external.js').then(({ default: posthog }) => {
+  afterStartup(() => {
+    import('./posthogClient').then(({ default: posthog }) => {
       posthog.init(KEY, { ...posthogOptions({ host: HOST }), loaded: (ph) => { if (trackingOptedOut()) ph.opt_out_capturing() } })
       client = posthog
       if (pendingIdentity) identify(pendingIdentity)
@@ -124,7 +124,10 @@ export function track(name, props) {
   try {
     const event = buildEvent(name, props)
     if (!event || !allowed()) return
-    run(ph => ph.capture(event.name, event.props))
+    if (client) { client.capture(event.name, event.props); return }
+    // Queued until PostHog loads: keep the time it happened, not the time it is sent.
+    const timestamp = new Date()
+    run(ph => ph.capture(event.name, event.props, { timestamp }))
   } catch { /* analytics must never break a game */ }
 }
 
