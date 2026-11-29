@@ -152,7 +152,10 @@ if (typeof globalThis.localStorage === 'undefined') {
 
 let GAME_TYPES
 beforeAll(async () => {
-  ;({ GAME_TYPES } = await import('./games'))
+  let loadGameSetup
+  ;({ GAME_TYPES, loadGameSetup } = await import('./games'))
+  // Move hooks and starting states come with each game's setup chunk.
+  await Promise.all(GAME_TYPES.map(t => loadGameSetup(t.type)))
 })
 
 const cfg = (type) => GAME_TYPES.find(g => g.type === type)

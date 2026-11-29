@@ -4,7 +4,7 @@
 
 import { get, ref, runTransaction, update } from 'firebase/database'
 import { db } from './firebase'
-import { freshGameState, getGameConfig, firstMoverUpdates } from './games'
+import { freshGameState, getGameConfig, firstMoverUpdates, loadGameSetup } from './games'
 import { getPlayerId } from './playerId'
 import {
   pendingNightResult, addToNight, freshNight, nightSwitchSeating, roomHostUid, kickPatch, canTakeSeat, nightRecap,
@@ -82,11 +82,12 @@ export function amHost(game) {
  * reclaiming it this match. Kicking a 2P seat restarts the match with the
  * refilled seats (or drops the room back to waiting when nobody can fill it).
  */
-export function kickPlayer(gameId, game, uid) {
+export async function kickPlayer(gameId, game, uid) {
   const nPlayer = !!getGameConfig(game.gameType)?.nPlayer
   const now = Date.now()
   const { updates, reset, seated } = kickPatch(game, uid, nPlayer, now)
   if (!reset) return update(roomRef(gameId), updates)
+  await loadGameSetup(game.gameType)
   const fresh = freshGameState(game.gameType)
   // freshGameState nulls `kicked` for the next match; this write must keep it
   // (and `kicked` alongside `kicked/{uid}` would be a path conflict).

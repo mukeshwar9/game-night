@@ -4,7 +4,7 @@
 import { afterAll, afterEach, beforeAll, describe, it } from 'vitest'
 import { assertFails, assertSucceeds, dbAs, gameNode, partyNode, seed, rulesEnvFor } from './helpers.js'
 import { buildSwitchUpdates } from '../../src/hooks/room/roomUpdates.js'
-import { freshGameState, firstMoverUpdates, lobbySwitchOverrides } from '../../src/lib/games.js'
+import { freshGameState, firstMoverUpdates, lobbySwitchOverrides, GAME_TYPES, loadGameSetup } from '../../src/lib/games.js'
 import { kickPatch, nightSwitchSeating, roomHostUid, rotateWinnerStays } from '../../src/lib/nightLogic.js'
 import { finishRaceRound, startRaceRound, toggleRaceReady } from '../../src/lib/raceLogic.js'
 import { harvestDecided, harvestEntry, pulpRaceEntry } from '../../src/lib/pulpLogic.js'
@@ -12,6 +12,9 @@ import { DEFAULT_FC_CONFIG, FC_ONLINE_TARGET, FC_SETTLE_MS, entryAt, fcDecided, 
 import { partyJoinPlan } from '../../src/lib/roomLogic.js'
 
 const T = rulesEnvFor({ beforeAll, afterEach, afterAll })
+// Switches and kicks build each game's starting state, which comes with its
+// setup chunk (games.js loadGameSetup).
+beforeAll(() => Promise.all(GAME_TYPES.map(t => loadGameSetup(t.type))))
 const as = (uid) => dbAs(T.env, uid)
 const put = (path, value) => seed(T.env, path, value)
 const read = async (path) => {

@@ -11,7 +11,10 @@ const LAZY = Symbol.for('react.lazy')
 let GAME_TYPES, getGameConfig, runPigSeedProtocol, runPigRoomEffect, runPigRollResolver
 
 beforeAll(async () => {
-  ;({ GAME_TYPES, getGameConfig } = await import('../../lib/games'))
+  let loadGameSetup
+  ;({ GAME_TYPES, getGameConfig, loadGameSetup } = await import('../../lib/games'))
+  // Move hooks and starting states come with each game's setup chunk.
+  await Promise.all(GAME_TYPES.map(t => loadGameSetup(t.type)))
   ;({ runPigSeedProtocol, runPigRoomEffect, runPigRollResolver } = await import('./pigSeedProtocol'))
 })
 
