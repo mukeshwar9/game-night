@@ -33,8 +33,9 @@ function fakeIo({ birthYear = 2000, micDenied = false, cameraDenied = false } = 
     unpublish: async () => { io.published = null },
     hostMute: vi.fn(async () => {}),
     getBirthYear: async () => birthYear,
-    openSession: vi.fn(async ({ listenOnly, onStatus }) => {
+    openSession: vi.fn(async ({ listenOnly, onStatus, onTrack }) => {
       io.onStatus = onStatus
+      io.onTrack = onTrack
       if (micDenied && !listenOnly) throw Object.assign(new Error('mic-denied'), { code: 'mic-denied' })
       const s = { listenOnly, wanted: [], muted: null, closed: false, micStream: null,
         want(u) { s.wanted = u }, setMuted(m) { s.muted = m }, close: async () => { s.closed = true },
@@ -351,6 +352,21 @@ describe('voice controller', () => {
       expect(f.sessions[0].wanted).toEqual(['b', 'c', 'b#v', 'c#v+'])
       ctl.setBlocks({ c: { name: 'Cy' } })
       expect(f.sessions[0].wanted).toEqual(['b', 'b#v'])
+    })
+
+    it('drops a person\'s picture when they narrow their camera to friends only, so the tile can say why', async () => {
+      vi.stubGlobal('MediaStream', class { constructor(tracks) { this.tracks = tracks } })
+      const { f, ctl } = await joined()
+      f.directory({ me: { on: true }, b: { on: true, cam: true, camAll: true } })
+      f.io.onTrack('b', { kind: 'video' })
+      expect(Object.keys(ctl.getState().videos)).toEqual(['b'])
+      f.directory({ me: { on: true }, b: { on: true, cam: true, camAll: false } })
+      expect(f.sessions[0].wanted).toContain('b#v')
+      expect(ctl.getState().videos).toEqual({})
+      // A friend's pull is still granted under the new key and the picture returns.
+      f.io.onTrack('b', { kind: 'video' })
+      expect(Object.keys(ctl.getState().videos)).toEqual(['b'])
+      vi.unstubAllGlobals()
     })
 
     it('the app going to the background turns the camera off, and it comes back on return with the same audience', async () => {

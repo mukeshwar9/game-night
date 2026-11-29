@@ -41,7 +41,7 @@ const INITIAL = Object.freeze({
   listenOnly: false,
   directory: {},
   // Camera: 'off' | 'starting' | 'on'. `camError` is a code for the sheet to
-  // explain ('cam-denied', 'cameras-off', …); `camAll` is SHOW MY VIDEO TO EVERYONE.
+  // explain ('cam-denied', 'cameras-off', …); `camAll` is true when the whole party may see the camera, false for ONLY FRIENDS CAN SEE ME.
   cam: 'off',
   camError: null,
   camAll: CAM_SHOW_EVERYONE_BY_DEFAULT,
@@ -115,14 +115,22 @@ export function createVoiceController({ gameId, me, enabled, io: ioOverride = nu
     return wantedVideoFromDirectory({ room, me, directory: state.directory, myBlocks: blocks, hidden: state.hiddenVideo, hideAll: state.hideAllVideo })
   }
 
+  let lastVideoKeys = {}
+
   function syncPulls() {
     const want = wanted()
     const wantVideo = wantedVideo()
     session?.want([...want, ...wantVideo])
     for (const uid of [...nodes.keys()]) if (!want.includes(uid)) dropRemote(uid)
     const keep = wantVideo.map(k => k.split('#')[0])
-    const gone = Object.keys(state.videos).filter(uid => !keep.includes(uid))
-    if (gone.length) emit({ videos: Object.fromEntries(Object.entries(state.videos).filter(([uid]) => keep.includes(uid))) })
+    // A camera whose audience changed (friends only ticked) is pulled again under a
+    // new key. Drop the old picture now: if the server still allows this viewer the
+    // new pull brings it back, otherwise the tile says why instead of freezing.
+    const keys = Object.fromEntries(wantVideo.map(k => [k.split('#')[0], k]))
+    const changed = Object.keys(keys).filter(uid => lastVideoKeys[uid] && lastVideoKeys[uid] !== keys[uid])
+    lastVideoKeys = keys
+    const gone = Object.keys(state.videos).filter(uid => !keep.includes(uid) || changed.includes(uid))
+    if (gone.length) emit({ videos: Object.fromEntries(Object.entries(state.videos).filter(([uid]) => !gone.includes(uid))) })
   }
 
   function applyGains() {
@@ -310,6 +318,7 @@ export function createVoiceController({ gameId, me, enabled, io: ioOverride = nu
     io.setMusicBlock('voice', false)
     try { if (navigator.audioSession) navigator.audioSession.type = 'auto' } catch { /* not supported */ }
     if (s && io.hasDb) io.unpublish().catch(() => {})
+    lastVideoKeys = {}
     emit({ status: nextStatus, speaking: {}, listenOnly: false, cam: 'off', localVideo: null, videos: {}, videoPaused: null, camError: null })
     await s?.close()
   }

@@ -99,7 +99,7 @@ function BigTile({ tile, status, me, onPerson }) {
       data-seat-card={tile.uid}
       data-testid="shell-tile"
       onClick={onPerson ? () => onPerson(tile) : undefined}
-      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${label ? `, ${label.toLowerCase()}` : ''}`}
+      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${label ? `, ${label.toLowerCase()}` : ''}${status?.cameraNote ? `, ${status.cameraNote.toLowerCase()}` : ''}`}
       className={cn(
         'relative flex-1 min-w-0 min-h-24 py-1 flex flex-col items-center gap-1 px-1 rounded border-2 bg-retro-card transition-colors',
         status?.video ? 'justify-end' : 'justify-center',
@@ -113,6 +113,17 @@ function BigTile({ tile, status, me, onPerson }) {
         : <span className="relative"><Avatar id={tile.avatar} size={48} /></span>}
       <span className={cn('relative w-full line-clamp-2 [overflow-wrap:anywhere] leading-tight font-pixel text-[7px] text-center', status?.video ? 'mt-auto bg-retro-bg/75 text-retro-text' : 'text-retro-text')}>{me ? 'YOU' : tile.name}</span>
       <span className="font-pixel text-[6px] text-retro-dim h-2">{label}</span>
+      {status?.cameraNote && (
+        <span
+          className={cn(
+            'absolute top-3 inset-x-0.5 mx-auto w-fit max-w-full px-1 rounded-sm font-pixel text-[6px] leading-[9px] text-center',
+            status.cameraNoteOwn ? 'bg-retro-win text-retro-bg' : 'bg-retro-bg/85 text-retro-text border border-retro-border',
+          )}
+          data-testid={status.cameraNoteOwn ? 'camera-audience-own' : 'camera-audience-note'}
+        >
+          {status.cameraNote}
+        </span>
+      )}
       <Badges tile={tile} status={status} size={14} />
     </button>
   )
@@ -127,7 +138,7 @@ function StripFace({ tile, status, me, onPerson }) {
       data-seat-card={tile.uid}
       data-testid="shell-tile"
       onClick={onPerson ? () => onPerson(tile) : undefined}
-      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${label ? `, ${label.toLowerCase()}` : ''}`}
+      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${label ? `, ${label.toLowerCase()}` : ''}${status?.cameraNote ? `, ${status.cameraNote.toLowerCase()}` : ''}`}
       className="relative shrink-0 flex flex-col items-center gap-0.5 w-14"
     >
       <span className={cn('relative rounded border-2 bg-retro-card', tile.online ? SEAT_BORDER[i] : 'border-retro-border opacity-60', ringClass(tile, status))}>
@@ -182,7 +193,7 @@ function ViewToggle({ view, onToggle, onMinimise }) {
  * @param {(() => void) | null} [props.onInvite]
  * @param {object} [props.footer]          EmoteBar props (onSend, cooldown, onSendText, …)
  * @param {(tile: any) => void} [props.onPerson]
- * @param {Record<string, any>} [props.statusFor]  uid -> { speaking, muted, inVoice, video }
+ * @param {Record<string, any>} [props.statusFor]  uid -> { speaking, muted, inVoice, video, cameraNote, cameraNoteOwn }
  * @param {import('react').ReactNode} [props.trailing] footer extras (the mic)
  * @param {import('react').ReactNode} [props.notice]   a strip that sits just above the footer (voice errors)
  * @param {import('react').ReactNode} props.children
