@@ -39,14 +39,16 @@ export function isChunkLoadError(err) {
 /**
  * What to do about a failed import: 'reload' (start the one reload), 'wait'
  * (a reload is already under way in this page, so let it replace the page) or
- * 'fail' (not a stale-build error, or a reload already happened inside the
+ * 'fail' (not a stale-build error, the browser is offline so the chunk is
+ * unreachable rather than gone, or a reload already happened inside the
  * window, so show the error).
- * @param {{ error: unknown, lastReloadAt: number, now: number, reloading: boolean }} input
+ * @param {{ error: unknown, lastReloadAt: number, now: number, reloading: boolean, online?: boolean }} input
  * @returns {'reload' | 'wait' | 'fail'}
  */
-export function decideChunkRecovery({ error, lastReloadAt, now, reloading }) {
+export function decideChunkRecovery({ error, lastReloadAt, now, reloading, online = true }) {
   if (!isChunkLoadError(error)) return 'fail'
   if (reloading) return 'wait'
+  if (!online) return 'fail'
   if (now - lastReloadAt < RELOAD_WINDOW_MS) return 'fail'
   return 'reload'
 }
@@ -104,6 +106,7 @@ function browserEnv() {
       try { sessionStorage.setItem(RELOAD_KEY, value) } catch { /* private mode */ }
     },
     isReloading: () => reloading,
+    isOnline: () => navigator.onLine !== false,
     reload: () => {
       reloading = true
       reloadToNewBuild()
@@ -122,6 +125,7 @@ export function recoverFromStaleBuild(error, env = browserEnv()) {
     lastReloadAt: Number(env.read()) || 0,
     now: env.now(),
     reloading: env.isReloading(),
+    online: env.isOnline(),
   })
   if (decision === 'fail') return false
   if (decision === 'reload') {
@@ -132,8 +136,10 @@ export function recoverFromStaleBuild(error, env = browserEnv()) {
 }
 
 // Vite fires vite:preloadError on window when a dynamic import's preloaded
-// dependencies (JS or CSS) fail to load. Start the same one reload there; the
-// error itself still reaches the import, which then waits for the reload.
+// dependencies (JS or CSS) fail to load, including optional imports whose
+// failure is otherwise swallowed. Start the same one reload there, but never
+// while offline; the error itself still reaches the import, which then waits
+// for the reload.
 export function installStaleBuildRecovery(target = window, env = browserEnv()) {
   target.addEventListener('vite:preloadError', (event) => {
     recoverFromStaleBuild(/** @type {any} */ (event).payload, env)

@@ -12,6 +12,8 @@ function fakeEnv({ stored = null, now = 1_000_000 } = {}) {
     reloading: false,
     write: vi.fn((v) => { env.value = v }),
     isReloading: () => env.reloading,
+    online: true,
+    isOnline: () => env.online,
     reload: vi.fn(() => { env.reloading = true }),
   }
   return env
@@ -63,6 +65,10 @@ describe('decideChunkRecovery', () => {
     expect(decideChunkRecovery({ error: chunkError(), lastReloadAt: now, now, reloading: true })).toBe('wait')
   })
 
+  it('fails while offline, since the chunk is unreachable rather than gone', () => {
+    expect(decideChunkRecovery({ error: chunkError(), lastReloadAt: 0, now, reloading: false, online: false })).toBe('fail')
+  })
+
   it('fails on errors that are not chunk-load errors, even mid-reload', () => {
     expect(decideChunkRecovery({ error: new Error('boom'), lastReloadAt: 0, now, reloading: false })).toBe('fail')
     expect(decideChunkRecovery({ error: new Error('boom'), lastReloadAt: 0, now, reloading: true })).toBe('fail')
@@ -106,6 +112,17 @@ describe('installStaleBuildRecovery', () => {
     expect(fire().defaultPrevented).toBe(false)
     fire()
     expect(env.reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not reload on a vite:preloadError while offline', () => {
+    const env = fakeEnv()
+    env.online = false
+    const target = new EventTarget()
+    installStaleBuildRecovery(target, env)
+    const event = new Event('vite:preloadError', { cancelable: true })
+    event.payload = new TypeError('Failed to fetch dynamically imported module: /assets/musicEngine-abc.js')
+    target.dispatchEvent(event)
+    expect(env.reload).not.toHaveBeenCalled()
   })
 })
 
