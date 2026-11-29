@@ -11,6 +11,7 @@ import { recordFunnel } from './lib/analytics'
 import { isNative, nativePlatform } from './lib/platform'
 import { NATIVE_PUSH } from './lib/features'
 import { parseAppStoreId, smartBannerContent } from './lib/storeLinks'
+import { installStaleBuildRecovery } from './lib/lazyWithRetry'
 
 // Before the first render, so errors thrown while the app boots are reported
 // too. ErrorBoundary covers render-time crashes; these cover event handlers,
@@ -19,6 +20,9 @@ installGlobalErrorHandlers()
 // Sentry (VITE_SENTRY_DSN) starts here, ahead of the first render. Both it and
 // PostHog are no-ops without their key and load as lazy chunks (docs/ANALYTICS.md).
 initMonitoring()
+// A tab left open across a deploy reloads once onto the new build when one of
+// its lazy chunks is gone (lazyWithRetry.js).
+installStaleBuildRecovery()
 
 // Remember where this visitor came from (UTM / click id / referrer) before the
 // first render, then count the landing. In-house only: see attribution.js.
