@@ -16,12 +16,34 @@ import { lazy } from 'react'
 // one waits, and it answers the reload with the old precached index.html,
 // which points at the same deleted chunk. So before reloading, the waiting
 // worker (found with an update check if needed) is told to SKIP_WAITING and
-// the reload waits for it to take control, with a time limit. Unregistering
-// the worker would also work but would drop the push subscription.
+// the reload waits for it to take control, with a time limit. On a phone the
+// new worker can take longer than that to install, so the reload also carries
+// a ?fresh-build= parameter that the worker's navigation fallback skips
+// (navigateFallbackDenylist in vite.config.js): the page then gets index.html
+// from the network even while the old worker is still in control, and the
+// parameter is removed from the address bar on boot. Unregistering the worker
+// would also work but would drop the push subscription.
 
 const RELOAD_KEY = 'chunk-reload-at'
 export const RELOAD_WINDOW_MS = 30_000
 const SW_SWAP_TIMEOUT_MS = 4_000
+export const FRESH_PARAM = 'fresh-build'
+
+// The URL for the recovery reload: the current one plus ?fresh-build=<now>.
+export function freshBuildUrl(href, now) {
+  const url = new URL(href)
+  url.searchParams.set(FRESH_PARAM, String(now))
+  return url.toString()
+}
+
+// The path to show after a recovery reload, without ?fresh-build=, or null
+// when the URL does not carry it.
+export function withoutFreshParam(href) {
+  const url = new URL(href)
+  if (!url.searchParams.has(FRESH_PARAM)) return null
+  url.searchParams.delete(FRESH_PARAM)
+  return url.pathname + url.search + url.hash
+}
 
 const CHUNK_ERROR_PATTERNS = [
   /Failed to fetch dynamically imported module/i, // Chromium
@@ -85,7 +107,7 @@ async function activateNewServiceWorker() {
 }
 
 function reloadToNewBuild() {
-  const go = () => window.location.reload()
+  const go = () => window.location.replace(freshBuildUrl(window.location.href, Date.now()))
   try {
     Promise.race([
       activateNewServiceWorker(),
@@ -143,6 +165,10 @@ export function recoverFromStaleBuild(error, env = browserEnv()) {
 // while offline; the error itself still reaches the import, which then waits
 // for the reload.
 export function installStaleBuildRecovery(target = window, env = browserEnv()) {
+  try {
+    const clean = typeof location === 'undefined' ? null : withoutFreshParam(location.href)
+    if (clean) history.replaceState(history.state, '', clean)
+  } catch { /* leave the address bar as it is */ }
   target.addEventListener('vite:preloadError', (event) => {
     recoverFromStaleBuild(/** @type {any} */ (event).payload, env)
   })

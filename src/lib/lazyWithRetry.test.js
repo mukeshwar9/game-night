@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import {
   isChunkLoadError, importWithRetry, lazyWithRetry, RELOAD_WINDOW_MS,
   decideChunkRecovery, recoverFromStaleBuild, installStaleBuildRecovery,
+  freshBuildUrl, withoutFreshParam,
 } from './lazyWithRetry'
 
 function fakeEnv({ stored = null, now = 1_000_000 } = {}) {
@@ -178,5 +179,26 @@ describe('lazyWithRetry', () => {
     const Lazy = lazyWithRetry(importer)
     expect(Lazy.$$typeof).toBe(Symbol.for('react.lazy'))
     expect(importer).not.toHaveBeenCalled()
+  })
+})
+
+describe('fresh-build reload URL', () => {
+  it('adds the parameter and keeps path, query and hash', () => {
+    expect(freshBuildUrl('https://x.app/game/AB12?v=1#top', 5)).toBe('https://x.app/game/AB12?v=1&fresh-build=5#top')
+    expect(freshBuildUrl('https://x.app/one-phone', 5)).toBe('https://x.app/one-phone?fresh-build=5')
+  })
+
+  it('strips it back to the original path', () => {
+    expect(withoutFreshParam('https://x.app/game/AB12?v=1&fresh-build=5#top')).toBe('/game/AB12?v=1#top')
+    expect(withoutFreshParam('https://x.app/one-phone?fresh-build=5')).toBe('/one-phone')
+  })
+
+  it('returns null when the URL has no fresh-build parameter', () => {
+    expect(withoutFreshParam('https://x.app/one-phone?v=1')).toBeNull()
+  })
+
+  it('matches the service worker denylist pattern in vite.config.js', () => {
+    const url = new URL(freshBuildUrl('https://x.app/one-phone?v=1', 5))
+    expect(/[?&]fresh-build=/.test(url.pathname + url.search)).toBe(true)
   })
 })

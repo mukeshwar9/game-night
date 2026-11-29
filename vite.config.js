@@ -241,7 +241,9 @@ export default defineConfig({
         // goes for /.well-known/ (security.txt, the app-link association files).
         // No public map for the worker either (nothing to symbolicate there).
         sourcemap: false,
-        navigateFallbackDenylist: [/^\/(privacy|terms|support)(\.html)?$/, /^\/__\//, /^\/\.well-known\//],
+        // A stale tab's recovery reload carries ?fresh-build= (lib/lazyWithRetry.js)
+        // so it gets the new index.html from the network, not this worker's copy.
+        navigateFallbackDenylist: [/^\/(privacy|terms|support)(\.html)?$/, /^\/__\//, /^\/\.well-known\//, /[?&]fresh-build=/],
         // No Firebase runtime rule: RTDB/Auth traffic is live and has its own
         // offline handling; caching it here only stored opaque responses with
         // no expiry.
