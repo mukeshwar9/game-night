@@ -30,6 +30,8 @@ const offered = (types) => types.filter(t => hidden.has(t))
 let games, scope, search, party, vote, night, onePhone, matchmaking, favorites, recent, tags, rules
 beforeAll(async () => {
   games = await import('./games')
+  // Starting states come with each game's setup chunk (games.js loadGameSetup).
+  await Promise.all(games.GAME_TYPES.map(t => games.loadGameSetup(t.type)))
   scope = await import('./pickerScope')
   search = await import('./gameSearch')
   party = await import('./partyLogic')

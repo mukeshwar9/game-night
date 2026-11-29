@@ -10,6 +10,9 @@ let playersToSeatList, buildSwitchUpdates, nextStarter
 
 beforeAll(async () => {
   ;({ playersToSeatList, buildSwitchUpdates, nextStarter } = await import('./roomUpdates'))
+  // buildSwitchUpdates needs the target game's setup (games.js loadGameSetup).
+  const { GAME_TYPES, loadGameSetup } = await import('../../lib/games')
+  await Promise.all(GAME_TYPES.map(t => loadGameSetup(t.type)))
 })
 
 describe('nextStarter', () => {

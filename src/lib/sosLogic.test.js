@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
 import {
   SOS_SIZE,
   SOS_CELL_COUNT,
@@ -8,7 +8,7 @@ import {
   getSosWinner,
   sosMargin,
 } from './sosLogic'
-import { getGameConfig } from './games'
+import { getGameConfig, loadGameSetup } from './games'
 
 // ---------------------------------------------------------------------------
 // normalizeSosLines
@@ -288,6 +288,7 @@ describe('getSosWinner', () => {
 // The registry's move: who goes next
 // ---------------------------------------------------------------------------
 describe('sos applyMove turn order', () => {
+  beforeAll(() => loadGameSetup('sos'))
   const play = (index, letter) => {
     const board = Array(SOS_CELL_COUNT).fill('')
     board[0] = 'S'

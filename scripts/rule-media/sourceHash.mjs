@@ -28,7 +28,11 @@ export function sourceFiles(source, type) {
     const declaration = registry.split('\n').find(line => line.includes(`const ${board} =`))
     const module = declaration?.match(/import\('([^']+)'\)/)?.[1]
     if (module) visit(path.normalize(path.join('src/lib', module)) + '.jsx')
-    // Registry move hooks call pure game logic; the bot imports the same logic.
+    // The registry's move hooks and starting state live in the game's setup
+    // module (src/lib/gameSetup/), which imports its pure game logic.
+    const setup = entry.match(/setup:\s*\(\)\s*=>\s*import\('([^']+)'\)/)?.[1]
+    if (setup) visit(path.normalize(path.join('src/lib', setup)) + '.js')
+    // The bot imports the same logic.
     visit('src/lib/demoBots.js')
   }
   return [...files].sort()

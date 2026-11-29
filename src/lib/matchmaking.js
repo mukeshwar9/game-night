@@ -1,7 +1,7 @@
 import { get, limitToLast, onDisconnect, onValue, orderByChild, query, ref, remove, runTransaction, set, update } from 'firebase/database'
 import { db } from './firebase'
 import { saveNewRoom } from './holdRoom'
-import { freshGameState, getGameConfig, GAME_TYPES } from './games'
+import { freshGameState, getGameConfig, loadGameSetup, GAME_TYPES } from './games'
 import { isSeatOnline } from './presenceLogic'
 import { partyJoinPlan } from './roomLogic'
 import { fetchServerNow } from '../hooks/useServerClock'
@@ -50,6 +50,7 @@ export async function createPublicRoom({ gameId, gameType, playerId, playerName,
   const now = given ?? await fetchServerNow()
   if (!isPublicGameType(gameType)) throw new Error('Game is not eligible for public matchmaking')
   const party = !!getGameConfig(gameType)?.nPlayer
+  await loadGameSetup(gameType)
   const game = party
     ? { gameType, visibility: 'public', status: 'waiting', scores: {}, createdAt: now, lastActivityAt: now, players: { [playerId]: { name: playerName, joinedAt: now, playerId, online: true, avatar: playerAvatar } }, ...freshGameState(gameType), ...initial }
     : { gameType, visibility: 'public', status: 'waiting', scores: { X: 0, O: 0 }, createdAt: now, lastActivityAt: now, players: { X: { name: playerName, joinedAt: now, playerId, avatar: playerAvatar } }, ...freshGameState(gameType), ...initial }
