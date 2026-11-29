@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 const posthog = { init: vi.fn(), capture: vi.fn(), identify: vi.fn(), reset: vi.fn(), opt_out_capturing: vi.fn(), opt_in_capturing: vi.fn() }
-vi.mock('posthog-js/dist/module.full.no-external.js', () => ({ default: posthog }))
+vi.mock('posthog-js/dist/module.js', () => ({ default: posthog }))
 vi.mock('./games', () => ({ getGameConfig: (type) => (type === 'codewords' ? { nPlayer: true } : {}) }))
 
 // KEY is read when the module loads, so each case sets the env and re-imports.
@@ -13,24 +13,38 @@ async function load(env = {}) {
   return import('./track')
 }
 
+// Past the start-up wait (afterStartup.js: the load event, then 5 s, then idle).
 const flush = async () => {
-  await vi.advanceTimersByTimeAsync(5000)
+  await vi.advanceTimersByTimeAsync(6000)
   await vi.dynamicImportSettled?.()
   for (let i = 0; i < 5; i++) await Promise.resolve()
 }
 
-// Node test environment: a minimal in-memory localStorage.
+// Node test environment: a minimal in-memory localStorage, and a window whose
+// page has loaded and whose listeners the test can fire.
 function memoryStorage() {
   const m = new Map()
   return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)) }, removeItem: k => { m.delete(k) }, clear: () => m.clear() }
 }
+function pageWindow() {
+  const listeners = new Map()
+  return {
+    document: { readyState: 'complete' },
+    addEventListener: (type, fn) => { listeners.set(type, [...(listeners.get(type) || []), fn]) },
+    removeEventListener: (type, fn) => { listeners.set(type, (listeners.get(type) || []).filter(f => f !== fn)) },
+    setTimeout: (fn, ms) => setTimeout(fn, ms),
+    clearTimeout: id => clearTimeout(id),
+    fire: type => (listeners.get(type) || []).forEach(fn => fn()),
+  }
+}
 
+let win
 beforeEach(() => {
   vi.stubGlobal('localStorage', memoryStorage())
   vi.useFakeTimers()
   Object.values(posthog).forEach(f => f.mockClear())
-  vi.stubGlobal('window', globalThis)
-  vi.stubGlobal('requestIdleCallback', undefined)
+  win = pageWindow()
+  vi.stubGlobal('window', win)
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -68,7 +82,32 @@ describe('with a key', () => {
     expect(options.api_host).toBe('https://eu.i.posthog.com')
     expect(options.autocapture).toBe(false)
     expect(options.session_recording.maskAllInputs).toBe(true)
-    expect(posthog.capture).toHaveBeenCalledWith('app_opened', { platform: 'ios', first_open: true })
+    expect(posthog.capture).toHaveBeenCalledWith('app_opened', { platform: 'ios', first_open: true }, { timestamp: expect.any(Date) })
+  })
+
+  it('waits for start-up to end: the first tap, or a few seconds after load', async () => {
+    const t = await load({ key: 'phc_test' })
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'))
+    t.track('app_opened', { platform: 'web', first_open: false })
+    t.initTracking()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(posthog.init).not.toHaveBeenCalled()
+    win.fire('pointerdown')
+    await flush()
+    expect(posthog.init).toHaveBeenCalledTimes(1)
+    // A queued event keeps the time it happened, not the time PostHog loaded.
+    const [, , options] = posthog.capture.mock.calls[0]
+    expect(options.timestamp.toISOString()).toBe('2026-01-01T00:00:00.000Z')
+  })
+
+  it('serves PostHog extensions from our own chunks, not its CDN', async () => {
+    const t = await load({ key: 'phc_test' })
+    t.initTracking()
+    await flush()
+    const ext = win.__PosthogExtensions__
+    expect(ext.loadExternalDependency).toBeTypeOf('function')
+    const error = await new Promise(resolve => ext.loadExternalDependency(posthog, 'toolbar', resolve))
+    expect(error).toMatch(/not bundled/)
   })
 
   it('sends the event shape: allowed properties only, unknown events dropped', async () => {

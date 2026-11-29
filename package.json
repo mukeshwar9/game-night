@@ -37,6 +37,7 @@
     "@capacitor/share": "^8.0.3",
     "@capacitor/splash-screen": "^8.0.2",
     "@capacitor/text-zoom": "^8.0.1",
+    "@sentry/browser": "10.69.0",
     "@sentry/capacitor": "4.4.0",
     "@sentry/react": "10.69.0",
     "class-variance-authority": "^0.7.1",

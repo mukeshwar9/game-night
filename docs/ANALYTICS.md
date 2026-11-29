@@ -51,7 +51,9 @@ Tracking (PostHog and Sentry) is skipped for a visitor who has Do Not Track or G
 
 ## Bundle and CSP
 
-Neither SDK is in the entry chunk. Sentry loads from `initMonitoring()` and PostHog after the first render, both only when their key is set; calls made before they are ready wait in a small queue. PostHog is imported from `posthog-js/dist/module.full.no-external.js`, the build with the session recorder inside: the default one downloads the recorder from PostHog's CDN, which the Hosting CSP (`script-src 'self'`) forbids. `firebase.json` `connect-src` allows `*.ingest.sentry.io` (also `.us.` and `.de.`) and `*.i.posthog.com`; if the PostHog project is on a different host, add it.
+Neither SDK is in the entry chunk, and on the web neither loads during start-up: both wait for the first tap or key press, or 5 s after the page's load event, then an idle moment (`afterStartup.js`). Sentry also loads at once for the first real error (known noise in `SENTRY_IGNORE_ERRORS` does not load it and is dropped, as Sentry would drop it). Both load only when their key is set; calls and errors made before they are ready wait in a small queue (queued PostHog events keep the time they happened). In the iOS/Android shell Sentry still starts at boot, from `initMonitoring()`, so native crash reporting starts with the app.
+
+On the web, Sentry is plain `@sentry/browser` (`sentryWeb.js`: no Session Replay, no Spotlight); the shell uses `@sentry/capacitor` on `@sentry/react`. PostHog is its standard build, `posthog-js/dist/module.js` (`posthogClient.js`). Its optional parts (the session recorder, web vitals, exception autocapture and the rest of what the old `module.full.no-external` build carried inline) would come from PostHog's CDN, which the Hosting CSP (`script-src 'self'`) forbids; `posthogExtensions.js` serves them as our own lazy chunks instead, so the recorder is downloaded only by a session that records. `firebase.json` `connect-src` allows `*.ingest.sentry.io` (also `.us.` and `.de.`) and `*.i.posthog.com`; if the PostHog project is on a different host, add it.
 
 ## Source maps
 
