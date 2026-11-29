@@ -5,9 +5,11 @@ import { lazy } from 'react'
 // ones. A tab opened before a deploy still runs the old entry chunk, so its
 // next lazy import asks for a file that no longer exists and the import
 // rejects. Reloading once fetches the new index.html and the new chunk names.
-// The sessionStorage timestamp stops a reload loop when the failure is real
-// (offline, or a chunk that is genuinely broken): a second failure inside the
-// window is rethrown so the ErrorBoundary shows its RELOAD screen instead.
+// While the browser is offline the chunk is unreachable rather than gone, so
+// the error is rethrown without a reload. The sessionStorage timestamp stops a
+// reload loop when the failure is real (a chunk that is genuinely broken): a
+// second failure inside the window is rethrown so the ErrorBoundary shows its
+// RELOAD screen instead.
 //
 // A plain reload is not enough on the web: the service worker is registered
 // with registerType 'prompt', so the old worker keeps control while the new
