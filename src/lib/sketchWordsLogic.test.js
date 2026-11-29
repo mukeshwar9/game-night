@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
 import {
   SKETCH_WORDS_VERSION,
   MAX_CUSTOM_WORDS,
@@ -24,7 +24,10 @@ import {
 } from './sketchWordsLogic'
 import { entryForWord, pickRoundOptions, normalize } from './sketchLogic'
 import { SKETCH_WORDS } from './decks/sketch'
-import { getGameConfig } from './games'
+import { getGameConfig, loadGameSetup } from './games'
+
+// Sketch's startRound comes with its setup chunk (games.js loadGameSetup).
+beforeAll(() => loadGameSetup('sketch'))
 
 const D = SKETCH_WORDS.length
 

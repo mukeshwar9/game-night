@@ -555,6 +555,8 @@ if (typeof globalThis.localStorage === 'undefined') {
 let registry
 beforeAll(async () => {
   registry = await import('./games')
+  // Move hooks and starting states come with each game's setup chunk.
+  await Promise.all(registry.GAME_TYPES.map(t => registry.loadGameSetup(t.type)))
 })
 
 // Apply one move exactly like BotBoardDemo.applyOne / Game.jsx handleMove.

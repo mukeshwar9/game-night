@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
 import {
   SKETCH_CONFIG_KEY, SKETCH_CONFIG_VERSION, DRAW_CHOICES, DRAW_TIME_CHOICES, HINT_CHOICES,
   DEFAULT_DRAW_S, DEFAULT_HINTS, ESTIMATE_OVERHEAD_S, DRAWS_BLURB, HINTS_BLURB,
@@ -6,7 +6,10 @@ import {
   sketchSetupSummary, estimateMinutes, estimateLines,
 } from './sketchConfigLogic'
 import { DRAW_MS, MAX_HINTS, cyclesFor, roundCycles, roundDrawBase, roundHintCount } from './sketchLogic'
-import { getGameConfig } from './games'
+import { getGameConfig, loadGameSetup } from './games'
+
+// Sketch's startRound comes with its setup chunk (games.js loadGameSetup).
+beforeAll(() => loadGameSetup('sketch'))
 
 describe('sketch match setup: menus and defaults', () => {
   it('offers the designed menus', () => {

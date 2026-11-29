@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ref, onValue, update, runTransaction, remove, serverTimestamp } from 'firebase/database'
 import { toast } from 'sonner'
 import { db, configError } from '../../lib/firebase'
-import { getGameConfig, isKnownGameType } from '../../lib/games'
+import { getGameConfig, isKnownGameType, loadGameSetup } from '../../lib/games'
 import { effectiveCap, overCapMembers, partyFullFor } from '../../lib/partyLogic'
 
 import { getPlayerId } from '../../lib/playerId'
@@ -156,6 +156,9 @@ export default function useRoomSession(gameId) {
       const preCfg = getGameConfig(data.gameType)
       preCfg.Page?.preload?.()
       preCfg.BoardComponent?.preload?.()
+      // …and its setup chunk (games.js loadGameSetup); the room waits on it.
+      const setupLoad = loadGameSetup(data.gameType)
+      setupLoad.catch(() => {})
 
       if (data.visibility === 'public' && (data.status !== 'waiting' || !listingHost(data))) remove(publicListingRef).catch(() => {})
 
@@ -195,6 +198,7 @@ export default function useRoomSession(gameId) {
         // patch a 2P → party switch writes — or every client would hit the
         // family-mismatch screen.
         try {
+          await setupLoad
           const { snapshot } = await runTransaction(gameRef, cur => (
             cur && cur.gameType === data.gameType && (cur.players?.X || cur.players?.O)
               ? { ...cur, ...buildSwitchUpdates(cur, cur.gameType) }

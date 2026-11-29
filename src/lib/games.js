@@ -1,4 +1,4 @@
-import { lazyWithRetry } from './lazyWithRetry'
+import { lazyWithRetry, importWithRetry } from './lazyWithRetry'
 // ChimpBoard is used only from ChimpGame (custom component), not directly via registry
 import {
   TicTacToeIcon, ConnectFourIcon, HangwomanIcon, DotsAndBoxesIcon, SosIcon,
@@ -21,134 +21,7 @@ import { HunchIcon, ConvergeIcon } from '../components/GameIcons'
 import {
   VerbalMemoryIcon, NBackIcon, CupShuffleIcon, WhatChangedIcon, KimsGameIcon, NameTagsIcon, SplitSignalIcon,
 } from '../components/GameIcons'
-import { memLevelStart, memStreamStart, newSeed } from './memoryRaceLogic'
 import { WireCrossedIcon, AnimalStackIcon, MinigolfIcon, BirdseyeIcon, PartyIcon } from '../components/GameIcons'
-import { FORTS as BIRDSEYE_FORTS, freshDuel, nextFortIndex } from './birdseyeCore'
-import { getWinner, normalizeBoard } from './gameLogic'
-import { getConnectFourWinner, getConnectFourDrop, CF_BOARD_SIZE, CF5 } from './connectFourLogic'
-import {
-  SIM_EDGE_COUNT, getSimWinner, getMoveIndex as simMoveIndex,
-} from './simLogic'
-import {
-  CHOMP_CELL_COUNT, applyChompMove, getChompWinner,
-} from './chompLogic'
-import {
-  BT_CELL_COUNT, INITIAL_BREAKTHROUGH,
-  applyBreakthroughMove, getBreakthroughWinner,
-} from './breakthroughLogic'
-import {
-  AX_CELL_COUNT, INITIAL_ATAXX,
-  applyAtaxxMove, getAtaxxWinner,
-} from './ataxxLogic'
-import {
-  KM_CELL_COUNT, INITIAL_KAMISADO, INITIAL_KAMISADO_TOWERS,
-  applyKamisadoMove,
-} from './kamisadoLogic'
-import {
-  ON_CELL_COUNT, INITIAL_ONITAMA, dealCards,
-  applyOnitamaMove, normalizeOnBoard,
-} from './onitamaLogic'
-import {
-  QRT_CELL_COUNT, applyQuartoMove, dealQuarto,
-  normalizeQuartoBoard,
-} from './quartoLogic'
-import {
-  ST_CELL_COUNT, INITIAL_SANTORINI,
-  applyStMove, normalizeStBoard, normalizeStWorkers,
-} from './santoriniLogic'
-import {
-  LOA_CELL_COUNT, INITIAL_LOA,
-  applyLoaMove, normalizeLoaBoard,
-} from './loaLogic'
-import {
-  YV_CELL_COUNT, applyYavalathMove, normalizeYvBoard,
-} from './yavalathLogic'
-import {
-  UT_CELL_COUNT, UT_BOARD_COUNT, applyUltimateMove, getUltimateWinner, normalizeUWon,
-} from './ultimateTttLogic'
-import { applyConnectFourPopMove, bottomIndex } from './connectFourPopLogic'
-import {
-  DB_EDGE_COUNT,
-  DB_BOX_COUNT,
-  DB_SIZE,
-  DB_SIZE_CLASSIC,
-  DB_EDGE_COUNT_CLASSIC,
-  DB_BOX_COUNT_CLASSIC,
-  dbConfig,
-  applyEdgeMove,
-  getDotsAndBoxesWinner,
-  boxMargin,
-} from './dotsAndBoxesLogic'
-import {
-  SOS_CELL_COUNT,
-  normalizeSosLines,
-  applySosMove,
-  getSosWinner,
-  sosMargin,
-} from './sosLogic'
-import { normalizeSimonSequence, applySimonMove } from './simonLogic'
-import {
-  CHIMP_START_LEVEL,
-  generateChimpLayout,
-} from './chimpLogic'
-import { generateSeed } from './mathLogic'
-import { startStackMatch } from './animalStackCore'
-import { arrowsFreshState, arrowsNextRound } from './arrowsMatchLogic'
-import { MATCH_TARGET as UPDRAFT_MATCH_TARGET, updraftFreshState } from './updraftConfig'
-import { ARCHERY_SEATS, archeryFormat } from './archeryLogic'
-import {
-  createRound as createDartsRound, normalizeCfg as normalizeDartsCfg,
-  MIN_PLAYERS as DARTS_MIN_PLAYERS, MAX_PLAYERS as DARTS_MAX_PLAYERS,
-} from './dartsLogic'
-import { generateGrid } from './wordhuntGrid'
-import { nextWireBomb } from './wireMatchLogic'
-import {
-  VM_START_LEVEL,
-  normalizeVmArray,
-  generateVmPattern,
-  applyVmMove,
-} from './visualMemoryLogic'
-import { getGomokuWinner, GOMOKU_CELL_COUNT, applyGomokuMove, getMoveIndex as getGomokuMoveIndex } from './gomokuLogic'
-import { REVERSI_SIZE, reversiInitialBoard, applyReversiMove, hasAnyMove, getReversiWinner } from './reversiLogic'
-import { OC_CELL_COUNT, applyOrderChaosMove, getOrderChaosWinner } from './orderChaosLogic'
-import { CR_CELL_COUNT, CR_CELL_COUNT_CLASSIC, CR_COLS, CR_ROWS, CR_COLS_CLASSIC, CR_ROWS_CLASSIC, CR_SYMBOLS_4, applyChainReactionMove } from './chainReactionLogic'
-import {
-  BK_CELL_COUNT,
-  BK_WALL_SLOT_COUNT,
-  BK_WALLS_PER_PLAYER,
-  BK_START_X,
-  BK_START_O,
-  applyBlockadeMove,
-} from './blockadeLogic'
-import { applyDiceMove, generateSeedHex, rollFace, rollFacePair } from './diceLogic'
-import { createRound as createYachtRound, MIN_PLAYERS as YACHT_MIN_PLAYERS, MAX_PLAYERS as YACHT_MAX_PLAYERS } from './yachtLogic'
-import { createRound as createSusanRound, MIN_PLAYERS as SUSAN_MIN_PLAYERS, MAX_PLAYERS as SUSAN_MAX_PLAYERS } from './lazySusanRound'
-import { runPigRoomEffect } from '../hooks/room/pigSeedProtocol'
-import { seatOrder as seatOrderWL, pickSpectrumIndex } from './wavelengthLogic'
-import {
-  PAIRS_CELL_COUNT, PAIRS_QUICK_CELL_COUNT,
-  generatePairsDeck,
-  normalizePairsDeck,
-  normalizePairsFlipped,
-  applyPairsMove,
-  getPairsWinner,
-} from './pairsLogic'
-import { seatOrder as seatOrderSketch, CHOOSE_MS as SKETCH_CHOOSE_MS, sketchChatLock } from './sketchLogic'
-import { roundSetupSnapshot as sketchSetupSnapshot, SKETCH_CONFIG_KEY } from './sketchConfigLogic'
-import { roundWordsSnapshot as sketchWordsSnapshot, SKETCH_WORDS_KEY } from './sketchWordsLogic'
-import { scaledMs } from './timerScale'
-import {
-  INITIAL_PITS,
-  normalizePits,
-  applyMancalaMove,
-} from './mancalaLogic'
-import {
-  INITIAL_CHECKERS,
-} from './checkersLogic'
-import { getTicTacToe4Winner } from './tictactoe4Logic'
-import { applyDiceBigMove } from './diceLogic'
-import { getHexWinner, HEX_CELL_COUNT, applyHexMove, getMoveIndex as getHexMoveIndex } from './hexLogic'
-import { generateNumber } from './numberMemoryLogic'
 import { DISC_LAND_MS } from './motion'
 
 // Board and page components load on demand: the registry sits in the entry
@@ -182,25 +55,45 @@ const PairsBoard = lazyWithRetry(() => import('../components/PairsBoard'))
 const MancalaBoard = lazyWithRetry(() => import('../components/MancalaBoard'))
 const HexBoard = lazyWithRetry(() => import('../components/HexBoard'))
 
-// generateNumber moved to numberMemoryLogic.js (single tested source).
+// Per-game setup loads on demand too. A registry entry holds what the catalogue
+// and the room shell read before a game opens (names, icons, player counts,
+// flags, lazy components). Anything that needs the game's logic module — the
+// move hooks (getMoveIndex, getWinner, applyMove, boardProps, rollFace,
+// roomEffect), startRound / nextRound / resultMargin / chatLocked, boardSize
+// and the starting state (`fresh(previous)`, spread over FIELD_NULLS by
+// freshGameState) — lives in src/lib/gameSetup/ behind the entry's `setup`
+// loader, so those modules (and decks like Wavelength's) stay out of the first
+// download. loadGameSetup(type) fetches a game's setup once and merges it into
+// its registry entry; until then those fields are absent, so every caller that
+// reads them or calls freshGameState awaits loadGameSetup first (useGameSetup /
+// GameSetupGate in React).
+const setupLoads = new Map() // type -> Promise<config>
+const setupReady = new Set()
 
-function dotsAndBoxesMove(size) {
-  const { boxCount } = dbConfig(size)
-  return ({ board, game, index, symbol }) => {
-    const boxes = normalizeBoard(game.boxes, boxCount)
-    const moved = applyEdgeMove(board, boxes, index, symbol, size)
-    if (!moved) return null
-    const extraTurn = moved.completedBoxes.length > 0
-    return {
-      updates: {
-        board: moved.edges,
-        boxes: moved.boxes,
-        currentTurn: extraTurn ? symbol : (symbol === 'X' ? 'O' : 'X'),
-        extraTurn: extraTurn ? true : null,
-      },
-      result: getDotsAndBoxesWinner(moved.boxes, size),
-    }
+/** Fetches `type`'s setup (once) and resolves to its full registry entry. */
+export function loadGameSetup(type) {
+  const cfg = getGameConfig(type)
+  if (!cfg.setup || setupReady.has(cfg.type)) return Promise.resolve(cfg)
+  let load = setupLoads.get(cfg.type)
+  if (!load) {
+    load = importWithRetry(cfg.setup).then((mod) => {
+      const setup = mod.default[cfg.type]
+      if (!setup) throw new Error(`gameSetup has no entry for ${cfg.type}`)
+      Object.assign(cfg, setup)
+      setupReady.add(cfg.type)
+      return cfg
+    })
+    // A failed load (offline, a broken chunk) may be retried later.
+    load.catch(() => setupLoads.delete(cfg.type))
+    setupLoads.set(cfg.type, load)
   }
+  return load
+}
+
+/** Whether `type`'s registry entry is complete (its setup loaded, or none needed). */
+export function isGameSetupLoaded(type) {
+  const cfg = getGameConfig(type)
+  return !cfg.setup || setupReady.has(cfg.type)
 }
 
 export const GAME_TYPES = [
@@ -212,11 +105,9 @@ export const GAME_TYPES = [
     durationMin: 1, tags: ['quick', 'thinky'], solo: true,
     classicLabel: '3×3',
     classicBlurb: 'Three in a row on a 3×3. The original.',
-    boardSize: 9,
-    getMoveIndex: (board, index) => (board[index] ? -1 : index),
-    getWinner,
     BoardComponent: Board,
     focus: true,
+    setup: () => import('./gameSetup/tictactoe'),
   },
   {
     type: 'sim', label: 'SIM',
@@ -225,11 +116,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-09-17',
     durationMin: 3, tags: ['quick', 'thinky'], solo: true,
-    boardSize: SIM_EDGE_COUNT,
-    getMoveIndex: simMoveIndex,
-    getWinner: getSimWinner,
     BoardComponent: SimBoard,
     focus: true,
+    setup: () => import('./gameSetup/sim'),
   },
   {
     type: 'chomp', label: 'CHOMP',
@@ -238,23 +127,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-09-17',
     durationMin: 4, tags: ['quick', 'thinky'], solo: true,
-    boardSize: CHOMP_CELL_COUNT,
-    getMoveIndex: (board, i) => (board[i] ? -1 : i),
     BoardComponent: ChompBoard,
     focus: true,
-    applyMove: ({ board, index, symbol }) => {
-      const moved = applyChompMove(board, index)
-      if (!moved) return null
-      return {
-        updates: {
-          board: moved.board,
-          currentTurn: symbol === 'X' ? 'O' : 'X',
-        },
-        // The ONLY resolving event: the mover biting the poison themselves.
-        // Leaving the poison alone does NOT resolve — the opponent must eat it.
-        result: getChompWinner(moved.atePoison, symbol),
-      }
-    },
+    setup: () => import('./gameSetup/chomp'),
   },
   {
     type: 'breakthrough', label: 'BREAKTHROUGH',
@@ -263,28 +138,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-09-17',
     durationMin: 8, tags: ['thinky'], solo: true,
-    boardSize: BT_CELL_COUNT,
-    // Move payload { from, to }: getMoveIndex only checks payload shape (the
-    // Mancala precedent) — ownership + legality live in applyBreakthroughMove.
-    getMoveIndex: (_, move) =>
-      move && Number.isInteger(move.from) && Number.isInteger(move.to) ? move.from : -1,
     BoardComponent: BreakthroughBoard,
     focus: true,
-    applyMove: ({ board, move, symbol }) => {
-      const moved = applyBreakthroughMove(board, move, symbol)
-      if (!moved) return null
-      return {
-        updates: {
-          board: moved.board,
-          currentTurn: symbol === 'X' ? 'O' : 'X',
-          lastMove: move.to,
-        },
-        result: getBreakthroughWinner(moved.board, symbol),
-      }
-    },
-    boardProps: (game) => ({
-      board: normalizeBoard(game.board, BT_CELL_COUNT),
-    }),
+    setup: () => import('./gameSetup/breakthrough'),
   },
   {
     type: 'ataxx', label: 'ATAXX',
@@ -293,30 +149,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-09-17',
     durationMin: 6, tags: ['thinky'], solo: true,
-    boardSize: AX_CELL_COUNT,
-    // Payload { from, to }: shape check only (Mancala precedent) — ownership
-    // + clone/jump legality live in applyAtaxxMove.
-    getMoveIndex: (_, move) =>
-      move && Number.isInteger(move.from) && Number.isInteger(move.to) ? move.from : -1,
     BoardComponent: AtaxxBoard,
     focus: true,
-    applyMove: ({ board, game, move, symbol }) => {
-      const moved = applyAtaxxMove(board, move, symbol)
-      if (!moved) return null
-      const moveCount = (game.ataxxMoves ?? 0) + 1
-      return {
-        updates: {
-          board: moved.board,
-          ataxxMoves: moveCount,
-          // Pass note: if the opponent has no legal move they skip (Reversi
-          // precedent) — surfaced by GameStatus as "OPPONENT PASSED".
-          currentTurn: symbol === 'X' ? 'O' : 'X',
-          passNote: null,
-          lastMove: move.to,
-        },
-        result: getAtaxxWinner(moved.board, moveCount),
-      }
-    },
+    setup: () => import('./gameSetup/ataxx'),
   },
   {
     type: 'kamisado', label: 'KAMISADO',
@@ -325,37 +160,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-09-17',
     durationMin: 10, tags: ['thinky'], solo: true,
-    boardSize: KM_CELL_COUNT,
-    // Payload { from, to }: shape check only (Mancala precedent) — ownership,
-    // forward-glide legality and the forced-color rule live in applyKamisadoMove.
-    getMoveIndex: (_, move) =>
-      move && Number.isInteger(move.from) && Number.isInteger(move.to) ? move.from : -1,
     BoardComponent: KamisadoBoard,
     focus: true,
-    applyMove: ({ board, game, move, symbol }) => {
-      const forced = game.kamisadoColor ?? null
-      const res = applyKamisadoMove(board, move, symbol, forced, { towers: game.kamisadoTowers })
-      if (!res) return null
-      // extraTurn (opponent's forced tower stuck): turn STAYS on the mover
-      // with the constraint lifted (kamisadoColor null — any tower).
-      const nextMover = res.extraTurn ? symbol : (symbol === 'X' ? 'O' : 'X')
-      return {
-        updates: {
-          board: res.board,
-          kamisadoTowers: res.towers,
-          kamisadoColor: res.forcedColor,
-          currentTurn: nextMover,
-          extraTurn: res.extraTurn ? true : null,
-          lastMove: move.to,
-        },
-        result: res.result,
-      }
-    },
-    boardProps: (game) => ({
-      board: normalizeBoard(game.board, KM_CELL_COUNT),
-      forcedColor: game.kamisadoColor ?? null,
-      towers: game.kamisadoTowers ?? null,
-    }),
+    setup: () => import('./gameSetup/kamisado'),
   },
   {
     type: 'onitama', label: 'ONITAMA',
@@ -364,35 +171,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-09-17',
     durationMin: 15, tags: ['thinky'], solo: true,
-    boardSize: ON_CELL_COUNT,
-    // Payload { from, to, card }: shape check only (Mancala precedent) —
-    // hand membership, card legality and captures live in applyOnitamaMove.
-    getMoveIndex: (_, move) =>
-      move && Number.isInteger(move.from) && Number.isInteger(move.to) ? move.from : -1,
     BoardComponent: OnitamaBoard,
     focus: true,
-    applyMove: ({ board, game, move, symbol }) => {
-      const hands = { handX: game.onitamaHandX, handO: game.onitamaHandO, spare: game.onitamaSpare }
-      const res = applyOnitamaMove(board, move, symbol, hands)
-      if (!res) return null
-      return {
-        updates: {
-          board: res.board,
-          onitamaHandX: res.handX,
-          onitamaHandO: res.handO,
-          onitamaSpare: res.spare,
-          currentTurn: res.currentTurn,
-          lastMove: move.to,
-        },
-        result: res.result,
-      }
-    },
-    boardProps: (game) => ({
-      board: normalizeOnBoard(game.board),
-      handX: game.onitamaHandX ?? [],
-      handO: game.onitamaHandO ?? [],
-      spare: game.onitamaSpare ?? null,
-    }),
+    setup: () => import('./gameSetup/onitama'),
   },
   {
     type: 'quarto', label: 'QUARTO',
@@ -401,35 +182,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-09-17',
     durationMin: 15, tags: ['thinky'], solo: true,
-    boardSize: QRT_CELL_COUNT,
-    // Payload { place, give }: `place` is the cell index; `give` the piece
-    // handed over. Shape check only — shelf/pending rules in applyQuartoMove.
-    getMoveIndex: (_, move) =>
-      move && Number.isInteger(move.place) ? move.place : -1,
     BoardComponent: QuartoBoard,
     focus: true,
-    applyMove: ({ board, game, move, symbol }) => {
-      const res = applyQuartoMove(board, move, symbol, {
-        unplaced: game.quartoUnplaced,
-        pending: game.quartoPending,
-      })
-      if (!res) return null
-      return {
-        updates: {
-          board: res.board,
-          quartoUnplaced: res.unplaced,
-          quartoPending: res.pending,
-          currentTurn: res.currentTurn,
-          lastMove: move.place,
-        },
-        result: res.result,
-      }
-    },
-    boardProps: (game) => ({
-      board: normalizeQuartoBoard(game.board),
-      unplaced: game.quartoUnplaced ?? [],
-      pending: game.quartoPending ?? null,
-    }),
+    setup: () => import('./gameSetup/quarto'),
   },
   {
     type: 'santorini', label: 'SANTORINI',
@@ -438,32 +193,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-09-17',
     durationMin: 12, tags: ['thinky'], solo: true,
-    boardSize: ST_CELL_COUNT,
-    getMoveIndex: (_, move) =>
-      move && Number.isInteger(move.worker) && Number.isInteger(move.to) ? move.worker : -1,
     BoardComponent: SantoriniBoard,
     focus: true,
-    applyMove: ({ board, game, move, symbol }) => {
-      const res = applyStMove(
-        { board, workers: game.santoriniWorkers },
-        move,
-        symbol,
-      )
-      if (!res) return null
-      return {
-        updates: {
-          board: res.board,
-          santoriniWorkers: res.workers,
-          currentTurn: res.currentTurn,
-          lastMove: move.build ?? move.to,
-        },
-        result: res.result,
-      }
-    },
-    boardProps: (game) => ({
-      board: normalizeStBoard(game.board),
-      workers: normalizeStWorkers(game.santoriniWorkers),
-    }),
+    setup: () => import('./gameSetup/santorini'),
   },
   {
     type: 'loa', label: 'LINES OF ACTION',
@@ -472,26 +204,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-09-17',
     durationMin: 15, tags: ['thinky'], solo: true,
-    boardSize: LOA_CELL_COUNT,
-    getMoveIndex: (_, move) =>
-      move && Number.isInteger(move.from) && Number.isInteger(move.to) ? move.from : -1,
     BoardComponent: LoaBoard,
     focus: true,
-    applyMove: ({ board, move, symbol }) => {
-      const res = applyLoaMove(board, move, symbol)
-      if (!res) return null
-      return {
-        updates: {
-          board: res.board,
-          currentTurn: res.currentTurn,
-          lastMove: move.to,
-        },
-        result: res.result,
-      }
-    },
-    boardProps: (game) => ({
-      board: normalizeLoaBoard(game.board),
-    }),
+    setup: () => import('./gameSetup/loa'),
   },
   {
     type: 'yavalath', label: 'YAVALATH',
@@ -500,26 +215,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-09-17',
     durationMin: 10, tags: ['thinky'], solo: true,
-    boardSize: YV_CELL_COUNT,
-    // Standard placement: payload = cell index.
-    getMoveIndex: (board, i) => (!board[i] && Number.isInteger(i) ? i : -1),
     BoardComponent: YavalathBoard,
     focus: true,
-    applyMove: ({ board, index, symbol }) => {
-      const res = applyYavalathMove(board, index, symbol)
-      if (!res) return null
-      return {
-        updates: {
-          board: res.board,
-          currentTurn: res.currentTurn,
-          lastMove: index,
-        },
-        result: res.result,
-      }
-    },
-    boardProps: (game) => ({
-      board: normalizeYvBoard(game.board),
-    }),
+    setup: () => import('./gameSetup/yavalath'),
   },
   {
     type: 'ultimatettt', label: 'ULTIMATE TTT',
@@ -530,29 +228,9 @@ export const GAME_TYPES = [
     durationMin: 6, tags: ['thinky'], solo: true,
     variantOf: 'tictactoe', variantLabel: 'ULTIMATE',
     variantBlurb: 'Nine tic-tac-toes in one. Your move sends your rival to the matching board. Win 3 boards in a row.',
-    boardSize: UT_CELL_COUNT,
-    getMoveIndex: (board, move) => (board[move] ? -1 : move),
     BoardComponent: UltimateTttBoard,
     focus: true,
-    applyMove: ({ board, game, index, symbol }) => {
-      const uWon = normalizeUWon(game.uWon)
-      const active = game.uActiveBoard ?? -1
-      const res = applyUltimateMove(board, uWon, active, index, symbol)
-      if (!res) return null
-      return {
-        updates: {
-          board: res.board,
-          uWon: res.uWon,
-          uActiveBoard: res.activeBoard,
-          currentTurn: symbol === 'X' ? 'O' : 'X',
-        },
-        result: getUltimateWinner(res.uWon),
-      }
-    },
-    boardProps: (game) => ({
-      uWon: normalizeUWon(game.uWon),
-      uActiveBoard: game.uActiveBoard ?? -1,
-    }),
+    setup: () => import('./gameSetup/ultimatettt'),
   },
   {
     type: 'tictactoe4', label: 'TTT 4×4', desc: 'four in a row on 4×4',
@@ -561,12 +239,9 @@ export const GAME_TYPES = [
     durationMin: 3, tags: ['quick', 'thinky'], solo: true,
     variantOf: 'tictactoe', variantLabel: '4×4',
     variantBlurb: '16 cells. Four in a row wins. Three does not.',
-    boardSize: 16,
-    getMoveIndex: (board, i) => (board[i] ? -1 : i),
-    getWinner: getTicTacToe4Winner,
     BoardComponent: Board,
     focus: true,
-    boardProps: () => ({ cols: 4 }),
+    setup: () => import('./gameSetup/tictactoe'),
   },
   {
     type: 'connectfour', label: 'CONNECT FOUR',
@@ -576,12 +251,10 @@ export const GAME_TYPES = [
     durationMin: 4, tags: ['thinky'], solo: true,
     classicLabel: '7×6',
     classicBlurb: 'The classic board. Four in a row wins.',
-    boardSize: CF_BOARD_SIZE,
-    getMoveIndex: getConnectFourDrop,
-    getWinner: getConnectFourWinner,
     BoardComponent: ConnectFourBoard,
     focus: true,
     landMs: DISC_LAND_MS,
+    setup: () => import('./gameSetup/connectFour'),
   },
   {
     type: 'connectfour5', label: 'C4 FIVE', desc: 'five in a row on 9×7',
@@ -590,13 +263,10 @@ export const GAME_TYPES = [
     durationMin: 5, tags: ['thinky'], solo: true,
     variantOf: 'connectfour', variantLabel: '9×7 · 5',
     variantBlurb: '9×7 grid. Five in a row wins. Four does not.',
-    boardSize: 63,
-    getMoveIndex: (board, col) => getConnectFourDrop(board, col, CF5),
-    getWinner: (board) => getConnectFourWinner(board, CF5),
     BoardComponent: ConnectFourBoard,
     focus: true,
     landMs: DISC_LAND_MS,
-    boardProps: () => ({ cols: 9, rows: 7 }),
+    setup: () => import('./gameSetup/connectFour'),
   },
   {
     type: 'connectfourpop', label: 'C4 POP OUT',
@@ -607,23 +277,10 @@ export const GAME_TYPES = [
     durationMin: 5, tags: ['thinky'], solo: true,
     variantOf: 'connectfour', variantLabel: 'POP OUT',
     variantBlurb: 'Classic Connect Four, but on your turn you can pop one of your own bottom discs out — the whole column slides down.',
-    boardSize: CF_BOARD_SIZE,
-    getMoveIndex: (board, move) => {
-      if (move?.action === 'pop') return board[bottomIndex(move.col)] ? bottomIndex(move.col) : -1
-      return getConnectFourDrop(board, move?.col)
-    },
     BoardComponent: ConnectFourBoard,
     focus: true,
     landMs: DISC_LAND_MS,
-    applyMove: ({ board, move, symbol }) => {
-      const res = applyConnectFourPopMove(board, move, symbol)
-      if (!res) return null
-      return {
-        updates: { board: res.board, currentTurn: symbol === 'X' ? 'O' : 'X' },
-        result: res.result,
-      }
-    },
-    boardProps: () => ({ popMode: true }),
+    setup: () => import('./gameSetup/connectFour'),
   },
   {
     type: 'hangwoman', label: 'HANGWOMAN',
@@ -642,13 +299,9 @@ export const GAME_TYPES = [
     durationMin: 8, tags: ['thinky'], solo: true,
     classicLabel: '6×6',
     classicBlurb: '36 boxes on a 6×6 grid. First to 19 clinches.',
-    boardSize: DB_EDGE_COUNT,
-    getMoveIndex: (board, index) => (board[index] ? -1 : index),
     BoardComponent: DotsAndBoxesBoard,
     focus: true,
-    applyMove: dotsAndBoxesMove(DB_SIZE),
-    boardProps: (game) => ({ boxes: normalizeBoard(game.boxes, DB_BOX_COUNT), size: DB_SIZE }),
-    resultMargin: (game, sym) => withUnit(boxMargin(normalizeBoard(game.boxes, DB_BOX_COUNT), sym, DB_SIZE), BOX_UNIT),
+    setup: () => import('./gameSetup/dotsAndBoxes'),
   },
   {
     type: 'dotsandboxes4', label: 'DOTS & BOXES 4×4',
@@ -658,13 +311,9 @@ export const GAME_TYPES = [
     durationMin: 5, tags: ['quick', 'thinky'], solo: true,
     variantOf: 'dotsandboxes', variantLabel: '4×4',
     variantBlurb: '16 boxes. First to 9 clinches. Bigger taps on a phone.',
-    boardSize: DB_EDGE_COUNT_CLASSIC,
-    getMoveIndex: (board, index) => (board[index] ? -1 : index),
     BoardComponent: DotsAndBoxesBoard,
     focus: true,
-    applyMove: dotsAndBoxesMove(DB_SIZE_CLASSIC),
-    boardProps: (game) => ({ boxes: normalizeBoard(game.boxes, DB_BOX_COUNT_CLASSIC), size: DB_SIZE_CLASSIC }),
-    resultMargin: (game, sym) => withUnit(boxMargin(normalizeBoard(game.boxes, DB_BOX_COUNT_CLASSIC), sym, DB_SIZE_CLASSIC), BOX_UNIT),
+    setup: () => import('./gameSetup/dotsAndBoxes'),
   },
   {
     type: 'sos', label: 'SOS',
@@ -672,33 +321,9 @@ export const GAME_TYPES = [
     badge: 'SOS', maxWidth: 'max-w-sm',
     category: 'board',
     durationMin: 10, tags: ['thinky'], solo: true,
-    boardSize: SOS_CELL_COUNT,
-    getMoveIndex: (board, move) => {
-      if (!move || typeof move !== 'object' || !Number.isInteger(move.index)) return -1
-      return board[move.index] ? -1 : move.index
-    },
     BoardComponent: SosBoard,
     focus: true,
-    applyMove: ({ board, game, move, symbol }) => {
-      const lines = normalizeSosLines(game.sosLines)
-      const applied = applySosMove(board, lines, move.index, move.letter, symbol)
-      if (!applied) return null
-      // M-48: completing >=1 S-O-S grants an extra turn — flag it distinctly
-      // (cleared/renewed on every subsequent move write) so GameStatus can
-      // show a "GO AGAIN!" pulse instead of the normal turn text.
-      const extraTurn = !!applied.completedCount
-      return {
-        updates: {
-          board: applied.board,
-          sosLines: applied.sosLines,
-          currentTurn: extraTurn ? symbol : (symbol === 'X' ? 'O' : 'X'),
-          extraTurn: extraTurn ? true : null,
-        },
-        result: getSosWinner(applied.board, applied.sosLines),
-      }
-    },
-    boardProps: (game) => ({ sosLines: normalizeSosLines(game.sosLines) }),
-    resultMargin: (game, sym) => withUnit(sosMargin(normalizeSosLines(game.sosLines), sym), ['S-O-S', 'S-O-S']),
+    setup: () => import('./gameSetup/sos'),
   },
   {
     type: 'simon', label: 'SIMON',
@@ -709,24 +334,14 @@ export const GAME_TYPES = [
     // A solo run (beat your best), not a CPU opponent: the options sheet, the /solo
     // header and the tab title say so instead of "vs AI".
     soloRun: true, soloLabel: 'PLAY SOLO', soloBadge: '1P', soloBlurb: 'Beat your best run. No waiting.',
-    boardSize: 0,
-    getMoveIndex: (_, padIndex) => padIndex,
     BoardComponent: SimonBoard,
     focus: true,
-    applyMove: ({ game, move, symbol }) => applySimonMove(game, move, symbol),
-    boardProps: (game) => ({
-      simonSequence: normalizeSimonSequence(game.simonSequence),
-      simonProgress: game.simonProgress ?? 0,
-      simonMiss: game.simonMiss ?? null,
-      finished: game.status === 'finished',
-      simonDeadline: game.simonDeadline ?? null,
-      simonReplayUsed: !!game.simonReplayUsed,
-    }),
     // SimonBoard plays each pad's own tone on tap; the generic move blip on top
     // of it made every press sound twice.
     quietMoves: true,
     // Pass-and-play hides the board until the next player taps ready (BotBoardDemo).
     handoffGate: true,
+    setup: () => import('./gameSetup/simon'),
   },
   {
     type: 'chimp', label: 'CHIMP TEST',
@@ -739,6 +354,7 @@ export const GAME_TYPES = [
     soloRun: true, soloLabel: 'PLAY SOLO', soloBadge: '1P', soloBlurb: 'Beat your best run. No waiting.',
     custom: true, simultaneous: true,
     Page: lazyWithRetry(() => import('../pages/ChimpGame')),
+    setup: () => import('./gameSetup/chimp'),
   },
   {
     type: 'numbermemory', label: 'NUMBER MEMORY',
@@ -751,6 +367,7 @@ export const GAME_TYPES = [
     soloRun: true, soloLabel: 'PLAY SOLO', soloBadge: '1P', soloBlurb: 'Beat your best run. No waiting.',
     custom: true, simultaneous: true,
     Page: lazyWithRetry(() => import('../pages/NumberMemoryGame')),
+    setup: () => import('./gameSetup/numberMemory'),
   },
   {
     type: 'reaction', label: 'REACTION TIME',
@@ -902,8 +519,8 @@ export const GAME_TYPES = [
     // HOW TO PLAY adds the arrow types, each with a replayable lesson.
     RulesExtra: lazyWithRetry(() => import('../components/ArrowTypes')),
     matchTarget: 2,
-    nextRound: arrowsNextRound,
     hidePlayerCards: true,
+    setup: () => import('./gameSetup/arrows'),
   },
   {
     type: 'arrowsparty', label: 'ARROWS PARTY',
@@ -934,8 +551,9 @@ export const GAME_TYPES = [
     classicBlurb: 'Race your rival up the same tower. First to 400 m wins; CHAOS pickups sabotage them.',
     custom: true, realtime: true, ownStage: true,
     Page: lazyWithRetry(() => import('../pages/UpdraftGame')),
-    matchTarget: UPDRAFT_MATCH_TARGET,
+    matchTarget: 2, // updraftConfig MATCH_TARGET (gameSetup.test.js checks)
     hidePlayerCards: true,
+    setup: () => import('./gameSetup/updraft'),
   },
   {
     type: 'updraftduo', label: 'UPDRAFT CO-OP',
@@ -949,6 +567,7 @@ export const GAME_TYPES = [
     durationMin: 4, tags: ['frantic', 'skill'], solo: false,
     custom: true, realtime: true, ownStage: true, coop: true, hidePlayerCards: true,
     Page: lazyWithRetry(() => import('../pages/UpdraftCoopGame')),
+    setup: () => import('./gameSetup/updraft'),
   },
   {
     type: 'pong', label: 'PONG',
@@ -1032,19 +651,9 @@ export const GAME_TYPES = [
     // Pass-and-play keeps the turn-based board below (`localBoard`).
     custom: true, simultaneous: true, localBoard: true,
     Page: lazyWithRetry(() => import('../pages/VisualMemoryGame')),
-    boardSize: 0,
-    getMoveIndex: (_, cellIndex) => cellIndex,
     BoardComponent: VisualMemoryBoard,
-    applyMove: ({ game, move, symbol }) => applyVmMove(game, move, symbol),
-    boardProps: (game) => ({
-      vmPattern: normalizeVmArray(game.vmPattern),
-      vmClicked: normalizeVmArray(game.vmClicked),
-      vmLevel: game.vmLevel ?? VM_START_LEVEL,
-      vmMiss: game.vmMiss ?? null,
-      finished: game.status === 'finished',
-      vmDeadline: game.vmDeadline ?? null,
-    }),
     handoffGate: true,
+    setup: () => import('./gameSetup/visualMemory'),
   },
   {
     type: 'gomoku', label: 'GOMOKU',
@@ -1054,11 +663,9 @@ export const GAME_TYPES = [
     durationMin: 8, tags: ['thinky'], solo: true,
     classicLabel: 'FREESTYLE',
     classicBlurb: 'Five in a row on 15×15. No opening rule — the first stone is a real edge.',
-    boardSize: GOMOKU_CELL_COUNT,
-    getMoveIndex: (board, i) => (board[i] ? -1 : i),
-    getWinner: getGomokuWinner,
     BoardComponent: GomokuBoard,
     focus: true,
+    setup: () => import('./gameSetup/gomoku'),
   },
   {
     type: 'gomokuswap', label: 'GOMOKU SWAP',
@@ -1068,28 +675,9 @@ export const GAME_TYPES = [
     durationMin: 8, tags: ['thinky'], solo: true,
     variantOf: 'gomoku', variantLabel: 'SWAP',
     variantBlurb: 'After the first stone, the other player may take it as their own instead of moving — so the opener has to play fair.',
-    boardSize: GOMOKU_CELL_COUNT,
-    // Swap (pie) rule: on move 2 the board may emit { action: 'swap' }.
-    // `pieSwap` marks the round's one swap as spent; every placement clears
-    // it (gomokuLogic.js).
-    getMoveIndex: getGomokuMoveIndex,
-    getWinner: getGomokuWinner,
     BoardComponent: GomokuBoard,
     focus: true,
-    applyMove: ({ board, game, move, symbol }) => {
-      const moved = applyGomokuMove(board, move, symbol, !!game.pieSwap)
-      if (!moved) return null
-      return {
-        updates: {
-          board: moved.board,
-          currentTurn: symbol === 'X' ? 'O' : 'X',
-          lastMove: moved.index,
-          pieSwap: moved.swapped ? true : null,
-        },
-        result: moved.result,
-      }
-    },
-    boardProps: (game) => ({ swapRule: true, pieSwap: !!game.pieSwap }),
+    setup: () => import('./gameSetup/gomoku'),
   },
   {
     type: 'reversi', label: 'REVERSI',
@@ -1097,26 +685,9 @@ export const GAME_TYPES = [
     badge: 'RV', maxWidth: 'max-w-sm',
     category: 'board',
     durationMin: 10, tags: ['thinky'], solo: true,
-    boardSize: REVERSI_SIZE,
-    getMoveIndex: (board, index) => (board[index] ? -1 : index),
     BoardComponent: ReversiBoard,
     focus: true,
-    applyMove: ({ board, index, symbol }) => {
-      const moved = applyReversiMove(board, index, symbol)
-      if (!moved) return null
-      const opp = symbol === 'X' ? 'O' : 'X'
-      const oppCanMove = hasAnyMove(moved.board, opp)
-      return {
-        updates: {
-          board: moved.board,
-          currentTurn: oppCanMove ? opp : symbol,
-          // Surfaced by GameStatus as "OPPONENT PASSED" — without it a pass
-          // is silent and both players think a move failed to send.
-          passNote: oppCanMove ? null : opp,
-        },
-        result: getReversiWinner(moved.board),
-      }
-    },
+    setup: () => import('./gameSetup/reversi'),
   },
   {
     type: 'chainreaction', label: 'CHAIN REACTION',
@@ -1127,19 +698,12 @@ export const GAME_TYPES = [
     durationMin: 6, tags: ['thinky'], solo: true,
     classicLabel: '8×10',
     classicBlurb: '8 columns by 10 rows. More room for long cascades.',
-    boardSize: CR_CELL_COUNT,
-    getMoveIndex: (_board, index) => {
-      if (index < 0 || index >= CR_CELL_COUNT) return -1
-      return index
-    },
     BoardComponent: ChainReactionBoard,
     focus: true,
     // M-46: the tallest non-realtime board — Game.jsx tightens the vertical
     // rhythm so board+status still fit a 667px viewport (iPhone SE).
     compactLayout: true,
-    applyMove: ({ board, game, index, symbol }) =>
-      applyChainReactionMove({ board, game, index, symbol, cols: CR_COLS, rows: CR_ROWS }),
-    boardProps: (game) => ({ crLastMove: game.crLastMove ?? null, cols: CR_COLS, rows: CR_ROWS }),
+    setup: () => import('./gameSetup/chainReaction'),
   },
   {
     type: 'chainreaction6', label: 'CHAIN REACTION 6×8',
@@ -1150,16 +714,9 @@ export const GAME_TYPES = [
     durationMin: 4, tags: ['quick', 'thinky'], solo: true,
     variantOf: 'chainreaction', variantLabel: '6×8',
     variantBlurb: 'The original smaller grid. Bigger cells on a phone.',
-    boardSize: CR_CELL_COUNT_CLASSIC,
-    getMoveIndex: (_board, index) => {
-      if (index < 0 || index >= CR_CELL_COUNT_CLASSIC) return -1
-      return index
-    },
     BoardComponent: ChainReactionBoard,
     focus: true,
-    applyMove: ({ board, game, index, symbol }) =>
-      applyChainReactionMove({ board, game, index, symbol, cols: CR_COLS_CLASSIC, rows: CR_ROWS_CLASSIC }),
-    boardProps: (game) => ({ crLastMove: game.crLastMove ?? null, cols: CR_COLS_CLASSIC, rows: CR_ROWS_CLASSIC }),
+    setup: () => import('./gameSetup/chainReaction'),
   },
   {
     type: 'chainreaction4', label: 'CHAIN REACTION 4P',
@@ -1172,23 +729,7 @@ export const GAME_TYPES = [
     // NOT the X/O seat flow. Colors deal by join order: X O A B → p1..p4.
     custom: true, focusPage: true, nPlayer: true, minPlayers: 2, maxPlayers: 4,
     Page: lazyWithRetry(() => import('../pages/ChainReaction4Game')),
-    startRound: (players) => {
-      // Same seat order the lobby displays (playersToSeatList): joinedAt, then
-      // uid tiebreak so identical timestamps still deal deterministically.
-      const seats = Object.values(players || {})
-        .filter(p => p.online !== false)
-        .sort((a, b) => (a.joinedAt ?? 0) - (b.joinedAt ?? 0) || String(a.playerId).localeCompare(String(b.playerId)))
-        .slice(0, CR_SYMBOLS_4.length)
-      const crSeatSymbols = {}
-      seats.forEach((p, i) => { crSeatSymbols[p.playerId] = CR_SYMBOLS_4[i] })
-      return {
-        board: Array(CR_CELL_COUNT).fill(''),
-        currentTurn: 'X',
-        crMoves: 0, crPlaced: {}, crEliminated: {}, crLastMove: null,
-        crSeatSymbols,
-        scores: {},
-      }
-    },
+    setup: () => import('./gameSetup/chainReaction'),
   },
   {
     type: 'blockade', label: 'BLOCKADE',
@@ -1197,30 +738,12 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-07-11',
     durationMin: 10, tags: ['thinky'], solo: true,
-    boardSize: BK_WALL_SLOT_COUNT,
-    getMoveIndex: (board, move) => {
-      if (!move || typeof move !== 'object') return -1
-      if (move.type === 'pawn') {
-        return Number.isInteger(move.to) && move.to >= 0 && move.to < BK_CELL_COUNT ? move.to : -1
-      }
-      if (move.type === 'wall') {
-        if (!Number.isInteger(move.slot) || move.slot < 0 || move.slot >= BK_WALL_SLOT_COUNT) return -1
-        return board[move.slot] ? -1 : BK_CELL_COUNT + move.slot
-      }
-      return -1
-    },
     BoardComponent: BlockadeBoard,
     focus: true,
     // Pawn moves never touch `board` (only wall placements do), so opponent
     // moves are detected by this counter instead of the filled-cell count.
     moveCountKey: 'blockadeMoves',
-    // Full-move applier lives in blockadeLogic (pure, tested) — includes the
-    // trapped-player skip house rule the old inline copy here lacked.
-    applyMove: applyBlockadeMove,
-    boardProps: (game) => ({
-      pawns: { X: game.blockadePawnX ?? BK_START_X, O: game.blockadePawnO ?? BK_START_O },
-      walls: { X: game.blockadeWallsX ?? BK_WALLS_PER_PLAYER, O: game.blockadeWallsO ?? BK_WALLS_PER_PLAYER },
-    }),
+    setup: () => import('./gameSetup/blockade'),
   },
   {
     type: 'orderchaos', label: 'ORDER & CHAOS',
@@ -1228,21 +751,9 @@ export const GAME_TYPES = [
     badge: 'OC', maxWidth: 'max-w-sm',
     category: 'board',
     durationMin: 6, tags: ['thinky'], solo: true,
-    boardSize: OC_CELL_COUNT,
-    getMoveIndex: (board, move) => {
-      if (!move || typeof move !== 'object' || !Number.isInteger(move.index)) return -1
-      return board[move.index] ? -1 : move.index
-    },
     BoardComponent: OrderChaosBoard,
     focus: true,
-    applyMove: ({ board, move, symbol }) => {
-      const applied = applyOrderChaosMove(board, move.index, move.letter)
-      if (!applied) return null
-      return {
-        updates: { board: applied.board, currentTurn: symbol === 'X' ? 'O' : 'X' },
-        result: getOrderChaosWinner(applied.board),
-      }
-    },
+    setup: () => import('./gameSetup/orderChaos'),
   },
   {
     type: 'dice', label: 'PIG',
@@ -1252,27 +763,8 @@ export const GAME_TYPES = [
     durationMin: 5, tags: ['luck'], solo: true,
     classicLabel: 'ONE DIE',
     classicBlurb: 'Roll a 1 and the turn pot is gone. First to 100.',
-    boardSize: 0,
-    getMoveIndex: () => 0,
     BoardComponent: DiceBoard,
-    // Rolls come from the room's shared seed (commit-reveal coin flip in
-    // roomEffect) and the server time of each roll request (diceLogic.js);
-    // Game.jsx gates rolls on the seed and verifies every resolved roll.
-    rollFace,
-    roomEffect: runPigRoomEffect,
-    applyMove: ({ game, move, symbol }) => {
-      const action = typeof move === 'string' ? move : move?.action
-      const face = typeof move === 'string' ? undefined : move?.face
-      return applyDiceMove(game, action, symbol, face)
-    },
-    boardProps: (game) => ({
-      diceScoreX: game.diceScoreX ?? 0,
-      diceScoreO: game.diceScoreO ?? 0,
-      diceTurnScore: game.diceTurnScore ?? 0,
-      diceLast: game.diceLast ?? null,
-      diceRolls: Array.isArray(game.diceRolls) ? game.diceRolls : [],
-      diceSeed: game.diceSeed ?? null,
-    }),
+    setup: () => import('./gameSetup/dice'),
   },
   {
     type: 'dice-big', label: 'PIG BIG', desc: 'two dice, snake eyes bust',
@@ -1281,29 +773,9 @@ export const GAME_TYPES = [
     durationMin: 4, tags: ['luck'], solo: true,
     variantOf: 'dice', variantLabel: '2 DICE',
     variantBlurb: 'Two dice. Only double 1 busts. A single 1 still scores.',
-    boardSize: 0,
-    getMoveIndex: () => 0,
     BoardComponent: DiceBoard,
-    // Rolls come from the room's shared seed (commit-reveal coin flip in
-    // roomEffect) and the server time of each roll request (diceLogic.js);
-    // Game.jsx gates rolls on the seed and verifies every resolved roll.
-    rollFace: rollFacePair,
     bigDice: true,
-    roomEffect: runPigRoomEffect,
-    applyMove: ({ game, move, symbol }) => {
-      const action = typeof move === 'string' ? move : move?.action
-      const face = typeof move === 'string' ? undefined : move?.face
-      return applyDiceBigMove(game, action, symbol, face)
-    },
-    boardProps: (game) => ({
-      isBig: true,
-      diceScoreX: game.diceScoreX ?? 0,
-      diceScoreO: game.diceScoreO ?? 0,
-      diceTurnScore: game.diceTurnScore ?? 0,
-      diceLast: game.diceLast ?? null,
-      diceRolls: Array.isArray(game.diceRolls) ? game.diceRolls : [],
-      diceSeed: game.diceSeed ?? null,
-    }),
+    setup: () => import('./gameSetup/dice'),
   },
   {
     type: 'hex', label: 'HEX',
@@ -1312,28 +784,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-08-21',
     durationMin: 8, tags: ['thinky'], solo: true,
-    boardSize: HEX_CELL_COUNT,
-    // Swap (pie) rule is standard: after the opening stone the second player
-    // may emit { action: 'swap' } instead of a cell. `pieSwap` marks the
-    // round's one swap as spent; every placement clears it (hexLogic.js).
-    getMoveIndex: getHexMoveIndex,
-    getWinner: getHexWinner,
     BoardComponent: HexBoard,
     focus: true,
-    applyMove: ({ board, game, move, symbol }) => {
-      const moved = applyHexMove(board, move, symbol, !!game.pieSwap)
-      if (!moved) return null
-      return {
-        updates: {
-          board: moved.board,
-          currentTurn: symbol === 'X' ? 'O' : 'X',
-          lastMove: moved.index,
-          pieSwap: moved.swapped ? true : null,
-        },
-        result: moved.result,
-      }
-    },
-    boardProps: (game) => ({ swapRule: true, pieSwap: !!game.pieSwap }),
+    setup: () => import('./gameSetup/hex'),
   },
   {
     type: 'minesweeper', label: 'MINE RACE',
@@ -1417,36 +870,9 @@ export const GAME_TYPES = [
     category: 'board',
     addedAt: '2026-08-22',
     durationMin: 8, tags: ['thinky'], solo: true,
-    boardSize: 0,
-    getMoveIndex: (_, pit) => pit,
     BoardComponent: MancalaBoard,
     focus: true,
-    applyMove: ({ game, index, symbol }) => {
-      const pits = normalizePits(game.mancalaPits)
-      const moved = applyMancalaMove(pits, index, symbol)
-      if (!moved) return null
-      return {
-        updates: {
-          mancalaPits: moved.pits,
-          // `captured` feeds the board's capture banner; `at` makes the sow
-          // replay key unique when the same pit/seed-count repeats.
-          mancalaLast: {
-            pit: index, by: symbol, seeds: pits[index],
-            captured: moved.captured ?? 0, at: Date.now(),
-          },
-          currentTurn: moved.extraTurn ? symbol : (symbol === 'X' ? 'O' : 'X'),
-          extraTurn: moved.extraTurn ? true : null,
-        },
-        result: moved.result
-          ? { winner: moved.result.winner, scoreX: moved.result.scoreX, scoreO: moved.result.scoreO }
-          : null,
-      }
-    },
-    boardProps: (game) => ({
-      pits: normalizePits(game.mancalaPits),
-      last: game.mancalaLast ?? null,
-      players: game.players,
-    }),
+    setup: () => import('./gameSetup/mancala'),
   },
   {
     type: 'checkers', label: 'CHECKERS',
@@ -1457,6 +883,7 @@ export const GAME_TYPES = [
     durationMin: 8, tags: ['thinky'], solo: true,
     custom: true,
     Page: lazyWithRetry(() => import('../pages/CheckersGame')),
+    setup: () => import('./gameSetup/checkers'),
   },
   {
     type: 'airhockey', label: 'AIR HOCKEY',
@@ -1542,6 +969,7 @@ export const GAME_TYPES = [
     durationMin: 8, tags: ['skill', 'thinky'], solo: true,
     custom: true, focusPage: true,
     Page: lazyWithRetry(() => import('../pages/ArtilleryGame')),
+    setup: () => import('./gameSetup/artillery'),
   },
   {
     type: 'archery', label: 'ARCHERY',
@@ -1553,6 +981,7 @@ export const GAME_TYPES = [
     localMaxPlayers: 4,
     Page: lazyWithRetry(() => import('../pages/ArcheryGame')),
     LocalPage: lazyWithRetry(() => import('../pages/ArcheryDemo').then(m => ({ default: m.ArcheryLocal }))),
+    setup: () => import('./gameSetup/archery'),
   },
   {
     type: 'archery4', label: 'ARCHERY RANGE 4P',
@@ -1562,19 +991,7 @@ export const GAME_TYPES = [
     durationMin: 10, tags: ['skill', 'party'],
     custom: true, focusPage: true, nPlayer: true, minPlayers: 2, maxPlayers: 4,
     Page: lazyWithRetry(() => import('../pages/ArcheryGame')),
-    startRound: (players, game = {}) => {
-      const ordered = Object.values(players || {}).filter(p => p?.playerId)
-        .sort((a, b) => (a.joinedAt ?? 0) - (b.joinedAt ?? 0) || String(a.playerId).localeCompare(String(b.playerId)))
-        .slice(0, 4)
-      if (ordered.length < 2) return null
-      const archerySeatUids = Object.fromEntries(ordered.map((p, i) => [ARCHERY_SEATS[i], p.playerId]))
-      return {
-        currentTurn: 'X', archerySeatUids, archerySeed: generateSeed(),
-        archeryFormat: archeryFormat(game.archeryFormat), archeryPhase: 'main',
-        archeryShots: null, archeryShootOffShots: null, archeryTied: null,
-        archeryTurnStartedAt: null,
-      }
-    },
+    setup: () => import('./gameSetup/archery'),
   },
   {
     type: 'darts', label: 'STEADY HAND',
@@ -1587,19 +1004,10 @@ export const GAME_TYPES = [
     // an append-only list of landing points that every client replays.
     // Solo (vs a bot) and pass-and-play 2–4 run the same replay offline via
     // LocalPage — see supportsLocalPlay.
-    custom: true, focusPage: true, nPlayer: true, minPlayers: DARTS_MIN_PLAYERS, maxPlayers: DARTS_MAX_PLAYERS,
+    custom: true, focusPage: true, nPlayer: true, minPlayers: 2, maxPlayers: 4, // dartsLogic MIN/MAX_PLAYERS (gameSetup.test.js checks)
     Page: lazyWithRetry(() => import('../pages/DartsGame')),
     LocalPage: lazyWithRetry(() => import('../pages/DartsDemo')),
-    startRound: (players, game = {}) => {
-      // Turn order is the lobby's seat order: joinedAt, then uid.
-      const seats = Object.values(players || {})
-        .filter(p => p && p.playerId && p.online !== false)
-        .sort((a, b) => (a.joinedAt ?? 0) - (b.joinedAt ?? 0) || String(a.playerId).localeCompare(String(b.playerId)))
-        .slice(0, DARTS_MAX_PLAYERS)
-        .map(p => p.playerId)
-      if (seats.length < DARTS_MIN_PLAYERS) return null
-      return { board: null, currentTurn: null, scores: {}, round: createDartsRound(seats, normalizeDartsCfg(game.round?.dCfg)) }
-    },
+    setup: () => import('./gameSetup/darts'),
   },
   {
     type: 'minigolf', label: 'MINIGOLF',
@@ -1642,7 +1050,7 @@ export const GAME_TYPES = [
     custom: true, focusPage: true, nPlayer: true, minPlayers: 2, maxPlayers: 4, localMaxPlayers: 4,
     Page: lazyWithRetry(() => import('../pages/AnimalStackGame')),
     LocalPage: lazyWithRetry(() => import('../pages/AnimalStackDemo').then(m => ({ default: m.AnimalStackLocal }))),
-    startRound: (players) => startStackMatch(players, generateSeed()),
+    setup: () => import('./gameSetup/animalStack'),
   },
   {
     type: 'birdseye', label: 'BIRDSEYE',
@@ -1654,9 +1062,10 @@ export const GAME_TYPES = [
     // Solo is World 1's five forts (/solo/birdseye). Online is a 2P duel on
     // one fort, Artillery's model: the room stores bsFort + an append-only
     // bsShots list and every client replays it (birdseyeLogic.replayDuel).
-    soloLabel: 'PLAY SOLO', soloBadge: '1P', soloBlurb: `${BIRDSEYE_FORTS.length} farm forts to topple. Ride the shot from the beak.`,
+    soloLabel: 'PLAY SOLO', soloBadge: '1P', soloBlurb: '5 farm forts to topple. Ride the shot from the beak.', // birdseyeCore FORTS.length (gameSetup.test.js checks)
     custom: true, focusPage: true,
     Page: lazyWithRetry(() => import('../pages/BirdseyeGame')),
+    setup: () => import('./gameSetup/birdseye'),
   },
   {
     type: 'wirecrossed', label: 'WIRE CROSSED',
@@ -1670,6 +1079,7 @@ export const GAME_TYPES = [
     durationMin: 4, tags: ['frantic', 'thinky'], solo: false,
     custom: true, coop: true, hidePlayerCards: true,
     Page: lazyWithRetry(() => import('../pages/WireCrossedGame')),
+    setup: () => import('./gameSetup/wireCrossed'),
   },
   {
     type: 'twotruths', label: 'TWO TRUTHS',
@@ -1691,18 +1101,9 @@ export const GAME_TYPES = [
     durationMin: 8, tags: ['luck', 'thinky'], solo: true,
     // Rides the uid-keyed room model (lobby → host START), like Chain
     // Reaction 4P. The whole match is one object under `round` (yachtLogic.js).
-    custom: true, focusPage: true, nPlayer: true, minPlayers: YACHT_MIN_PLAYERS, maxPlayers: YACHT_MAX_PLAYERS,
+    custom: true, focusPage: true, nPlayer: true, minPlayers: 2, maxPlayers: 4, // yachtLogic MIN/MAX_PLAYERS (gameSetup.test.js checks)
     Page: lazyWithRetry(() => import('../pages/YachtGame')),
-    startRound: (players) => {
-      // Turn order is the lobby's seat order: joinedAt, then uid.
-      const seats = Object.values(players || {})
-        .filter(p => p && p.playerId && p.online !== false)
-        .sort((a, b) => (a.joinedAt ?? 0) - (b.joinedAt ?? 0) || String(a.playerId).localeCompare(String(b.playerId)))
-        .slice(0, YACHT_MAX_PLAYERS)
-        .map(p => p.playerId)
-      if (seats.length < YACHT_MIN_PLAYERS) return null
-      return { board: null, currentTurn: null, scores: {}, round: createYachtRound(seats, generateSeedHex()) }
-    },
+    setup: () => import('./gameSetup/yacht'),
   },
   {
     type: 'lazysusan', label: 'LAZY SUSAN',
@@ -1715,20 +1116,10 @@ export const GAME_TYPES = [
     // host START). The match is one object under `round` (lazySusanLogic.js);
     // a taken piece is a write-once claim, so the first writer owns it.
     // LocalPage: /local/lazysusan is 2-4 on one phone, /solo/lazysusan a bot.
-    custom: true, focusPage: true, nPlayer: true, minPlayers: SUSAN_MIN_PLAYERS, maxPlayers: SUSAN_MAX_PLAYERS, localMaxPlayers: SUSAN_MAX_PLAYERS,
+    custom: true, focusPage: true, nPlayer: true, minPlayers: 2, maxPlayers: 4, localMaxPlayers: 4, // lazySusanRound MIN/MAX_PLAYERS (gameSetup.test.js checks)
     Page: lazyWithRetry(() => import('../pages/LazySusanGame')),
     LocalPage: lazyWithRetry(() => import('../pages/LazySusanDemo').then(m => ({ default: m.LazySusanLocal }))),
-    startRound: (players, _room, ctx) => {
-      // Seat order is the lobby's: joinedAt, then uid. startAt is the server
-      // time the transaction was built at, so the countdown is shared.
-      const seats = Object.values(players || {})
-        .filter(p => p && p.playerId && p.online !== false)
-        .sort((a, b) => (a.joinedAt ?? 0) - (b.joinedAt ?? 0) || String(a.playerId).localeCompare(String(b.playerId)))
-        .slice(0, SUSAN_MAX_PLAYERS)
-        .map(p => p.playerId)
-      if (seats.length < SUSAN_MIN_PLAYERS) return null
-      return { board: null, currentTurn: null, scores: {}, round: createSusanRound(seats, generateSeed(), ctx?.now ?? Date.now()) }
-    },
+    setup: () => import('./gameSetup/lazySusan'),
   },
   {
     type: 'bluff', label: 'BLUFF BATTLE',
@@ -1770,16 +1161,7 @@ export const GAME_TYPES = [
     durationMin: 10, tags: ['thinky'], solo: true,
     custom: true, nPlayer: true, minPlayers: 3, maxPlayers: 8,
     Page: lazyWithRetry(() => import('../pages/WavelengthGame')),
-    // The room's seen history (seen/wavelength, kept across matches) is
-    // skipped so a new match doesn't reopen on a pair the group just played.
-    startRound: (players, game) => ({
-      round: {
-        clueGiver: seatOrderWL(players)[0] ?? null,
-        phase: 'clue',
-        spectrumIndex: pickSpectrumIndex({ seen: game?.seen?.wavelength }),
-        clue: '', commitment: null, guesses: null, reveal: null,
-      },
-    }),
+    setup: () => import('./gameSetup/wavelength'),
   },
   {
     type: 'fibbage', label: 'FIBBAGE',
@@ -1889,6 +1271,7 @@ export const GAME_TYPES = [
     durationMin: 2, tags: ['quick', 'thinky'], solo: true,
     custom: true, simultaneous: true, matchTarget: 3, hidePlayerCards: true,
     Page: lazyWithRetry(() => import('../pages/WordHuntGame')),
+    setup: () => import('./gameSetup/wordHunt'),
   },
   {
     type: 'password', label: 'PASSWORD',
@@ -1939,6 +1322,7 @@ export const GAME_TYPES = [
     soloRun: true, soloLabel: 'PLAY SOLO', soloBadge: '1P', soloBlurb: 'Beat your best run. No waiting.',
     custom: true, simultaneous: true,
     Page: lazyWithRetry(() => import('../pages/MemoryDuelGame')),
+    setup: () => import('./gameSetup/memoryRace'),
   },
   {
     type: 'nback', label: 'N-BACK',
@@ -1949,6 +1333,7 @@ export const GAME_TYPES = [
     soloRun: true, soloLabel: 'PLAY SOLO', soloBadge: '1P', soloBlurb: 'Beat your best run. No waiting.',
     custom: true, simultaneous: true,
     Page: lazyWithRetry(() => import('../pages/MemoryDuelGame')),
+    setup: () => import('./gameSetup/memoryRace'),
   },
   {
     type: 'cupshuffle', label: 'CUP SHUFFLE',
@@ -1959,6 +1344,7 @@ export const GAME_TYPES = [
     soloRun: true, soloLabel: 'PLAY SOLO', soloBadge: '1P', soloBlurb: 'Beat your best run. No waiting.',
     custom: true, simultaneous: true,
     Page: lazyWithRetry(() => import('../pages/MemoryDuelGame')),
+    setup: () => import('./gameSetup/memoryRace'),
   },
   {
     type: 'whatchanged', label: 'WHAT CHANGED?',
@@ -1969,6 +1355,7 @@ export const GAME_TYPES = [
     soloRun: true, soloLabel: 'PLAY SOLO', soloBadge: '1P', soloBlurb: 'Beat your best run. No waiting.',
     custom: true, simultaneous: true,
     Page: lazyWithRetry(() => import('../pages/MemoryDuelGame')),
+    setup: () => import('./gameSetup/memoryRace'),
   },
   {
     type: 'kimsgame', label: 'LOST & FOUND',
@@ -1979,6 +1366,7 @@ export const GAME_TYPES = [
     soloRun: true, soloLabel: 'PLAY SOLO', soloBadge: '1P', soloBlurb: 'Beat your best run. No waiting.',
     custom: true, simultaneous: true,
     Page: lazyWithRetry(() => import('../pages/MemoryDuelGame')),
+    setup: () => import('./gameSetup/memoryRace'),
   },
   {
     type: 'nametags', label: 'NAME TAGS',
@@ -1989,6 +1377,7 @@ export const GAME_TYPES = [
     soloRun: true, soloLabel: 'PLAY SOLO', soloBadge: '1P', soloBlurb: 'Beat your best run. No waiting.',
     custom: true, simultaneous: true,
     Page: lazyWithRetry(() => import('../pages/MemoryDuelGame')),
+    setup: () => import('./gameSetup/memoryRace'),
   },
   {
     type: 'splitsignal', label: 'SPLIT SIGNAL',
@@ -1999,6 +1388,7 @@ export const GAME_TYPES = [
     durationMin: 4, tags: ['thinky'], solo: false,
     custom: true, simultaneous: true, coop: true,
     Page: lazyWithRetry(() => import('../pages/SplitSignalGame')),
+    setup: () => import('./gameSetup/memoryRace'),
   },
   {
     type: 'pairs', label: 'PAIRS',
@@ -2009,34 +1399,9 @@ export const GAME_TYPES = [
     durationMin: 6, tags: ['thinky'], solo: true,
     classicLabel: '6×6',
     classicBlurb: '18 pairs. First to 10 clinches.',
-    boardSize: PAIRS_CELL_COUNT,
-    getMoveIndex: (board, index) => (board[index] ? -1 : index),
     BoardComponent: PairsBoard,
     focus: true,
-    applyMove: ({ board, game, index, symbol }) => {
-      const deck = normalizePairsDeck(game.pairsDeck)
-      const flipped = normalizePairsFlipped(game.pairsFlipped)
-      const applied = applyPairsMove(board, deck, flipped, index, symbol)
-      if (!applied) return null
-      return {
-        updates: {
-          board: applied.board,
-          pairsFlipped: applied.flipped,
-          currentTurn: applied.turnStays ? symbol : (symbol === 'X' ? 'O' : 'X'),
-          // GO AGAIN! is for a match only — a first flip also keeps the turn, but that
-          // is just the middle of a turn, not a bonus one.
-          extraTurn: applied.matched ? true : null,
-          pairsDeadline: null, // every flip restarts the mover's idle window
-        },
-        result: getPairsWinner(applied.board),
-      }
-    },
-    boardProps: (game) => ({
-      deck: normalizePairsDeck(game.pairsDeck),
-      flipped: normalizePairsFlipped(game.pairsFlipped),
-      finished: game.status === 'finished',
-      pairsDeadline: game.pairsDeadline ?? null,
-    }),
+    setup: () => import('./gameSetup/pairs'),
   },
   {
     type: 'pairs4', label: 'PAIRS 4×4',
@@ -2047,34 +1412,9 @@ export const GAME_TYPES = [
     durationMin: 2, tags: ['quick', 'thinky'], solo: true,
     variantOf: 'pairs', variantLabel: '4×4',
     variantBlurb: '8 pairs on big cards. First to 5 clinches.',
-    boardSize: PAIRS_QUICK_CELL_COUNT,
-    getMoveIndex: (board, index) => (board[index] ? -1 : index),
     BoardComponent: PairsBoard,
     focus: true,
-    applyMove: ({ board, game, index, symbol }) => {
-      const deck = normalizePairsDeck(game.pairsDeck)
-      const flipped = normalizePairsFlipped(game.pairsFlipped)
-      const applied = applyPairsMove(board, deck, flipped, index, symbol)
-      if (!applied) return null
-      return {
-        updates: {
-          board: applied.board,
-          pairsFlipped: applied.flipped,
-          currentTurn: applied.turnStays ? symbol : (symbol === 'X' ? 'O' : 'X'),
-          // GO AGAIN! is for a match only — a first flip also keeps the turn, but that
-          // is just the middle of a turn, not a bonus one.
-          extraTurn: applied.matched ? true : null,
-          pairsDeadline: null, // every flip restarts the mover's idle window
-        },
-        result: getPairsWinner(applied.board),
-      }
-    },
-    boardProps: (game) => ({
-      deck: normalizePairsDeck(game.pairsDeck),
-      flipped: normalizePairsFlipped(game.pairsFlipped),
-      finished: game.status === 'finished',
-      pairsDeadline: game.pairsDeadline ?? null,
-    }),
+    setup: () => import('./gameSetup/pairs'),
   },
   {
     type: 'sketch', label: 'SKETCH',
@@ -2088,37 +1428,7 @@ export const GAME_TYPES = [
     // and draw from the next cycle (sketchJoinLogic.js).
     midJoin: true,
     Page: lazyWithRetry(() => import('../pages/SketchGame')),
-    // Room chat is off for the artist mid-round (the word could be typed out).
-    chatLocked: (game, uid) => sketchChatLock(game?.round, uid),
-    // `game` (the room) is passed by Game.jsx's START: offline seats are left
-    // out of the drawing order, and the first choose window follows the
-    // room's timer scale (null = timers off, the coordinator advances). The
-    // host's match setup (`sketchConfig`) and custom words (`sketchWords`)
-    // are copied into the round here, so a change after START never alters
-    // the match in flight.
-    startRound: (players, game, ctx) => {
-      const online = Object.fromEntries(Object.entries(players || {}).filter(([, p]) => p?.online !== false))
-      const order = seatOrderSketch(Object.keys(online).length ? online : players)
-      const startedAt = ctx?.now ?? Date.now()
-      const chooseMs = scaledMs(SKETCH_CHOOSE_MS, game?.timerScale)
-      return {
-        round: {
-          phase: 'choosing',
-          cycle: 1,
-          artist: order[0] ?? null,
-          order,
-          ...sketchSetupSnapshot(game?.[SKETCH_CONFIG_KEY], order.length),
-          ...sketchWordsSnapshot(game?.[SKETCH_WORDS_KEY]),
-          used: [],
-          // when this round (and the match) began — a mid-match joiner guesses
-          // from the first round that starts after their seat (sketchJoinLogic)
-          startedAt,
-          matchStartedAt: startedAt,
-          matchSeed: `${startedAt}:${Math.random().toString(36).slice(2)}`,
-          endsAt: chooseMs == null ? null : startedAt + chooseMs,
-        },
-      }
-    },
+    setup: () => import('./gameSetup/sketch'),
   },
   {
     type: 'codewords', label: 'CODE WORDS',
@@ -2408,8 +1718,6 @@ const FIELD_NULLS = {
   arriving: null,
 }
 
-const MEMORY_STREAM_TYPES = new Set(['verbalmemory', 'nback'])
-const MEMORY_LEVEL_TYPES = new Set(['cupshuffle', 'whatchanged', 'kimsgame', 'nametags'])
 const JUST_ONE_QUIET_PHASES = new Set(['clues', 'compare', 'guess', 'judging'])
 
 /** Does the room hide typed chat right now? Registry `quiet` is either a
@@ -2420,16 +1728,10 @@ export function isQuietRoom(cfg, game) {
 
 export function freshGameState(gameType, previous = null) {
   const cfg = getGameConfig(gameType)
-  if (gameType === 'archery4') {
-    const keep = previous?.gameType === 'archery4' ? previous : null
-    return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null, round: null,
-      archeryFormat: archeryFormat(keep?.archeryFormat) }
+  if (!isGameSetupLoaded(gameType)) {
+    throw new Error(`freshGameState(${gameType}): the game's setup is not loaded yet (await loadGameSetup first)`)
   }
-  if (gameType === 'darts') {
-    // The lobby picks (game, start score, throw, legs, Nerves) ride a rematch.
-    const keep = previous?.gameType === 'darts' && previous.round?.dCfg ? normalizeDartsCfg(previous.round.dCfg) : null
-    return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null, round: keep ? { dCfg: keep } : null }
-  }
+  if (cfg.fresh) return { ...FIELD_NULLS, ...cfg.fresh(previous) }
   if (cfg.nPlayer) {
     return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null, round: null }
   }
@@ -2437,38 +1739,9 @@ export function freshGameState(gameType, previous = null) {
     return { ...FIELD_NULLS, board: null, currentTurn: null, boxes: null,
       round: { setter: 'X', phase: 'setting', wrongCount: 0 } }
   }
-  if (gameType === 'ultimatettt') {
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: Array(UT_CELL_COUNT).fill(''),
-      uWon: Array(UT_BOARD_COUNT).fill(''),
-      uActiveBoard: -1,
-      currentTurn: 'X' }
-  }
-  if (gameType === 'dotsandboxes' || gameType === 'dotsandboxes4') {
-    const { edgeCount, boxCount } = dbConfig(gameType === 'dotsandboxes4' ? DB_SIZE_CLASSIC : DB_SIZE)
-    return { ...FIELD_NULLS, round: null,
-      board: Array(edgeCount).fill(''), boxes: Array(boxCount).fill(''), currentTurn: 'X' }
-  }
-  if (gameType === 'sos') {
-    return { ...FIELD_NULLS, round: null, boxes: null,
-      board: Array(SOS_CELL_COUNT).fill(''), currentTurn: 'X',
-      sosLines: null }
-  }
   if (gameType === 'simon') {
     return { ...FIELD_NULLS, board: null, boxes: null, round: null,
       currentTurn: 'X', simonSequence: null, simonProgress: 0 }
-  }
-  if (gameType === 'chimp') {
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null,
-      currentTurn: null,
-      chimpLevel: CHIMP_START_LEVEL,
-      chimpLayout: generateChimpLayout(CHIMP_START_LEVEL),
-      chimpProgressX: 0, chimpProgressO: 0,
-      chimpDoneX: false, chimpDoneO: false,
-      // Stamped (server time) by the first client that sees the room playing — a
-      // creation-time stamp had already expired round 1 by the time O joined.
-      chimpRoundStartedAt: null, chimpMiss: null,
-      chimpFailX: null, chimpFailO: null, chimpTimeX: 0, chimpTimeO: 0 }
   }
   if (gameType === 'pong') {
     // currentTurn omitted (null) — Pong has no turns, so Game.jsx's move-sound
@@ -2511,37 +1784,6 @@ export function freshGameState(gameType, previous = null) {
     return { ...FIELD_NULLS, board: null, boxes: null, round: null, currentTurn: null,
       pacmacScoreX: 0, pacmacScoreO: 0 }
   }
-  if (gameType === 'numbermemory') {
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null, currentTurn: null,
-      numRound: { phase: 'showing', level: 1, number: generateNumber(1) } }
-  }
-  if (gameType === 'visualmemory') {
-    // Online duel state (VisualMemoryGame). vmRoundStartedAt is stamped by the first
-    // client that sees the room playing; the pass-and-play board starts from
-    // currentTurn/vmClicked like before.
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null,
-      currentTurn: 'X',
-      vmLevel: VM_START_LEVEL,
-      vmPattern: generateVmPattern(VM_START_LEVEL),
-      vmClicked: null,
-      vmDoneX: false, vmDoneO: false, vmTimeX: 0, vmTimeO: 0 }
-  }
-  if (gameType === 'reversi') {
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: reversiInitialBoard(), currentTurn: 'X' }
-  }
-  if (gameType === 'chainreaction' || gameType === 'chainreaction6') {
-    const n = gameType === 'chainreaction6' ? CR_CELL_COUNT_CLASSIC : CR_CELL_COUNT
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: Array(n).fill(''), currentTurn: 'X', crMoves: 0 }
-  }
-  if (gameType === 'blockade') {
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: Array(BK_WALL_SLOT_COUNT).fill(''), currentTurn: 'X',
-      blockadePawnX: BK_START_X, blockadePawnO: BK_START_O,
-      blockadeWallsX: BK_WALLS_PER_PLAYER, blockadeWallsO: BK_WALLS_PER_PLAYER,
-      blockadeMoves: 0 }
-  }
   if (gameType === 'dice' || gameType === 'dice-big') {
     // Both Pig variants share the dice state shape and the commit-reveal
     // seed protocol; dice-big previously fell through to the generic board
@@ -2563,71 +1805,6 @@ export function freshGameState(gameType, previous = null) {
     // first seated client deals the faces by writing round.fSeed.
     return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null,
       round: { fTurn: 'X' } }
-  }
-  if (gameType === 'mancala') {
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null,
-      currentTurn: 'X',
-      mancalaPits: INITIAL_PITS(),
-      mancalaLast: null }
-  }
-  if (gameType === 'checkers') {
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: INITIAL_CHECKERS(),
-      currentTurn: 'X' }
-  }
-  if (gameType === 'breakthrough') {
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: INITIAL_BREAKTHROUGH(),
-      currentTurn: 'X' }
-  }
-  if (gameType === 'ataxx') {
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: INITIAL_ATAXX(),
-      currentTurn: 'X',
-      ataxxMoves: 0 }
-  }
-  if (gameType === 'kamisado') {
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: INITIAL_KAMISADO(),
-      currentTurn: 'X',
-      kamisadoColor: null,
-      kamisadoTowers: INITIAL_KAMISADO_TOWERS() }
-  }
-  if (gameType === 'onitama') {
-    // Deal 2/2/1 from the 16-card deck; X moves first.
-    const deal = dealCards()
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: INITIAL_ONITAMA(),
-      currentTurn: 'X',
-      onitamaHandX: deal.handX,
-      onitamaHandO: deal.handO,
-      onitamaSpare: deal.spare }
-  }
-  if (gameType === 'quarto') {
-    // Random piece awaits X on turn one (the imaginary first hand-over).
-    const deal = dealQuarto()
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: Array(QRT_CELL_COUNT).fill(''),
-      currentTurn: 'X',
-      quartoUnplaced: deal.unplaced,
-      quartoPending: deal.pending }
-  }
-  if (gameType === 'santorini') {
-    const st = INITIAL_SANTORINI()
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: st.board,
-      currentTurn: 'X',
-      santoriniWorkers: st.workers }
-  }
-  if (gameType === 'loa') {
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: INITIAL_LOA(),
-      currentTurn: 'X' }
-  }
-  if (gameType === 'yavalath') {
-    return { ...FIELD_NULLS, boxes: null, round: null,
-      board: Array(YV_CELL_COUNT).fill(''),
-      currentTurn: 'X' }
   }
   if (gameType === 'stickyfingers' || gameType === 'fenderbender' || gameType === 'quiver') {
     // Realtime (pong family): the round lives in the host's sim, the room only
@@ -2654,26 +1831,6 @@ export function freshGameState(gameType, previous = null) {
     return { ...FIELD_NULLS, board: null, boxes: null, round: null, currentTurn: null,
       airhockeyScoreX: 0, airhockeyScoreO: 0 }
   }
-  if (gameType === 'archery') {
-    const keep = previous?.gameType === 'archery' ? previous : null
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null,
-      currentTurn: 'X', archeryFormat: archeryFormat(keep?.archeryFormat),
-      archerySeed: generateSeed(), archeryShots: null, archeryPhase: 'main',
-      archeryTied: null, archeryShootOffShots: null, archerySeatUids: null,
-      archeryTurnStartedAt: null }
-  }
-  if (gameType === 'birdseye') {
-    // PLAY AGAIN walks the five forts; a fresh room starts on 1-1.
-    const prevFort = previous?.gameType === 'birdseye' ? previous.bsFort : undefined
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null,
-      currentTurn: 'X', ...freshDuel(prevFort === undefined ? 0 : nextFortIndex(prevFort)) }
-  }
-  if (gameType === 'artillery') {
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null,
-      currentTurn: 'X',
-      artillerySeed: generateSeed(),
-      artilleryShots: null }
-  }
   if (gameType === 'twotruths') {
     return { ...FIELD_NULLS, board: null, currentTurn: null, boxes: null,
       round: { phase: 'writing', roundNum: 1 } }
@@ -2686,21 +1843,6 @@ export function freshGameState(gameType, previous = null) {
     return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null,
       round: { phase: 'setting' } }
   }
-  if (gameType === 'arrows') {
-    // A decided/final match must never advance into a 4th round: fall back to
-    // a fresh round-0 board (scores are zeroed separately by applyNewMatch).
-    // The host's difficulty pick rides along to the next round.
-    const keep = previous?.gameType === 'arrows' ? previous : null
-    const next = keep ? arrowsNextRound(keep) : null
-    const arrowFields = next ?? arrowsFreshState()
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null, currentTurn: null,
-      ...arrowFields, arrowsDifficulty: keep?.arrowsDifficulty ?? null }
-  }
-  if (gameType === 'updraft' || gameType === 'updraftduo') {
-    // A new seed every round; a versus rematch keeps the host's CHAOS/PURE pick.
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null, currentTurn: null,
-      ...updraftFreshState(previous, { coop: gameType === 'updraftduo' }) }
-  }
   if (gameType === 'wordcoop') {
     return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null, round: null }
   }
@@ -2711,13 +1853,6 @@ export function freshGameState(gameType, previous = null) {
     const best = previous?.gameType === gameType ? Number(previous.round?.best) || 0 : 0
     return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null,
       round: best ? { best } : null }
-  }
-  if (gameType === 'wirecrossed') {
-    // New rooms begin on legacy generator v1 until both seats acknowledge the
-    // updated client; v2 then asks for one difficulty and runs two role-swapped bombs.
-    // Existing v1 rooms keep their old level climb until a new match.
-    return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null, round: null,
-      wire: nextWireBomb(previous?.wire, generateSeed()) }
   }
   if (gameType === 'lanterns' || gameType === 'docking') {
     // Co-op pages deal on first view (the setup screen picks deck/approach),
@@ -2731,11 +1866,6 @@ export function freshGameState(gameType, previous = null) {
   if (gameType === 'password') {
     return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null, round: null }
   }
-  if (gameType === 'wordhunt') {
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null, currentTurn: null,
-      wordhuntGrid: generateGrid(generateSeed()),
-      wordhuntScoreX: 0, wordhuntScoreO: 0 }
-  }
   if (gameType === 'anagrams') {
     const previousRound = previous?.round
     return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null,
@@ -2747,23 +1877,6 @@ export function freshGameState(gameType, previous = null) {
         }
         : null }
   }
-  if (MEMORY_STREAM_TYPES.has(gameType) || MEMORY_LEVEL_TYPES.has(gameType)) {
-    // memoryRaceLogic.js: one seeded deal per level (or one stream) for both seats.
-    const seed = newSeed()
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null, currentTurn: null,
-      mem: MEMORY_STREAM_TYPES.has(gameType) ? memStreamStart(seed) : memLevelStart(1, seed) }
-  }
-  if (gameType === 'splitsignal') {
-    return { ...FIELD_NULLS, board: null, boxes: null, round: null, currentTurn: null,
-      mem: { level: 1, seed: newSeed(), startAt: null, lives: 3, found: null } }
-  }
-  if (gameType === 'pairs' || gameType === 'pairs4') {
-    const cells = gameType === 'pairs4' ? PAIRS_QUICK_CELL_COUNT : PAIRS_CELL_COUNT
-    return { ...FIELD_NULLS, boxes: null, round: null, currentTurn: 'X',
-      board: Array(cells).fill(''),
-      pairsDeck: generatePairsDeck(cells / 2),
-      pairsFlipped: null }
-  }
   return { ...FIELD_NULLS, board: Array(cfg.boardSize).fill(''), boxes: null, round: null, currentTurn: 'X' }
 }
 
@@ -2774,8 +1887,6 @@ export function freshGameState(gameType, previous = null) {
 export function resultMarginFor(game, viewerSymbol) {
   return getGameConfig(game?.gameType)?.resultMargin?.(game, viewerSymbol) ?? null
 }
-const BOX_UNIT = ['box', 'boxes']
-const withUnit = (m, unit) => (m ? { ...m, unit } : null)
 
 // The reason room chat is locked for `uid` right now (registry `chatLocked`,
 // e.g. the Sketch artist mid-round), or null when they may type.

@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, beforeAll } from 'vitest'
 import {
   lateJoiners, seatedBeforeRound, roundGuessers, activeRoundGuessers, guessesThisRound,
   nextSketchRound, joinedLate, joinBarState, waitingNote,
 } from './sketchJoinLogic'
 import { roundDeltas } from './sketchLogic'
-import { getGameConfig } from './games'
+import { getGameConfig, loadGameSetup } from './games'
+
+// Sketch's startRound comes with its setup chunk (games.js loadGameSetup).
+beforeAll(() => loadGameSetup('sketch'))
 
 const seat = (id, joinedAt, over = {}) => ({ playerId: id, name: id, joinedAt, online: true, ...over })
 const players = (extra = {}) => ({ a: seat('a', 1), b: seat('b', 2), c: seat('c', 3), ...extra })

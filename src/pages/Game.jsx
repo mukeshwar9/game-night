@@ -4,7 +4,7 @@ import { ref, update, set as dbSet, runTransaction, serverTimestamp } from 'fire
 import { pendingRoll, lastRollMatches } from '../lib/diceLogic'
 import { db } from '../lib/firebase'
 import { normalizeBoard, generateGameId } from '../lib/gameLogic'
-import { chatLockFor, freshGameState, getGameConfig, resultMarginFor, isKnownGameType, isQuietRoom, lobbySwitchOverrides, withFirstMover, PARTY_LOBBY, buildPartyRoom } from '../lib/games'
+import { chatLockFor, freshGameState, getGameConfig, resultMarginFor, isKnownGameType, isQuietRoom, lobbySwitchOverrides, withFirstMover, PARTY_LOBBY, buildPartyRoom, loadGameSetup } from '../lib/games'
 import { importWithRetry, lazyWithRetry } from '../lib/lazyWithRetry'
 import { getPlayerId } from '../lib/playerId'
 import { defaultAvatarForId } from '../lib/avatarKit'
@@ -51,6 +51,8 @@ import useAbandonRecovery from '../hooks/room/useAbandonRecovery'
 import useBackGuard from '../hooks/room/useBackGuard'
 import useFloats from '../hooks/room/useFloats'
 import useRoomEffect from '../hooks/room/useRoomEffect'
+import useGameSetup from '../hooks/useGameSetup'
+import GameSetupGate from '../components/GameSetupGate'
 import useArrival from '../hooks/room/useArrival'
 import ArrivalMoment from '../components/ArrivalMoment'
 import { arrivingCount, countdownEligible, movesBlocked } from '../lib/arrivalLogic'
@@ -218,6 +220,16 @@ export default function Game() {
   const prevLobbyHasOpponent = useRef(false)
 
   const { floats, sendEmote, sendChat, emoteCooldown, chatCooldown, announcement: chatAnnouncement } = useFloats({ game, gameId, mySymbol })
+  // The room's game setup (move hooks, startRound, starting state) loads with
+  // the game, not the entry (loadGameSetup in games.js): the game area waits
+  // for it behind GameSetupGate, and so does the move-sound bookkeeping below.
+  const setupReady = useGameSetup(game?.gameType)
+  // A pending switch proposal names the next game: fetch its setup now so
+  // accepting it (and the room that follows) doesn't wait on the download.
+  const proposedType = game?.proposal?.gameType
+  useEffect(() => {
+    if (proposedType) loadGameSetup(proposedType).catch(() => {})
+  }, [proposedType])
   // Error reports (telemetry.js) carry the current gameType.
   useEffect(() => {
     setTelemetryContext({ gameType: game?.gameType ?? null })
@@ -255,6 +267,9 @@ export default function Game() {
     // match record (and the prev* bookkeeping) until the write settles; the
     // effect re-runs then, or sees the rolled-back state if it was rejected.
     if (movePending) return
+    // The move hooks below (applyMove, rollFace, moveCountKey, boardSize) come
+    // with the game's setup; the effect re-runs once it has loaded.
+    if (!setupReady) return
     const cfg = getGameConfig(game.gameType)
 
     if (cfg.nPlayer) {
@@ -397,7 +412,7 @@ export default function Game() {
     prevDiceTurnScore.current = game.diceTurnScore ?? 0
     prevDiceRollIndex.current = game.diceRollIndex ?? 0
     prevMoveCount.current = cfg.moveCountKey ? (game[cfg.moveCountKey] ?? 0) : 0
-  }, [game, mySymbol, gameId, movePending])
+  }, [game, mySymbol, gameId, movePending, setupReady])
 
   // Lobby liveliness — while a challenge-created lobby room (`game.lobby`)
   // sits in 'waiting', surface cues for activity that would otherwise happen
@@ -575,6 +590,7 @@ export default function Game() {
     // 4th tier-less round (safety net behind the page's New Match routing).
     if (game.gameType === 'arrows' && getArrowsMatchEnd(game)) return applyNewMatch()
     const starter = nextStarter(game)
+    try { await loadGameSetup(game.gameType) } catch { toast.error('PLAY AGAIN FAILED — CHECK CONNECTION'); return }
     const fresh = freshGameState(game.gameType, game)
     // Word Race keeps its used answer indexes across rematches so PLAY AGAIN
     // cannot hand out the same puzzle repeatedly within a room.
@@ -625,6 +641,7 @@ export default function Game() {
   // match), and the React compiler rejects the forward reference to a const.
   async function applyNewMatch() {
     const starter = nextStarter(game)
+    try { await loadGameSetup(game.gameType) } catch { toast.error('NEW MATCH FAILED — CHECK CONNECTION'); return }
     const fresh = freshGameState(game.gameType)
     // A new match still starts with a fresh word. Preserve prior indexes as a
     // room-level deck history, matching Word Race's non-repeat promise.
@@ -687,9 +704,11 @@ export default function Game() {
     // Suppresses the lobby-liveliness "opponent switched" toast for a switch
     // this client itself initiated (see the liveliness effect above).
     mySwitchedTo.current = newType
-    // Game night: party <-> 2P switches reseat the room (winner stays).
-    const updates = nightSwitchUpdates(game, newType, buildSwitchUpdates(game, newType))
     try {
+      // The new game's starting state comes with its setup chunk.
+      await loadGameSetup(newType)
+      // Game night: party <-> 2P switches reseat the room (winner stays).
+      const updates = nightSwitchUpdates(game, newType, buildSwitchUpdates(game, newType))
       await update(ref(db, `games/${gameId}`), game.status === 'waiting' ? lobbySwitchOverrides(updates) : updates)
       recordPlay(newType, 'multi')
     } catch { toast.error('SWITCH FAILED — CHECK CONNECTION') }
@@ -707,9 +726,9 @@ export default function Game() {
   // too, for its timer scale and presence, and the server clock for rounds
   // that start together on a shared countdown.
   const handleNStart = async () => {
-    const cfg = getGameConfig(game.gameType)
-    if (!cfg.startRound) return // spyfair & co. drive their own start
     try {
+      const cfg = await loadGameSetup(game.gameType)
+      if (!cfg.startRound) return // spyfair & co. drive their own start
       await runTransaction(ref(db, `games/${gameId}`), cur => {
         if (!cur || cur.status === 'playing' || cur.gameType !== game.gameType) return
         const sr = cfg.startRound(cur.players || {}, cur, { now: getServerNow() })
@@ -721,6 +740,7 @@ export default function Game() {
 
   const applyNNewMatch = async () => {
     try {
+      await loadGameSetup(game.gameType)
       await update(ref(db, `games/${gameId}`), {
         ...freshGameState(game.gameType, game),
         status: 'waiting', winner: null, scores: {}, proposal: null, lastActivityAt: Date.now(),
@@ -741,7 +761,7 @@ export default function Game() {
     try {
       const newId = generateGameId()
       const myId = getPlayerId()
-      const cfg = getGameConfig(gameType)
+      const cfg = await loadGameSetup(gameType)
       const now = Date.now()
       const gameData = gameType === PARTY_LOBBY.type
         ? buildPartyRoom({ name: playerName, avatar: playerAvatar, playerId: myId, now })
@@ -944,7 +964,7 @@ export default function Game() {
 
           <FocusFrame label={cfg.label} mode={pageFocusable ? focusMode : null}>
             <Suspense fallback={<GameAreaFallback />}>
-              <cfg.Page {...nProps} />
+              {setupReady ? <cfg.Page {...nProps} /> : <GameSetupGate type={game.gameType} />}
             </Suspense>
           </FocusFrame>
 
@@ -1064,7 +1084,9 @@ export default function Game() {
 
   // The standard board and its status line: in the page, or split between the
   // focus stage (board) and its footer (status, round-end actions).
-  const boardEl = !isCustom && (
+  // Until the game's setup loads, the gate holds the Suspense fallback in place
+  // of both (boardProps, getMoveIndex and the result margin come with it).
+  const boardEl = !isCustom && (!setupReady ? <GameSetupGate type={game.gameType} /> :
     <cfg.BoardComponent
       board={board}
       onMove={handleMove}
@@ -1077,7 +1099,7 @@ export default function Game() {
       {...(cfg.rollFace ? { diceSeedPending: !game.diceSeed, rollPending: !!pendingRoll(game) } : {})}
     />
   )
-  const statusEl = !isCustom && (
+  const statusEl = !isCustom && (!setupReady ? <GameSetupGate type={game.gameType} /> :
     <>
       <GameStatus
         status={game.status}
@@ -1334,7 +1356,7 @@ export default function Game() {
         ) : isCustom ? (
           <FocusFrame label={cfg.label} mode={pageFocusable ? focusMode : null}>
           <Suspense fallback={<GameAreaFallback />}>
-            <cfg.Page
+            {!setupReady ? <GameSetupGate type={game.gameType} /> : <cfg.Page
               gameId={gameId}
               game={game}
               mySymbol={mySeat}
@@ -1343,7 +1365,7 @@ export default function Game() {
               onPlayAgain={activeProposal || (partyMode && isSpectator && !amPartyHost) ? null : doPlayAgain}
               onNewMatch={activeProposal || (partyMode && !amPartyHost) ? null : doNewMatch}
               proposal={activeProposal}
-            />
+            />}
           </Suspense>
           </FocusFrame>
         ) : (

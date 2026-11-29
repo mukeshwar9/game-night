@@ -31,10 +31,11 @@ import { VideoCallShell } from '../components/VideoCallLayout';
 import { OFF_SHELF, PARTY_BLURB } from './demos/partyBlurbs';
 import { lazyWithRetry } from '../lib/lazyWithRetry';
 import { scrollBehavior } from '../hooks/useMotionPref';
+// The standard-board demo waits for the game's setup chunk too (see the gate).
+import BotBoardDemo from './demos/BotBoardDemoGate';
 
 // Demos outside this file load on demand: the hub only needs the picker,
 // and a /solo/:type deep link downloads just the one game it opens.
-const BotBoardDemo = lazyWithRetry(() => import('./demos/BotBoardDemo'))
 const PartyGameCard = lazyWithRetry(() => import('./demos/PartyGameCard'))
 const ReactionDemo = lazyWithRetry(() => import('./demos/ReactionDemo'))
 const TypingDemo = lazyWithRetry(() => import('./demos/TypingDemo'))

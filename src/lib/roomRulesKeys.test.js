@@ -16,7 +16,12 @@ const pattern = room.$other['.validate'].match(/^\$other\.matches\(\/(.*)\/\)$/)
 const allowed = key => Object.hasOwn(room, key) || new RegExp(pattern).test(key)
 
 let GAME_TYPES, freshGameState
-beforeAll(async () => { ;({ GAME_TYPES, freshGameState } = await import('./games')) })
+beforeAll(async () => {
+  let loadGameSetup
+  ;({ GAME_TYPES, freshGameState, loadGameSetup } = await import('./games'))
+  // Move hooks and starting states come with each game's setup chunk.
+  await Promise.all(GAME_TYPES.map(t => loadGameSetup(t.type)))
+})
 
 describe('room keys accepted by the rules', () => {
   it('cover every key freshGameState writes, for every game', () => {
