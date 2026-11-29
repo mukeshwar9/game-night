@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
 import {
   isChunkLoadError, importWithRetry, lazyWithRetry, RELOAD_WINDOW_MS,
   decideChunkRecovery, recoverFromStaleBuild, installStaleBuildRecovery,
-  freshBuildUrl, withoutFreshParam,
+  freshBuildUrl, withoutFreshParam, FRESH_PARAM,
 } from './lazyWithRetry'
 
 function fakeEnv({ stored = null, now = 1_000_000 } = {}) {
@@ -197,8 +198,12 @@ describe('fresh-build reload URL', () => {
     expect(withoutFreshParam('https://x.app/one-phone?v=1')).toBeNull()
   })
 
-  it('matches the service worker denylist pattern in vite.config.js', () => {
+  it('matches the service worker denylist entry in vite.config.js', () => {
+    // Read the real config, so removing the entry or renaming FRESH_PARAM fails here.
+    const config = readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8')
+    const entry = config.match(/navigateFallbackDenylist: \[(.*)\]/)?.[1] ?? ''
+    expect(entry).toContain(`/[?&]${FRESH_PARAM}=/`)
     const url = new URL(freshBuildUrl('https://x.app/one-phone?v=1', 5))
-    expect(/[?&]fresh-build=/.test(url.pathname + url.search)).toBe(true)
+    expect(new RegExp(`[?&]${FRESH_PARAM}=`).test(url.pathname + url.search)).toBe(true)
   })
 })
