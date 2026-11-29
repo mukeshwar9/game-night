@@ -98,12 +98,23 @@ describe('on the web', () => {
     expect(sentryBrowser.captureException).toHaveBeenCalledWith(new Error('early'), { tags: { kind: 'error' } })
   })
 
-  it('lets known noise wait in the queue instead of loading the SDK early', async () => {
+  it('does not load the SDK early for known noise', async () => {
     const m = await load('https://k@o1.ingest.sentry.io/1')
     m.initMonitoring()
     m.captureError(new Error('ResizeObserver loop completed with undelivered notifications.'), { kind: 'error' })
     await settle()
     expect(sentryBrowser.init).not.toHaveBeenCalled()
+  })
+
+  it('still sends a real early error after a burst of known noise', async () => {
+    const m = await load('https://k@o1.ingest.sentry.io/1')
+    m.initMonitoring()
+    for (let i = 0; i < 25; i++) m.captureError(new Error('ResizeObserver loop limit exceeded'), { kind: 'error' })
+    m.captureError(new TypeError('real'), { kind: 'error' })
+    await settle()
+    expect(sentryBrowser.init).toHaveBeenCalledTimes(1)
+    expect(sentryBrowser.captureException).toHaveBeenCalledTimes(1)
+    expect(sentryBrowser.captureException).toHaveBeenCalledWith(new TypeError('real'), { tags: { kind: 'error' } })
   })
 
   it('sends queued boundary errors with their component stack, boundary errors always', async () => {

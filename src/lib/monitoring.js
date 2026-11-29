@@ -116,12 +116,13 @@ export function captureError(err, extra = {}) {
   // Once Sentry is up its own window handlers see uncaught errors and rejections;
   // forwarding them too would report each twice. Only the boundary needs us.
   if (sentry && extra.kind && extra.kind !== 'boundary') return
+  if (!sentry && isIgnoredError(err)) return
   run(s => s.captureException(err, {
     tags: { kind: extra.kind || 'error', ...(extra.gameType ? { game: extra.gameType } : {}) },
     ...(extra.componentStack ? { contexts: { react: { componentStack: extra.componentStack } } } : {}),
   }))
-  // A real error is worth loading the SDK for now; known noise can wait.
-  if (loadNow && !optedOut && !isIgnoredError(err)) loadNow()
+  // A real error is worth loading the SDK for now.
+  if (loadNow && !optedOut) loadNow()
 }
 
 /**
