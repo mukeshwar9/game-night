@@ -108,6 +108,21 @@ describe('shellTiles', () => {
     expect(tiles.map(t => t.seatState)).toEqual(['playing', 'playing', 'watching'])
     expect(tiles[0].turn).toBe(true)
   })
+  it('carries the 2P symbol and match score on the two players only', () => {
+    const g = {
+      partyRoom: true, status: 'playing', currentTurn: 'O',
+      players: { X: { playerId: 'a', name: 'ANA', joinedAt: 1 }, O: { playerId: 'b', name: 'BO', joinedAt: 2 } },
+      presence: { X: online, O: online },
+      scores: { X: 2 },
+      queue: { c: { playerId: 'c', name: 'CY', joinedAt: 3, at: 3 } },
+    }
+    const tiles = shellTiles(g)
+    expect(tiles.map(t => [t.symbol, t.score])).toEqual([['X', 2], ['O', 0], [null, null]])
+  })
+  it('has no symbol or score in party games and on invite tiles', () => {
+    const tiles = shellTiles(party({ scores: { a: 5 } }), { inLobby: true })
+    expect(tiles.every(t => t.symbol === null && t.score === null)).toBe(true)
+  })
 })
 
 describe('tickerLine', () => {
