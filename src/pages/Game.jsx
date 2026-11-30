@@ -19,6 +19,7 @@ import GameStatus from '../components/GameStatus'
 import PlayerCard from '../components/PlayerCard'
 import VoiceShell from '../components/voice/VoiceShell'
 import { shellActive } from '../lib/partyShellLogic'
+import { isFastGame } from '../lib/chatDrawerLogic'
 import WaitingRoom from '../components/WaitingRoom'
 import InviteFriendModal from '../components/InviteFriendModal'
 import WinEffect from '../components/WinEffect'
@@ -119,6 +120,41 @@ function LoadingScreen() {
 
 // Suspense fallback while a game's page or board chunk downloads (machine
 // work, so the same PixelDots line as the room's own loading screen).
+// The room's outer frame. On its own it is a full-screen page; inside the
+// party shell it fills the shell's stage band instead (the shell owns the
+// screen height and the safe areas), so the room never scrolls as a page.
+function roomFrameClass(inShell) {
+  return inShell
+    ? 'min-h-full bg-retro-bg flex flex-col items-center px-3 pt-2 pb-3'
+    : 'min-h-screen bg-retro-bg flex flex-col items-center p-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]'
+}
+
+function HomeLink({ compact, onClick }) {
+  return (
+    <Link
+      to="/"
+      onClick={onClick}
+      aria-label={compact ? 'Home' : undefined}
+      className={cn('shrink-0 font-pixel text-[10px] text-retro-dim hover:text-retro-p1 transition-colors inline-flex items-center min-h-11 p-3 -m-3', compact && 'min-w-11 justify-center')}
+    >
+      {compact ? '←' : '← HOME'}
+    </Link>
+  )
+}
+
+// What you are playing and which room you are in: its own quiet line, or
+// (`inline`, the fitted party room) squeezed into the header row.
+function RoomMeta({ label, gameId, inline = false }) {
+  return (
+    <p className={cn(
+      'game-room-meta font-pixel text-retro-dim tracking-widest text-center',
+      inline ? 'flex-1 min-w-0 truncate text-[8px]' : 'text-[9px] -mt-2',
+    )}>
+      {label} <span aria-hidden="true">·</span> ROOM <span className="text-retro-p1">{gameId}</span>
+    </p>
+  )
+}
+
 function GameAreaFallback() {
   return <LoadingLine className="py-12" />
 }
@@ -835,6 +871,7 @@ export default function Game() {
       myUid={getPlayerId()}
       hostUid={shellOn ? hostUidOf(game) : null}
       inLobby={inLobby}
+      fast={isFastGame(cfg)}
       onInvite={shellOn && !!game.players && Object.values(game.players).some(p => p?.playerId === getPlayerId()) ? () => setShowInvite(true) : null}
       footer={{
         onSend: sendEmote,
@@ -897,7 +934,7 @@ export default function Game() {
     return withVoice(
       <RoomSwitchContext.Provider value={true}>
       {withShell(
-      <VideoCallShell><div className="min-h-screen bg-retro-bg flex flex-col items-center p-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <VideoCallShell><div className={roomFrameClass(shellOn)}>
         {showLeaveConfirm && (
           <LeaveMatchConfirm onConfirm={confirmLeaveMatch} onCancel={cancelLeaveMatch} />
         )}
@@ -907,9 +944,10 @@ export default function Game() {
         <ReactionFloats floats={floats} />
         <LiveAnnouncer message={announcement} />
         <LiveAnnouncer message={chatAnnouncement} />
-        <div className={cn('w-full space-y-4', cfg.maxWidth)} key={game.gameType}>
-          <div className="game-header flex items-start justify-between gap-2">
-            <Link to="/" onClick={handleHomeLinkClick} className="font-pixel text-[10px] text-retro-dim hover:text-retro-p1 transition-colors inline-flex items-center min-h-11 p-3 -m-3">← HOME</Link>
+        <div className={cn('w-full', shellOn ? 'space-y-3' : 'space-y-4', cfg.maxWidth)} key={game.gameType}>
+          <div className={cn('game-header flex justify-between gap-2', shellOn ? 'items-center' : 'items-start')}>
+            <HomeLink compact={shellOn} onClick={handleHomeLinkClick} />
+            {shellOn && <RoomMeta label={cfg.label} gameId={gameId} inline />}
             <div className="game-header-actions flex items-center justify-end gap-3">
               {pageFocusable && <FocusButton onClick={focusMode.enter} />}
               <SettingsButton />
@@ -930,15 +968,13 @@ export default function Game() {
                 </button>
               )}
 
-              {cfg.badge && (
+              {cfg.badge && !shellOn && (
                 <span className="game-header-meta font-pixel text-[8px] text-retro-dim border border-retro-border px-2 py-0.5 rounded">{cfg.badge}</span>
               )}
               <WatchingChip count={watching} />
             </div>
           </div>
-          <p className="game-room-meta font-pixel text-[9px] text-retro-dim tracking-widest text-center -mt-2">
-            {cfg.label} <span aria-hidden="true">·</span> ROOM <span className="text-retro-p1">{gameId}</span>
-          </p>
+          {!shellOn && <RoomMeta label={cfg.label} gameId={gameId} />}
 
           <PartyAccessNotice game={game} cfg={cfg} onStartOwn={startOwnParty} busy={creatingRoom} />
 
@@ -1128,7 +1164,7 @@ export default function Game() {
     <RoomSwitchContext.Provider value={!!game.partyRoom}>
     {withShell(
     <VideoCallShell><div className={cn(
-      'min-h-screen bg-retro-bg flex flex-col items-center p-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]',
+      roomFrameClass(shellOn),
       // M-05: on short/landscape viewports, real-time arenas need every
       // pixel of height back from the outer shell chrome.
       isRealtimeCustom && '[@media(max-height:420px)]:p-1.5 [@media(max-height:420px)]:pt-[max(0.375rem,env(safe-area-inset-top))] [@media(max-height:420px)]:pb-[max(0.375rem,env(safe-area-inset-bottom))]',
@@ -1211,15 +1247,14 @@ export default function Game() {
         // M-46: Chain Reaction's 8-row board is the tallest non-realtime
         // board — tighten the vertical rhythm so board+status still fit a
         // 667px viewport (iPhone SE) without pushing status off-screen.
-        cfg.compactLayout ? 'space-y-2' : 'space-y-4',
+        cfg.compactLayout ? 'space-y-2' : shellOn ? 'space-y-3' : 'space-y-4',
         cfg.maxWidth,
         isRealtimeCustom && '[@media(max-height:420px)]:space-y-1.5',
       )} key={game.gameType}>
         {/* Header */}
-        <div className="game-header flex items-start justify-between gap-2">
-          <Link to="/" onClick={handleHomeLinkClick} className="font-pixel text-[10px] text-retro-dim hover:text-retro-p1 transition-colors inline-flex items-center min-h-11 p-3 -m-3">
-            ← HOME
-          </Link>
+        <div className={cn('game-header flex justify-between gap-2', shellOn ? 'items-center' : 'items-start')}>
+          <HomeLink compact={shellOn} onClick={handleHomeLinkClick} />
+          {shellOn && <RoomMeta label={cfg.label} gameId={gameId} inline />}
           <div className={cn('game-header-actions flex items-center justify-end gap-3', isRealtimeCustom && '[@media(max-height:420px)]:gap-1.5')}>
             {(focusable || pageFocusable) && <FocusButton onClick={focusMode.enter} />}
             {/* Music lives in SETTINGS; the room header keeps only room actions. */}
@@ -1251,7 +1286,7 @@ export default function Game() {
               </button>
             )}
 
-            {cfg.badge && (
+            {cfg.badge && !shellOn && (
               <span className="game-header-meta font-pixel text-[8px] text-retro-dim border border-retro-border px-2 py-0.5 rounded">{cfg.badge}</span>
             )}
             <WatchingChip count={watching} />
@@ -1259,10 +1294,9 @@ export default function Game() {
         </div>
         {/* The game name and room code get their own quiet line at every
             width — you always know what you're playing and which room you're
-            in, and the code is never printed twice in the header. */}
-        <p className="game-room-meta font-pixel text-[9px] text-retro-dim tracking-widest text-center -mt-2">
-          {cfg.label} <span aria-hidden="true">·</span> ROOM <span className="text-retro-p1">{gameId}</span>
-        </p>
+            in, and the code is never printed twice in the header. In the
+            fitted party room they share the header row instead. */}
+        {!shellOn && <RoomMeta label={cfg.label} gameId={gameId} />}
 
         {partyMode && isSpectator && <PartyAccessNotice game={game} cfg={cfg} onStartOwn={startOwnParty} busy={creatingRoom} />}
 
@@ -1271,7 +1305,9 @@ export default function Game() {
             name/score readout above the court. Also hidden for custom games
             that render their own name/score UI (M-26, e.g. MathGame's
             ScoreBar) so the two readouts don't duplicate. */}
-        {!cfg.hidePlayerCards && !focusOn && (
+        {/* The party shell's faces carry seat, score and turn, so a party
+            room does not draw the players a second time. */}
+        {!cfg.hidePlayerCards && !focusOn && !shellOn && (
           <div className={cn('grid grid-cols-2 gap-2', isRealtimeCustom && '[@media(max-height:420px)]:hidden')}>
             <PlayerCard
               name={game.players?.X?.name}
@@ -1309,7 +1345,9 @@ export default function Game() {
           // showing) so it never covers the scoreboard/header at the top.
           <div className={cn(
             'fixed inset-x-0 z-50 flex justify-center px-4 pointer-events-none',
-            reservesStickyBar ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))]' : 'bottom-[max(0.75rem,env(safe-area-inset-bottom))]',
+            shellOn
+              ? (reservesStickyBar ? 'bottom-[calc(var(--shell-bottom,0px)_+_4.5rem)]' : 'bottom-[calc(var(--shell-bottom,0px)_+_0.75rem)]')
+              : (reservesStickyBar ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))]' : 'bottom-[max(0.75rem,env(safe-area-inset-bottom))]'),
           )}>
             <div className={cn('w-full pointer-events-auto', cfg.maxWidth)}>
               <ProposalBanner

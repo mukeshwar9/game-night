@@ -64,9 +64,9 @@ function StickyActionBar({ children }) {
     <>
       <div ref={spacerRef} aria-hidden="true" className="h-[calc(4.5rem+env(safe-area-inset-bottom))]" />
       <div
-        className="glass glass-tx fixed bottom-0 inset-x-0 z-40 flex justify-center gap-2 flex-wrap
+        className="glass glass-tx fixed bottom-[var(--shell-bottom,0px)] inset-x-0 z-40 flex justify-center gap-2 flex-wrap
           bg-retro-bg/95 border-t border-retro-border backdrop-blur-sm
-          px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)_-_var(--shell-bottom,0px)))]"
       >
         {children}
       </div>

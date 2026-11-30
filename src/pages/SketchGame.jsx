@@ -172,6 +172,8 @@ function useStageSide(role) {
     const measure = () => {
       const vv = window.visualViewport
       const viewportH = vv?.height ?? window.innerHeight
+      // In a party room the shell's footer (--shell-bottom) holds the bottom of the screen.
+      const footerH = parseFloat(getComputedStyle(stage).getPropertyValue('--shell-bottom')) || 0
       const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')
       if (!typing || viewportH > baselineRef.current) baselineRef.current = viewportH
       const keyboardUp = isKeyboardUp(baselineRef.current, viewportH)
@@ -181,7 +183,7 @@ function useStageSide(role) {
       keyboardUpRef.current = keyboardUp
       const next = canvasSide({
         availW: stage.clientWidth,
-        viewportH,
+        viewportH: viewportH - footerH,
         stageTop: stage.getBoundingClientRect().top + window.scrollY,
         keyboardUp,
         role,

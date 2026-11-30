@@ -94,10 +94,15 @@ export function turnUid(game) {
  *
  * `seatState`: 'playing' sits at a table seat, 'watching' waits in the
  * winner-stays queue or watches a 2P game inside the party.
+ *
+ * In a 2P game inside the party the two players' tiles also carry their
+ * `symbol` ('X' / 'O') and match `score`, so the fitted room can drop the
+ * page's own player cards; everyone else (and every party game) has null.
  * @param {any} game
  * @param {{ inLobby?: boolean, cap?: number, hostUid?: string | null }} [opts]
  * @returns {{ key: string, uid: string | null, name: string, avatar: any, seat: number, online: boolean,
- *   isHost: boolean, turn: boolean, seatState: 'playing' | 'watching' | 'empty', invite: boolean }[]}
+ *   isHost: boolean, turn: boolean, seatState: 'playing' | 'watching' | 'empty', invite: boolean,
+ *   symbol: 'X' | 'O' | null, score: number | null }[]}
  */
 export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostUid = null } = {}) {
   const family = isPartyFamily(game)
@@ -108,7 +113,11 @@ export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostU
       : ['X', 'O'].map((s) => game?.players?.[s]?.playerId).filter(Boolean),
   )
   const turn = turnUid(game)
-  const tiles = members.map((m, i) => ({
+  /** @param {string} uid */
+  const symbolOf = (uid) => (family ? null : /** @type {const} */ (['X', 'O']).find((s) => game?.players?.[s]?.playerId === uid) ?? null)
+  const tiles = members.map((m, i) => {
+    const symbol = symbolOf(m.uid)
+    return {
     key: m.uid,
     uid: m.uid,
     name: m.name,
@@ -119,13 +128,16 @@ export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostU
     turn: !!turn && m.uid === turn,
     seatState: /** @type {'playing' | 'watching' | 'empty'} */ (seated.has(m.uid) ? 'playing' : 'watching'),
     invite: false,
-  }))
+    symbol,
+    score: symbol ? (Number(game?.scores?.[symbol]) || 0) : null,
+  }
+  })
   if (inLobby) {
     const slots = Math.max(0, Math.min(SHELL_MAX_SEATS, Math.max(cap, 1)) - tiles.length)
     for (let i = 0; i < slots; i++) {
       tiles.push({
         key: `empty-${tiles.length + 1}`, uid: null, name: '', avatar: null,
-        seat: tiles.length + 1, online: false, isHost: false, turn: false, seatState: 'empty', invite: true,
+        seat: tiles.length + 1, online: false, isHost: false, turn: false, seatState: 'empty', invite: true, symbol: null, score: null,
       })
     }
   }

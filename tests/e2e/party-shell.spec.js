@@ -77,6 +77,43 @@ test('party shell: faces, manual view toggle, and it survives a game switch', as
     await expect(bob.page.getByTestId('chat-ticker')).toContainText('hello bob')
   })
 
+  await test.step('the room fits one screen: the page never scrolls, only the stage', async () => {
+    for (const p of [alice, bob]) {
+      const overflow = await p.page.evaluate(() => document.scrollingElement.scrollHeight - window.innerHeight)
+      expect(overflow).toBeLessThanOrEqual(1)
+      await expect(p.page.getByTestId('shell-stage')).toBeVisible()
+    }
+    // The shell's faces carry the 2P seats and score, so the page draws no player cards.
+    await expect(alice.page.getByTestId('shell-score')).toHaveCount(2)
+  })
+
+  await test.step('the chat drawer moves only when the player moves it, and stays put', async () => {
+    const shell = alice.page.getByTestId('party-shell')
+    await expect(shell).toHaveAttribute('data-drawer', 'closed')
+    // A new message never opens it.
+    await bob.page.getByTestId('chat-ticker').click()
+    await bob.page.getByLabel('Chat message').fill('still closed?')
+    await bob.page.getByLabel('Chat message').press('Enter')
+    await expect(alice.page.getByTestId('chat-ticker')).toContainText('still closed?')
+    await expect(shell).toHaveAttribute('data-drawer', 'closed')
+    // The ticker opens it half way: the chat and the board share the screen.
+    await alice.page.getByTestId('chat-ticker').click()
+    await expect(shell).toHaveAttribute('data-drawer', 'half')
+    await expect(alice.page.getByTestId('chat-drawer')).toContainText('still closed?')
+    await expect(alice.page.getByRole('dialog', { name: 'Chat' })).toHaveCount(0)
+    // The handle raises it, then from the top closes it.
+    await alice.page.getByTestId('chat-drawer-handle').click()
+    await expect(shell).toHaveAttribute('data-drawer', 'open')
+    await alice.page.reload()
+    await expect(alice.page.getByTestId('party-shell')).toHaveAttribute('data-drawer', 'open')
+    await alice.page.getByTestId('chat-drawer-handle').click()
+    await expect(alice.page.getByTestId('party-shell')).toHaveAttribute('data-drawer', 'closed')
+    const overflow = await alice.page.evaluate(() => document.scrollingElement.scrollHeight - window.innerHeight)
+    expect(overflow).toBeLessThanOrEqual(1)
+    await bob.page.getByRole('button', { name: 'Close chat' }).click()
+    await expect(bob.page.getByTestId('party-shell')).toHaveAttribute('data-drawer', 'closed')
+  })
+
   expectNoPageErrors(alice, bob)
   await alice.context.close()
   await bob.context.close()

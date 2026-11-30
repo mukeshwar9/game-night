@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import BottomSheet from './BottomSheet'
-import ChatSheet from './ChatSheet'
+import ChatSheet, { ChatComposer, ChatLockNote, ChatQuickChips } from './ChatSheet'
+import ChatLog from './ChatLog'
 import { EMOTES_DOCK, EMOTES_PICKER_FACES, EMOTES_PICKER_GESTURES, EMOTES_PREMIUM, searchEmotes } from '../lib/emotes'
 import LockBadge from './premium/LockBadge'
 import PixelEmote from './PixelEmote'
@@ -14,6 +15,7 @@ import { getQuickEmotes, normalizeEmoteUsage, recordEmoteUsage } from '../lib/em
 import { normalizeChatLog } from '../lib/chat'
 import { unreadBadge, unreadCount } from '../lib/chatUiLogic'
 import { tickerLine } from '../lib/partyShellLogic'
+import { chatDrawerAfterDrag, chatDrawerOpenFromTicker } from '../lib/chatDrawerLogic'
 import { useMutedMap } from '../lib/mute'
 import useMotionPref from '../hooks/useMotionPref'
 import MotionPrefProvider from './MotionPrefProvider'
@@ -141,6 +143,33 @@ function EmotePicker({ onPick, onClose, recent }) {
   )
 }
 
+// The drawer's grip: drag it up or down to a height, or tap it to raise one
+// step (from the top it closes). Keyboard users press it like a button.
+function DrawerHandle({ drawer, onDrawer, drawerOpts }) {
+  const [startY, setStartY] = useState(null)
+  const label = drawer === 'closed' ? 'Pull up the chat' : drawer === 'half' ? 'Chat half open, raise it' : 'Chat open, close it'
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      data-testid="chat-drawer-handle"
+      data-drawer={drawer}
+      onPointerDown={(e) => { setStartY(e.clientY); e.currentTarget.setPointerCapture?.(e.pointerId) }}
+      onPointerUp={(e) => {
+        if (startY === null) return
+        const dy = e.clientY - startY
+        setStartY(null)
+        onDrawer(chatDrawerAfterDrag(drawer, dy, drawerOpts))
+      }}
+      onPointerCancel={() => setStartY(null)}
+      onClick={(e) => { if (e.detail === 0) onDrawer(chatDrawerAfterDrag(drawer, 0, drawerOpts)) }}
+      className="w-full h-6 -mt-1.5 -mb-0.5 flex items-center justify-center touch-none"
+    >
+      <span aria-hidden="true" className="block w-10 h-1 rounded-full bg-retro-border" />
+    </button>
+  )
+}
+
 function newestTs(entries) {
   return entries[entries.length - 1]?.[1]?.ts || 0
 }
@@ -157,7 +186,13 @@ function newestTs(entries) {
 // `variant="footer"` is the party shell's footer row: a last-message ticker
 // (tap to open the same chat sheet), two quick reactions, the picker, and
 // whatever the shell passes as `trailing` (the mic).
-export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, quiet = false, chatLog, myUid, chatLock = null, variant = 'dock', trailing = null }) {
+//
+// With `onDrawer` the footer is the shell's chat drawer: a handle the player
+// drags or taps between closed, half open and open (`drawer`, rules in
+// src/lib/chatDrawerLogic.js; `drawerOpts` says which heights this room has).
+// The ticker opens the drawer instead of the sheet; once it is up, the history
+// and quick phrases sit above the row and the ticker becomes the input.
+export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, quiet = false, chatLog, myUid, chatLock = null, variant = 'dock', trailing = null, drawer = 'closed', onDrawer = null, drawerOpts = undefined }) {
   const [showPicker, setShowPicker] = useState(false)
   const [showChat, setShowChat] = useState(false)
   const [usageKey] = useState(() => `emoteUsage:${getPlayerId()}`)
@@ -173,7 +208,12 @@ export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, q
     setShowChat(false)
   }
   const chatEnabled = !quiet && !!onSendText
-  const unread = chatEnabled && !showChat ? unreadCount(entries, { lastSeenTs, myUid, muted }) : 0
+  const footer = variant === 'footer'
+  const drawerOn = footer && chatEnabled && !!onDrawer
+  const drawerUp = drawerOn && drawer !== 'closed'
+  // Lines on screen in the drawer are read; lowering it leaves nothing unread.
+  if (drawerUp && lastSeenTs < latest) setLastSeenTs(latest)
+  const unread = chatEnabled && !showChat && !drawerUp ? unreadCount(entries, { lastSeenTs, myUid, muted }) : 0
   const badge = unreadBadge(unread)
   const recent = getQuickEmotes(usage, [], 6)
 
@@ -187,19 +227,48 @@ export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, q
     })
   }
 
-  const footer = variant === 'footer'
   const ticker = footer ? tickerLine(chatLog, { muted }) : null
+  const openChat = () => (drawerOn ? onDrawer(chatDrawerOpenFromTicker(drawerOpts)) : setShowChat(true))
 
   // MotionPrefProvider renders no DOM; it points framer-motion's own
   // reduced-motion handling at the Settings choice for the bar and picker.
   return (
     <MotionPrefProvider>
       {footer ? (
+        <div className={cn('w-full flex flex-col', drawer === 'open' && drawerUp && 'h-full min-h-0')} data-testid="shell-footer-body">
+        {drawerOn && <DrawerHandle drawer={drawer} onDrawer={onDrawer} drawerOpts={drawerOpts} />}
+        {drawerUp && (
+          <div
+            className={cn('w-full flex flex-col pb-1.5', drawer === 'open' ? 'flex-1 min-h-0' : 'h-[min(28dvh,13rem)]')}
+            data-testid="chat-drawer"
+            data-drawer={drawer}
+            role="region"
+            aria-label="Chat"
+          >
+            <div className="shrink-0 flex items-center justify-between">
+              <p className="font-pixel text-[9px] text-retro-dim tracking-widest">CHAT</p>
+              <button
+                type="button"
+                onClick={() => onDrawer('closed')}
+                aria-label="Close chat"
+                className="min-h-9 min-w-11 -mr-1 flex items-center justify-center font-pixel text-[10px] text-retro-dim hover:text-retro-text"
+              >
+                ✕
+              </button>
+            </div>
+            <ChatLog chatLog={chatLog} myUid={myUid} className="min-h-0 flex-1 ph-no-capture" />
+            {!chatLock && <ChatQuickChips onSendText={onSendText} textCooldown={textCooldown} className="mt-1.5" />}
+          </div>
+        )}
         <div className="w-full flex items-center gap-1.5" data-testid="shell-footer-row">
-          {chatEnabled ? (
+          {drawerUp ? (
+            chatLock
+              ? <ChatLockNote className="flex-1 min-w-0 p-2 text-[7px]">{chatLock}</ChatLockNote>
+              : <ChatComposer onSendText={onSendText} textCooldown={textCooldown} compact className="flex-1 min-w-0" />
+          ) : chatEnabled ? (
             <button
               type="button"
-              onClick={() => setShowChat(true)}
+              onClick={openChat}
               aria-label={unread ? `Open chat, ${unread} unread` : 'Open chat'}
               data-testid="chat-ticker"
               className={cn(
@@ -235,6 +304,7 @@ export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, q
             +
           </button>
           {trailing}
+        </div>
         </div>
       ) : (
       <div className="w-full max-w-sm mx-auto pt-1" data-testid="reaction-dock">

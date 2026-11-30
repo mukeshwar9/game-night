@@ -119,7 +119,9 @@ export default function PongArena({
       const el = rootRef.current
       if (!el) return
       const top = el.getBoundingClientRect().top + window.scrollY
-      setInlineH(Math.max(340, Math.floor(window.innerHeight - top - 12)))
+      // In a party room the shell's footer (--shell-bottom) holds the bottom of the screen.
+      const footer = parseFloat(getComputedStyle(el).getPropertyValue('--shell-bottom')) || 0
+      setInlineH(Math.max(340, Math.floor(window.innerHeight - footer - top - 12)))
     }
     measure()
     window.addEventListener('resize', measure)

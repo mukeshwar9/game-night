@@ -8,13 +8,23 @@
 // remembered per device, except the fold, which lasts only for the visit; the
 // dots row marks live cameras so folded video is never silently hidden. Every tile carries data-seat-card={uid} so reactions
 // and chat bubbles float up from the sender's face.
-import { Suspense, lazy, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+//
+// The fitted room: an active shell is exactly one screen tall (100dvh) and
+// never scrolls as a page. Faces, the game stage and the footer are three
+// bands; only the stage scrolls, inside itself, when a game is taller than its
+// band. The footer is the chat drawer (closed / half open / open, moved only by
+// the player, src/lib/chatDrawerLogic.js); the stage shrinks as it rises. The
+// footer's height is published as --shell-bottom so fixed overlays inside the
+// game (the round-end bar, the proposal banner) dock above it.
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Avatar from './Avatar'
 import { cn } from '@/lib/utils'
 import { memberPresent } from '../lib/nightLogic'
 import {
   SHELL_VIEW_KEY, SHORT_LANDSCAPE_QUERY, effectiveShellView, isPartyFamily, liveVideoUids, restoredShellView, shellTiles, toggleShellMinimised, toggleShellView,
 } from '../lib/partyShellLogic'
+import { CHAT_DRAWER_KEY, effectiveChatDrawer, parseChatDrawer } from '../lib/chatDrawerLogic'
+import useKeyboardInset from '../hooks/useKeyboardInset'
 
 const EmoteBar = lazy(() => import('./EmoteBar'))
 
@@ -39,6 +49,26 @@ function subscribeShortLandscape(onChange) {
 }
 const shortLandscapeNow = () => (typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(SHORT_LANDSCAPE_QUERY).matches)
 
+function readDrawer() {
+  try { return parseChatDrawer(localStorage.getItem(CHAT_DRAWER_KEY)) } catch { return parseChatDrawer(null) }
+}
+
+/** The footer's live height, for --shell-bottom. */
+function useHeight(ref, on) {
+  const [h, setH] = useState(0)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!on || !el) { setH(0); return undefined }
+    const measure = () => setH(Math.round(el.getBoundingClientRect().height))
+    measure()
+    if (typeof ResizeObserver === 'undefined') return undefined
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref, on])
+  return h
+}
+
 function readView() {
   try { return restoredShellView(localStorage.getItem(SHELL_VIEW_KEY)) } catch { return restoredShellView(null) }
 }
@@ -62,6 +92,22 @@ function Badges({ tile, status, size }) {
         </span>
       )}
     </>
+  )
+}
+
+const SYMBOL_TEXT = { X: 'text-retro-p1', O: 'text-retro-p2' }
+
+/** A 2P player's piece and match score (the room no longer draws player cards). */
+function ScoreChip({ tile, className }) {
+  if (!tile.symbol) return null
+  return (
+    <span
+      className={cn('font-pixel leading-none whitespace-nowrap', SYMBOL_TEXT[tile.symbol], className)}
+      data-testid="shell-score"
+      aria-hidden="true"
+    >
+      {tile.symbol} · {tile.score}
+    </span>
   )
 }
 
@@ -99,7 +145,7 @@ function BigTile({ tile, status, me, onPerson }) {
       data-seat-card={tile.uid}
       data-testid="shell-tile"
       onClick={onPerson ? () => onPerson(tile) : undefined}
-      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${label ? `, ${label.toLowerCase()}` : ''}${status?.cameraNote ? `, ${status.cameraNote.toLowerCase()}` : ''}`}
+      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${tile.symbol ? `, plays ${tile.symbol}, score ${tile.score}` : ''}${label ? `, ${label.toLowerCase()}` : ''}${status?.cameraNote ? `, ${status.cameraNote.toLowerCase()}` : ''}`}
       className={cn(
         'relative flex-1 min-w-0 min-h-24 py-1 flex flex-col items-center gap-1 px-1 rounded border-2 bg-retro-card transition-colors',
         status?.video ? 'justify-end' : 'justify-center',
@@ -112,7 +158,9 @@ function BigTile({ tile, status, me, onPerson }) {
         ? <span className="absolute inset-0 overflow-hidden rounded-[3px]">{status.video}</span>
         : <span className="relative"><Avatar id={tile.avatar} size={48} /></span>}
       <span className={cn('relative w-full line-clamp-2 [overflow-wrap:anywhere] leading-tight font-pixel text-[7px] text-center', status?.video ? 'mt-auto bg-retro-bg/75 text-retro-text' : 'text-retro-text')}>{me ? 'YOU' : tile.name}</span>
-      <span className="font-pixel text-[6px] text-retro-dim h-2">{label}</span>
+      {label || !tile.symbol
+        ? <span className="font-pixel text-[6px] text-retro-dim h-2">{label}</span>
+        : <ScoreChip tile={tile} className={cn('relative text-[7px] h-2', status?.video && 'bg-retro-bg/75 px-0.5')} />}
       {status?.cameraNote && (
         <span
           className={cn(
@@ -138,7 +186,7 @@ function StripFace({ tile, status, me, onPerson }) {
       data-seat-card={tile.uid}
       data-testid="shell-tile"
       onClick={onPerson ? () => onPerson(tile) : undefined}
-      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${label ? `, ${label.toLowerCase()}` : ''}${status?.cameraNote ? `, ${status.cameraNote.toLowerCase()}` : ''}`}
+      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${tile.symbol ? `, plays ${tile.symbol}, score ${tile.score}` : ''}${label ? `, ${label.toLowerCase()}` : ''}${status?.cameraNote ? `, ${status.cameraNote.toLowerCase()}` : ''}`}
       className="relative shrink-0 flex flex-col items-center gap-0.5 w-14"
     >
       <span className={cn('relative rounded border-2 bg-retro-card', tile.online ? SEAT_BORDER[i] : 'border-retro-border opacity-60', ringClass(tile, status))}>
@@ -148,6 +196,7 @@ function StripFace({ tile, status, me, onPerson }) {
         <Badges tile={tile} status={status} size={12} />
       </span>
       <span className="w-full line-clamp-2 [overflow-wrap:anywhere] leading-tight font-pixel text-[6px] text-retro-text text-center">{me ? 'YOU' : tile.name}</span>
+      <ScoreChip tile={tile} className="text-[6px]" />
     </button>
   )
 }
@@ -196,9 +245,10 @@ function ViewToggle({ view, onToggle, onMinimise }) {
  * @param {Record<string, any>} [props.statusFor]  uid -> { speaking, muted, inVoice, video, cameraNote, cameraNoteOwn }
  * @param {import('react').ReactNode} [props.trailing] footer extras (the mic)
  * @param {import('react').ReactNode} [props.notice]   a strip that sits just above the footer (voice errors)
+ * @param {boolean} [props.fast]           a game too fast to play half open (no half stop for the drawer)
  * @param {import('react').ReactNode} props.children
  */
-export default function PartyShell({ active, game, myUid, hostUid, inLobby, onInvite = null, footer = null, onPerson, statusFor, trailing = null, notice = null, children }) {
+export default function PartyShell({ active, game, myUid, hostUid, inLobby, onInvite = null, footer = null, onPerson, statusFor, trailing = null, notice = null, fast = false, children }) {
   const [picked, setView] = useState(readView)
   useEffect(() => {
     try { localStorage.setItem(SHELL_VIEW_KEY, picked) } catch { /* private mode */ }
@@ -206,10 +256,20 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
   const shortLandscape = useSyncExternalStore(subscribeShortLandscape, shortLandscapeNow, () => false)
   const view = effectiveShellView(picked, shortLandscape)
 
+  const [pickedDrawer, setDrawer] = useState(readDrawer)
+  useEffect(() => {
+    try { localStorage.setItem(CHAT_DRAWER_KEY, pickedDrawer) } catch { /* private mode */ }
+  }, [pickedDrawer])
+
   const tiles = useMemo(() => shellTiles(game, { inLobby, hostUid }), [game, inLobby, hostUid])
   const family = isPartyFamily(game)
   const present = tiles.filter(t => t.uid && memberPresent(game, t.uid, family)).length
   const showFooter = active && !!footer && (game?.status !== 'waiting' || tiles.filter(t => t.uid).length >= 2)
+  const drawerOpts = { fast, chat: !!footer?.onSendText && !footer?.quiet }
+  const drawer = showFooter ? effectiveChatDrawer(pickedDrawer, drawerOpts) : 'closed'
+  const footerRef = useRef(null)
+  const footerH = useHeight(footerRef, showFooter)
+  const keyboard = useKeyboardInset(active)
 
   const seated = tiles.filter(t => !t.invite)
   const statusOf = (t) => (t.uid ? statusFor?.[t.uid] : undefined)
@@ -218,19 +278,26 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
   // The wrapper and the children's slot are identical whether or not the chrome
   // shows, so a room that flips between party and plain never remounts the game.
   return (
-    <div className="party-shell" data-testid={active ? 'party-shell' : undefined} data-view={view} data-present={present}>
+    <div
+      className={cn('party-shell', active && 'h-[100dvh] flex flex-col overflow-hidden')}
+      style={active ? { '--shell-bottom': `${footerH}px`, paddingBottom: keyboard || undefined } : undefined}
+      data-testid={active ? 'party-shell' : undefined}
+      data-view={view}
+      data-drawer={active ? drawer : undefined}
+      data-present={present}
+    >
       {active && <header
-        className="sticky top-0 z-30 border-b border-retro-border bg-retro-bg/95 backdrop-blur pt-[env(safe-area-inset-top)]"
+        className="relative shrink-0 z-30 border-b border-retro-border bg-retro-bg/95 backdrop-blur pt-[env(safe-area-inset-top)]"
         data-testid="shell-header"
       >
         {view === 'tiles' && (
-          <div className="px-2 pt-2 pb-1 space-y-1">
-            <div className="flex gap-1.5">
+          <div className="px-2 pt-2 pb-1.5 flex items-start gap-1.5">
+            <div className="flex-1 min-w-0 flex gap-1.5">
               {tiles.map(t => (t.invite
                 ? <InviteTile key={t.key} seat={t.seat} onInvite={onInvite} compact={false} />
                 : <BigTile key={t.key} tile={t} me={t.uid === myUid} status={statusOf(t)} onPerson={onPerson} />))}
             </div>
-            <div className="flex justify-end"><ViewToggle view={view} onToggle={() => setView(toggleShellView(view))} /></div>
+            <ViewToggle view={view} onToggle={() => setView(toggleShellView(view))} />
           </div>
         )}
         {view === 'strip' && (
@@ -274,16 +341,26 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
         )}
       </header>}
 
-      <div className={showFooter ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))]' : undefined}>{children}</div>
+      <div
+        className={active ? cn('relative min-h-0 overflow-y-auto overscroll-contain', drawer === 'open' ? 'flex-none h-[max(8rem,24dvh)]' : 'flex-1') : undefined}
+        data-testid={active ? 'shell-stage' : undefined}
+      >
+        {children}
+      </div>
 
       {active && showFooter && (
         <footer
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-retro-border bg-retro-bg/95 backdrop-blur px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+          ref={footerRef}
+          className={cn(
+            'relative z-30 border-t border-retro-border bg-retro-bg/95 backdrop-blur px-2 pt-1.5',
+            keyboard ? 'pb-1.5' : 'pb-[max(0.375rem,env(safe-area-inset-bottom))]',
+            drawer === 'open' ? 'flex-1 min-h-0 flex flex-col' : 'shrink-0',
+          )}
           data-testid="shell-footer"
         >
           {notice && <div className="absolute bottom-full inset-x-0 px-2 pb-1 space-y-1" data-testid="shell-notice">{notice}</div>}
           <Suspense fallback={<div className="h-11" />}>
-            <EmoteBar variant="footer" trailing={trailing} {...footer} />
+            <EmoteBar variant="footer" trailing={trailing} drawer={drawer} onDrawer={setDrawer} drawerOpts={drawerOpts} {...footer} />
           </Suspense>
         </footer>
       )}
