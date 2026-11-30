@@ -172,6 +172,10 @@ test('pay region: an Indian device sees rupee prices, the switch flips to dollar
   await sheet.getByRole('radio', { name: 'PAY IN $' }).click()
   await expect(sheet.getByText('$2.99/MO')).toBeVisible()
   await sheet.getByRole('button', { name: 'CANCEL' }).click()
+  // Closing the sheet consumes its history marker with a deferred back-step;
+  // a reload that lands before that traversal is aborted (net::ERR_ABORTED).
+  await expect(sheet).toBeHidden()
+  await page.waitForFunction(() => !window.history.state?.modalHistory)
 
   // The choice sticks on this device, over the time zone.
   await page.reload()
