@@ -192,7 +192,7 @@ export default function RowRowScene({
           id: r.id, name: String(r.name || 'RACER').toUpperCase(), label: String(r.name || 'Racer'), you: !!r.you, away: !!r.away,
           hull: P.hulls[(r.seat ?? 0) % P.hulls.length], img,
           row: v.row, dispX: v.dispX, side: s.side, chops: s.chops, bonks: s.bonks, streak: s.streak,
-          strokeT: v.strokeT, stunUntil: v.stunUntil,
+          strokeT: v.strokeT, stunUntil: v.stunUntil, fade: reduced ? v.fade : 1,
         }
         racers.push(view)
         if (r.you) me = { ...view, cleared: s.cleared }
@@ -271,7 +271,7 @@ export default function RowRowScene({
           type="button"
           onClick={focus.exit}
           aria-label="Leave focus mode"
-          className="absolute right-[max(8px,env(safe-area-inset-right))] bottom-[max(8px,env(safe-area-inset-bottom))] z-10 min-h-11 min-w-11 inline-flex items-center justify-center rounded border-2 border-retro-text bg-retro-card text-retro-text press"
+          className="absolute left-[max(8px,env(safe-area-inset-left))] bottom-[max(8px,env(safe-area-inset-bottom))] z-10 min-h-11 min-w-11 inline-flex items-center justify-center rounded border-2 border-retro-text bg-retro-card text-retro-text press"
         >
           <FocusIcon exit />
         </button>

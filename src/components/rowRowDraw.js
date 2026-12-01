@@ -328,14 +328,14 @@ export function drawRiver(c, f) {
   const byId = new Map(g.racers.map((r) => [r.id, r]))
   for (const b of m.boats) {
     const r = byId.get(b.id)
-    drawBoat(g, r, L.cx + r.dispX * L.lane + b.dx, rowY(L, r.row, g.cam), b.alpha * (r.away ? 0.5 : 1), b.tag)
+    drawBoat(g, r, L.cx + r.dispX * L.lane + b.dx, rowY(L, r.row, g.cam), b.alpha * (r.away ? 0.5 : 1) * (r.fade ?? 1), b.tag)
   }
   for (const b of m.badges) {
     const x = L.cx + (b.side === 'L' ? -1 : 1) * (L.lane + L.u * 0.7)
     pill(g, `+${b.n}`, x, rowY(L, b.row, g.cam) - L.u * 0.3, 7 * L.k, css(P.text), css(P.card), css(P.text))
   }
   const me = g.me
-  drawBoat(g, me, L.cx + me.dispX * L.lane, rowY(L, me.row, g.cam), 1, false)
+  drawBoat(g, me, L.cx + me.dispX * L.lane, rowY(L, me.row, g.cam), me.fade ?? 1, false)
   if (g.youTag) pill(g, 'YOU', L.cx + me.dispX * L.lane, rowY(L, me.row, g.cam) - L.u * 0.7, 7 * L.k, css(P.card), css(P.cta), css(P.text))
 
   // Splinters and spray
