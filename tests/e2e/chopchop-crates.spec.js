@@ -17,9 +17,9 @@ const readRoom = async (url) => {
 }
 const crates = (page, n) => page.getByLabel(`${n} crates`, { exact: true })
 
-// The crates scene is what ships while the ROW_ROW switch is off; a build with
-// VITE_ROW_ROW=1 runs the river spec (chopchop.spec.js) instead.
-test.skip(process.env.VITE_ROW_ROW === '1', 'the river build replaces the crates scene')
+// The crates scene is the back-out behind the ROW_ROW switch: it runs on a build
+// with VITE_ROW_ROW=0 (the river spec, chopchop.spec.js, covers the default build).
+test.skip(process.env.VITE_ROW_ROW !== '0', 'needs a build with VITE_ROW_ROW=0')
 
 test('Chop Chop: the same stack for both racers and one shared ranking', async ({ browser }) => {
   const alice = await newPlayer(browser)

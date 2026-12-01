@@ -7,15 +7,35 @@ import useGameKeys from '../hooks/useGameKeys'
 import { sounds } from '../lib/sounds'
 import { toast } from 'sonner'
 import { ROW_ROW } from '../lib/features'
-import { RIVER_RACE, RowRowRacer } from './RowRowRacer'
+import { RowRowRacer, RowRowWatcher } from './RowRowRacer'
 import {
   CHOP_GAME_MS, CHOP_STUN_MS,
-  applyChop, chopRaceEntry, chopRow, normalizeChopStats, sideDanger, visibleRows, warnsStill,
+  applyChop, chopRaceEntry, chopRow, normalizeChopStats, riverRaceEntry, riverRow, sideDanger, visibleRows, warnsStill,
 } from '../lib/chopLogic'
 
 // CHOP CHOP — N-player race (2–8). Everyone chops the same seeded stack for
 // 30 seconds; a beam on your head costs a one-second stun and your streak.
 // Most crates wins; the room flow is RaceShell.
+
+// ROW ROW's race (RowRowRacer.jsx draws it).
+const RIVER_RACE = {
+  type: 'chopchop',
+  title: 'ROW ROW',
+  sameWhat: 'RIVER',
+  rules: [
+    'TAP THE LEFT OR RIGHT HALF TO PADDLE · 30s',
+    'NEVER PADDLE INTO A STRIPED BOOM',
+    'A BOOM = 1s STUN, STREAK LOST',
+    'EVERYONE GETS THE SAME RIVER · MOST LENGTHS WINS',
+  ],
+  baseMs: CHOP_GAME_MS,
+  scaled: false,
+  entry: riverRaceEntry,
+  isDone: () => false, // time-boxed: the round ends at the deadline
+  row: (stats) => riverRow(stats),
+  hideLive: true, // the river shows everyone
+  Watcher: RowRowWatcher,
+}
 
 const RACE = {
   type: 'chopchop',

@@ -1,6 +1,22 @@
  
 // TOON builders — reflex and skill games, part one.
 import { F, A, Ground, Anim, Ball, Star, Spark, Face, Blobby, Letters, Glint } from '../toonKit'
+import { ROW_ROW } from '../../../lib/features'
+
+// Chop Chop's crates picture, the back-out behind the ROW_ROW switch.
+const crates = () => (
+  <>
+    <Ground a="p2" b="cta" />
+    <rect x="10" y="40" width="22" height="20" rx="2.6" fill={F.tan} /><path d="M10 50H32M21 40V60" fill="none" stroke={F.brownD} strokeWidth="1.4" />
+    <rect x="32" y="40" width="22" height="20" rx="2.6" fill={F.tan} /><path d="M32 50H54M43 40V60" fill="none" stroke={F.brownD} strokeWidth="1.4" />
+    <Anim k="hop" o="50% 100%">
+      <rect x="21" y="20" width="22" height="20" rx="2.6" fill={F.tan} /><path d="M21 30H43" fill="none" stroke={F.brownD} strokeWidth="1.4" />
+      <Face x={32} y={32.6} s={0.95} mood="wow" />
+    </Anim>
+    <Anim k="shake"><path d="M6 12H58" fill="none" stroke={F.red} strokeWidth="3.4" opacity="0.85" /></Anim>
+    <Anim k="twinkle"><Spark x={52} y={26} r={3.6} fill={F.yellow} /></Anim>
+  </>
+)
 
 export default {
   reaction: () => (
@@ -32,19 +48,22 @@ export default {
     </>
   ),
 
-  chopchop: () => (
+  // ROW ROW (the ROW_ROW switch): river, kayak, boom. The crates stay as the back-out.
+  chopchop: () => (ROW_ROW ? (
     <>
-      <Ground a="p2" b="cta" />
-      <rect x="10" y="40" width="22" height="20" rx="2.6" fill={F.tan} /><path d="M10 50H32M21 40V60" fill="none" stroke={F.brownD} strokeWidth="1.4" />
-      <rect x="32" y="40" width="22" height="20" rx="2.6" fill={F.tan} /><path d="M32 50H54M43 40V60" fill="none" stroke={F.brownD} strokeWidth="1.4" />
+      <Ground a="p1" b="p2" />
+      <rect x="14" y="0" width="36" height="64" fill={F.sky} />
+      <g fill={A('white', 0.7)}><rect x="18" y="10" width="6" height="1.6" /><rect x="38" y="30" width="7" height="1.6" /><rect x="20" y="52" width="5" height="1.6" /></g>
+      <rect x="32" y="16" width="16" height="4.4" fill={F.white} /><path d="M33 20.4L37 16M38 20.4L42 16M43 20.4L47 16" stroke={F.red} strokeWidth="2.4" />
+      <circle cx="48" cy="18.2" r="3.4" fill={F.red} />
       <Anim k="hop" o="50% 100%">
-        <rect x="21" y="20" width="22" height="20" rx="2.6" fill={F.tan} /><path d="M21 30H43" fill="none" stroke={F.brownD} strokeWidth="1.4" />
-        <Face x={32} y={32.6} s={0.95} mood="wow" />
+        <path d="M26 30Q33 36 32 48Q31 58 26 60Q21 58 20 48Q19 36 26 30Z" fill={F.green} />
+        <path d="M14 44L38 40" stroke={F.brownD} strokeWidth="2.2" /><rect x="11" y="42" width="5" height="4" fill={F.brown} /><rect x="36" y="38" width="5" height="4" fill={F.brown} />
+        <Face x={26} y={45} s={0.8} mood="happy" />
       </Anim>
-      <Anim k="shake"><path d="M6 12H58" fill="none" stroke={F.red} strokeWidth="3.4" opacity="0.85" /></Anim>
-      <Anim k="twinkle"><Spark x={52} y={26} r={3.6} fill={F.yellow} /></Anim>
+      <Anim k="twinkle"><Spark x={54} y={46} r={3.4} fill={F.yellow} /></Anim>
     </>
-  ),
+  ) : crates()),
 
   bamboozle: () => (
     <>

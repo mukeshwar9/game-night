@@ -9,10 +9,11 @@ import { sounds } from '../lib/sounds'
 import { isSeatOnline } from '../lib/raceLogic'
 import { autoStage } from '../lib/rowRowViewLogic'
 import {
-  CHOP_GAME_MS, CHOP_STUN_MS, applyStroke, normalizeRiverStats, riverRaceEntry, riverRow, strokeWriteDelay,
+  CHOP_GAME_MS, CHOP_STUN_MS, applyStroke, normalizeRiverStats, strokeWriteDelay,
 } from '../lib/chopLogic'
 
-// ROW ROW in a room (ROW_ROW switch on): the RaceShell racer and watcher.
+// ROW ROW in a room (ROW_ROW switch on): the RaceShell racer and watcher
+// (the race config, RIVER_RACE, is in ChopChopGame.jsx).
 // Every racer paddles the same seeded river; rivals are boats drawn from the
 // room's live stats (round/stats/{round}/{uid}), which each racer writes for
 // itself: at most every 100 ms with a trailing write, at once on a hit and in
@@ -21,23 +22,6 @@ import {
 
 const STREAK_CHIMES = new Set([10, 25, 50])
 
-export const RIVER_RACE = {
-  type: 'chopchop',
-  title: 'ROW ROW',
-  sameWhat: 'RIVER',
-  rules: [
-    'TAP THE LEFT OR RIGHT HALF TO PADDLE · 30s',
-    'NEVER PADDLE INTO A STRIPED BOOM',
-    'A BOOM = 1s STUN, STREAK LOST',
-    'EVERYONE GETS THE SAME RIVER · MOST LENGTHS WINS',
-  ],
-  baseMs: CHOP_GAME_MS,
-  scaled: false,
-  entry: riverRaceEntry,
-  isDone: () => false, // time-boxed: the round ends at the deadline
-  row: (stats) => riverRow(stats),
-  hideLive: true, // the river shows everyone
-}
 
 const isPhone = () => typeof window !== 'undefined' && autoStage({
   coarse: window.matchMedia?.('(pointer: coarse)').matches,
@@ -62,12 +46,13 @@ function roomRacers(game, round, youId, mine) {
 export function RowRowRacer({ game, round, mySeat, myStats, statsPath, now }) {
   const statsRef = useRef(normalizeRiverStats(myStats))
   const [, setTick] = useState(0)
+  const [started, setStarted] = useState(() => { const s0 = normalizeRiverStats(myStats); return s0.chops > 0 || s0.bonks > 0 })
   const stunnedRef = useRef(false)
   const stunTimer = useRef(null)
   const writeRef = useRef({ lastAt: null, timer: null })
   const gameRef = useRef(game)
   useEffect(() => { gameRef.current = game })
-  const [staged, setStaged] = useState(isPhone)
+  const [staged] = useState(isPhone)
   const live = round.endsAt == null || now < round.endsAt
 
   const flush = () => {
@@ -85,7 +70,7 @@ export function RowRowRacer({ game, round, mySeat, myStats, statsPath, now }) {
   }
 
   // Register as present (0 lengths) so a racer who never paddles still ranks;
-  // flush any held write at the bell; leave full screen at the results.
+  // flush any held write at the bell. Full screen ends with the race (staged && live).
   useEffect(() => {
     if (!myStats) flush()
     const bell = round.endsAt != null ? setTimeout(() => { if (writeRef.current.timer) flush() }, Math.max(0, round.endsAt - getServerNow() - 20)) : null
@@ -97,7 +82,6 @@ export function RowRowRacer({ game, round, mySeat, myStats, statsPath, now }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per round (the Racer is keyed by round id)
   }, [])
-  useEffect(() => { if (!live) setStaged(false) }, [live])
 
   const stroke = (side) => {
     if (round.endsAt != null && getServerNow() >= round.endsAt) return
@@ -114,6 +98,7 @@ export function RowRowRacer({ game, round, mySeat, myStats, statsPath, now }) {
       if (STREAK_CHIMES.has(res.stats.streak)) sounds.rowChime()
     }
     schedule(res.bonk)
+    setStarted(true)
     setTick((n) => n + 1)
   }
 
@@ -130,7 +115,7 @@ export function RowRowRacer({ game, round, mySeat, myStats, statsPath, now }) {
       getClock={() => (round.endsAt == null ? null : { left: Math.max(0, round.endsAt - getServerNow()), total: CHOP_GAME_MS })}
       onStroke={stroke}
       disabled={!live}
-      prompt={statsRef.current.chops === 0 && statsRef.current.bonks === 0 && live ? 'TAP A SIDE TO PADDLE' : null}
+      prompt={!started && live ? 'TAP A SIDE TO PADDLE' : null}
       banner={!live ? { text: 'TIME!' } : null}
       staged={staged && live}
       nativeFullscreen
@@ -162,5 +147,3 @@ export function RowRowWatcher({ game, round }) {
     </div>
   )
 }
-
-RIVER_RACE.Watcher = RowRowWatcher

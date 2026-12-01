@@ -22,8 +22,7 @@ export const NATIVE_PUSH = import.meta.env?.VITE_NATIVE_PUSH === '1'
 // no voice controls without VITE_VOICE_ENABLED=1.
 export const VOICE_ENABLED = import.meta.env?.VITE_VOICE_ENABLED === '1'
 
-// ROW ROW: Chop Chop's river scene (docs/ROW-ROW.md). Off by default: the
-// crates scene (ChopScene.jsx) stays live until the switch is turned on, and
-// that file is deleted one release after, so the switch can be turned back.
-// VITE_ROW_ROW=1 turns it on for a build (the river e2e spec runs that way).
-export const ROW_ROW = import.meta.env?.VITE_ROW_ROW === '1'
+// ROW ROW: Chop Chop's river scene (docs/ROW-ROW.md). On by default; a build
+// with VITE_ROW_ROW=0 brings back the crates scene (ChopScene.jsx), kept as the
+// back-out for one release, and the crates e2e spec runs that way.
+export const ROW_ROW = import.meta.env?.VITE_ROW_ROW !== '0'

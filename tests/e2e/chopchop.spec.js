@@ -3,15 +3,14 @@
 // who ignores it hits a boom, neither screen ever shows a hint (no BEAM! and
 // no "!" tag), each sees the other through the screen-reader racer list, both
 // rank the same at the bell, and a third visitor who joins mid-race gets the
-// spectator river. Runs on a build with the switch on:
-//   VITE_ROW_ROW=1 npm run test:e2e -- tests/e2e/chopchop.spec.js
+// spectator river. The switch is on by default; a VITE_ROW_ROW=0 build skips this.
 // (src/lib/chopLogic.js, src/pages/RowRowRacer.jsx, src/components/RowRowScene.jsx).
 import { test, expect } from '@playwright/test'
 import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
 import { applyStroke, sideDanger } from '../../src/lib/chopLogic.js'
 
-test.skip(process.env.VITE_ROW_ROW !== '1', 'needs a build with VITE_ROW_ROW=1')
+test.skip(process.env.VITE_ROW_ROW === '0', 'the crates build (VITE_ROW_ROW=0) has no river')
 test.describe.configure({ timeout: 180_000 })
 
 const NS = 'demo-game-night-default-rtdb'

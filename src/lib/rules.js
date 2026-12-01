@@ -5,6 +5,8 @@
 //
 // To add rules for a new game, add an entry keyed by its `type`.
 
+import { ROW_ROW } from './features'
+
 export const GAME_RULES = {
   tictactoe: {
     objective: 'Be the first to line up three of your marks in a row on the 3×3 board.',
@@ -194,7 +196,17 @@ export const GAME_RULES = {
     win: 'Highest score when the 30 seconds run out wins the round. First to 3 round wins takes the match.',
   },
 
-  chopchop: {
+  // ROW_ROW (features.js) swaps the crates for ROW ROW's river: same rules, new picture.
+  chopchop: ROW_ROW ? {
+    objective: 'Paddle further up the river than anyone else in 30 seconds.',
+    howToPlay: [
+      'Tap the left half of the screen to paddle on the left, the right half to paddle on the right. Each stroke moves your kayak one length upriver.',
+      'Striped booms lie across one side of the river. If you paddle into the side a boom is on, or the next boom comes down on your side, you hit it.',
+      'A boom stops you for 1 second and ends your streak. You are never knocked out, so a bad start can still win.',
+      'Everyone paddles the same river. Rivals are the other boats; one off the top or bottom of the screen shows as a face on the edge with the gap in lengths.',
+    ],
+    win: 'The most lengths when the clock stops wins the round; first to 3 round wins takes the match. 2 to 8 players.',
+  } : {
     objective: 'Knock out more crates than anyone else in 30 seconds.',
     howToPlay: [
       'Tap LEFT or RIGHT to stand on that side and knock the bottom crate out of the stack. The stack drops by one.',

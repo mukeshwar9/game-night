@@ -1,3 +1,5 @@
+import { ROW_ROW } from '../lib/features'
+
 // LINE icon rules (the 20 redrawn below; the rest follow once approved):
 // 24 grid, ink kept inside 2–22 including caps; structure is a 2px square-cap
 // line in currentColor (or retro-dim when secondary); game pieces are solid
@@ -738,7 +740,19 @@ export function AirHockeyIcon() {
   )
 }
 
+// ROW ROW (the ROW_ROW switch) draws a kayak with a paddle; the crates are the back-out.
 export function ChopChopIcon() {
+  if (ROW_ROW) {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2c3 3 4 7 3.4 12.5-.3 3-1.6 6.5-3.4 7.5-1.8-1-3.1-4.5-3.4-7.5C8 9 9 5 12 2z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+        <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+        <path d="M4 16L20 8" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
+        <rect x="2" y="15" width="4" height="3" fill="currentColor" transform="rotate(-27 4 16.5)" />
+        <rect x="18" y="6.5" width="4" height="3" fill="currentColor" transform="rotate(-27 20 8)" />
+      </svg>
+    )
+  }
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <rect x="8" y="3" width="8" height="5" stroke="currentColor" strokeWidth="2" />

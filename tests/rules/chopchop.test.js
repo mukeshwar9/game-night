@@ -71,7 +71,8 @@ describe('ROW ROW stats', () => {
 
   it('accepts an older client\'s object without side', async () => {
     await put(room())
-    const { side: _side, ...old } = s(6)
+    const old = s(6)
+    delete old.side
     await assertSucceeds(as('alice').ref(path('alice')).update(old))
   })
 

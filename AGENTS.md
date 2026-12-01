@@ -127,6 +127,8 @@ Pong, Snake, Tron, Sumo, Space Duel, Air Hockey, Puck Rush, Sticky Fingers, Quiv
 
 - **Side Kick** (`sideKickLogic.js`, `docs/SIDE-KICK.md`) is a `race: true` room (RaceShell) that also runs a fixed three-race cup (`raceLogic.js` `CUP_RACES_BY_GAME`, `raceChampions`, the shell `decorate` hook) and draws a pseudo-3D road on a canvas (`components/sideKickRender.js`, colours from the `--c-*` tokens via `sideKickPalette.js`). Each phone simulates only its own bike and writes ~10 Hz reports under `round/stats/{round}/{uid}`; other riders are ghosts, a kick is a write-once `k/{n}` string the victim's phone applies, and the room coordinator's phone drives the bots (`bot1`..`bot3`).
 
+- **ROW ROW** (`chopchop` id, `ROW_ROW` switch in `features.js`, `docs/ROW-ROW.md`) is Chop Chop's race drawn as a river on one canvas (`RowRowScene`); CPU boats replay the seed, so they never write.
+
 - **Arrows Party** (`arrowsPartyLogic.js`, `docs/ARROWS-PARTY.md`) is a `race: true` room (RaceShell, 2–4 racers) where everyone clears the same seeded puzzle on one shared picture: each racer's zone is a copy made by `transformLevel` (rotate/mirror, arrows keep their index), walled off by void cells so no rival can block you, drawn by `ArrowsBoard` (`zones`, `rivals`, `home` props) with your zone at the bottom. The cup length is host-picked (`arrowsPartyConfig.rounds`, `cupRacesFor(type, room)`); only clear events travel (`round/stats/{round}/{uid}/g/{index}`, `m`, `fin`, `x`), plus optional sabotage crates (`round/drops`).
 
 ### Theming

@@ -97,14 +97,15 @@ jobs:
           # Serve the production Content-Security-Policy so a blocked request fails a spec.
           E2E_CSP: '1'
 
-      # ROW ROW ships behind the ROW_ROW switch (off); this runs its river spec
-      # on a build with the switch on, so both scenes stay covered until the swap.
-      - name: End-to-end tests (ROW ROW river build)
-        run: npm run test:e2e -- tests/e2e/chopchop.spec.js
+      # ROW ROW replaced Chop Chop's crates behind the ROW_ROW switch (on). The
+      # crates scene stays as the back-out for a release: its spec runs on a
+      # build with the switch forced off.
+      - name: End-to-end tests (crates back-out build, ROW_ROW off)
+        run: npm run test:e2e -- tests/e2e/chopchop-crates.spec.js
         env:
           E2E_PREVIEW: '1'
           E2E_CSP: '1'
-          VITE_ROW_ROW: '1'
+          VITE_ROW_ROW: '0'
 
       - name: Upload Playwright traces
         if: failure()
