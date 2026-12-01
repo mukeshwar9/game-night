@@ -2,8 +2,9 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { COURSE_W, COURSE_H } from '../../lib/minigolfCourses'
-import { holeSegments, moverGeometry, pointInPoly, CUP_R } from '../../lib/minigolfPhysics'
-import { K, courseToWorld, heightAt, zoneAt, zoneDip } from '../../lib/minigolf3dLogic'
+import { holeSegments, moverGeometry, pointInPoly, surfaceAt, isHazard, CUP_R, BUMPERS } from '../../lib/minigolfPhysics'
+import { K, courseToWorld, heightAt, zoneDip } from '../../lib/minigolf3dLogic'
+import { POWER_BANDS } from '../../lib/minigolfAimLogic'
 
 // Builds the static scenery of one Minigolf hole as the "course as a sports
 // venue": a plinth slab, striped turf, merged rails, obstacles in the player-2
@@ -40,6 +41,7 @@ export function readPalette() {
     cap: col('p4'),
     sand: col('tint-cta').lerp(col('cta'), dark ? 0.35 : 0.12),
     water: col('p4'),
+    wood: col('kam0').lerp(col('card'), dark ? 0.1 : 0.25),
     obstacle: col('p2'),
     roof: col('p3'),
     ball: dark ? col('text') : col('card'),
@@ -50,6 +52,31 @@ export function readPalette() {
     sign: col('p4'),
     signInk: col('card'),
     seat: ['p1', 'p2', 'p3', 'p4'].map(col),
+    // The aim ring: one colour per power band, plus the unfilled track.
+    power: Object.fromEntries(POWER_BANDS.map(b => [b.id, col(b.token)])),
+    ringTrack: dark ? col('text') : col('card'),
+    ringRim: dark ? col('bg') : col('text'),
+  }
+}
+
+/**
+ * Turf colour of one surface, from the palette. Links turf is the fairway with
+ * a dry seaside cast; the boardwalk alternates planks; dune sand is paler than
+ * a bunker and wet sand darker.
+ * @param {ReturnType<typeof readPalette>} C @param {string} surface
+ * @param {number} x @param {number} y course point (for stripes and planks)
+ */
+function surfaceColor(C, surface, x, y) {
+  const band = Math.floor(y / 30) % 2 ? C.turf : C.turf2
+  switch (surface) {
+    case 'sand': return C.sand
+    case 'dune': return C.sand.clone().lerp(C.white, 0.22)
+    case 'wetsand': return C.sand.clone().lerp(C.text, 0.22)
+    case 'water': return C.water.clone().lerp(C.sky, 0.25)
+    case 'tide': return C.water.clone().lerp(C.plinth, 0.3)
+    case 'boards': return Math.floor(y / 10) % 2 ? C.wood : C.wood.clone().multiplyScalar(0.86)
+    case 'links': return band.clone().lerp(C.sand, 0.2)
+    default: return band
   }
 }
 
@@ -97,11 +124,40 @@ function pictogram(g, kind, s) {
   } else if (kind === 'portals') {
     arc(s * 0.33, s * 0.62, s * 0.13); arc(s * 0.67, s * 0.38, s * 0.13)
     g.beginPath(); g.moveTo(s * 0.43, s * 0.52); g.lineTo(s * 0.57, s * 0.46); g.stroke()
+  } else if (kind === 'boards') {
+    for (let i = 0; i < 4; i++) g.strokeRect(s * 0.3, s * (0.22 + i * 0.15), s * 0.4, s * 0.1)
+  } else if (kind === 'lighthouse') {
+    g.beginPath(); g.moveTo(s * 0.4, s * 0.82); g.lineTo(s * 0.45, s * 0.32); g.lineTo(s * 0.55, s * 0.32); g.lineTo(s * 0.6, s * 0.82); g.closePath(); g.stroke()
+    arc(c, s * 0.24, s * 0.06, true)
+    g.beginPath(); g.moveTo(s * 0.6, s * 0.24); g.lineTo(s * 0.85, s * 0.16); g.moveTo(s * 0.4, s * 0.24); g.lineTo(s * 0.15, s * 0.16); g.stroke()
   } else if (kind === 'dogleg') {
     g.beginPath(); g.moveTo(s * 0.3, s * 0.82); g.lineTo(s * 0.3, s * 0.42); g.lineTo(s * 0.45, s * 0.25); g.lineTo(s * 0.8, s * 0.25); g.stroke()
   } else {
     g.beginPath(); g.moveTo(c, s * 0.82); g.lineTo(c, s * 0.2); g.moveTo(c - s * 0.14, s * 0.34); g.lineTo(c, s * 0.2); g.lineTo(c + s * 0.14, s * 0.34); g.stroke()
   }
+}
+
+/**
+ * A striped lighthouse standing on the hole's octagon block, with a lamp room.
+ * @param {number[][]} poly the block @param {ReturnType<typeof readPalette>} C
+ */
+function lighthouse(poly, C, wx, wz) {
+  const cx = poly.reduce((a, p) => a + p[0], 0) / poly.length, cy = poly.reduce((a, p) => a + p[1], 0) / poly.length
+  const r = Math.max(...poly.map(p => Math.hypot(p[0] - cx, p[1] - cy))) * K
+  const g = new THREE.Group(); g.position.set(wx(cx), WALL_H, wz(cy))
+  const H = 1.5, N = 5
+  for (let i = 0; i < N; i++) {
+    const r0 = r * (0.62 - 0.22 * (i / N)), r1 = r * (0.62 - 0.22 * ((i + 1) / N))
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, H / N, 24), std(i % 2 ? C.obstacle : C.wall, { roughness: 0.55 }))
+    seg.position.y = (i + 0.5) * (H / N); seg.castShadow = true; g.add(seg)
+  }
+  const deck = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.5, r * 0.5, 0.06, 24), std(C.plinth))
+  deck.position.y = H + 0.03; g.add(deck)
+  const lamp = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.3, r * 0.3, 0.3, 16), std(C.accent, { emissive: C.accent, emissiveIntensity: 0.8, transparent: true, opacity: 0.9 }))
+  lamp.position.y = H + 0.21; g.add(lamp)
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(r * 0.42, 0.34, 16), std(C.obstacle, { roughness: 0.5 }))
+  roof.position.y = H + 0.53; roof.castShadow = true; g.add(roof)
+  return g
 }
 
 const merge = (list) => {
@@ -152,16 +208,14 @@ export function buildHole(hole, number, C) {
     const vert = (x, y, c) => {
       const key = `${x},${y}`
       if (vid.has(key)) return vid.get(key)
-      pos.push(wx(x), hAt(x, y) + zoneDip(zoneAt(hole, x, y)), wz(y)); colr.push(c.r, c.g, c.b)
+      pos.push(wx(x), hAt(x, y) + zoneDip(surfaceAt(hole, x, y)), wz(y)); colr.push(c.r, c.g, c.b)
       vid.set(key, pos.length / 3 - 1)
       return pos.length / 3 - 1
     }
     for (let y = 0; y < COURSE_H; y += STEP) for (let x = 0; x < COURSE_W; x += STEP) {
       const cx = x + STEP / 2, cy = y + STEP / 2
       if (!inside(cx, cy)) continue
-      const zt = zoneAt(hole, cx, cy)
-      const band = Math.floor(y / 30) % 2 ? C.turf : C.turf2
-      const c = zt === 'sand' ? C.sand : zt === 'water' ? C.water.clone().lerp(C.sky, 0.25) : band
+      const c = surfaceColor(C, surfaceAt(hole, cx, cy), cx, cy)
       const a = vert(x, y, c), b = vert(x + STEP, y, c), d = vert(x, y + STEP, c), e = vert(x + STEP, y + STEP, c)
       idx.push(a, d, b, b, d, e)
     }
@@ -173,11 +227,13 @@ export function buildHole(hole, number, C) {
     turf.receiveShadow = true
     group.add(turf)
   }
-  // Water gets a glassy top plane so it reads as liquid, not paint.
-  for (const z of (hole.zones || []).filter(z => z.t === 'water')) {
-    const [x, y, w, h] = z.r
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(w * K, h * K), std(C.water, { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.82 }))
-    s.rotation.x = -Math.PI / 2; s.position.set(wx(x + w / 2), -0.06, wz(y + h / 2))
+  // Water and tide get a glassy top plane so they read as liquid, not paint.
+  // Surfaces painted over them (a pier) stand above the plane.
+  for (const z of (hole.zones || []).filter(z => isHazard(z.t))) {
+    const geo = z.c ? new THREE.CircleGeometry(z.c[2] * K, 40) : new THREE.PlaneGeometry(z.r[2] * K, z.r[3] * K)
+    const [cx, cy] = z.c ? z.c : [z.r[0] + z.r[2] / 2, z.r[1] + z.r[3] / 2]
+    const s = new THREE.Mesh(geo, std(C.water, { roughness: 0.15, metalness: 0.1, transparent: true, opacity: z.t === 'tide' ? 0.7 : 0.82 }))
+    s.rotation.x = -Math.PI / 2; s.position.set(wx(cx), -0.06, wz(cy))
     group.add(s)
   }
 
@@ -209,15 +265,35 @@ export function buildHole(hole, number, C) {
     const s = new THREE.Shape(poly.map(([x, y]) => new THREE.Vector2(wx(x), -wz(y))))
     const g = new THREE.ExtrudeGeometry(s, { depth: WALL_H + 0.04, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 })
     g.rotateX(-Math.PI / 2)
-    const m = new THREE.Mesh(g, std(C.wall, { roughness: 0.6 }))
+    const m = new THREE.Mesh(g, std(hole.deco === 'wreck' ? C.wood : C.wall, { roughness: hole.deco === 'wreck' ? 0.85 : 0.6 }))
     m.castShadow = m.receiveShadow = true
     group.add(m)
   }
+  if (hole.deco === 'lighthouse' && hole.blocks?.[0]) group.add(lighthouse(hole.blocks[0], C, wx, wz))
 
   // ── obstacles ──
   const bumpers = []
-  for (const [x, y, r] of hole.bumpers || []) {
+  for (const [x, y, r, kind] of hole.bumpers || []) {
     const g = new THREE.Group(); g.position.set(wx(x), hAt(x, y), wz(y))
+    const mat = BUMPERS[kind] ? kind : 'pin'
+    if (mat !== 'pin') {
+      // Sea rocks and barrels: the bumper's material shows in its shape.
+      const postMat = std(mat === 'rock' ? C.plinth.clone().lerp(C.text, 0.15) : C.wood, { roughness: mat === 'rock' ? 0.9 : 0.7, emissive: C.obstacle, emissiveIntensity: 0, flatShading: mat === 'rock' })
+      const post = mat === 'rock'
+        ? new THREE.Mesh(new THREE.DodecahedronGeometry(r * K * 1.08, 0), postMat)
+        : new THREE.Mesh(new THREE.CylinderGeometry(r * K * 0.92, r * K * 0.92, 0.42, 20), postMat)
+      if (mat === 'rock') { post.scale.y = 0.75; post.position.y = 0.12; post.rotation.set(0.4, x, 0.2) } else post.position.y = 0.21
+      post.castShadow = true; g.add(post)
+      if (mat === 'barrel') {
+        for (const hy of [0.08, 0.34]) {
+          const hoop = new THREE.Mesh(new THREE.TorusGeometry(r * K * 0.93, 0.02, 6, 24), std(C.plinth, { roughness: 0.5, metalness: 0.4 }))
+          hoop.rotation.x = Math.PI / 2; hoop.position.y = hy; g.add(hoop)
+        }
+      }
+      group.add(g)
+      bumpers.push({ group: g, postMat })
+      continue
+    }
     const postMat = std(C.obstacle, { roughness: 0.45, emissive: C.obstacle, emissiveIntensity: 0 })
     const post = new THREE.Mesh(new THREE.CylinderGeometry(r * K, r * K * 1.06, 0.36, 28), postMat)
     post.position.y = 0.18; post.castShadow = true; g.add(post)
@@ -311,7 +387,7 @@ export function buildHole(hole, number, C) {
     const s = 256, c = document.createElement('canvas'); c.width = c.height = s
     const g = c.getContext('2d')
     g.fillStyle = css(C.sign); g.beginPath(); g.roundRect(0, 0, s, s, s * 0.12); g.fill()
-    g.fillStyle = css(C.signInk); pictogram(g, hole.id, s)
+    g.fillStyle = css(C.signInk); pictogram(g, hole.sign || hole.id, s)
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
     const plaque = new THREE.Group()
     const face = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, transparent: true }))

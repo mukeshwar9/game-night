@@ -6,14 +6,14 @@ import {
   easePose, poseSettled, easeAlpha,
 } from '../../lib/minigolf3dLogic'
 import { buildHole, readPalette } from './buildHole'
+import { RING_INNER, RING_OUTER, POINTER_LEN, POP_MS, bandPop, powerBand, ringArc } from '../../lib/minigolfAimLogic'
 
 // The imperative half of the 3D Minigolf view: owns the WebGL renderer, the
 // scene and the three camera rigs, and draws ONLY when something moved. The
-// React wrapper (MinigolfCourse3D) just feeds it the same props the 2D SVG
-// takes. Nothing here reads or writes game state.
+// React wrapper (MinigolfCourse3D) just feeds it the hole, balls, aim and
+// effects. Nothing here reads or writes game state.
 
 const R0 = BALL_R * K * 1.6          // ball radius in world units
-const MAX_DOTS = 24
 const TRAIL_N = 10
 const BURST_N = 16
 const BURST_MS = 650
@@ -27,7 +27,7 @@ export class GolfStage {
   /**
    * @param {HTMLElement} host element the canvas is appended to
    * @param {{ onFail?: () => void }} [opts]
-   * @throws when WebGL is unavailable (the caller falls back to the 2D course)
+   * @throws when WebGL is unavailable (the caller shows a static notice)
    */
   constructor(host, { onFail } = {}) {
     this.host = host
@@ -108,25 +108,26 @@ export class GolfStage {
       return m
     })
 
-    const aim = new THREE.Group(); aim.visible = false; g.add(aim)
-    const mat = () => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })
-    this.aimMat = { dot: mat(), end: mat(), arc: mat(), band: new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55 }), finger: new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, side: THREE.DoubleSide }) }
-    const dotGeo = new THREE.CircleGeometry(0.045, 14)
-    this.aimDots = Array.from({ length: MAX_DOTS }, () => {
-      const d = new THREE.Mesh(dotGeo, this.aimMat.dot)
-      d.rotation.x = -Math.PI / 2
-      aim.add(d)
-      return d
-    })
-    this.aimEnd = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.2, 32), this.aimMat.end)
-    this.aimEnd.rotation.x = -Math.PI / 2
-    this.aimBand = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 1), this.aimMat.band)
-    this.aimFinger = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.24, 32), this.aimMat.finger)
-    this.aimFinger.rotation.x = -Math.PI / 2
-    this.aimArc = new THREE.Mesh(new THREE.RingGeometry(R0 * 2.2, R0 * 2.2 + 0.045, 48, 1, 0, 1), this.aimMat.arc)
-    this.aimArc.rotation.x = -Math.PI / 2
-    this.aimArcPower = -1
-    aim.add(this.aimEnd, this.aimBand, this.aimFinger, this.aimArc)
+    // Aim: the power ring (minigolfAimLogic). A track ring, a fill that grows
+    // clockwise from the shot direction, a fixed-length pointer and a soft
+    // disc under the ball. Drawn on top of the turf so rails never hide it.
+    const aim = new THREE.Group(); aim.visible = false; aim.renderOrder = 20; g.add(aim)
+    const top = (o = {}) => new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, ...o })
+    this.aimMat = { rim: top({ opacity: 0.5 }), track: top({ opacity: 0.85 }), fill: top({ opacity: 1 }), pointer: top({ opacity: 1 }), glow: top({ opacity: 0.16 }) }
+    const flat = (geo) => { geo.rotateX(-Math.PI / 2); return geo }
+    // A dark rim outlines the ring so a green fill still reads on green turf.
+    this.aimRim = new THREE.Mesh(flat(new THREE.RingGeometry(R0 * (RING_INNER - 0.16), R0 * (RING_OUTER + 0.16), 48)), this.aimMat.rim)
+    this.aimTrack = new THREE.Mesh(flat(new THREE.RingGeometry(R0 * RING_INNER, R0 * RING_OUTER, 48)), this.aimMat.track)
+    this.aimFill = new THREE.Mesh(flat(new THREE.RingGeometry(R0 * RING_INNER, R0 * RING_OUTER, 8, 1, 0, 0.01)), this.aimMat.fill)
+    this.aimGlow = new THREE.Mesh(flat(new THREE.CircleGeometry(R0 * RING_INNER * 0.98, 32)), this.aimMat.glow)
+    // Pointer: a small triangle whose base sits on the outer edge, tip POINTER_LEN radii out.
+    const tri = new THREE.Shape([new THREE.Vector2(0, -R0 * 0.42), new THREE.Vector2(R0 * POINTER_LEN, 0), new THREE.Vector2(0, R0 * 0.42)])
+    this.aimPointer = new THREE.Mesh(flat(new THREE.ShapeGeometry(tri)), this.aimMat.pointer)
+    const layers = [this.aimGlow, this.aimRim, this.aimTrack, this.aimFill, this.aimPointer]
+    layers.forEach((m, i) => { m.renderOrder = 20 + i; aim.add(m) })
+    this.aimKey = ''
+    this.aimBand = null
+    this.aimPopAt = 0
     this.aim = aim
 
     this.burstMat = new THREE.MeshBasicMaterial({ transparent: true })
@@ -175,7 +176,9 @@ export class GolfStage {
 
   setHole(hole, p) {
     this.hole = hole
-    this.number = HOLES.indexOf(hole) + 1
+    // The flag shows the hole's number in the course being played (falls back
+    // to its place in HOLES).
+    this.number = p.number ?? HOLES.indexOf(hole) + 1
     this.rebuild()
     this.needSnap = true
     // Effects of the previous hole must not replay on this one.
@@ -221,13 +224,13 @@ export class GolfStage {
   update(p) {
     if (this.disposed) return
     this.p = p
-    if (p.hole !== this.hole) { this.setHole(p.hole, p); this.sig = '' }
+    if (p.hole !== this.hole || (p.number != null && p.number !== this.number)) { this.setHole(p.hole, p); this.sig = '' }
     const b = this.built
     const sig = [
       this.w, this.h, p.landscape ? 1 : 0, p.reduced ? 1 : 0,
       b.hasMovers ? Math.round(p.t * 120) : 0,
       p.balls.map(x => `${x.key}:${x.x.toFixed(2)},${x.y.toFixed(2)},${x.seat},${x.dim ? 1 : 0},${x.scale ?? 1}`).join('|'),
-      p.aim ? `${p.aim.x},${p.aim.y},${p.aim.angle.toFixed(4)},${p.aim.power.toFixed(3)},${p.aim.length.toFixed(1)}` : '',
+      p.aim ? `${p.aim.x},${p.aim.y},${p.aim.angle.toFixed(4)},${p.aim.power.toFixed(3)}` : '',
       p.trail ? p.trail.map(t => `${t.x.toFixed(1)},${t.y.toFixed(1)}`).join('|') : '',
       p.flashBumper, p.burst?.key ?? '', p.sink?.key ?? '', p.cam?.mode ?? 'tee',
       Math.round((p.cam?.vx ?? 0) * 10), Math.round((p.cam?.vy ?? 0) * 10),
@@ -312,32 +315,47 @@ export class GolfStage {
   applyAim(a) {
     const { hole, palette: P } = this
     this.aim.visible = !!a
-    if (!a) return
-    const hAt = (x, y) => heightAt(hole, x, y)
-    const at = (obj, x, y, lift) => { const w = courseToWorld(x, y); obj.position.set(w.x, hAt(x, y) + lift, w.z) }
-    const dx = Math.cos(a.angle), dy = Math.sin(a.angle)
-    const color = a.power > 0.85 ? P.danger : P.accent
-    for (const m of Object.values(this.aimMat)) m.color.copy(color)
-    this.aimDots.forEach((d, i) => {
-      const s = 16 + i * 14
-      d.visible = s < a.length
-      if (d.visible) at(d, a.x + dx * s, a.y + dy * s, 0.025)
-    })
-    at(this.aimEnd, a.x + dx * a.length, a.y + dy * a.length, 0.03)
-    // pull-back band from the ball toward where the finger would be
-    const pull = 26 + a.power * 60
-    const fx = a.x - dx * pull, fy = a.y - dy * pull
-    at(this.aimBand, (a.x + fx) / 2, (a.y + fy) / 2, 0.04)
-    this.aimBand.scale.z = pull * K
-    this.aimBand.rotation.y = Math.PI / 2 - a.angle
-    at(this.aimFinger, fx, fy, 0.04)
-    at(this.aimArc, a.x, a.y, 0.03)
-    if (Math.abs(a.power - this.aimArcPower) > 0.004) {
-      this.aimArcPower = a.power
-      const len = Math.max(0.02, a.power) * Math.PI * 2
-      this.aimArc.geometry.dispose()
-      this.aimArc.geometry = new THREE.RingGeometry(R0 * 2.2, R0 * 2.2 + 0.045, 48, 1, Math.PI / 2 - len, len)
+    if (!a) { this.aimBand = null; return }
+    const w = courseToWorld(a.x, a.y)
+    this.aim.position.set(w.x, heightAt(hole, a.x, a.y) + 0.012, w.z)
+    const band = powerBand(a.power)
+    // Crossing into a new band pops the ring once (skipped under reduced motion).
+    if (this.aimBand && band.id !== this.aimBand && !this.p?.reduced) this.aimPopAt = performance.now()
+    this.aimBand = band.id
+    const color = P.power[band.id]
+    for (const k of ['fill', 'pointer', 'glow']) this.aimMat[k].color.copy(color)
+    this.aimMat.track.color.copy(P.ringTrack)
+    this.aimMat.rim.color.copy(P.ringRim)
+    // Rebuild the fill arc when the aim moved enough to see. The ring is built
+    // in the XY plane and laid flat (rotateX −90°), which maps an XY angle θ to
+    // the course angle −θ; so a course arc [start, start + sweep] is the XY
+    // arc [−start − sweep, −start].
+    const { start, sweep } = ringArc(a.angle, a.power)
+    const key = `${start.toFixed(3)}|${sweep.toFixed(3)}`
+    if (key !== this.aimKey) {
+      this.aimKey = key
+      this.aimFill.geometry.dispose()
+      const geo = new THREE.RingGeometry(R0 * RING_INNER, R0 * RING_OUTER, Math.max(8, Math.ceil(64 * sweep / (Math.PI * 2))), 1, -start - sweep, sweep)
+      geo.rotateX(-Math.PI / 2)
+      this.aimFill.geometry = geo
     }
+    // Pointer: rotate the +X triangle to the shot direction, base on the outer edge.
+    this.aimPointer.rotation.y = -a.angle
+    this.aimPointer.position.set(Math.cos(a.angle) * R0 * RING_OUTER, 0, Math.sin(a.angle) * R0 * RING_OUTER)
+    this.stepAim(performance.now())
+  }
+
+  /** The ring's timed touches: the band pop and the MAX pulse. True while one runs. */
+  stepAim(now) {
+    if (!this.aim.visible) return false
+    const reduced = !!this.p?.reduced
+    const popMs = this.aimPopAt ? now - this.aimPopAt : 0
+    const s = reduced ? 1 : bandPop(popMs)
+    this.aim.scale.setScalar(s)
+    const max = this.aimBand === 'max'
+    this.aimMat.glow.opacity = max && !reduced ? 0.2 + 0.14 * (0.5 + 0.5 * Math.sin(now / 1000 * 12)) : max ? 0.3 : 0.16
+    if (popMs >= POP_MS) this.aimPopAt = 0
+    return (!reduced && max) || (!!this.aimPopAt && !reduced)
   }
 
   resetSink() {
@@ -406,6 +424,7 @@ export class GolfStage {
     const dt = this.lastT ? Math.min(0.1, (now - this.lastT) / 1000) : 1 / 60
     this.lastT = now
     let more = this.stepEffects(performance.now())
+    if (this.stepAim(performance.now())) more = true
 
     if (this.target) {
       if (!this.pose || this.needSnap || this.p?.reduced) {
@@ -437,7 +456,6 @@ export class GolfStage {
       mats.forEach(m => m.dispose())
     })
     for (const m of [this.ballGeo, this.ringGeo]) m.dispose()
-    this.aimArc.geometry.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
     this.canvas.remove()

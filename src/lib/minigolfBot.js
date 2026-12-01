@@ -4,12 +4,12 @@
 // The bot plays through the same deterministic sim as everyone else: it
 // samples candidate strokes, scores where each one comes to rest with a path
 // distance to the cup (a BFS field over a 6-unit grid that routes around walls
-// and blocks, avoids water, and follows portals), keeps the best, refines it
+// and blocks, avoids water and tide, and follows portals), keeps the best, refines it
 // locally, then adds its level's execution error. Pure — randomness comes in
 // through `rng`.
 
 import { COURSE_W, COURSE_H } from './minigolfCourses'
-import { BALL_R, simulateShot, quantizeShot, pointInPoly, inRect, holeSegments } from './minigolfPhysics'
+import { BALL_R, simulateShot, quantizeShot, pointInPoly, holeSegments, surfaceAt, isHazard } from './minigolfPhysics'
 
 export const BOT_LEVELS = {
   easy: { angleErrDeg: 6, powerErr: 0.15, angles: 36 },
@@ -40,7 +40,7 @@ export function distanceField(hole) {
       const x = gx * CELL + CELL / 2, y = gy * CELL + CELL / 2
       if (!hole.bounds.some(p => pointInPoly(x, y, p))) continue
       if ((hole.blocks || []).some(p => pointInPoly(x, y, p))) continue
-      if ((hole.zones || []).some(z => z.t === 'water' && inRect(x, y, z.r))) continue
+      if (isHazard(surfaceAt(hole, x, y))) continue
       let nearWall = false
       for (const [x1, y1, x2, y2] of segs) {
         const dx = x2 - x1, dy = y2 - y1

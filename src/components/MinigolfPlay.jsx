@@ -1,21 +1,22 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import MinigolfCourse from './MinigolfCourse'
 import MinigolfScorecard from './MinigolfScorecard'
 import { HOLES, getCourse } from '../lib/minigolfCourses'
-import { aimRayLength, quantizeShot, shotVelocity, simulateShot } from '../lib/minigolfPhysics'
+import { quantizeShot, shotVelocity, simulateShot } from '../lib/minigolfPhysics'
 import { STROKE_CAP, formatVsPar, scoreName, vsPar } from '../lib/minigolfLogic'
 import { SEAT_GLYPHS, seatColor } from '../lib/minigolfUi'
-import useGolfAim, { svgSurface } from '../hooks/useGolfAim'
+import useGolfAim from '../hooks/useGolfAim'
 import useMotionPref from '../hooks/useMotionPref'
 import useFocusArena from '../hooks/useFocusArena'
 import { sounds } from '../lib/sounds'
-import { cameraMode, pathHeading, reachMetres } from '../lib/minigolf3dLogic'
-import { readGolfView, webglAvailable, writeGolfView } from '../lib/golfView'
+import { cameraMode, pathHeading } from '../lib/minigolf3dLogic'
+import { powerBand } from '../lib/minigolfAimLogic'
 import { lazyWithRetry } from '../lib/lazyWithRetry'
+import PixelDots from './loading/PixelDots'
 import { cn } from '@/lib/utils'
 
-// three.js lives only in this lazy chunk; the 2D SVG course draws while it loads
-// and stays as the fallback when WebGL is missing or its context is lost.
+// three.js lives only in this lazy chunk. Minigolf is 3D only: while the chunk
+// loads the course shows a loader, and if WebGL is missing or its context is
+// lost it shows a static notice with a retry.
 const MinigolfCourse3D = lazyWithRetry(() => import('./MinigolfCourse3D'))
 const NUMERAL = { fontFamily: "'Big Shoulders Display', sans-serif", fontWeight: 800, fontSize: '2em', lineHeight: 1 }
 
@@ -60,11 +61,9 @@ export default function MinigolfPlay({
   onBusyChange,
   statusText = null,
   overlay = null,
-  assist = 'wall',
   renderDone = null,
 }) {
   const holes = getCourse(course).holes
-  const [world, setWorld] = useState(null)         // the 2D course's world <g>
   const [surface3d, setSurface3d] = useState(null)  // the 3D canvas + its pointer mapping
   const courseRef = useRef(null)
   useFocusArena(courseRef, true)
@@ -80,11 +79,8 @@ export default function MinigolfPlay({
   const [burst, setBurst] = useState(null)
   const [shake, setShake] = useState(null)       // { x, y } px offset
   const [announce, setAnnounce] = useState('')
-  const [view, setView] = useState(readGolfView)
   const [glFailed, setGlFailed] = useState(false)
-  const canToggle = webglAvailable() && !glFailed
-  const view3d = view === '3d' && canToggle
-  const surface2d = useMemo(() => svgSurface(world), [world])
+  const [glTry, setGlTry] = useState(0)            // remounts the 3D view on RETRY
 
   // New strokes in the log → start playing the newest (adjust-state-on-props:
   // done during render so no frame ever shows the post-stroke state first).
@@ -259,17 +255,16 @@ export default function MinigolfPlay({
 
   const canAim = controllable && !busy && !state.done
   const aim = useGolfAim({
-    surface: view3d ? surface3d : surface2d,
+    surface: surface3d,
     enabled: canAim,
     onShoot: (angle, power) => onShot?.({ ...quantizeShot(angle, power), k: tickAt(performance.now()) }),
   })
+  // The power ring sits on the ball and never measures walls, so it looks the
+  // same on every shot (minigolfAimLogic).
   const aimLine = useMemo(() => {
     if (!aim || !canAim || !state.ball) return null
-    const dx = Math.cos(aim.angle), dy = Math.sin(aim.angle)
-    let length = 30 + aim.power * 170
-    if (assist === 'wall') length = Math.min(length, aimRayLength(state.hole, state.ball.x, state.ball.y, dx, dy, length))
-    return { x: state.ball.x, y: state.ball.y, angle: aim.angle, power: aim.power, length }
-  }, [aim, canAim, state.ball, state.hole, assist])
+    return { x: state.ball.x, y: state.ball.y, angle: aim.angle, power: aim.power }
+  }, [aim, canAim, state.ball])
 
   if (state.done && !busy && renderDone) return renderDone()
 
@@ -302,18 +297,6 @@ export default function MinigolfPlay({
             </div>
           </div>
         )}
-        {canToggle && (
-          <button
-            type="button"
-            onClick={() => { const next = view3d ? '2d' : '3d'; setView(next); writeGolfView(next) }}
-            aria-pressed={view3d}
-            aria-label={view3d ? 'Switch to flat 2D view' : 'Switch to 3D view'}
-            title={view3d ? 'Switch to 2D view' : 'Switch to 3D view'}
-            className="shrink-0 w-9 h-9 grid place-items-center rounded border border-retro-border bg-retro-card font-pixel text-[8px] text-retro-dim hover:text-retro-text aria-pressed:text-retro-cta aria-pressed:border-retro-cta"
-          >
-            3D
-          </button>
-        )}
         <button
           type="button"
           onClick={() => setCard(c => (c ? null : { pos: Math.min(hudPos, holes.length - 1), manual: true }))}
@@ -338,14 +321,30 @@ export default function MinigolfPlay({
         onPointerDown={fastForward}
       >
         <div className="absolute inset-0" style={shake ? { transform: `translate(${shake.x}px, ${shake.y}px)` } : undefined}>
-          {view3d ? (
+          {glFailed ? (
+            <div className="w-full h-full flex flex-col items-center justify-center gap-3 px-6 text-center">
+              <p className="font-pixel text-[10px] leading-relaxed text-retro-text">3D VIEW UNAVAILABLE</p>
+              <p className="font-mono text-[11px] text-retro-dim">Minigolf needs WebGL. It is switched off or the graphics context was lost.</p>
+              <button
+                type="button"
+                onClick={() => { setGlFailed(false); setGlTry(n => n + 1) }}
+                className="min-h-11 px-5 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta press"
+              >
+                RETRY
+              </button>
+            </div>
+          ) : (
             <Suspense
               fallback={
-                <MinigolfCourse hole={hole} t={t} balls={balls} landscape={landscape} className="w-full h-full block" />
+                <div className="w-full h-full grid place-items-center" role="status" aria-label="Loading the course">
+                  <PixelDots tone="cta" size="lg" />
+                </div>
               }
             >
               <MinigolfCourse3D
+                key={glTry}
                 hole={hole}
+                number={hudPos + 1}
                 t={t}
                 balls={balls}
                 aim={aimLine}
@@ -361,19 +360,6 @@ export default function MinigolfPlay({
                 className="w-full h-full block"
               />
             </Suspense>
-          ) : (
-            <MinigolfCourse
-              hole={hole}
-              t={t}
-              balls={balls}
-              aim={aimLine}
-              trail={trail}
-              flashBumper={flashBumper}
-              burst={burst}
-              worldRef={setWorld}
-              landscape={landscape}
-              className="w-full h-full block"
-            />
           )}
         </div>
 
@@ -381,11 +367,10 @@ export default function MinigolfPlay({
           <div className="pointer-events-none absolute inset-x-2 bottom-2 flex flex-wrap justify-between items-end gap-x-2 gap-y-1">
             <span className={cn('font-pixel text-[8px] rounded px-1.5 py-1 shrink-0 whitespace-nowrap', (aimLine || toast) && 'bg-retro-bg/75 text-retro-text')}>
               {aimLine ? (
-                view3d ? (
-                  <>
-                    <b style={NUMERAL}>{Math.round(aimLine.power * 100)}</b>% POWER · <b style={NUMERAL}>{reachMetres(aimLine.length).toFixed(1)}</b> M REACH
-                  </>
-                ) : `POWER ${Math.round(aimLine.power * 100)}%`
+                <span className="inline-flex items-baseline gap-1.5">
+                  <span className="inline-block w-2 h-2 rounded-full self-center" style={{ background: `rgb(var(--c-${powerBand(aimLine.power).token}))` }} aria-hidden="true" />
+                  {powerBand(aimLine.power).label} · <b style={NUMERAL}>{Math.round(aimLine.power * 100)}</b>% POWER
+                </span>
               ) : toast ?? ''}
             </span>
             {statusText && (
@@ -400,10 +385,10 @@ export default function MinigolfPlay({
             onClick={closeBanner}
             className={cn(
               'absolute inset-0 flex flex-col items-center gap-2 text-center px-6',
-              view3d && banner.holed ? 'justify-end pb-10' : 'justify-center bg-retro-bg/80',
+              banner.holed ? 'justify-end pb-10' : 'justify-center bg-retro-bg/80',
             )}
             // 3D sink: keep the cup close-up visible, stamp the result over a soft floor.
-            style={view3d && banner.holed ? { background: 'linear-gradient(to top, rgb(var(--c-bg) / 0.96), rgb(var(--c-bg) / 0.8) 30%, rgb(var(--c-bg) / 0.25) 55%, transparent 80%)' } : undefined}
+            style={banner.holed ? { background: 'linear-gradient(to top, rgb(var(--c-bg) / 0.96), rgb(var(--c-bg) / 0.8) 30%, rgb(var(--c-bg) / 0.25) 55%, transparent 80%)' } : undefined}
           >
             <span
               className={cn('font-pixel text-xl leading-snug', !reduced && 'animate-[pong-callout_0.45s_ease-out_both]')}

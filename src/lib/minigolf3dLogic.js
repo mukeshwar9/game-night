@@ -11,7 +11,6 @@
 // eased and tested without a GL context.
 
 import { COURSE_W, COURSE_H } from './minigolfCourses'
-import { inRect } from './minigolfPhysics'
 
 export const K = 1 / 40
 export const RISE = 1.1
@@ -54,12 +53,8 @@ export function heightAt(hole, x, y) {
   return h
 }
 
-/** The sand / water / slope zone covering a point, if any. @param {{ zones?: any[] }} hole */
-export const zoneAt = (hole, /** @type {number} */ x, /** @type {number} */ y) =>
-  (hole.zones || []).find(z => inRect(x, y, z.r))?.t
-
-/** How far a zone sinks the turf below the fairway. @param {string | undefined} type */
-export const zoneDip = (type) => (type === 'water' ? -0.16 : type === 'sand' ? -0.04 : 0)
+export const zoneDip = (type) =>
+  type === 'water' || type === 'tide' ? -0.16 : type === 'sand' || type === 'dune' ? -0.04 : type === 'wetsand' ? -0.02 : 0
 
 /**
  * Where a camera ray meets the horizontal plane y = planeY, as course
@@ -221,6 +216,3 @@ export function pathHeading(path, i, back = 6) {
   const k = Math.max(0, i - back)
   return { vx: path[i * 2] - path[k * 2], vy: path[i * 2 + 1] - path[k * 2 + 1] }
 }
-
-/** Reach readout in metres (one world unit) for the aim line. @param {number} length course units */
-export const reachMetres = (length) => length * K

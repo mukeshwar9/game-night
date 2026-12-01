@@ -22,10 +22,10 @@ Reference: the ask cites Minigolf in Moreno Maio's iOS app *2 Player Games: Offl
 | D1 | Turn order | **Finish the hole.** Each player plays the hole out before the next tees off. Hole 1 uses seat order. Later holes use honours: best score on the previous hole goes first, and ties keep the previous order. |
 | D2 | Stroke cap | **6 strokes.** A ball not holed by then is picked up and scores **7**. |
 | D3 | Online room model | **One nPlayer type for 2–4**, like Chain Reaction 4P: lobby, then host START. |
-| D4 | Aim assist | **Dotted line to the first wall.** There is no full trajectory preview. |
+| D4 | Aim assist | **Power ring at the ball** (`minigolfAimLogic.js`): fills clockwise, SOFT/MEDIUM/FIRM/MAX colour plus word, fixed-length pointer. Nothing is drawn past one ball-width and it never measures walls. (Was a dotted line to the first wall.) |
 | D5 | Match length | **FRONT 9** (par 26) by default. **QUICK 3** (holes 1, 5 and 9, par 8) is an option. |
 | D6 | Solo at launch | **PAR RUN + VS BOT.** |
-| D7 | Renderer | **SVG** themed through `--c-*` tokens, matching Artillery and Pac Mac. |
+| D7 | Renderer | **3D only** (three.js, `MinigolfCourse3D` + `minigolf3d/`), themed through `--c-*` tokens. The SVG view and the 2D/3D toggle were removed; without WebGL the course shows a notice with RETRY. |
 | D8 | Ties | **Shared place.** Online a tie is recorded as `winner: 'draw'`. |
 | D9 | Leaderboard | **Unranked in v1.** Server-side replay credit is a possible follow-up. |
 
@@ -128,15 +128,15 @@ scores/{uid}: number                     // match tally, +1 per course won
 | File | Contents |
 |---|---|
 | `src/lib/detMath.js` (+test) | `mulberry32`, `detSin`, `detCos`, `TWO_PI`, moved out of `artilleryLogic.js`, which re-exports them |
-| `src/lib/minigolfCourses.js` (+test) | the 9 holes, `COURSES`, `getCourse`, `coursePar` |
-| `src/lib/minigolfPhysics.js` (+test) | `quantizeShot`, `shotVelocity`, `simulateShot`, `moverGeometry`, `aimRayLength` |
+| `src/lib/minigolfCourses.js` (+test) | the 9 front holes and the 6 COASTAL holes, `COURSES`, `getCourse`, `coursePar` |
+| `src/lib/minigolfPhysics.js` (+test) | `quantizeShot`, `shotVelocity`, `simulateShot`, `moverGeometry`; `SURFACES` (friction/drag per surface), `surfaceAt`, circle zones, `BUMPERS` materials |
+| `src/lib/minigolfAimLogic.js` (+test) | power bands, ring arc, pointer, band pop |
 | `src/lib/minigolfLogic.js` (+test) | `replayCourse`, `honoursOrder`, `standings`, `matchWinner`, `scoreName`, `holeStars`, `vsPar`; memoized sims |
 | `src/lib/minigolfBot.js` (+test) | BFS distance field (routes around walls, avoids water, follows portals); `botSearch` generator (time-sliced), `botShot` |
 | `src/lib/minigolfRoom.js` (+test) | `normalizeGolfOrder`, `normalizeGolfShots`, `shotKey`, `skipCount` |
 | `src/lib/minigolfUi.js` | seat glyphs ● ▲ ■ ◆ and `--c-p1…p4` colours; players are never identified by colour alone |
 | `src/lib/soloBest.js` | `readSoloLow` / `recordSoloLow` (lowest-is-best personal bests) |
 | `src/lib/sounds.js` | `putt`, `boing`, `splash`, `warp`, `rattle`, `cup` |
-| `src/components/MinigolfCourse.jsx` | SVG hole render: movers, aim line, trail, sink burst; landscape rotates the world group −90° |
 | `src/components/MinigolfPlay.jsx` | shared play surface: HUD, stroke playback at 120 steps/s (tap to fast-forward), banners, between-holes scorecard, chips, `renderDone` |
 | `src/components/MinigolfScorecard.jsx` | scorecard: under par circled, over par boxed, P = picked up |
 | `src/hooks/useGolfAim.js` | pointer pull-back, dead zone, second-finger cancel, keyboard |
