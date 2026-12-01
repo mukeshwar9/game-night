@@ -3,6 +3,7 @@ import {
   CHOP_GAME_MS, CHOP_VISIBLE, CHOP_WARN_CRATES, GHOST_LEVELS, GHOST_RATES,
   beamAt, normalizeChopStats, visibleRows, sideDanger, warnsStill, applyChop, chopRaceEntry, chopRow, ghostChops,
   CPU_LEVELS, normalizeRiverStats, applyStroke, botRun, botStatsAt, botLevelFor, riverRaceEntry, riverRow,
+  RIVER_WRITE_MS, RIVER_BELL_MS, strokeWriteDelay,
 } from './chopLogic'
 import { rankRace } from './raceLogic'
 
@@ -226,5 +227,16 @@ describe('CPU boats', () => {
   it('labels a river results row', () => {
     expect(riverRow(at(12, { bonks: 1, best: 9 }))).toMatchObject({ primary: '12 LENGTHS', secondary: '1 BOOM · BEST ×9', status: 'racing' })
     expect(riverRow(at(3, { bonks: 2 })).secondary).toMatch(/^2 BOOMS/)
+  })
+})
+
+describe('river stats writes', () => {
+  it('coalesces to one write per 100 ms, but a hit, the first write and the bell go at once', () => {
+    expect(strokeWriteDelay({ lastAt: null, now: 1000 })).toBe(0)
+    expect(strokeWriteDelay({ lastAt: 1000, now: 1030 })).toBe(RIVER_WRITE_MS - 30)
+    expect(strokeWriteDelay({ lastAt: 1000, now: 1200 })).toBe(0)
+    expect(strokeWriteDelay({ lastAt: 1000, now: 1030, bonk: true })).toBe(0)
+    expect(strokeWriteDelay({ lastAt: 1000, now: 1030, endsAt: 1030 + RIVER_BELL_MS })).toBe(0)
+    expect(strokeWriteDelay({ lastAt: 1000, now: 1030, endsAt: 5000 })).toBe(70)
   })
 })

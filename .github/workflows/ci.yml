@@ -97,6 +97,15 @@ jobs:
           # Serve the production Content-Security-Policy so a blocked request fails a spec.
           E2E_CSP: '1'
 
+      # ROW ROW ships behind the ROW_ROW switch (off); this runs its river spec
+      # on a build with the switch on, so both scenes stay covered until the swap.
+      - name: End-to-end tests (ROW ROW river build)
+        run: npm run test:e2e -- tests/e2e/chopchop.spec.js
+        env:
+          E2E_PREVIEW: '1'
+          E2E_CSP: '1'
+          VITE_ROW_ROW: '1'
+
       - name: Upload Playwright traces
         if: failure()
         uses: actions/upload-artifact@v4

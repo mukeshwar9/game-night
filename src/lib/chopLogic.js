@@ -251,3 +251,19 @@ export function riverRow(stats) {
     detail: `${s.chops}`,
   }
 }
+
+/** The river writes a racer's stats at most this often (with a trailing write). */
+export const RIVER_WRITE_MS = 100
+/** Inside this window before the bell every stroke is written at once. */
+export const RIVER_BELL_MS = 300
+
+/**
+ * How long to hold a stats write: 0 means now. A hit, the last moments before
+ * the bell and the first write go at once; otherwise at most one write every
+ * RIVER_WRITE_MS, the rest folded into a trailing write.
+ */
+export function strokeWriteDelay({ lastAt = null, now, bonk = false, endsAt = null }) {
+  if (bonk || lastAt == null) return 0
+  if (endsAt != null && endsAt - now <= RIVER_BELL_MS) return 0
+  return Math.max(0, lastAt + RIVER_WRITE_MS - now)
+}

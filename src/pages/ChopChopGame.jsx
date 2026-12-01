@@ -6,6 +6,8 @@ import ChopScene from '../components/ChopScene'
 import useGameKeys from '../hooks/useGameKeys'
 import { sounds } from '../lib/sounds'
 import { toast } from 'sonner'
+import { ROW_ROW } from '../lib/features'
+import { RIVER_RACE, RowRowRacer } from './RowRowRacer'
 import {
   CHOP_GAME_MS, CHOP_STUN_MS,
   applyChop, chopRaceEntry, chopRow, normalizeChopStats, sideDanger, visibleRows, warnsStill,
@@ -111,6 +113,10 @@ function ChopRacer({ game, round, mySeat, myStats, statsPath, now }) {
   )
 }
 
+// The ROW_ROW switch picks the scene: the river (RowRowRacer.jsx), or the
+// crates until it is on. Same room flow, same seed, same rules.
 export default function ChopChopGame(props) {
-  return <RaceShell {...props} race={RACE} Racer={ChopRacer} />
+  return ROW_ROW
+    ? <RaceShell {...props} race={RIVER_RACE} Racer={RowRowRacer} />
+    : <RaceShell {...props} race={RACE} Racer={ChopRacer} />
 }

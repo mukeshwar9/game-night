@@ -189,7 +189,7 @@ export default function RowRowScene({
         let img = avRef.current.get(`${r.id}|${r.avatar}`)
         if (img === undefined) { img = avatarCanvas(r.avatar); avRef.current.set(`${r.id}|${r.avatar}`, img) }
         const view = {
-          id: r.id, name: String(r.name || 'RACER').toUpperCase(), you: !!r.you, away: !!r.away,
+          id: r.id, name: String(r.name || 'RACER').toUpperCase(), label: String(r.name || 'Racer'), you: !!r.you, away: !!r.away,
           hull: P.hulls[(r.seat ?? 0) % P.hulls.length], img,
           row: v.row, dispX: v.dispX, side: s.side, chops: s.chops, bonks: s.bonks, streak: s.streak,
           strokeT: v.strokeT, stunUntil: v.stunUntil,
@@ -212,7 +212,7 @@ export default function RowRowScene({
         a11yAt = now
         const m = markersFor(racers, me.id, L)
         const onMap = new Set(m.boats.map((b) => b.id))
-        const items = racers.filter((r) => !r.you).map((r) => ({ id: r.id, text: describeRival(r, me, onMap.has(r.id)) }))
+        const items = racers.filter((r) => !r.you).map((r) => ({ id: r.id, text: describeRival({ name: r.label, chops: r.chops }, me, onMap.has(r.id)) }))
         setA11y((cur) => (cur.me === me.chops && cur.items.length === items.length && cur.items.every((it, i) => it.text === items[i].text) ? cur : { me: me.chops, items }))
       }
     }

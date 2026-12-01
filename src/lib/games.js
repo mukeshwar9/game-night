@@ -1,3 +1,4 @@
+import { ROW_ROW } from './features'
 import { lazyWithRetry } from './lazyWithRetry'
 // ChimpBoard is used only from ChimpGame (custom component), not directly via registry
 import {
@@ -772,9 +773,11 @@ export const GAME_TYPES = [
     Page: lazyWithRetry(() => import('../pages/AimTrainerGame')),
   },
   {
-    type: 'chopchop', label: 'CHOP CHOP',
-    desc: 'knock out crates, dodge the beams', Icon: ChopChopIcon,
-    badge: 'CC', maxWidth: 'max-w-sm',
+    // ROW_ROW (features.js) turns the crates into ROW ROW's river; the id stays
+    // 'chopchop' so records, stats, open rooms and /solo/chopchop carry over.
+    type: 'chopchop', label: ROW_ROW ? 'ROW ROW' : 'CHOP CHOP',
+    desc: ROW_ROW ? 'paddle upriver, dodge the booms (was CHOP CHOP)' : 'knock out crates, dodge the beams', Icon: ChopChopIcon,
+    badge: ROW_ROW ? 'RR' : 'CC', maxWidth: ROW_ROW ? 'max-w-2xl' : 'max-w-sm',
     category: 'reflex',
     addedAt: '2026-10-10',
     durationMin: 1, tags: ['quick', 'frantic', 'skill'], solo: true,
