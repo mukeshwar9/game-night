@@ -134,5 +134,20 @@ export function riverMaterials(t) {
 
 /** @typedef {ReturnType<typeof riverMaterials>} RiverPalette */
 
-/** A colour as a canvas fill string. @param {RGB} c @param {number} [a] */
-export const css = (c, a) => (a == null || a >= 1 ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a})`)
+const cssCache = new WeakMap()
+/**
+ * A colour as a canvas fill string, cached per colour and alpha (rounded to
+ * 1/100) so the frame loop does not build the same strings 60 times a second.
+ * @param {RGB} c @param {number} [a]
+ */
+export function css(c, a) {
+  const alpha = a == null || a >= 1 ? 1 : Math.max(0, Math.round(a * 100) / 100)
+  let m = cssCache.get(c)
+  if (!m) { m = new Map(); cssCache.set(c, m) }
+  let s = m.get(alpha)
+  if (!s) {
+    s = alpha === 1 ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${alpha})`
+    m.set(alpha, s)
+  }
+  return s
+}

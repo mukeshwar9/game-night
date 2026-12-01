@@ -39,7 +39,7 @@ function notice(type) {
   if (isNative) hapticNotify(type)
 }
 
-function note(freq, start, dur, type = 'square', vol = 0.11) {
+function note(freq, start, dur, type = 'square', vol = 0.11, slideTo = 0) {
   if (_muted) return
   try {
     const c = ctx()
@@ -48,6 +48,7 @@ function note(freq, start, dur, type = 'square', vol = 0.11) {
     const gain = c.createGain()
     osc.type = type
     osc.frequency.setValueAtTime(freq * _reactionPitchScale, start)
+    if (slideTo > 0) osc.frequency.exponentialRampToValueAtTime(slideTo * _reactionPitchScale, start + dur)
     // ~4ms attack ramp so square/saw beeps don't audibly click on start
     gain.gain.setValueAtTime(0.0001, start)
     gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, vol * _volume * _reactionVolumeScale), start + 0.004)
@@ -64,8 +65,8 @@ function seq(notes) {
   try {
     const t = ctx().currentTime
     // each entry: [freq, delay, dur, type?, vol?]
-    notes.forEach(([freq, delay, dur, type, vol]) => {
-      note(freq, t + delay, dur, type || 'square', vol || 0.11)
+    notes.forEach(([freq, delay, dur, type, vol, slideTo]) => {
+      note(freq, t + delay, dur, type || 'square', vol || 0.11, slideTo || 0)
     })
   } catch { /* ignore */ }
 }
@@ -148,6 +149,19 @@ export const sounds = {
   // The finger's contact with a board whose piece lands later (landMs):
   // a light tick now, the move's sound and haptic when the piece lands.
   touch: ()    => { vibrate(6) },
+  // ROW ROW: a stroke (band-passed water noise and a triangle that climbs 28 Hz a
+  // step for 10 steps of streak), hitting a boom, and the streak chime.
+  paddle: (streak = 0) => {
+    try { noise(ctx().currentTime, 0.11, 0.16, 1900) } catch { /* audio unavailable */ }
+    seq([[330 + Math.min(streak, 10) * 28, 0.01, 0.07, 'triangle', 0.13]])
+    vibrate(6)
+  },
+  rowSplash: () => {
+    try { noise(ctx().currentTime, 0.4, 0.3, 500) } catch { /* audio unavailable */ }
+    seq([[260, 0, 0.3, 'sawtooth', 0.1, 70]])
+    vibrate([0, 40, 60, 50])
+  },
+  rowChime: () => { seq([[784, 0, 0.08, 'triangle', 0.12], [1175, 0.09, 0.14, 'triangle', 0.11]]); vibrate(12) },
   bust:  ()    => { seq([[200, 0, 0.08, 'sawtooth', 0.13], [120, 0.09, 0.16, 'sawtooth', 0.11], [70, 0.22, 0.26, 'sawtooth', 0.09]]); vibrate([0, 40, 60, 50]) },
   // Pig: each safe roll in a turn climbs a pentatonic (new octave every 5).
   // Distinct from `hit()` / `move()` — dice rattle + fifth ping.

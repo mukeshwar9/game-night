@@ -10,13 +10,15 @@ import {
   applyChop, ghostChops, normalizeChopStats, sideDanger, visibleRows, warnsStill,
 } from '../lib/chopLogic'
 import { readBotRecord, recordBotResult, formatLevelRecord, describeLevelRecord } from '../lib/botRecordLogic'
+import { ROW_ROW } from '../lib/features'
+import RowRowDemo from './RowRowDemo'
 
 // Solo CHOP CHOP: the same 30-second stack as the online race, against a
 // ghost that chops at a steady pace. The clock starts on the first tap.
 
 const TICK_MS = 100
 
-export default function ChopChopDemo() {
+function CratesDemo() {
   const { profile } = useAuth()
   const [seed, setSeed] = useState(newRaceSeed)
   const [stats, setStats] = useState(() => normalizeChopStats(null))
@@ -141,4 +143,9 @@ export default function ChopChopDemo() {
       )}
     </div>
   )
+}
+
+// The ROW_ROW switch picks the scene: the river, or the crates until it is on.
+export default function ChopChopDemo() {
+  return ROW_ROW ? <RowRowDemo /> : <CratesDemo />
 }

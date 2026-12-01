@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import useModalHistory from '../hooks/useModalHistory'
 import useFocusMode from '../hooks/useFocusMode'
 import { fitScale, unionBox } from '../lib/focusLogic'
+import { FocusFrameContext } from './focusFrameContext'
 
 // Focus mode: the game alone on the screen. A full-screen stage (above the
 // page, under proposals, win effects and sheets) with a one-line HUD on top,
@@ -256,7 +257,9 @@ export function FocusFrame({ label, mode, children }) {
           data-focus-content={on ? '' : undefined}
           style={on ? { width: fit.width ?? undefined, transform: `scale(${fit.scale})`, transformOrigin: 'center' } : undefined}
         >
-          {children}
+          <FocusFrameContext.Provider value={mode ? (on ? { on, exit: mode.exit } : null) : null}>
+            {children}
+          </FocusFrameContext.Provider>
         </div>
       </div>
     </div>
