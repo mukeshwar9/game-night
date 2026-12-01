@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { HOLES, COURSE_W, COURSE_H } from './minigolfCourses'
 import {
-  K, RISE, FOV_DEG, courseToWorld, worldToCourse, heightAt, zoneAt, zoneDip, rayToCourse,
+  K, RISE, FOV_DEG, courseToWorld, worldToCourse, heightAt, zoneDip, rayToCourse,
   makeProjector, solveTeeCamera, followCamera, sinkCamera, easePose, poseSettled, easeAlpha,
-  cameraMode, pathHeading, reachMetres,
+  cameraMode, pathHeading,
 } from './minigolf3dLogic'
 
 const byId = (id) => HOLES.find(h => h.id === id)
@@ -58,11 +58,13 @@ describe('heightAt', () => {
 })
 
 describe('zones', () => {
-  it('finds sand and water and sinks them', () => {
-    expect(zoneAt(byId('moat'), 80, 280)).toBe('water')
-    expect(zoneAt(byId('moat'), 180, 280)).toBeUndefined()
-    expect(zoneAt(byId('sand'), 100, 200)).toBe('sand')
+  it('sinks hazards deepest, then soft sand, then wet sand', () => {
     expect(zoneDip('water')).toBeLessThan(zoneDip('sand'))
+    expect(zoneDip('tide')).toBe(zoneDip('water'))
+    expect(zoneDip('dune')).toBe(zoneDip('sand'))
+    expect(zoneDip('wetsand')).toBeLessThan(0)
+    expect(zoneDip('wetsand')).toBeGreaterThan(zoneDip('sand'))
+    expect(zoneDip('boards')).toBe(0)
     expect(zoneDip('sand')).toBeLessThan(0)
     expect(zoneDip('slope')).toBe(0)
     expect(zoneDip(undefined)).toBe(0)
@@ -220,8 +222,5 @@ describe('helpers', () => {
     expect(pathHeading(path, 5, 2)).toEqual({ vx: 2, vy: 2 })
     expect(pathHeading(path, 1, 6)).toEqual({ vx: 1, vy: 0 })
     expect(pathHeading(path, 0)).toEqual({ vx: 0, vy: 0 })
-  })
-  it('reach is in world metres', () => {
-    expect(reachMetres(200)).toBe(5)
   })
 })

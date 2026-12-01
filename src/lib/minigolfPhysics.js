@@ -22,12 +22,9 @@ export const MAX_SPEED = 620          // u/s at 100% power
 export const MAX_STEPS = 1440         // 12 s hard cap per stroke
 const ROLL_DECEL = 55                 // u/s² rolling friction
 const DRAG = 0.9                      // 1/s exponential drag
-const SAND_DECEL = 5                  // × friction in sand
-const SAND_DRAG = 3                   // × drag in sand
 const WALL_E = 0.72                   // wall restitution
 const BLADE_E = 0.6
 const SLIDER_E = 0.8
-const BUMPER_KICK = 120
 const BUMPER_MAX = 700
 const CUP_CAPTURE_SPEED = 330         // faster balls lip out
 const CUP_PULL = 420                  // gentle pull near the cup, slow balls only
@@ -41,6 +38,31 @@ const LIP_COS = 0.8775825618903728
 const LIP_SIN = 0.479425538604203
 
 const NO_MOVERS = []
+
+// How each surface plays, as multipliers of ROLL_DECEL and DRAG (literal
+// doubles, so replays stay bit-identical). `turf` is the reference: × 1
+// leaves the base values exactly as they were before the table existed.
+// Hazards (water, tide) cost a stroke and put the ball back. `sand` marks the
+// surfaces that fire the sand event on entry.
+export const SURFACES = {
+  turf: { dec: 1, drag: 1 },
+  sand: { dec: 5, drag: 3, sand: true },     // bunker
+  water: { dec: 1, drag: 1, hazard: true },
+  links: { dec: 0.85, drag: 0.9 },           // firm seaside turf, rolls ~15% further
+  boards: { dec: 0.55, drag: 0.7 },          // boardwalk planks, the fastest surface
+  dune: { dec: 5, drag: 3, sand: true },     // soft dune sand
+  wetsand: { dec: 3, drag: 2, sand: true },  // sticky, slows without trapping
+  tide: { dec: 1, drag: 1, hazard: true },   // tide pools and open sea
+}
+export const DEFAULT_SURFACE = 'turf'
+
+// Bumper materials: e = restitution, kick = extra outward speed (u/s). A
+// bumper is [x, y, r] (a pinball pin) or [x, y, r, kind].
+export const BUMPERS = {
+  pin: { e: 1, kick: 120 },
+  rock: { e: 0.85, kick: 90 },
+  barrel: { e: 0.7, kick: 60 },
+}
 
 export const ANGLE_STEPS = 65536
 export const POWER_STEPS = 1000
@@ -87,6 +109,34 @@ export function pointInPoly(x, y, poly) {
 
 /** @param {number} x @param {number} y @param {number[]} r */
 export const inRect = (x, y, r) => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]
+
+/** @param {number} x @param {number} y @param {number[]} c [cx, cy, radius] */
+export const inCircle = (x, y, c) => {
+  const dx = x - c[0], dy = y - c[1]
+  return dx * dx + dy * dy <= c[2] * c[2]
+}
+
+/** Whether (x, y) is inside a zone (a rect `r` or a circle `c`). @param {number} x @param {number} y @param {any} z */
+export const inZone = (x, y, z) => (z.c ? inCircle(x, y, z.c) : inRect(x, y, z.r))
+
+/**
+ * The surface under (x, y): the LAST surface zone that covers the point (later
+ * zones are painted over earlier ones, so a pier can cross the sea), else the
+ * hole's `base`, else turf. Slope zones only push; they never set a surface.
+ * @param {any} hole @param {number} x @param {number} y
+ * @returns {string} a SURFACES key
+ */
+export function surfaceAt(hole, x, y) {
+  const zones = hole.zones || []
+  for (let i = zones.length - 1; i >= 0; i--) {
+    const z = zones[i]
+    if (z.t !== 'slope' && inZone(x, y, z)) return z.t
+  }
+  return hole.base || DEFAULT_SURFACE
+}
+
+/** @param {string} surface */
+export const isHazard = (surface) => !!SURFACES[/** @type {keyof typeof SURFACES} */ (surface)]?.hazard
 
 const compiled = new WeakMap()
 /** Static wall segments of a hole (bounds + blocks), cached. @param {any} hole */
@@ -171,13 +221,14 @@ export function simulateShot(hole, from, shot, opts = {}) {
   for (let i = 1; i <= MAX_STEPS; i++) {
     steps = i
     const t = (k0 + i) / 120
-    let dec = ROLL_DECEL, drag = DRAG, ax = 0, ay = 0, onSlope = false, sandNow = false
+    let ax = 0, ay = 0, onSlope = false
     for (const z of zones) {
-      if (!inRect(b.x, b.y, z.r)) continue
-      if (z.t === 'sand') { dec *= SAND_DECEL; drag *= SAND_DRAG; sandNow = true }
-      else if (z.t === 'slope') { ax += z.ax || 0; ay += z.ay || 0; onSlope = true }
-      else if (z.t === 'water') water = true
+      if (z.t === 'slope' && inRect(b.x, b.y, z.r)) { ax += z.ax || 0; ay += z.ay || 0; onSlope = true }
     }
+    const surf = SURFACES[/** @type {keyof typeof SURFACES} */ (surfaceAt(hole, b.x, b.y))] || SURFACES.turf
+    const dec = ROLL_DECEL * surf.dec, drag = DRAG * surf.drag
+    const sandNow = !!surf.sand
+    if (surf.hazard) water = true
     if (sandNow && !inSand) events.push([i, 'sand', 0])
     inSand = sandNow
     if (water) { events.push([i, 'water', 0]); break }
@@ -214,8 +265,9 @@ export function simulateShot(hole, from, shot, opts = {}) {
         b.x = bp[0] + nx * rr; b.y = bp[1] + ny * rr
         const vn = b.vx * nx + b.vy * ny
         if (vn >= 0) continue
-        b.vx -= 2 * vn * nx; b.vy -= 2 * vn * ny
-        b.vx += nx * BUMPER_KICK; b.vy += ny * BUMPER_KICK
+        const mat = BUMPERS[/** @type {keyof typeof BUMPERS} */ (bp[3])] || BUMPERS.pin
+        b.vx -= (1 + mat.e) * vn * nx; b.vy -= (1 + mat.e) * vn * ny
+        b.vx += nx * mat.kick; b.vy += ny * mat.kick
         const s2 = Math.sqrt(b.vx * b.vx + b.vy * b.vy)
         if (s2 > BUMPER_MAX) { b.vx *= BUMPER_MAX / s2; b.vy *= BUMPER_MAX / s2 }
         events.push([i, 'bump', -vn])
@@ -269,23 +321,4 @@ export function simulateShot(hole, from, shot, opts = {}) {
   }
   if (water) return { x: from.x, y: from.y, holed: false, water: true, oob: false, steps, path, events }
   return { x: b.x, y: b.y, holed, water: false, oob: false, steps, path, events }
-}
-
-/**
- * Distance from (x, y) along the unit direction (dx, dy) to the first static
- * wall, minus the ball radius — the "aim line to the first wall" assist.
- * @param {any} hole @param {number} x @param {number} y
- * @param {number} dx @param {number} dy @param {number} max
- */
-export function aimRayLength(hole, x, y, dx, dy, max) {
-  let best = max
-  for (const [x1, y1, x2, y2] of holeSegments(hole)) {
-    const sx = x2 - x1, sy = y2 - y1
-    const den = dx * sy - dy * sx
-    if (Math.abs(den) < 1e-9) continue
-    const t = ((x1 - x) * sy - (y1 - y) * sx) / den
-    const u = ((x1 - x) * dy - (y1 - y) * dx) / den
-    if (t > 0 && u >= 0 && u <= 1 && t - BALL_R < best) best = t - BALL_R
-  }
-  return Math.max(0, best)
 }

@@ -11,32 +11,12 @@ import useGameKeys from './useGameKeys'
 // stroke. Keyboard: ←/→ aim, ↑/↓ power, Space/Enter putt.
 //
 // `surface` is `{ el, toCourse(clientX, clientY) }`: the element that takes the
-// pointer events and the map from client coordinates to course units. The 2D
-// course builds it from its world <g> (svgSurface); the 3D view raycasts onto
-// the turf plane. Null until the course has mounted.
+// pointer events and the map from client coordinates to course units; the 3D
+// view raycasts onto the turf plane. Null until the course has mounted.
 
 const PULL_FULL = 137
 const DEAD_ZONE_PX = 12
 const MIN_POWER = 0.04
-
-/**
- * The surface of the 2D course: its world <g>'s getScreenCTM() maps client
- * coordinates to course units (and undoes the landscape rotation).
- * @param {SVGGraphicsElement | null | undefined} group
- */
-export function svgSurface(group) {
-  const el = group?.ownerSVGElement
-  if (!group || !el) return null
-  return {
-    el,
-    toCourse(clientX, clientY) {
-      const m = group.getScreenCTM()
-      if (!m) return null
-      const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse())
-      return { x: p.x, y: p.y }
-    },
-  }
-}
 
 export default function useGolfAim({ surface, enabled, onShoot }) {
   const [aim, setAim] = useState(null) // { angle, power } | null

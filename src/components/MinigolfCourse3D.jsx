@@ -1,20 +1,20 @@
 import { useEffect, useRef } from 'react'
 import { GolfStage } from './minigolf3d/GolfStage'
 
-// 3D render of one Minigolf hole — a drop-in for MinigolfCourse (same hole / t /
-// balls / aim / trail / flashBumper / burst props) plus `sink`, `cam` and
-// `reduced`. This wrapper only owns the stage's lifecycle: the renderer, the
-// camera rigs and the draw-on-change loop live in minigolf3d/GolfStage.js, and
-// three.js is only ever pulled in through this lazy chunk.
+// 3D render of one Minigolf hole (hole / number / t / balls / aim / trail / flashBumper /
+// burst / sink / cam / reduced props); Minigolf has no 2D view. This wrapper
+// only owns the stage's lifecycle: the renderer, the camera rigs and the
+// draw-on-change loop live in minigolf3d/GolfStage.js, and three.js is only
+// ever pulled in through this lazy chunk.
 //
-// `onSurface({ el, toCourse })` hands the pointer surface to the aim hook (the
-// 3D stand-in for the SVG's getScreenCTM); `onFail()` is called when WebGL
-// cannot start or its context is lost, so the caller can fall back to 2D.
+// `onSurface({ el, toCourse })` hands the pointer surface to the aim hook;
+// `onFail()` is called when WebGL cannot start or
+// its context is lost, so the caller can show its notice.
 
 const BIG_FONT = "800 120px 'Big Shoulders Display'"
 
 export default function MinigolfCourse3D({
-  hole, t = 0, balls = [], aim = null, trail = null, flashBumper = -1, burst = null, sink = null,
+  hole, number, t = 0, balls = [], aim = null, trail = null, flashBumper = -1, burst = null, sink = null,
   cam = null, landscape = false, reduced = false, className = '', label, onSurface, onFail,
 }) {
   const hostRef = useRef(null)
@@ -23,7 +23,7 @@ export default function MinigolfCourse3D({
   const callbacks = useRef({ onSurface, onFail })
 
   useEffect(() => {
-    latest.current = { hole, t, balls, aim, trail, flashBumper, burst, sink, cam, landscape, reduced }
+    latest.current = { hole, number, t, balls, aim, trail, flashBumper, burst, sink, cam, landscape, reduced }
     callbacks.current = { onSurface, onFail }
   })
 
@@ -63,7 +63,7 @@ export default function MinigolfCourse3D({
 
   // Every render feeds the stage; it redraws only if something visible changed.
   useEffect(() => {
-    stageRef.current?.update({ hole, t, balls, aim, trail, flashBumper, burst, sink, cam, landscape, reduced })
+    stageRef.current?.update({ hole, number, t, balls, aim, trail, flashBumper, burst, sink, cam, landscape, reduced })
   })
 
   return (
