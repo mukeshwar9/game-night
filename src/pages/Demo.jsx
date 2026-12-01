@@ -17,6 +17,7 @@ import { canFocusPage } from '../lib/focusLogic'
 import { localPlayerRange } from '../lib/onePhoneLogic'
 import { FocusPlay } from '../components/FocusStage'
 import { useMusicScene } from '../lib/music'
+import { ROW_ROW } from '../lib/features'
 import { recordPlay } from '../lib/analytics'
 import { recordRecentPlay } from '../lib/recentPlays'
 import GamePickerSheet from '../components/GamePickerSheet';
@@ -152,7 +153,7 @@ const DEMOS = [
   // Skill bots
   { type: 'reaction',     short: 'REACTION\nTIME',Icon: ReactionIcon,     Component: ReactionDemo     },
   { type: 'aim',          short: 'AIM\nTRAINER',  Icon: AimIcon,          Component: AimTrainerDemo   },
-  { type: 'chopchop',     short: 'CHOP\nCHOP',    Icon: ChopChopIcon,     Component: ChopChopDemo     },
+  { type: 'chopchop',     short: ROW_ROW ? 'ROW\nROW' : 'CHOP\nCHOP',    Icon: ChopChopIcon,     Component: ChopChopDemo     },
   { type: 'lazysusan',    short: 'LAZY\nSUSAN',    Icon: LazySusanIcon,    Component: LazySusanDemo },
   { type: 'firstcut',     short: 'FIRST\nCUT',    Icon: FirstCutIcon,     Component: FirstCutDemo     },
   { type: 'bamboozle',    short: 'BAMBOO-\nZLE',  Icon: BamboozleIcon,    Component: BamboozleDemo    },

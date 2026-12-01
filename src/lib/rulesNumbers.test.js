@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { GAME_RULES } from './rules'
+import { ROW_ROW } from './features'
 import { matchTargetFor } from './matchRules'
 import { RACE_MATCH_WINS } from './raceLogic'
 import { CF_COLS, CF_ROWS, CF5 } from './connectFourLogic'
@@ -243,7 +244,8 @@ const RULE_NUMBERS = {
     }
   },
   chopchop: () => ({
-    checks: [[30, secs(CHOP_GAME_MS)], [1, secs(CHOP_STUN_MS)], [10, CHOP_WARN_CRATES], [3, RACE_MATCH_WINS], ...players('chopchop', 2, 8)],
+    // The river sheet (ROW_ROW) has no warning crates; the crates sheet still says 10.
+    checks: [[30, secs(CHOP_GAME_MS)], [1, secs(CHOP_STUN_MS)], ...(ROW_ROW ? [] : [[10, CHOP_WARN_CRATES]]), [3, RACE_MATCH_WINS], ...players('chopchop', 2, 8)],
   }),
   firstcut: () => ({
     checks: [

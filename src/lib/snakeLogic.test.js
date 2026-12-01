@@ -56,6 +56,8 @@ describe('snakeLogic', () => {
 
     it('pops the tail when not eating (length stays constant)', () => {
       const s = createState()
+      // Food spawns at random; keep it away from either head so neither snake eats.
+      s.food = { x: 10, y: 0 }
       const lenBefore = s.snakes.X.body.length
       const { state } = tick(s, {})
       expect(state.snakes.X.body.length).toBe(lenBefore)

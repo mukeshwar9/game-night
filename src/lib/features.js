@@ -21,3 +21,8 @@ export const NATIVE_PUSH = import.meta.env?.VITE_NATIVE_PUSH === '1'
 // (VOICE_ENABLED=1 and the secrets in functions/.env.example); the client shows
 // no voice controls without VITE_VOICE_ENABLED=1.
 export const VOICE_ENABLED = import.meta.env?.VITE_VOICE_ENABLED === '1'
+
+// ROW ROW: Chop Chop's river scene (docs/ROW-ROW.md). On by default; a build
+// with VITE_ROW_ROW=0 brings back the crates scene (ChopScene.jsx), kept as the
+// back-out for one release, and the crates e2e spec runs that way.
+export const ROW_ROW = import.meta.env?.VITE_ROW_ROW !== '0'
