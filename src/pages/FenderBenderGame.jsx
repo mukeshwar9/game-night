@@ -129,6 +129,7 @@ export default function FenderBenderGame({
 
   const hostConn = useRealtimeHost({
     gameId, mySymbol, isPublic, enabled: isHost && playing,
+    gameType: game.gameType,
     driver: 'rAF',
     equalizeHostInput: true,   // host input delayed ≈ RTT/2 so neither seat has a latency edge
     createState: createSim,
@@ -155,6 +156,7 @@ export default function FenderBenderGame({
   const relayed = useCallback((k) => (by) => showEvent({ k, i: by ?? 0 }), [showEvent])
   const guestConn = useRealtimeGuest({
     gameId, mySymbol, isPublic, enabled: !isSpectator && !isHost && playing,
+    gameType: game.gameType,
     tick: guestTick,
     setRender, initialRender,
     sfxMap: {

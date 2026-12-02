@@ -40,6 +40,7 @@ All snake_case. Properties outside this list are dropped by `buildEvent` (`track
 | `arrows_level_cleared` | `level`, `stars`, `kind` (campaign, endless_*) | `ArrowsSolo.jsx` |
 | `theme_changed` | `theme` | `theme.js` `pickTheme` |
 | `error_shown` | `surface`, `code` | `ErrorBoundary` |
+| `realtime_net` | `game`, `side` (host, guest), `rtt_ms`, `ice` (host, srflx, relay: the selected candidate pair's most indirect side), `play_s`, `fps_p50`, `fps_p5`, `long_tasks`, `gap_p95_ms` (guest: snapshot arrivals; host: sends), `reorders`, `browser`, `os`, `peer_browser`, `peer_os` (coarse families, no versions) | `useRealtimeHost` / `useRealtimeGuest` at round end (`realtime/netTelemetry.js`) |
 
 Not wired yet: `error_shown` for the ~300 `toast.error` call sites, and `game_finished` for solo pages that do not report a round end through `recordRoundEnd` (Arrows, word games). Add a `track()` call where a page ends a round.
 

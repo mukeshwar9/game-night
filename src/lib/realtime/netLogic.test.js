@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest'
 import {
   createRttEstimator, hostInputDelayMs, delaySteps, createDelayLine,
   latestInput, mergeTapInput, isInputStale, HOST_DELAY_CAP_MS, STALE_INPUT_MS,
+  isFreshSnapshot, snapshotEverySteps, createSendClock, createSnapshotBuffer, createInputGate, histPercentile,
+  createNetMeter, selectedPairTypes, deviceFamily, SEQ_RESET_GAP, MAX_EXTRAPOLATE_MS,
 } from './netLogic'
 
 describe('createRttEstimator', () => {
@@ -198,5 +200,236 @@ describe('isInputStale', () => {
 
   it('accepts a custom window', () => {
     expect(isInputStale(1000, 1100, 50)).toBe(true)
+  })
+})
+
+describe('isFreshSnapshot', () => {
+  it('applies newer snapshots and drops older or repeated ones', () => {
+    expect(isFreshSnapshot(5, 4)).toBe(true)
+    expect(isFreshSnapshot(4, 5)).toBe(false)
+    expect(isFreshSnapshot(5, 5)).toBe(false)
+  })
+
+  it('accepts anything without a sequence number (an older host) and the first snapshot', () => {
+    expect(isFreshSnapshot(undefined, 9)).toBe(true)
+    expect(isFreshSnapshot(0, null)).toBe(true)
+  })
+
+  it('treats a far smaller number as a restarted stream, not a stale frame', () => {
+    expect(isFreshSnapshot(0, SEQ_RESET_GAP + 1)).toBe(true)
+    expect(isFreshSnapshot(0, SEQ_RESET_GAP)).toBe(false)
+  })
+})
+
+describe('snapshotEverySteps', () => {
+  it('turns a 33 ms cadence into 4 sim steps at 120 Hz (30 snapshots a second)', () => {
+    expect(snapshotEverySteps(33, 1 / 120)).toBe(4)
+    expect(snapshotEverySteps(16, 1 / 120)).toBe(2)
+  })
+
+  it('never goes below one step', () => {
+    expect(snapshotEverySteps(1, 1 / 120)).toBe(1)
+    expect(snapshotEverySteps(0, 1 / 120)).toBe(1)
+  })
+})
+
+describe('createSnapshotBuffer', () => {
+  // Host sends every 33 ms of sim time; each arrives 40 ms later on the guest's clock.
+  const feed = (buf, n, { jitter = () => 0, start = 0 } = {}) => {
+    for (let i = 0; i < n; i++) buf.push({ i }, start + i * 33, 1000 + start + i * 33 + 40 + jitter(i))
+  }
+
+  it('is empty until the first snapshot', () => {
+    expect(createSnapshotBuffer().sample(1000)).toBeNull()
+  })
+
+  it('draws delayMs behind the stream, between the two bracketing snapshots', () => {
+    const buf = createSnapshotBuffer({ delayMs: 50 })
+    feed(buf, 10)
+    // Snapshot 9 (st 297) arrived at 1337. Drawing at 1337 means st 297 - 50 = 247: between 7 (231) and 8 (264).
+    const s = buf.sample(1337)
+    expect(s.a).toEqual({ i: 7 })
+    expect(s.b).toEqual({ i: 8 })
+    expect(s.t).toBeCloseTo((247 - 231) / 33, 5)
+    expect(s.ageMs).toBe(0)
+  })
+
+  it('anchors on the fastest arrival, so a late snapshot does not push the view back', () => {
+    const buf = createSnapshotBuffer({ delayMs: 50 })
+    feed(buf, 10, { jitter: (i) => (i % 2 ? 30 : 0) })
+    const s = buf.sample(1337)
+    expect(s.a).toEqual({ i: 7 })
+  })
+
+  it('extrapolates past the newest snapshot only briefly, then holds', () => {
+    const buf = createSnapshotBuffer({ delayMs: 50 })
+    feed(buf, 4)                                   // newest st 99, arrived 1139
+    expect(buf.sample(1139 + 50 + 30)).toMatchObject({ a: { i: 3 }, ageMs: 30 })
+    expect(buf.sample(1139 + 50 + 1000)).toMatchObject({ a: { i: 3 }, ageMs: MAX_EXTRAPOLATE_MS })
+  })
+
+  it('ignores stale and repeated snapshots', () => {
+    const buf = createSnapshotBuffer()
+    feed(buf, 3)
+    expect(buf.push({ i: 'old' }, 33, 2000)).toBe(false)
+    expect(buf.push({ i: 'dup' }, 66, 2000)).toBe(false)
+    expect(buf.size()).toBe(3)
+  })
+
+  it('re-anchors after a pause (the host clock froze while ours ran on)', () => {
+    const buf = createSnapshotBuffer({ delayMs: 50 })
+    feed(buf, 5)                                   // st 0..132, arrived 1040..1172
+    buf.push({ i: 'after' }, 165, 5000)            // 4 s pause, then the stream resumes
+    buf.push({ i: 'next' }, 198, 5033)
+    expect(buf.size()).toBe(2)                     // nothing from before the pause is blended in
+    expect(buf.sample(5033)).toMatchObject({ a: { i: 'after' }, t: 0, ageMs: 0 })
+    const s = buf.sample(5033 + 20)
+    expect(s.a).toEqual({ i: 'after' })
+    expect(s.b).toEqual({ i: 'next' })
+  })
+
+  it('starts over when a new stream begins far behind the old one', () => {
+    const buf = createSnapshotBuffer()
+    feed(buf, 5, { start: 10_000 })
+    expect(buf.push({ i: 'new' }, 0, 20_000)).toBe(true)
+    expect(buf.size()).toBe(1)
+  })
+})
+
+describe('createInputGate', () => {
+  it('sends a changed payload at once and holds an unchanged one', () => {
+    const g = createInputGate({ keepaliveMs: 100 })
+    expect(g.next({ x: 1 }, 0)).toEqual({ x: 1 })
+    expect(g.next({ x: 1 }, 16)).toBeNull()
+    expect(g.next({ x: 2 }, 32)).toEqual({ x: 2 })
+  })
+
+  it('repeats an unchanged payload as a keepalive, well inside the host stale-input window', () => {
+    const g = createInputGate({ keepaliveMs: 100 })
+    g.next({ x: 1 }, 0)
+    expect(g.next({ x: 1 }, 99)).toBeNull()
+    expect(g.next({ x: 1 }, 100)).toEqual({ x: 1 })
+    expect(100).toBeLessThan(STALE_INPUT_MS)
+  })
+
+  it('never sends null', () => {
+    expect(createInputGate().next(null, 0)).toBeNull()
+  })
+})
+
+describe('histPercentile', () => {
+  it('reads percentiles from a 1 ms histogram', () => {
+    const h = new Uint32Array(10)
+    h[2] = 50; h[5] = 45; h[9] = 5
+    expect(histPercentile(h, 100, 0.5)).toBe(2)
+    expect(histPercentile(h, 100, 0.95)).toBe(5)
+    expect(histPercentile(h, 100, 0.99)).toBe(9)
+    expect(histPercentile(h, 0, 0.5)).toBeNull()
+  })
+})
+
+describe('createNetMeter', () => {
+  it('summarises frame rate, snapshot gaps, reorders and long tasks', () => {
+    const m = createNetMeter()
+    for (let i = 0; i < 95; i++) m.frame(16.7)
+    for (let i = 0; i < 5; i++) m.frame(50)
+    m.frame(5000)                                  // a backgrounded tab: left out
+    let at = 0
+    for (let i = 0; i < 20; i++) { at += i === 10 ? 120 : 33; m.snapshot(at) }
+    m.reorder(); m.reorder()
+    m.longTask()
+    const s = m.summary()
+    expect(s.frames).toBe(100)
+    expect(s.fps_p50).toBe(59)                     // 1000 / 17
+    expect(s.fps_p5).toBe(59)
+    expect(s.gap_p50_ms).toBe(33)
+    expect(s.snaps).toBe(19)
+    expect(s.reorders).toBe(2)
+    expect(s.long_tasks).toBe(1)
+    expect(s.play_s).toBe(2)
+  })
+
+  it('does not count the time across a pause as a snapshot gap', () => {
+    const m = createNetMeter()
+    m.snapshot(0); m.snapshot(33)
+    m.pause()
+    m.snapshot(9000); m.snapshot(9033)
+    expect(m.summary().gap_p95_ms).toBe(33)
+  })
+
+  it('reports null rates before any frame', () => {
+    expect(createNetMeter().summary()).toMatchObject({ fps_p50: null, fps_p5: null, gap_p95_ms: null })
+  })
+})
+
+describe('selectedPairTypes', () => {
+  const stats = (pair, local, remote, extra = []) => [
+    { id: 'T1', type: 'transport', selectedCandidatePairId: 'P1' },
+    { id: 'P1', type: 'candidate-pair', state: 'succeeded', localCandidateId: 'L1', remoteCandidateId: 'R1', ...pair },
+    { id: 'L1', type: 'local-candidate', candidateType: local },
+    { id: 'R1', type: 'remote-candidate', candidateType: remote },
+    ...extra,
+  ]
+
+  it('reads the transport-selected pair and reports the most indirect side as the path', () => {
+    expect(selectedPairTypes(stats({}, 'host', 'host'))).toEqual({ local: 'host', remote: 'host', path: 'host' })
+    expect(selectedPairTypes(stats({}, 'srflx', 'host'))).toEqual({ local: 'srflx', remote: 'host', path: 'srflx' })
+    expect(selectedPairTypes(stats({}, 'host', 'relay'))).toEqual({ local: 'host', remote: 'relay', path: 'relay' })
+    expect(selectedPairTypes(stats({}, 'prflx', 'host')).path).toBe('srflx')
+  })
+
+  it('falls back to a succeeded, nominated pair when the transport names none (Firefox)', () => {
+    const s = stats({ nominated: true }, 'relay', 'srflx').filter((r) => r.type !== 'transport')
+    expect(selectedPairTypes(s)).toEqual({ local: 'relay', remote: 'srflx', path: 'relay' })
+  })
+
+  it('is null before any pair is selected', () => {
+    expect(selectedPairTypes([{ id: 'P1', type: 'candidate-pair', state: 'in-progress' }])).toBeNull()
+  })
+})
+
+describe('deviceFamily', () => {
+  it('names the browser and OS family only', () => {
+    expect(deviceFamily('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'))
+      .toEqual({ browser: 'safari', os: 'ios' })
+    expect(deviceFamily('Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'))
+      .toEqual({ browser: 'chrome', os: 'android' })
+    expect(deviceFamily('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1'))
+      .toEqual({ browser: 'chrome', os: 'ios' })
+    expect(deviceFamily('Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0 Mobile Safari/537.36'))
+      .toEqual({ browser: 'samsung', os: 'android' })
+    expect(deviceFamily('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0'))
+      .toEqual({ browser: 'firefox', os: 'windows' })
+    expect(deviceFamily('')).toEqual({ browser: 'other', os: 'other' })
+  })
+})
+
+describe('createSendClock', () => {
+  const run = (stepsPerFrame, every = 4) => {
+    const c = createSendClock(every)
+    let sends = 0
+    for (const n of stepsPerFrame) {
+      for (let i = 0; i < n; i++) c.step()
+      if (c.take()) sends++
+    }
+    return sends
+  }
+
+  it('sends on the first frame, then once per `every` steps', () => {
+    expect(run([2, 2, 2, 2, 2, 2])).toBe(3)      // frames 1, 3, 5
+  })
+
+  it('holds the average rate when frames carry an uneven number of steps', () => {
+    // 60 Hz display, 120 Hz sim with jitter: 1-3 steps a frame, 240 steps in all.
+    const frames = Array.from({ length: 120 }, (_, i) => [2, 1, 3, 2][i % 4])
+    expect(run(frames)).toBe(60)                   // 240 / 4: no sends lost to the jitter
+  })
+
+  it('sends every frame when frames are slower than the cadence, never in bursts', () => {
+    expect(run(Array(20).fill(6))).toBe(20)
+    const c = createSendClock(4)
+    for (let i = 0; i < 40; i++) c.step()          // a long stall
+    expect(c.take()).toBe(true)
+    expect(c.take()).toBe(false)                   // only one owed after it
   })
 })

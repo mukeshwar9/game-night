@@ -24,7 +24,7 @@ import { createPeer } from './rtc'
 // @param {boolean} [opts.isPublic] public-lobby room → relay-only ICE when TURN is configured
 // @param {(msg:any)=>void} opts.onMessage  called with each decoded JSON frame
 // @param {(s:string)=>void} [opts.onStatus]
-// @returns {{ status, statusRef, retryKey, retry, send, getRtt }}
+// @returns {{ status, statusRef, retryKey, retry, send, getRtt, getNetInfo }}
 //   status: 'idle'|'connecting'|'connected'|'reconnecting'|'failed'
 //     ('reconnecting' = the link was up and dropped, or a new attempt started
 //     after it was up — gameplay must pause; see connectionLogic.js)
@@ -32,7 +32,8 @@ import { createPeer } from './rtc'
 //   retryKey: legacy counter, bumps on each local retry()
 //   retry(): start a new signaling attempt (works from either side)
 //   send(obj): no-op if the channel isn't open
-//   getRtt(): smoothed round-trip ms (host side; null until measured)
+//   getRtt(): smoothed round-trip ms (measured on the host, relayed to the guest; null until known)
+//   getNetInfo(): { path, device, peerDevice } for the round-end lag report
 export function useRealtimePeer({ gameId, mySymbol, enabled, isPublic = false, onMessage, onStatus }) {
   // peerStatus is only meaningful when enabled; when disabled we surface 'idle'
   // via the derived `status` below (avoids a synchronous setState in the effect).
@@ -78,6 +79,7 @@ export function useRealtimePeer({ gameId, mySymbol, enabled, isPublic = false, o
   }, [])
 
   const getRtt = useCallback(() => peerRef.current?.getRtt() ?? null, [])
+  const getNetInfo = useCallback(() => peerRef.current?.getNetInfo() ?? null, [])
 
-  return { status, statusRef, retryKey, retry, send, getRtt }
+  return { status, statusRef, retryKey, retry, send, getRtt, getNetInfo }
 }

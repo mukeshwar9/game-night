@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  EVENTS, EVENT_NAMES, SENTRY_IGNORE_ERRORS, buildEvent, doNotTrack, durationSeconds,
+  DIAGNOSTIC_EVENTS, EVENTS, EVENT_NAMES, SENTRY_IGNORE_ERRORS, buildEvent, doNotTrack, durationSeconds,
   normalizeMode, posthogOptions, scrubSentryEvent, sentryEnvironment, trackingAllowed,
 } from './trackLogic'
 
@@ -8,13 +8,29 @@ describe('event catalogue', () => {
   it('has every starter event, snake_case', () => {
     for (const name of [
       'app_opened', 'game_selected', 'game_started', 'game_finished', 'room_created', 'invite_shared',
-      'room_joined', 'sign_in_started', 'sign_in_completed', 'arrows_level_cleared', 'theme_changed', 'error_shown',
+      'room_joined', 'sign_in_started', 'sign_in_completed', 'arrows_level_cleared', 'theme_changed', 'error_shown', 'realtime_net',
     ]) expect(EVENT_NAMES).toContain(name)
     for (const name of EVENT_NAMES) expect(name).toMatch(/^[a-z]+(_[a-z]+)*$/)
   })
 
   it('keeps property sets small', () => {
-    for (const schema of Object.values(EVENTS)) expect(Object.keys(schema).length).toBeLessThanOrEqual(4)
+    for (const [name, schema] of Object.entries(EVENTS)) {
+      if (DIAGNOSTIC_EVENTS.includes(name)) continue
+      expect(Object.keys(schema).length).toBeLessThanOrEqual(4)
+    }
+  })
+
+  it('lets the lag report carry numbers and coarse families only', () => {
+    const e = buildEvent('realtime_net', {
+      game: 'stickyfingers', side: 'guest', rtt_ms: 81.4, ice: 'srflx', play_s: 60, fps_p50: 59.6, fps_p5: 41,
+      long_tasks: 3, gap_p95_ms: 52, reorders: 0, browser: 'safari', os: 'ios', peer_browser: 'chrome', peer_os: 'android',
+      uid: 'abc', gameId: 'ROOM1', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)',
+    })
+    expect(e.props.rtt_ms).toBe(81)
+    expect(e.props.os).toBe('ios')
+    expect(Object.keys(e.props)).not.toContain('uid')
+    expect(Object.keys(e.props)).not.toContain('gameId')
+    expect(Object.keys(e.props)).not.toContain('userAgent')
   })
 })
 

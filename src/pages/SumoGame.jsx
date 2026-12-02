@@ -172,6 +172,7 @@ export default function SumoGame({
 
   const host = useRealtimeHost({
     gameId, mySymbol, isPublic, enabled: isHost && playing,
+    gameType: game.gameType,
     driver: 'rAF',
     equalizeHostInput: true,   // host input delayed ≈ RTT/2 so neither seat has a latency edge
     createState,
@@ -240,6 +241,7 @@ export default function SumoGame({
 
   const guest = useRealtimeGuest({
     gameId, mySymbol, isPublic, enabled: !isHost && playing,
+    gameType: game.gameType,
     tick,
     setRender,
     initialRender: INITIAL_VIEW,

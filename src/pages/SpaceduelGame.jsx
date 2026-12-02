@@ -198,6 +198,7 @@ export default function SpaceduelGame({
 
   const hostConn = useRealtimeHost({
     gameId, mySymbol, isPublic, enabled: isHost && game.status === 'playing',
+    gameType: game.gameType,
     driver: 'rAF',
     equalizeHostInput: true,   // host input delayed ≈ RTT/2 so neither seat has a latency edge
     createState,
@@ -299,6 +300,7 @@ export default function SpaceduelGame({
 
   const guestConn = useRealtimeGuest({
     gameId, mySymbol, isPublic, enabled: !isSpectator && !isHost && game.status === 'playing',
+    gameType: game.gameType,
     tick: guestTick,
     setRender, initialRender,
     sfxMap: { fire: () => sounds.hit(), hit: () => sounds.hit(), kill: () => sounds.miss() },

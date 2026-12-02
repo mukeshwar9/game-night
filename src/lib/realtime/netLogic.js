@@ -109,3 +109,260 @@ export function createDelayLine({ latched = true, merge = latestInput, hold } = 
 export function isInputStale(lastAt, now, maxAgeMs = STALE_INPUT_MS) {
   return !(lastAt > 0) || now - lastAt > maxAgeMs
 }
+
+// ── Snapshot stream (sequence numbers, send cadence, interpolation) ───────
+// The host stamps every snapshot with `q` (a counter that only grows within a
+// round) and `st` (the sim's own clock in ms when it was taken). The data
+// channel is unordered, so the guest drops any snapshot older than the newest
+// it has seen; `st` lets a guest that opts in draw remote entities a little in
+// the past, between two real snapshots, instead of jumping to each new one.
+
+/** A gap this large between two sequence numbers means the host restarted its stream. */
+export const SEQ_RESET_GAP = 300
+
+/**
+ * Whether snapshot `q` should be applied after the newest one, `lastQ`.
+ * Snapshots without a sequence number (an older host) are always applied.
+ */
+export function isFreshSnapshot(q, lastQ) {
+  if (typeof q !== 'number' || typeof lastQ !== 'number') return true
+  return q > lastQ || lastQ - q > SEQ_RESET_GAP
+}
+
+/** Sim steps between two snapshots for a `snapshotMs` cadence at `dtSec` per step. */
+export function snapshotEverySteps(snapshotMs, dtSec) {
+  if (!(snapshotMs > 0) || !(dtSec > 0)) return 1
+  return Math.max(1, Math.round(snapshotMs / (dtSec * 1000)))
+}
+
+/**
+ * Snapshot cadence counted in sim steps: `step()` once per sim step, then
+ * `take()` once per frame says whether a snapshot is due. A frame can only
+ * send at its own boundary, so a send that lands a step late is paid back by
+ * the next one coming a step early: the average rate is exactly one per
+ * `every` steps whenever the frame rate allows it. Never more than one owed.
+ */
+export function createSendClock(every) {
+  const n = Math.max(1, every | 0)
+  let owed = 0
+  let first = true                              // the first frame sends at once
+  return {
+    step() { owed++ },
+    take() {
+      if (first) { first = false; owed = 0; return true }
+      if (owed < n) return false
+      owed = Math.min(owed - n, n - 1)
+      return true
+    },
+    reset() { owed = 0; first = true },
+  }
+}
+
+export const INTERP_DELAY_MS = 50       // ≈ 1.5 send intervals at 30 Hz
+export const MAX_EXTRAPOLATE_MS = 100   // past the newest snapshot, dead-reckon this long at most, then hold
+const CLOCK_RESYNC_MS = 500             // a jump this big (a pause, a new stream) re-anchors the clock
+const CLOCK_CREEP = 0.02                // per snapshot: let the anchor drift up when arrivals slow down
+const BUFFER_MAX = 12
+
+/**
+ * A small jitter buffer for host snapshots. `push(snap, st, at)` records a
+ * snapshot taken at host sim time `st` (ms) that arrived at local time `at`
+ * (ms). `sample(now)` answers which two snapshots bracket the moment to draw,
+ * `now - offset - delayMs`, where `offset` tracks the fastest recent arrival
+ * (so the delay sits on top of the network's best case, not its average):
+ *
+ *   { a, b, t, ageMs }   draw lerp(a, b, t); ageMs > 0 only past the newest
+ *                        snapshot, capped at maxExtrapolateMs (then it holds)
+ *
+ * Returns null while empty. Older or duplicate `st` values are ignored; a much
+ * older one (a new stream after a reconnect) clears the buffer.
+ */
+export function createSnapshotBuffer({ delayMs = INTERP_DELAY_MS, maxExtrapolateMs = MAX_EXTRAPOLATE_MS } = {}) {
+  let buf = []
+  let offset = null
+  return {
+    push(snap, st, at) {
+      if (!Number.isFinite(st) || !Number.isFinite(at)) return false
+      const newest = buf[buf.length - 1]
+      if (newest && st <= newest.st) {
+        if (newest.st - st < CLOCK_RESYNC_MS * 4) return false
+        buf = []
+        offset = null
+      }
+      const sample = at - st
+      if (offset != null && sample - offset > CLOCK_RESYNC_MS) {
+        buf = []                                   // never blend across a pause
+        offset = sample
+      } else if (offset == null || sample < offset) offset = sample
+      else offset += (sample - offset) * CLOCK_CREEP
+      buf.push({ snap, st })
+      if (buf.length > BUFFER_MAX) buf.shift()
+      return true
+    },
+    sample(now) {
+      if (!buf.length) return null
+      const rt = now - offset - delayMs
+      const first = buf[0]
+      const last = buf[buf.length - 1]
+      if (rt <= first.st) return { a: first.snap, b: first.snap, t: 0, ageMs: 0 }
+      if (rt >= last.st) return { a: last.snap, b: last.snap, t: 0, ageMs: Math.min(rt - last.st, maxExtrapolateMs) }
+      let i = buf.length - 2
+      while (i > 0 && buf[i].st > rt) i--
+      const a = buf[i]
+      const b = buf[i + 1]
+      return { a: a.snap, b: b.snap, t: (rt - a.st) / (b.st - a.st), ageMs: 0 }
+    },
+    reset() { buf = []; offset = null },
+    size: () => buf.length,
+  }
+}
+
+// ── Guest input sends ─────────────────────────────────────────────────────
+
+/**
+ * Send-on-change for continuous guest input: `next(payload, now)` returns the
+ * payload when it differs from the last one sent, or when `keepaliveMs` has
+ * passed (the host expires a silent guest's input after STALE_INPUT_MS, and a
+ * dropped frame must not stick), else null.
+ */
+export function createInputGate({ keepaliveMs = 100 } = {}) {
+  let lastKey = null
+  let lastAt = -Infinity
+  return {
+    next(payload, now) {
+      if (payload == null) return null
+      const key = JSON.stringify(payload)
+      if (key === lastKey && now - lastAt < keepaliveMs) return null
+      lastKey = key
+      lastAt = now
+      return payload
+    },
+    reset() { lastKey = null; lastAt = -Infinity },
+  }
+}
+
+// ── Round-end lag telemetry ───────────────────────────────────────────────
+
+const HIST_MAX_MS = 2000
+
+/** Percentile `p` (0..1) of a 1 ms histogram; null when it is empty. */
+export function histPercentile(hist, count, p) {
+  if (!count) return null
+  const want = Math.max(1, Math.ceil(count * p))
+  let seen = 0
+  for (let ms = 0; ms < hist.length; ms++) {
+    seen += hist[ms]
+    if (seen >= want) return ms
+  }
+  return hist.length - 1
+}
+
+function createHistogram() {
+  const hist = new Uint32Array(HIST_MAX_MS + 1)
+  let count = 0
+  return {
+    add(ms) {
+      if (!Number.isFinite(ms) || ms < 0) return
+      hist[Math.min(HIST_MAX_MS, Math.round(ms))]++
+      count++
+    },
+    pct: (p) => histPercentile(hist, count, p),
+    count: () => count,
+  }
+}
+
+/**
+ * Collects one round's frame times, snapshot gaps, reorders and long tasks
+ * for the round-end `realtime_net` event. Fixed memory (two histograms).
+ * Frame times above 250 ms (a backgrounded tab) are left out of the fps.
+ */
+export function createNetMeter() {
+  const frames = createHistogram()
+  const gaps = createHistogram()
+  let lastSnapAt = null
+  let reorders = 0
+  let longTasks = 0
+  let playMs = 0
+  return {
+    frame(intervalMs) {
+      if (!(intervalMs > 0) || intervalMs > 250) return
+      frames.add(intervalMs)
+      playMs += intervalMs
+    },
+    snapshot(at) {
+      if (lastSnapAt != null) gaps.add(at - lastSnapAt)
+      lastSnapAt = at
+    },
+    pause() { lastSnapAt = null },
+    reorder() { reorders++ },
+    longTask() { longTasks++ },
+    summary() {
+      const f50 = frames.pct(0.5)
+      const f95 = frames.pct(0.95)
+      return {
+        frames: frames.count(),
+        play_s: Math.round(playMs / 1000),
+        fps_p50: f50 ? Math.round(1000 / f50) : null,
+        fps_p5: f95 ? Math.round(1000 / f95) : null,
+        gap_p50_ms: gaps.pct(0.5),
+        gap_p95_ms: gaps.pct(0.95),
+        snaps: gaps.count(),
+        reorders,
+        long_tasks: longTasks,
+      }
+    },
+  }
+}
+
+const ICE_TYPES = ['host', 'srflx', 'prflx', 'relay']
+
+/**
+ * The selected ICE candidate pair from `RTCPeerConnection.getStats()` entries:
+ * `{ local, remote, path }` where each is host | srflx | prflx | relay and
+ * `path` is the most indirect of the two (relay > srflx/prflx > host).
+ * Null when no pair has been selected yet.
+ * @param {Iterable<any>} reports  the RTCStatsReport's values
+ */
+export function selectedPairTypes(reports) {
+  const byId = new Map()
+  for (const r of reports) if (r?.id) byId.set(r.id, r)
+  let pair = null
+  for (const r of byId.values()) {
+    if (r.type === 'transport' && r.selectedCandidatePairId) pair = byId.get(r.selectedCandidatePairId) ?? pair
+  }
+  if (!pair) {
+    for (const r of byId.values()) {
+      if (r.type === 'candidate-pair' && r.state === 'succeeded' && (r.selected || r.nominated)) { pair = r; break }
+    }
+  }
+  if (!pair) return null
+  const kind = (id) => {
+    const t = byId.get(id)?.candidateType
+    return ICE_TYPES.includes(t) ? t : 'unknown'
+  }
+  const local = kind(pair.localCandidateId)
+  const remote = kind(pair.remoteCandidateId)
+  const rank = (t) => (t === 'relay' ? 3 : t === 'srflx' || t === 'prflx' ? 2 : t === 'host' ? 1 : 0)
+  const path = rank(local) >= rank(remote) ? local : remote
+  return { local, remote, path: path === 'prflx' ? 'srflx' : path }
+}
+
+/**
+ * Browser and OS family from a user-agent string: coarse names only, no
+ * versions or device models, so the event carries nothing that identifies a person.
+ */
+export function deviceFamily(ua = '') {
+  const s = String(ua)
+  const os = /iPhone|iPad|iPod/.test(s) ? 'ios'
+    : /Android/.test(s) ? 'android'
+      : /CrOS/.test(s) ? 'chromeos'
+        : /Mac OS X|Macintosh/.test(s) ? 'macos'
+          : /Windows/.test(s) ? 'windows'
+            : /Linux/.test(s) ? 'linux' : 'other'
+  const browser = /SamsungBrowser/.test(s) ? 'samsung'
+    : /EdgA?\/|EdgiOS/.test(s) ? 'edge'
+      : /FxiOS|Firefox\//.test(s) ? 'firefox'
+        : /CriOS|Chrome\/|Chromium\//.test(s) ? 'chrome'
+          : /Safari\//.test(s) || os === 'ios' ? 'safari' : 'other'
+  return { browser, os }
+}

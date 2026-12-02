@@ -129,6 +129,7 @@ export default function TronGame({
 
   const hostConn = useRealtimeHost({
     gameId, mySymbol, isPublic, enabled: isHost && game.status === 'playing',
+    gameType: game.gameType,
     driver: 'tick', tickMs: TICK_MS,
     createState,
     tickSim: tick,
@@ -211,6 +212,7 @@ export default function TronGame({
 
   const guestConn = useRealtimeGuest({
     gameId, mySymbol, isPublic, enabled: !isSpectator && !isHost && game.status === 'playing',
+    gameType: game.gameType,
     tick: guestTick,
     setRender, initialRender,
     sfxMap: { die: () => sounds.miss() },
