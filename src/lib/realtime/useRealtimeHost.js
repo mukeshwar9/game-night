@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useRealtimePeer } from './useRealtimePeer'
 import {
-  createDelayLine, delaySteps, hostInputDelayMs, isInputStale, latestInput, mergeTapInput, STALE_INPUT_MS,
+  createDelayLine, createNetMeter, delaySteps, hostInputDelayMs, isInputStale, latestInput, mergeTapInput,
+  snapshotEverySteps, STALE_INPUT_MS,
 } from './netLogic'
+import { createNetNotes, observeLongTasks, reportRoundNet } from './netTelemetry'
 
 // useRealtimeHost — host-authoritative simulation loop for a 2-player real-time
 // game. X (the room creator) is the host; the host runs the one true sim and
@@ -33,8 +35,19 @@ import {
 //   • `setRender(buildView(sim))` once per rAF frame (rAF driver) or per tick
 //     (tick driver) so the host's own UI updates live — distinct from the wire
 //     payload built by `buildSnapshot` so the page owns its view shape.
-//   • on driver==='rAF': throttles snapshot emission to `snapshotMs` (~30 Hz).
+//   • on driver==='rAF': sends a snapshot every `snapshotMs` worth of sim steps
+//     (4 steps at 120 Hz ≈ 30 Hz), counted in sim steps rather than frame
+//     times, so a host frame that lands a millisecond early does not skip a
+//     send and the rate follows the sim, not the display.
 //   • on driver==='tick': snapshots every tick (bandwidth is tiny at <10 Hz).
+//
+// Every snapshot goes out as `{ ...buildSnapshot(sim), q, st }`: `q` counts up
+// within the round (the guest drops anything older than what it has drawn;
+// the channel is unordered) and `st` is the sim clock in ms (guests that
+// interpolate place snapshots on it). Pages never need to read either.
+//
+// At the end of a round (the loop stops) the hook sends one `realtime_net`
+// lag report (netTelemetry.js) tagged with `gameType`.
 //
 // `getWinner(sim)` → 'X'|'O'|'draw'|null. When non-null the loop stops and
 // `finishRound(winner)` runs once (page owns the runTransaction patch — it
@@ -89,6 +102,7 @@ export function useRealtimeHost(opts) {
     finishRound,                                // (winner) => Promise<void>
     setRender,                                  // (view) => void
     initialRender,                              // view pushed while idle / waiting for connection
+    gameType,                                   // registry id, for the round-end lag report
   } = opts
 
   const simRef = useRef(null)
@@ -137,7 +151,7 @@ export function useRealtimeHost(opts) {
   }, [])
 
   const peer = useRealtimePeer({ gameId, mySymbol, enabled, isPublic, onMessage })
-  const { getRtt } = peer
+  const { getRtt, getNetInfo } = peer
   const sendRef = useRef(peer.send)
   useEffect(() => { sendRef.current = peer.send }, [peer.send])
   const peerSend = (obj) => sendRef.current(obj)
@@ -158,6 +172,21 @@ export function useRealtimeHost(opts) {
     if (!enabled) return
     simRef.current = cbRef.current.createState()
     finishedRef.current = false
+    // Snapshot stream (sequence + sim clock) and the round's lag meter.
+    let seq = 0
+    let simMs = 0
+    const meter = createNetMeter()
+    const stopLongTasks = observeLongTasks(() => meter.longTask())
+    const net = createNetNotes({ getRtt, getNetInfo })
+    const sendSnapshot = (c, now) => {
+      if (seq % 30 === 0) net.note()
+      peerSend({ ...c.buildSnapshot(simRef.current), q: seq++, st: Math.round(simMs) })
+      meter.snapshot(now)
+    }
+    const report = () => {
+      stopLongTasks?.()
+      reportRoundNet({ game: gameType, side: 'host', meter, net: net.get(), longTasks: !!stopLongTasks })
+    }
 
     // Once the sim has stepped, pauses (reconnecting, the resume countdown)
     // freeze on its current view instead of snapping back to initialRender.
@@ -179,7 +208,9 @@ export function useRealtimeHost(opts) {
 
     if (driver === 'rAF') {
       const DT = 1 / 120
-      let raf, last = performance.now(), acc = 0, lastSnap = 0, startAt = 0
+      let raf, last = performance.now(), acc = 0, startAt = 0
+      const sendEvery = snapshotEverySteps(snapshotMs, DT)
+      let stepsSinceSnap = sendEvery
       // Page hooks read through cbRef (inline lambdas must not restart the loop).
       const hostDelay = createDelayLine({
         merge: (a, b) => (cbRef.current.mergeHostInput || (consumeGuestInput ? mergeTapInput : latestInput))(a, b),
@@ -193,6 +224,7 @@ export function useRealtimeHost(opts) {
         const c = cbRef.current
         if (peer.statusRef.current !== 'connected') {
           last = now; startAt = now + COUNTDOWN_MS; acc = 0
+          meter.pause()
           hostDelay.reset()
           guestInputRef.current = null
           c.setRender(pausedView(c, 0))
@@ -203,6 +235,7 @@ export function useRealtimeHost(opts) {
           c.setRender(pausedView(c, Math.ceil((startAt - now) / 1000)))
           return
         }
+        meter.frame(now - last)
         let dt = (now - last) / 1000; last = now
         if (dt > 0.1) dt = 0.1
         acc += dt
@@ -222,6 +255,8 @@ export function useRealtimeHost(opts) {
           simRef.current = res.state
           if (res.events?.length) events.push(...res.events)
           acc -= DT
+          simMs += DT * 1000
+          stepsSinceSnap++
         }
         for (const e of events) {
           peerSend(e.by != null ? { t: 'e', k: e.type, by: e.by } : { t: 'e', k: e.type })
@@ -231,12 +266,12 @@ export function useRealtimeHost(opts) {
         // paint on the guest side, drawn straight from the authoritative sim).
         c.setRender(c.buildView(simRef.current))
         const w = c.getWinner(simRef.current)
-        // Snapshot throttle — except the deciding frame, which always goes
-        // out so the guest sees the final positions (e.g. Sumo's ring-out)
-        // rather than whatever the last throttled snapshot held.
-        if (now - lastSnap >= snapshotMs || w) {
-          lastSnap = now
-          peerSend(c.buildSnapshot(simRef.current))
+        // One snapshot per `sendEvery` sim steps — except the deciding
+        // frame, which always goes out so the guest sees the final positions
+        // (e.g. Sumo's ring-out) rather than whatever the last one held.
+        if (stepsSinceSnap >= sendEvery || w) {
+          stepsSinceSnap = 0
+          sendSnapshot(c, now)
         }
         if (w && !finishedRef.current) {
           finishedRef.current = true
@@ -245,7 +280,7 @@ export function useRealtimeHost(opts) {
         }
       }
       raf = requestAnimationFrame(loop)
-      return () => cancelAnimationFrame(raf)
+      return () => { cancelAnimationFrame(raf); report() }
     }
 
     if (driver === 'tick') {
@@ -273,6 +308,7 @@ export function useRealtimeHost(opts) {
         if (consumeGuestInput) guestInputRef.current = null
         const res = c.tickSim(simRef.current, inputs)
         simRef.current = res.state
+        simMs += tickMs
         for (const e of res.events || []) {
           peerSend(e.by != null ? { t: 'e', k: e.type, by: e.by } : { t: 'e', k: e.type })
           c.onEvent?.(e, simRef.current)
@@ -283,7 +319,7 @@ export function useRealtimeHost(opts) {
         const now = performance.now()
         if (now - lastSnap >= tickMs) {
           lastSnap = now
-          peerSend(c.buildSnapshot(simRef.current))
+          sendSnapshot(c, now)
         }
         const w = c.getWinner(simRef.current)
         if (w && !finishedRef.current) {
@@ -293,12 +329,14 @@ export function useRealtimeHost(opts) {
         }
       }
       timer = setTimeout(loop, tickMs)
-      return () => clearTimeout(timer)
+      // Tick games draw no frames of their own, so they send no lag report.
+      return () => { clearTimeout(timer); stopLongTasks?.() }
     }
 
+    stopLongTasks?.()
     throw new Error(`useRealtimeHost: unknown driver "${driver}"`)
-  }, [gameId, mySymbol, enabled, peer.statusRef, getRtt, driver, tickMs,
-      COUNTDOWN_MS, consumeGuestInput, snapshotMs, equalizeHostInput])
+  }, [gameId, mySymbol, enabled, peer.statusRef, getRtt, getNetInfo, driver, tickMs,
+      COUNTDOWN_MS, consumeGuestInput, snapshotMs, equalizeHostInput, gameType])
 
   return { status: peer.status, statusRef: peer.statusRef, retry: peer.retry, retryKey: peer.retryKey, isHost: true }
 }

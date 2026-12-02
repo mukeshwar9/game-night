@@ -5,6 +5,7 @@ import {
   DYE_HANDS_OUT_SECONDS, VALUES, RADII, BOT_LEVELS,
   seatsFor, handsFor, createState, step, getWinner, winnerSymbol, ranking, multiplier, lastCallActive,
   clampToReach, cleanInput, createBrain, botInput, botHoldFor, encodeSnapshot, decodeSnapshot, deadReckon,
+  lerpSnapshot, createGrabPrediction, predictGrab, reconcile, applyPrediction, PREDICT_TIMEOUT, SETTLE_SECONDS,
 } from './stickyLogic'
 
 const DT = 1 / 120
@@ -672,5 +673,145 @@ describe('wire format', () => {
     const far = deadReckon(scene, 0, { 0: { x: 170, y: -900 } })
     const p = far.players[0]
     expect(Math.hypot(p.hands[0].x - p.safe.x, p.hands[0].y - p.safe.y)).toBeLessThanOrEqual(p.reach + 0.5)
+  })
+})
+
+describe('lerpSnapshot (guest interpolation)', () => {
+  it('moves hands and shared loot part of the way and takes everything else from the newer snapshot', () => {
+    const s0 = table({}, [{ x: 100, y: 200, vx: 300 }])
+    const s1 = run(s0, [at(180, 400), null], 0.1).s
+    s1.players[0].score = 7
+    s1.loot.push({ ...s1.loot[0], id: 999, x: 50, y: 60 })     // spawned between the two
+    const a = encodeSnapshot(s0)
+    const b = encodeSnapshot(s1)
+    const mid = decodeSnapshot(lerpSnapshot(a, b, 0.5), createState({ players: 2, countIn: 0 }))
+    const ha = s0.players[0].hands[0]
+    const hb = s1.players[0].hands[0]
+    expect(mid.players[0].hands[0].x).toBeCloseTo((ha.x + hb.x) / 2, 0)
+    expect(mid.players[0].hands[0].y).toBeCloseTo((ha.y + hb.y) / 2, 0)
+    expect(mid.loot[0].x).toBeCloseTo((s0.loot[0].x + s1.loot[0].x) / 2, 0)
+    expect(mid.players[0].score).toBe(7)
+    expect(mid.time).toBeCloseTo(s1.time, 1)
+    expect(mid.loot.find((l) => l.id === 999)).toMatchObject({ x: 50, y: 60 })
+  })
+
+  it('is a or b at the ends', () => {
+    const s0 = table({}, [{ x: 100, y: 200, vx: 300 }])
+    const s1 = run(s0, [at(180, 400), null], 0.1).s
+    const a = encodeSnapshot(s0)
+    const b = encodeSnapshot(s1)
+    expect(lerpSnapshot(a, b, 1)).toEqual(b)
+    expect(lerpSnapshot(a, b, 0).p[0][2]).toBe(a.p[0][2])
+  })
+})
+
+describe('grab prediction', () => {
+  const GUEST = 2                                   // player 1, hand 0
+  const BASE = createState({ players: 2, countIn: 0 })
+  const sceneFor = (state, fingers, age = 0) => deadReckon(decodeSnapshot(encodeSnapshot(state), BASE), age, fingers)
+  const onLoot = (l) => ({ [GUEST]: { x: l.x, y: l.y } })
+
+  it('closes the glove on free, landed loot under the finger at once', () => {
+    const s = table({}, [{ x: 180, y: 200 }])
+    const fingers = onLoot(s.loot[0])
+    const { pred, grabbed } = predictGrab(sceneFor(s, fingers), createGrabPrediction(), fingers, 1)
+    expect(grabbed).toEqual([GUEST])
+    const view = applyPrediction(sceneFor(s, fingers), pred, 1)
+    expect(view.loot[0]).toMatchObject({ x: 180, y: 200, holders: [GUEST] })
+    expect(view.players[1].hands[0].loot).toBe(100)
+  })
+
+  it('follows the finger while waiting for the host', () => {
+    const s = table({}, [{ x: 180, y: 200 }])
+    let pred = predictGrab(sceneFor(s, onLoot(s.loot[0])), createGrabPrediction(), onLoot(s.loot[0]), 1).pred
+    const moved = { [GUEST]: { x: 180, y: 150 } }
+    pred = reconcile(sceneFor(s, moved), pred, moved, 1.05)
+    expect(applyPrediction(sceneFor(s, moved), pred, 1.05).loot[0]).toMatchObject({ x: 180, y: 150 })
+  })
+
+  it('predicts nothing on held, falling, far, or out-of-play loot, or for a stunned or dyed hand', () => {
+    const none = (state, fingers) => predictGrab(sceneFor(state, fingers), createGrabPrediction(), fingers, 1).grabbed
+    const held = table({}, [{ x: 180, y: 200, holders: [0], held: 0.1 }])
+    held.players[0].hands[0].loot = 100
+    expect(none(held, onLoot(held.loot[0]))).toEqual([])
+    const falling = table({}, [{ x: 180, y: 200, z: 0.5 }])
+    expect(none(falling, onLoot(falling.loot[0]))).toEqual([])
+    const far = table({}, [{ x: 180, y: 200 }])
+    expect(none(far, { [GUEST]: { x: 180, y: 120 } })).toEqual([])
+    const stunned = table({}, [{ x: 180, y: 200 }])
+    stunned.players[1].hands[0].stun = 0.3
+    expect(none(stunned, onLoot(stunned.loot[0]))).toEqual([])
+    const dyed = table({}, [{ x: 180, y: 200 }])
+    dyed.players[1].dyed = 1
+    expect(none(dyed, onLoot(dyed.loot[0]))).toEqual([])
+    const counting = table({ countIn: 2 }, [{ x: 180, y: 200 }])
+    expect(none(counting, onLoot(counting.loot[0]))).toEqual([])
+  })
+
+  it('never predicts both of your hands onto one item', () => {
+    const s = table({}, [{ x: 180, y: 200 }])
+    const fingers = { 2: { x: 180, y: 200 }, 3: { x: 182, y: 200 } }
+    const { grabbed } = predictGrab(sceneFor(s, fingers), createGrabPrediction(), fingers, 1)
+    expect(grabbed).toHaveLength(1)
+  })
+
+  it('hands over to the host without a jump once its snapshot shows the grab', () => {
+    // The real host sim with the guest's finger on the coin, until it grabs.
+    let host = table({}, [{ x: 180, y: 200 }])
+    const fingers = onLoot(host.loot[0])
+    let pred = predictGrab(sceneFor(host, fingers), createGrabPrediction(), fingers, 0).pred
+    const drawn = applyPrediction(sceneFor(host, fingers), pred, 0).loot[0]
+    const guestInput = { hands: [fingers[GUEST], null] }
+    let t = 0
+    while (host.players[1].hands[0].loot == null && t < 1) { host = step(host, [null, guestInput], DT).state; t += DT }
+    expect(host.players[1].hands[0].loot).toBe(100)
+    const scene = sceneFor(host, fingers)
+    pred = reconcile(scene, pred, fingers, t)
+    expect(pred.grabs).toEqual({})
+    expect(pred.settles).toEqual({})
+    const view = applyPrediction(scene, pred, t)
+    expect(view.loot[0].x).toBeCloseTo(drawn.x, 5)
+    expect(view.loot[0].y).toBeCloseTo(drawn.y, 5)
+  })
+
+  it('settles smoothly to the host when the rival got it first', () => {
+    const s = table({}, [{ x: 180, y: 200 }])
+    const fingers = onLoot(s.loot[0])
+    let pred = predictGrab(sceneFor(s, fingers), createGrabPrediction(), fingers, 0).pred
+    const moved = { [GUEST]: { x: 180, y: 160 } }
+    pred = reconcile(sceneFor(s, moved), pred, moved, 0.02)        // dragged to y 160 while unconfirmed
+    // The host says the rival (player 0, hand 0) took it, and it now sits at y 230.
+    const lost = table({}, [{ x: 180, y: 230, holders: [0], held: 0.2 }])
+    lost.players[0].hands[0].loot = 100
+    lost.players[0].hands[0].x = 180
+    lost.players[0].hands[0].y = 230
+    const scene = sceneFor(lost, moved)
+    pred = reconcile(scene, pred, moved, 0.1)
+    expect(pred.grabs).toEqual({})
+    // Held loot is drawn on its holder by deadReckon; the settle eases from where we drew it.
+    const start = applyPrediction(scene, pred, 0.1).loot[0]
+    const half = applyPrediction(scene, pred, 0.1 + SETTLE_SECONDS / 2).loot[0]
+    const end = applyPrediction(scene, reconcile(scene, pred, moved, 0.1 + SETTLE_SECONDS), 0.1 + SETTLE_SECONDS).loot[0]
+    expect(start.y).toBeCloseTo(160, 5)
+    expect(half.y).toBeGreaterThan(160)
+    expect(half.y).toBeLessThan(230)
+    expect(end.y).toBeCloseTo(230, 5)
+  })
+
+  it('drops the prediction when the finger lifts or the host never confirms', () => {
+    const s = table({}, [{ x: 180, y: 200 }])
+    const fingers = onLoot(s.loot[0])
+    const pred = predictGrab(sceneFor(s, fingers), createGrabPrediction(), fingers, 0).pred
+    const lifted = reconcile(sceneFor(s, {}), pred, {}, 0.05)
+    expect(lifted.grabs).toEqual({})
+    expect(Object.keys(lifted.settles)).toEqual(['100'])
+    expect(reconcile(sceneFor(s, fingers), pred, fingers, PREDICT_TIMEOUT / 2).grabs).not.toEqual({})
+    expect(reconcile(sceneFor(s, fingers), pred, fingers, PREDICT_TIMEOUT + 0.01).grabs).toEqual({})
+  })
+
+  it('leaves the scene untouched with nothing predicted', () => {
+    const s = table({}, [{ x: 180, y: 200 }])
+    const scene = sceneFor(s, {})
+    expect(applyPrediction(scene, createGrabPrediction(), 0)).toBe(scene)
   })
 })

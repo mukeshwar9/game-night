@@ -168,6 +168,7 @@ export default function PacmacGame({
 
   const hostConn = useRealtimeHost({
     gameId, mySymbol, enabled: isHost && game.status === 'playing',
+    gameType: game.gameType,
     driver: 'rAF',
     createState: () => createState({ rng: (Math.random() * 2 ** 32) >>> 0 }),
     stepSim: step,
@@ -256,6 +257,7 @@ export default function PacmacGame({
 
   const guestConn = useRealtimeGuest({
     gameId, mySymbol, enabled: !isSpectator && !isHost && game.status === 'playing',
+    gameType: game.gameType,
     tick: guestTick,
     setRender, initialRender: guestInitialRender,
     sfxMap: Object.fromEntries(

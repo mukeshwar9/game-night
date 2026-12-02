@@ -101,6 +101,7 @@ export default function QuiverGame({
 
   const hostConn = useRealtimeHost({
     gameId, mySymbol, isPublic, enabled: isHost && playing,
+    gameType: game.gameType,
     driver: 'rAF',
     equalizeHostInput: true,
     consumeGuestInput: true,
@@ -128,6 +129,7 @@ export default function QuiverGame({
   )
   const guestConn = useRealtimeGuest({
     gameId, mySymbol, isPublic, enabled: !isSpectator && !isHost && playing,
+    gameType: game.gameType,
     tick: guestTick,
     setRender, initialRender,
     sfxMap,

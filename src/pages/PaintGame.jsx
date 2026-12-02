@@ -176,6 +176,7 @@ export default function PaintGame({
 
   const hostConn = useRealtimeHost({
     gameId, mySymbol, isPublic, enabled: isHost && game.status === 'playing',
+    gameType: game.gameType,
     driver: 'rAF',
     equalizeHostInput: true,   // host input delayed ≈ RTT/2 so neither seat has a latency edge
     createState,
@@ -232,6 +233,7 @@ export default function PaintGame({
 
   const guestConn = useRealtimeGuest({
     gameId, mySymbol, isPublic, enabled: !isSpectator && !isHost && game.status === 'playing',
+    gameType: game.gameType,
     tick: guestTick,
     setRender, initialRender,
     // KNOWN GAP (needs a realtime/* change, out of scope here — flagged to

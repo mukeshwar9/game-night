@@ -36,7 +36,7 @@ import {
   makeAttempt, normalizeAttempt, shouldFollowAttempt,
   initialConnState, connReducer, PING_MS, SILENCE_MS,
 } from './connectionLogic'
-import { createRttEstimator } from './netLogic'
+import { createRttEstimator, deviceFamily, selectedPairTypes } from './netLogic'
 
 const sigRef = (gameId, child) => ref(db, `games/${gameId}/signaling${child ? `/${child}` : ''}`)
 const runRef = (gameId, attemptId, child) => sigRef(gameId, `runs/${attemptId}/${child}`)
@@ -50,7 +50,7 @@ const runRef = (gameId, attemptId, child) => sigRef(gameId, `runs/${attemptId}/$
  * @param {boolean} [opts.isPublic]    public-lobby room (relay-only when TURN is configured)
  * @param {(msg:any)=>void} opts.onMessage   called with each decoded JSON frame
  * @param {(s:'connecting'|'connected'|'reconnecting'|'failed')=>void} [opts.onStatus]
- * @returns {{ send:(obj:any)=>void, retry:()=>void, getRtt:()=>number|null, close:()=>void }}
+ * @returns {{ send:(obj:any)=>void, retry:()=>void, getRtt:()=>number|null, getNetInfo:()=>any, close:()=>void }}
  */
 export function createPeer({ gameId, mySymbol, isPublic = false, onMessage, onStatus = () => {} }) {
   const isHost = mySymbol === 'X'
@@ -62,6 +62,13 @@ export function createPeer({ gameId, mySymbol, isPublic = false, onMessage, onSt
   let run = null                 // current attempt: { id, pc, channel, cleanups }
   let timer = null
   const rtt = createRttEstimator()
+  // For the round-end lag report (netTelemetry.js): the guest's copy of the
+  // host's smoothed RTT (sent on each ping), the selected ICE path, and the
+  // other side's browser/OS family (sent once when the channel opens).
+  let peerRtt = null
+  let path = null
+  let peerDevice = null
+  const myDevice = deviceFamily(globalThis.navigator?.userAgent)
 
   const clearTimer = () => { if (timer) { clearTimeout(timer); timer = null } }
 
@@ -95,6 +102,8 @@ export function createPeer({ gameId, mySymbol, isPublic = false, onMessage, onSt
   const startRun = (attemptId) => {
     teardownRun()
     rtt.reset()                  // a new attempt may take a different network path
+    peerRtt = null
+    path = null
     let pc
     try {
       pc = new RTCPeerConnection(rtcConfig)
@@ -123,12 +132,25 @@ export function createPeer({ gameId, mySymbol, isPublic = false, onMessage, onSt
         if (!isCurrent()) return
         lastHeard = performance.now()
         dispatch({ type: 'channel-open' })
+        try { ch.send(JSON.stringify({ t: 'd', b: myDevice.browser, o: myDevice.os })) } catch { /* dropped */ }
+        // Which ICE path this run settled on (host / srflx / relay), read
+        // once the pair has had a moment to settle.
+        const statsTimer = setTimeout(() => {
+          if (!isCurrent()) return
+          pc.getStats().then((report) => {
+            if (isCurrent()) path = selectedPairTypes(report.values())
+          }).catch(() => {})
+        }, 2000)
+        r.cleanups.push(() => clearTimeout(statsTimer))
         // Host pings (RTT, netLogic.js); the guest echoes. Either way each side
         // hears the other every PING_MS, which the watchdog relies on.
         if (isHost && !pingTimer) {
           const ping = () => {
             if (ch.readyState !== 'open') return
-            try { ch.send(JSON.stringify({ t: 'p', s: Math.round(performance.now() * 10) / 10 })) } catch { /* dropped */ }
+            const srtt = rtt.value()
+            const msg = { t: 'p', s: Math.round(performance.now() * 10) / 10 }
+            if (srtt != null) msg.r = Math.round(srtt)
+            try { ch.send(JSON.stringify(msg)) } catch { /* dropped */ }
           }
           pingTimer = setInterval(ping, PING_MS)
         }
@@ -151,6 +173,11 @@ export function createPeer({ gameId, mySymbol, isPublic = false, onMessage, onSt
         try { msg = JSON.parse(e.data) } catch { return /* ignore malformed frame */ }
         if (msg?.t === 'p') {
           try { ch.send(JSON.stringify({ t: 'q', s: msg.s })) } catch { /* dropped */ }
+          if (typeof msg.r === 'number') peerRtt = msg.r
+          return
+        }
+        if (msg?.t === 'd') {
+          peerDevice = { browser: String(msg.b || 'other'), os: String(msg.o || 'other') }
           return
         }
         if (msg?.t === 'q') {
@@ -269,8 +296,11 @@ export function createPeer({ gameId, mySymbol, isPublic = false, onMessage, onSt
       dispatch({ type: 'manual-retry' })
       startAttempt()
     },
-    // Smoothed round-trip time in ms (host only; null until measured).
-    getRtt: () => rtt.value(),
+    // Smoothed round-trip time in ms: measured on the host, the host's last
+    // reported value on the guest; null until known.
+    getRtt: () => (isHost ? rtt.value() : peerRtt),
+    // For the round-end lag report: ICE path of the current run and both sides' browser/OS family.
+    getNetInfo: () => ({ path, device: myDevice, peerDevice }),
     close() {
       if (closed) return
       closed = true

@@ -631,3 +631,149 @@ export function deadReckon(scene, age, mine = {}) {
   })
   return { ...scene, players, loot }
 }
+
+/**
+ * Blend two encoded snapshots for the guest's interpolation buffer
+ * (useRealtimeGuest `lerpSnapshot`): hand and loot positions move `t` of the
+ * way from `a` to `b`; everything else (scores, holders, the clock, which loot
+ * exists) is taken from the newer `b`. Loot that only `b` has is drawn where
+ * `b` has it.
+ */
+export function lerpSnapshot(a, b, t) {
+  const k = clamp(t, 0, 1)
+  const mix = (x, y) => (typeof x === 'number' && typeof y === 'number' ? r1(x + (y - x) * k) : y)
+  const p = (b.p ?? []).map((row, i) => {
+    const old = a.p?.[i]
+    if (!old) return row
+    const out = row.slice()
+    for (let o = 2; o + HAND_STRIDE <= out.length; o += HAND_STRIDE) {
+      out[o] = mix(old[o], row[o])
+      out[o + 1] = mix(old[o + 1], row[o + 1])
+    }
+    return out
+  })
+  const prev = new Map()
+  const al = a.l ?? []
+  for (let o = 0; o + LOOT_STRIDE <= al.length; o += LOOT_STRIDE) prev.set(al[o], o)
+  const l = (b.l ?? []).slice()
+  for (let o = 0; o + LOOT_STRIDE <= l.length; o += LOOT_STRIDE) {
+    const ao = prev.get(l[o])
+    if (ao == null) continue
+    l[o + 2] = mix(al[ao + 2], l[o + 2])
+    l[o + 3] = mix(al[ao + 3], l[o + 3])
+    l[o + 6] = mix(al[ao + 6], l[o + 6])
+  }
+  return { ...b, p, l }
+}
+
+// ── grab prediction (online guest, and the host's own hands) ───────────────
+// Only the host's sim decides a grab, so without help a guest's glove sits on a
+// coin that does not move for a whole round trip. Instead the client predicts:
+// when one of its own fingers is on free, landed, unheld loot, the loot is
+// drawn in that glove at once. The prediction stands until the host's
+// snapshots show the same hand holding it (then the snapshot takes over, with
+// nothing to correct), and is dropped when they disagree: the loot is held by
+// someone else, gone, the finger lifts, or no confirmation came within
+// PREDICT_TIMEOUT. A dropped prediction does not jump: the loot glides from
+// where it was drawn to where the host has it over SETTLE_SECONDS. Scores are
+// never predicted; they only ever come from the host.
+
+export const PREDICT_TIMEOUT = 0.6
+export const SETTLE_SECONDS = 0.1
+
+/** An empty prediction: `grabs` hand key → { id, at, x, y }; `settles` loot id → { x, y, at }. */
+export function createGrabPrediction() {
+  return { grabs: {}, settles: {} }
+}
+
+const handInScene = (scene, key) => scene.players[key >> 1]?.hands[key & 1]
+
+/**
+ * Settle the prediction against the latest scene (decoded from the host, with
+ * this client's fingers applied by deadReckon). `mine` is the live fingers
+ * (hand key → { x, y }), `now` a clock in seconds. Returns a new prediction.
+ */
+export function reconcile(scene, pred, mine, now, timeout = PREDICT_TIMEOUT) {
+  const grabs = {}
+  const settles = {}
+  for (const [id, s] of Object.entries(pred.settles)) if (now - s.at < SETTLE_SECONDS) settles[id] = s
+  for (const [key, g] of Object.entries(pred.grabs)) {
+    const h = handInScene(scene, Number(key))
+    if (h?.loot === g.id) continue                         // the host agrees: its snapshots carry it now
+    const l = scene.loot.find((x) => x.id === g.id)
+    const finger = mine[key]
+    if (!h || !finger || !l || l.dead || l.holders.length || now - g.at > timeout) {
+      if (l) settles[g.id] = { x: g.x, y: g.y, at: now }
+      continue
+    }
+    grabs[key] = { ...g, x: h.x, y: h.y }
+  }
+  return { grabs, settles }
+}
+
+/**
+ * Start a prediction for each of this client's fingers that is on free,
+ * landed, unheld loot, by the same rules the host applies (no stunned or dyed
+ * hands, never two of your own hands on one item). Returns
+ * `{ pred, grabbed }` where `grabbed` lists the hand keys that just closed
+ * (for the grab sound, which plays on touch rather than on the host's echo).
+ */
+export function predictGrab(scene, pred, mine, now) {
+  if (scene.phase !== 'play') return { pred, grabbed: [] }
+  let grabs = pred.grabs
+  let settles = pred.settles
+  const grabbed = []
+  const taken = new Set(Object.values(grabs).map((g) => g.id))
+  for (const key of Object.keys(mine).map(Number)) {
+    if (grabs[key]) continue
+    const p = scene.players[key >> 1]
+    const h = p?.hands[key & 1]
+    if (!h || h.loot != null || h.stun > 0 || p.dyed > 0) continue
+    const ownHands = p.hands.map((_, k) => handKey(p.i, k))
+    for (const l of scene.loot) {
+      if (l.dead || l.z > 0.05 || l.holders.length || taken.has(l.id)) continue
+      if (ownHands.some((hk) => handInScene(scene, hk)?.loot === l.id)) continue
+      if (dist(h.x, h.y, l.x, l.y) >= RADII[l.kind] + GRAB_PAD) continue
+      if (grabs === pred.grabs) grabs = { ...grabs }
+      grabs[key] = { id: l.id, at: now, x: h.x, y: h.y }
+      if (settles[l.id]) { settles = { ...settles }; delete settles[l.id] }
+      taken.add(l.id)
+      grabbed.push(key)
+      break
+    }
+  }
+  return { pred: grabs === pred.grabs && settles === pred.settles ? pred : { grabs, settles }, grabbed }
+}
+
+/**
+ * The scene as this client should draw it: predicted loot rides its glove (and
+ * the glove shows it closed), and dropped predictions ease back to the host's
+ * position over SETTLE_SECONDS.
+ */
+export function applyPrediction(scene, pred, now) {
+  const keys = Object.keys(pred.grabs)
+  if (!keys.length && !Object.keys(pred.settles).length) return scene
+  const byLoot = new Map(keys.map((k) => [pred.grabs[k].id, Number(k)]))
+  const loot = scene.loot.map((l) => {
+    const key = byLoot.get(l.id)
+    if (key != null) {
+      const h = handInScene(scene, key)
+      return h ? { ...l, x: h.x, y: h.y, vx: 0, vy: 0, holders: [key] } : l
+    }
+    const s = pred.settles[l.id]
+    if (!s) return l
+    const k = clamp((now - s.at) / SETTLE_SECONDS, 0, 1)
+    const e = 1 - (1 - k) * (1 - k)
+    return { ...l, x: s.x + (l.x - s.x) * e, y: s.y + (l.y - s.y) * e }
+  })
+  const players = keys.length
+    ? scene.players.map((p) => ({
+      ...p,
+      hands: p.hands.map((h, k) => {
+        const g = pred.grabs[handKey(p.i, k)]
+        return g && h.loot == null ? { ...h, loot: g.id } : h
+      }),
+    }))
+    : scene.players
+  return { ...scene, players, loot }
+}

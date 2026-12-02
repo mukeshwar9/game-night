@@ -11,8 +11,10 @@ import { useRealtimeGuest } from '../lib/realtime/useRealtimeGuest'
 import { RealtimeOverlay } from '../lib/realtime/realtimeStatus'
 import { showRealtimeOverlay } from '../lib/realtime/connectionLogic'
 import {
-  ROUND_SECONDS, createState, step, encodeSnapshot, decodeSnapshot, deadReckon, winnerSymbol,
+  ROUND_SECONDS, createState, step, encodeSnapshot, decodeSnapshot, deadReckon, winnerSymbol, lerpSnapshot,
+  createGrabPrediction, reconcile, predictGrab, applyPrediction,
 } from '../lib/stickyLogic'
+import { createInputGate } from '../lib/realtime/netLogic'
 import { playStickyEvent } from '../lib/stickySounds'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -21,8 +23,13 @@ import useBusy from '@/hooks/useBusy'
 // STICKY FINGERS online duel: X hosts the table and the sim, O is a render-only
 // guest on the same peer-to-peer transport as Pong and Puck Rush. Each client
 // draws its own safe nearest, so the guest sees the table turned around. Your
-// own hands are drawn where your fingers are at once; the host's snapshots
-// carry everything else. The room itself only holds the standard winner/scores.
+// own hands are drawn where your fingers are at once, on both sides (the host's
+// fairness delay applies inside the sim only), and loot your finger lands on is
+// drawn in your glove at once (predictGrab, stickyLogic.js) until the host's
+// snapshots confirm or overrule it. The host's snapshots carry everything else;
+// the guest draws them ~50 ms behind the stream, blended (lerpSnapshot), so the
+// rival's hands move smoothly. The room itself only holds the standard
+// winner/scores.
 
 const DUEL = { players: 2, countIn: 0, bots: [null, null] }
 const makeSim = () => createState({ ...DUEL, seed: (Math.random() * 4294967296) >>> 0 })
@@ -33,6 +40,9 @@ const initialRender = { ...BASE, countdown: 0 }
 // own countdown gate (see AirHockeyGame). Keep in sync with useRealtimeHost.
 const GUEST_COUNTDOWN_MS = 2000
 const EVENT_TYPES = ['grab', 'cash', 'bigcash', 'tug', 'won', 'snap', 'dye', 'tick', 'lastcall']
+// A predicted grab already played its sound; the host's own 'grab' event for
+// the same hand arrives about a round trip later and is not played again.
+const GRAB_ECHO_MS = 1000
 
 export default function StickyFingersGame({
   gameId, game, mySymbol, opponentOnline,
@@ -89,13 +99,42 @@ export default function StickyFingersGame({
   useEffect(() => () => clearTimeout(forfeitTimerRef.current), [])
 
   const mine = useCallback((by) => by === mySeat, [mySeat])
-  const onEvent = useCallback((event) => playStickyEvent(event, mine), [mine])
+
+  // Grab prediction for this player's own hands (both seats). Loot ids restart
+  // every round, so the prediction does too.
+  const predRef = useRef(createGrabPrediction())
+  const grabSoundAtRef = useRef(-Infinity)
+  const roundKey = `${gameId}:${game.scores?.X ?? 0}-${game.scores?.O ?? 0}`
+  useEffect(() => { predRef.current = createGrabPrediction() }, [roundKey, playing])
+  const predictView = useCallback((scene, fingers) => {
+    const now = performance.now()
+    const pred = reconcile(scene, predRef.current, fingers, now / 1000)
+    const res = predictGrab(scene, pred, fingers, now / 1000)
+    predRef.current = res.pred
+    if (res.grabbed.length) {
+      grabSoundAtRef.current = now
+      playStickyEvent({ type: 'grab', by: mySeat }, mine)
+    }
+    return applyPrediction(scene, res.pred, now / 1000)
+  }, [mySeat, mine])
+  const playEvent = useCallback((event) => {
+    if (event.type === 'grab' && mine(event.by) && performance.now() - grabSoundAtRef.current < GRAB_ECHO_MS) return
+    playStickyEvent(event, mine)
+  }, [mine])
+
+  const onEvent = playEvent
   const readHostInput = useCallback(() => controls.getInput(0, 2), [controls])
   const stepSim = useCallback((sim, inputs, dt) => step(sim, [inputs.X, inputs.O], dt), [])
-  const buildView = useCallback((sim) => ({ ...sim, countdown: 0 }), [])
+  // The host draws its own gloves at its fingers, like the guest: the
+  // fairness delay (equalizeHostInput) holds back only what the sim sees.
+  const buildView = useCallback((sim) => {
+    const fingers = controls.getMine()
+    return { ...predictView(deadReckon(sim, 0, fingers), fingers), countdown: 0 }
+  }, [controls, predictView])
 
   const hostConn = useRealtimeHost({
     gameId, mySymbol, isPublic, enabled: isHost && playing,
+    gameType: game.gameType,
     driver: 'rAF',
     equalizeHostInput: true,
     createState: makeSim,
@@ -111,18 +150,25 @@ export default function StickyFingersGame({
     setRender, initialRender,
   })
 
+  // Input goes out on every frame it changed (plus a keepalive, so the host's
+  // stale-input expiry never drops a finger held still).
+  const inputGate = useMemo(() => createInputGate(), [])
   const guestTick = useCallback((snap, age) => {
-    const scene = deadReckon(decodeSnapshot(snap, BASE), age, controls.getMine())
-    return { view: { ...scene, countdown: 0 }, input: { t: 'i', d: controls.getInput(1, 2) } }
-  }, [controls])
+    const fingers = controls.getMine()
+    const scene = predictView(deadReckon(decodeSnapshot(snap, BASE), age, fingers), fingers)
+    const input = inputGate.next({ t: 'i', d: controls.getInput(1, 2) }, performance.now())
+    return { view: { ...scene, countdown: 0 }, input }
+  }, [controls, predictView, inputGate])
 
-  const sfxMap = useMemo(() => Object.fromEntries(EVENT_TYPES.map((type) => [type, (by) => playStickyEvent({ type, by }, mine)])), [mine])
+  const sfxMap = useMemo(() => Object.fromEntries(EVENT_TYPES.map((type) => [type, (by) => playEvent({ type, by })])), [playEvent])
   const guestConn = useRealtimeGuest({
     gameId, mySymbol, isPublic, enabled: !isSpectator && !isHost && playing,
+    gameType: game.gameType,
     tick: guestTick,
+    lerpSnapshot,
     setRender, initialRender,
     sfxMap,
-    INPUT_MS: 33,
+    INPUT_MS: 0,
   })
 
   const conn = isHost ? hostConn : guestConn
@@ -192,7 +238,7 @@ export default function StickyFingersGame({
       <StickyTable
         tableRef={tableRef}
         getScene={getScene}
-        roundKey={`${gameId}:${game.scores?.X ?? 0}-${game.scores?.O ?? 0}`}
+        roundKey={roundKey}
         rotated={!isHost}
         names={names}
         onScores={setScores}

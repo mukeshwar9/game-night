@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useRealtimePeer } from './useRealtimePeer'
+import { createNetMeter, createSnapshotBuffer, isFreshSnapshot, INTERP_DELAY_MS, MAX_EXTRAPOLATE_MS } from './netLogic'
+import { createNetNotes, observeLongTasks, reportRoundNet } from './netTelemetry'
 
 // useRealtimeGuest — render-only loop for the guest (O) seat of a 2-player
 // real-time game. The guest never simulates; it paints the host's snapshots
@@ -41,6 +43,24 @@ import { useRealtimePeer } from './useRealtimePeer'
 // freezes on the last frame (matching the host's frozen sim) and no input is
 // sent or accumulated, so nothing stale lands on the host after reconnecting.
 //
+// Stale snapshots: the host numbers its snapshots (`q`, see useRealtimeHost)
+// and the channel is unordered, so a snapshot older than the newest one seen
+// is dropped instead of drawing the game a step back in time.
+//
+// Interpolation (opt-in, `lerpSnapshot`): instead of drawing the newest
+// snapshot, the hook keeps a few (createSnapshotBuffer, netLogic.js) and
+// draws `interpMs` (≈ 1.5 send intervals) behind the host's stream, blending
+// the two snapshots around that moment with `lerpSnapshot(a, b, t)` — a
+// per-game function that sits beside its decodeSnapshot. `tick` then gets the
+// blended snapshot with `ageSec` 0, or, when the buffer runs dry, the newest
+// one with how far past it the clock is, capped at MAX_EXTRAPOLATE_MS (the
+// page's dead reckoning covers that much, then the view holds). Remote
+// entities run that much later; the guest's own predicted entities do not.
+// Games that pass no `lerpSnapshot` keep drawing the newest snapshot.
+//
+// At the end of a round the hook sends one `realtime_net` lag report
+// (netTelemetry.js) tagged with `gameType`.
+//
 // `sfxMap` is `{ [kind]: (by?) => void }` — applied to incoming `{t:'e', k, by?}`
 // frames; `by` (the event's originating side, 'X'|'O') is passed through when
 // the host included one, `undefined` otherwise — existing sfxMap callbacks
@@ -55,10 +75,17 @@ export function useRealtimeGuest(opts) {
     sfxMap = {},
     INPUT_MS = 0,                                // ms between upstream input sends; 0 = no throttle
     mergeInput,                                  // (pending, next) => merged; default replaces (last-write-wins)
+    lerpSnapshot,                                // (a, b, t) => snap; opts in to interpolation
+    interpMs = INTERP_DELAY_MS,                  // how far behind the host's stream to draw when interpolating
+    gameType,                                    // registry id, for the round-end lag report
   } = opts
 
   const snapRef = useRef(null)
   const snapAtRef = useRef(0)
+  const lastSeqRef = useRef(null)
+  const bufferRef = useRef(null)                 // createSnapshotBuffer while interpolating
+  const meterRef = useRef(null)                  // createNetMeter for the current round
+  const interpolate = typeof lerpSnapshot === 'function'
 
   // Page-supplied callbacks (and sfxMap) are kept in a ref refreshed every commit
   // so they stay OUT of the loop effect's / onMessage's dependency arrays. Same
@@ -68,15 +95,24 @@ export function useRealtimeGuest(opts) {
   // loop run once per connection lifecycle while still calling the latest tick.
   const cbRef = useRef(null)
   useLayoutEffect(() => {
-    cbRef.current = { tick, setRender, initialRender, sfxMap, mergeInput }
+    cbRef.current = { tick, setRender, initialRender, sfxMap, mergeInput, lerpSnapshot }
   })
 
   const onMessage = useCallback((msg) => {
-    if (msg.t === 's') { snapRef.current = msg; snapAtRef.current = performance.now() }
+    if (msg.t === 's') {
+      if (!isFreshSnapshot(msg.q, lastSeqRef.current)) { meterRef.current?.reorder(); return }
+      if (typeof msg.q === 'number') lastSeqRef.current = msg.q
+      const at = performance.now()
+      snapRef.current = msg
+      snapAtRef.current = at
+      meterRef.current?.snapshot(at)
+      if (typeof msg.st === 'number') bufferRef.current?.push(msg, msg.st, at)
+    }
     else if (msg.t === 'e') cbRef.current.sfxMap[msg.k]?.(msg.by)
   }, [])
 
   const peer = useRealtimePeer({ gameId, mySymbol, enabled, isPublic, onMessage })
+  const { getRtt, getNetInfo } = peer
   const sendRef = useRef(peer.send)
   useEffect(() => { sendRef.current = peer.send }, [peer.send])
   const peerSend = (obj) => sendRef.current(obj)
@@ -86,6 +122,14 @@ export function useRealtimeGuest(opts) {
     // A new round (or retry) must not repaint the previous round's final
     // snapshot while waiting for the host's first one.
     snapRef.current = null
+    lastSeqRef.current = null
+    const buffer = interpolate ? createSnapshotBuffer({ delayMs: interpMs, maxExtrapolateMs: MAX_EXTRAPOLATE_MS }) : null
+    bufferRef.current = buffer
+    const meter = createNetMeter()
+    meterRef.current = meter
+    const stopLongTasks = observeLongTasks(() => meter.longTask())
+    const net = createNetNotes({ getRtt, getNetInfo })
+    let frames = 0
     let raf, last = performance.now(), lastInput = 0
     // Pending outgoing payload, accumulated via mergeInput() across every
     // tick() call since the last send — reset per connection lifecycle, same
@@ -94,11 +138,19 @@ export function useRealtimeGuest(opts) {
     const loop = (now) => {
       raf = requestAnimationFrame(loop)
       const c = cbRef.current
-      const dt = Math.min((now - last) / 1000, 0.1); last = now
-      const snap = snapRef.current
+      const interval = now - last
+      const dt = Math.min(interval / 1000, 0.1); last = now
+      let snap = snapRef.current
       if (!snap) { c.setRender(c.initialRender); return }
-      if (peer.statusRef.current !== 'connected') { pending = null; return }
-      const age = (now - snapAtRef.current) / 1000
+      if (peer.statusRef.current !== 'connected') { pending = null; meter.pause(); buffer?.reset(); return }
+      meter.frame(interval)
+      if (++frames % 60 === 0) net.note()
+      let age = (now - snapAtRef.current) / 1000
+      const at = buffer?.sample(now)
+      if (at) {
+        snap = at.t > 0 && at.a !== at.b ? c.lerpSnapshot(at.a, at.b, at.t) : at.a
+        age = at.ageMs / 1000
+      }
       const res = c.tick(snap, age, dt)
       if (!res) { c.setRender(c.initialRender); return }
       c.setRender(res.view)
@@ -113,8 +165,14 @@ export function useRealtimeGuest(opts) {
       }
     }
     raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [gameId, mySymbol, enabled, peer.statusRef, INPUT_MS])
+    return () => {
+      cancelAnimationFrame(raf)
+      stopLongTasks?.()
+      bufferRef.current = null
+      meterRef.current = null
+      reportRoundNet({ game: gameType, side: 'guest', meter, net: net.get(), longTasks: !!stopLongTasks })
+    }
+  }, [gameId, mySymbol, enabled, peer.statusRef, INPUT_MS, interpolate, interpMs, gameType, getRtt, getNetInfo])
 
   return { status: peer.status, statusRef: peer.statusRef, retry: peer.retry, retryKey: peer.retryKey, isHost: false }
 }

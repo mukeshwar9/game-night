@@ -31,9 +31,20 @@ export const EVENTS = {
   arrows_level_cleared: { level: 'int', stars: 'int', kind: 'str' },
   theme_changed: { theme: 'str' },
   error_shown: { surface: 'str', code: 'str' },
+  // One per side per peer-to-peer round (realtime/netTelemetry.js): was the lag
+  // the network or the phone? The one wide event (DIAGNOSTIC_EVENTS): numbers
+  // and coarse browser/OS families only.
+  realtime_net: {
+    game: 'str', side: 'str', rtt_ms: 'int', ice: 'str', play_s: 'int',
+    fps_p50: 'int', fps_p5: 'int', long_tasks: 'int', gap_p95_ms: 'int', reorders: 'int',
+    browser: 'str', os: 'str', peer_browser: 'str', peer_os: 'str',
+  },
 }
 
 export const EVENT_NAMES = Object.keys(EVENTS)
+
+/** Diagnostic events allowed more than the usual handful of properties (all numbers or coarse families). */
+export const DIAGNOSTIC_EVENTS = ['realtime_net']
 
 export const MODES = ['solo', 'online', 'party', 'local']
 export const RESULTS = ['win', 'loss', 'draw', 'abandoned', 'finished']
