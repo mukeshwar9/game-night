@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   createRttEstimator, hostInputDelayMs, delaySteps, createDelayLine,
   latestInput, mergeTapInput, isInputStale, HOST_DELAY_CAP_MS, STALE_INPUT_MS,
-  isFreshSnapshot, snapshotEverySteps, createSnapshotBuffer, createInputGate, histPercentile,
+  isFreshSnapshot, snapshotEverySteps, createSendClock, createSnapshotBuffer, createInputGate, histPercentile,
   createNetMeter, selectedPairTypes, deviceFamily, SEQ_RESET_GAP, MAX_EXTRAPOLATE_MS,
 } from './netLogic'
 
@@ -401,5 +401,35 @@ describe('deviceFamily', () => {
     expect(deviceFamily('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0'))
       .toEqual({ browser: 'firefox', os: 'windows' })
     expect(deviceFamily('')).toEqual({ browser: 'other', os: 'other' })
+  })
+})
+
+describe('createSendClock', () => {
+  const run = (stepsPerFrame, every = 4) => {
+    const c = createSendClock(every)
+    let sends = 0
+    for (const n of stepsPerFrame) {
+      for (let i = 0; i < n; i++) c.step()
+      if (c.take()) sends++
+    }
+    return sends
+  }
+
+  it('sends on the first frame, then once per `every` steps', () => {
+    expect(run([2, 2, 2, 2, 2, 2])).toBe(3)      // frames 1, 3, 5
+  })
+
+  it('holds the average rate when frames carry an uneven number of steps', () => {
+    // 60 Hz display, 120 Hz sim with jitter: 1-3 steps a frame, 240 steps in all.
+    const frames = Array.from({ length: 120 }, (_, i) => [2, 1, 3, 2][i % 4])
+    expect(run(frames)).toBe(60)                   // 240 / 4: no sends lost to the jitter
+  })
+
+  it('sends every frame when frames are slower than the cadence, never in bursts', () => {
+    expect(run(Array(20).fill(6))).toBe(20)
+    const c = createSendClock(4)
+    for (let i = 0; i < 40; i++) c.step()          // a long stall
+    expect(c.take()).toBe(true)
+    expect(c.take()).toBe(false)                   // only one owed after it
   })
 })

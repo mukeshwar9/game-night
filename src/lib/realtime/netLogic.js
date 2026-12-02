@@ -135,6 +135,29 @@ export function snapshotEverySteps(snapshotMs, dtSec) {
   return Math.max(1, Math.round(snapshotMs / (dtSec * 1000)))
 }
 
+/**
+ * Snapshot cadence counted in sim steps: `step()` once per sim step, then
+ * `take()` once per frame says whether a snapshot is due. A frame can only
+ * send at its own boundary, so a send that lands a step late is paid back by
+ * the next one coming a step early: the average rate is exactly one per
+ * `every` steps whenever the frame rate allows it. Never more than one owed.
+ */
+export function createSendClock(every) {
+  const n = Math.max(1, every | 0)
+  let owed = 0
+  let first = true                              // the first frame sends at once
+  return {
+    step() { owed++ },
+    take() {
+      if (first) { first = false; owed = 0; return true }
+      if (owed < n) return false
+      owed = Math.min(owed - n, n - 1)
+      return true
+    },
+    reset() { owed = 0; first = true },
+  }
+}
+
 export const INTERP_DELAY_MS = 50       // ≈ 1.5 send intervals at 30 Hz
 export const MAX_EXTRAPOLATE_MS = 100   // past the newest snapshot, dead-reckon this long at most, then hold
 const CLOCK_RESYNC_MS = 500             // a jump this big (a pause, a new stream) re-anchors the clock

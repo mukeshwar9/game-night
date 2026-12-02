@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useRealtimePeer } from './useRealtimePeer'
 import {
-  createDelayLine, createNetMeter, delaySteps, hostInputDelayMs, isInputStale, latestInput, mergeTapInput,
+  createDelayLine, createNetMeter, createSendClock, delaySteps, hostInputDelayMs, isInputStale, latestInput, mergeTapInput,
   snapshotEverySteps, STALE_INPUT_MS,
 } from './netLogic'
 import { createNetNotes, observeLongTasks, reportRoundNet } from './netTelemetry'
@@ -37,8 +37,8 @@ import { createNetNotes, observeLongTasks, reportRoundNet } from './netTelemetry
 //     payload built by `buildSnapshot` so the page owns its view shape.
 //   • on driver==='rAF': sends a snapshot every `snapshotMs` worth of sim steps
 //     (4 steps at 120 Hz ≈ 30 Hz), counted in sim steps rather than frame
-//     times, so a host frame that lands a millisecond early does not skip a
-//     send and the rate follows the sim, not the display.
+//     times (createSendClock), so a host frame that lands a millisecond early
+//     does not skip a send and the average rate holds when frames vary.
 //   • on driver==='tick': snapshots every tick (bandwidth is tiny at <10 Hz).
 //
 // Every snapshot goes out as `{ ...buildSnapshot(sim), q, st }`: `q` counts up
@@ -209,8 +209,7 @@ export function useRealtimeHost(opts) {
     if (driver === 'rAF') {
       const DT = 1 / 120
       let raf, last = performance.now(), acc = 0, startAt = 0
-      const sendEvery = snapshotEverySteps(snapshotMs, DT)
-      let stepsSinceSnap = sendEvery
+      const sendClock = createSendClock(snapshotEverySteps(snapshotMs, DT))
       // Page hooks read through cbRef (inline lambdas must not restart the loop).
       const hostDelay = createDelayLine({
         merge: (a, b) => (cbRef.current.mergeHostInput || (consumeGuestInput ? mergeTapInput : latestInput))(a, b),
@@ -256,7 +255,7 @@ export function useRealtimeHost(opts) {
           if (res.events?.length) events.push(...res.events)
           acc -= DT
           simMs += DT * 1000
-          stepsSinceSnap++
+          sendClock.step()
         }
         for (const e of events) {
           peerSend(e.by != null ? { t: 'e', k: e.type, by: e.by } : { t: 'e', k: e.type })
@@ -266,13 +265,10 @@ export function useRealtimeHost(opts) {
         // paint on the guest side, drawn straight from the authoritative sim).
         c.setRender(c.buildView(simRef.current))
         const w = c.getWinner(simRef.current)
-        // One snapshot per `sendEvery` sim steps — except the deciding
-        // frame, which always goes out so the guest sees the final positions
-        // (e.g. Sumo's ring-out) rather than whatever the last one held.
-        if (stepsSinceSnap >= sendEvery || w) {
-          stepsSinceSnap = 0
-          sendSnapshot(c, now)
-        }
+        // One snapshot per `snapshotMs` of sim steps (createSendClock) —
+        // and always on the deciding frame, so the guest sees the final
+        // positions (e.g. Sumo's ring-out) rather than whatever the last one held.
+        if (sendClock.take() || w) sendSnapshot(c, now)
         if (w && !finishedRef.current) {
           finishedRef.current = true
           cancelAnimationFrame(raf)
