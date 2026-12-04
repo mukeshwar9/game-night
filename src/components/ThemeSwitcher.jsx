@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { THEMES, getStoredTheme, pairedFont, pickTheme } from '../lib/theme'
+import { THEMES, getStoredTheme, offeredThemes, pairedFont, pickTheme } from '../lib/theme'
 import { applyFont } from '../lib/font'
 import { setProfile } from '../lib/social'
 import { cn } from '@/lib/utils'
@@ -63,7 +63,7 @@ export default function ThemeSwitcher() {
 
       {open && (
         <div className="absolute right-0 top-full mt-1 z-50 bg-retro-card border-2 border-retro-border rounded min-w-[140px]">
-          {THEMES.map((t) => { const { id, label } = t; return (
+          {offeredThemes().map((t) => { const { id, label } = t; return (
             <button
               key={id}
               onClick={(e) => handleSelect(id, e.currentTarget.getBoundingClientRect())}

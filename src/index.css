@@ -1768,6 +1768,58 @@
   --c-kam7: 255 159 28;
 }
 
+/* COSY JUMPER (Christmas): the screen is a knitted jumper. Pine-green ground, cream text,
+   gold X, ice-blue O, berry-red CTA. Offered 1 Dec to 6 Jan (season in lib/theme.js). */
+[data-theme="cosy-jumper"] {
+  --c-bg: 13 36 30;
+  --c-surface: 18 46 38;
+  --c-card: 24 57 47;
+  --c-border: 56 104 86;
+  --c-text: 255 244 226;
+  --c-dim: 170 200 182;
+  --c-p1: 255 206 92;
+  --c-p2: 150 214 255;
+  --c-p3: 134 232 172;
+  --c-p4: 255 170 204;
+  --c-cta: 255 108 116;
+  --c-win: 134 232 172;
+  --c-danger: 255 126 60;
+  --c-tint-p1: 58 52 24;
+  --c-tint-p2: 24 52 66;
+  --c-tint-p3: 24 62 44;
+  --c-tint-p4: 66 38 54;
+  --c-tint-cta: 70 32 36;
+  --c-tint-danger: 74 36 18;
+  --c-structure: 78 130 108;
+  --c-deep: 9 27 22;
+  --c-portal-1: 57 135 229;
+  --c-portal-2: 217 89 38;
+  --c-portal-3: 192 79 176;
+  --c-portal-4: 25 158 112;
+  --c-skin-1: 245 215 190;
+  --c-skin-2: 238 202 176;
+  --c-skin-3: 230 190 160;
+  --c-skin-4: 200 155 125;
+  --c-skin-5: 150 110 85;
+  --c-skin: 230 190 160;
+  --c-av1: 255 140 60;
+  --c-av2: 170 110 255;
+  --c-av3: 45 210 190;
+  --c-av4: 140 95 65;
+  --c-kam0: 157 106 56;
+  --c-kam1: 57 255 120;
+  --c-kam2: 255 77 77;
+  --c-kam3: 255 230 90;
+  --c-kam4: 255 105 180;
+  --c-kam5: 187 134 252;
+  --c-kam6: 80 160 255;
+  --c-kam7: 255 159 28;
+  --c-knit-red: 196 44 58;
+  --c-knit-cream: 255 240 214;
+  --c-knit-green: 30 96 70;
+  --c-knit-gold: 240 186 70;
+}
+
 /* 24K: black lacquer and gold leaf; sapphire X, ruby O, gold CTA */
 [data-theme="gold"] {
   --c-bg: 11 9 7; /* #0b0907 */
@@ -3146,6 +3198,25 @@ html[data-theme-vt="reveal"]::view-transition-new(root) { animation: vt-theme-re
 [data-theme='pumpkin'] body::before {
   background: radial-gradient(ellipse 70% 25% at 20% 100%, rgb(var(--c-p3) / .10), transparent 70%), radial-gradient(ellipse 70% 25% at 85% 100%, rgb(var(--c-p4) / .12), transparent 70%), radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .6) 100%);
 }
+
+/* COSY JUMPER: wool stitch where the scanlines are, a Fair Isle band under the header, the big
+   button as a sewn patch, and two slow snow layers behind the UI. Everything here is a static tile or a
+   transform; the CRT EFFECTS switch removes the wool, vignette and snow, and Reduce Motion freezes the
+   snow on its first frame (the global [data-motion="reduced"] rule). Tokens: --c-knit-*. */
+[data-theme='cosy-jumper'] body::after { display: var(--crt-overlay); background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%228%22%20height%3D%226%22%20viewBox%3D%220%200%208%206%22%3E%3Cpath%20d%3D%22M0%200%20L4%205%20L8%200%22%20fill%3D%22none%22%20stroke%3D%22rgb(255%2C244%2C226)%22%20stroke-opacity%3D%22.045%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E") 0 0 / 8px 6px; }
+[data-theme='cosy-jumper'] body::before { display: var(--crt-overlay); background: radial-gradient(ellipse 80% 40% at 50% 0%, rgb(var(--c-knit-gold) / .08), transparent 70%), radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, .42) 100%); }
+[data-theme='cosy-jumper'] .min-h-screen.bg-retro-bg { background-color: transparent; }
+[data-theme='cosy-jumper'] .app-navbar { border-bottom-color: transparent; position: relative; }
+[data-theme='cosy-jumper'] .app-navbar::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%208%207%22%20width%3D%228%22%20height%3D%227%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22rgb(255%2C240%2C214)%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%221%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22rgb(196%2C44%2C58)%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(255%2C240%2C214)%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%223%22%20height%3D%221%22%20fill%3D%22rgb(196%2C44%2C58)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(255%2C240%2C214)%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%222%22%20width%3D%223%22%20height%3D%221%22%20fill%3D%22rgb(196%2C44%2C58)%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(196%2C44%2C58)%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(255%2C240%2C214)%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(196%2C44%2C58)%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(255%2C240%2C214)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(196%2C44%2C58)%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(255%2C240%2C214)%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(196%2C44%2C58)%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(255%2C240%2C214)%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%221%22%20fill%3D%22rgb(196%2C44%2C58)%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(255%2C240%2C214)%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%223%22%20height%3D%221%22%20fill%3D%22rgb(196%2C44%2C58)%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(255%2C240%2C214)%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%224%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22rgb(196%2C44%2C58)%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%225%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22rgb(196%2C44%2C58)%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%226%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22rgb(255%2C240%2C214)%22%2F%3E%3C%2Fsvg%3E") 0 0 / 16px 14px repeat-x; image-rendering: pixelated; box-shadow: 0 2px 0 rgb(var(--c-deep)); }
+[data-theme='cosy-jumper'] .bg-retro-cta:is(.press, .press-card) { outline: 2px dashed rgb(var(--c-knit-cream) / .85); outline-offset: -5px; box-shadow: 0 3px 0 rgb(var(--c-deep)); }
+[data-theme='cosy-jumper'] .bg-retro-card { box-shadow: 0 3px 0 rgb(var(--c-deep)), inset 0 1px 0 rgb(var(--c-text) / .06); }
+[data-theme='cosy-jumper'] :is(.text-glow-cta, .text-glow-win, .text-glow-p1, .text-glow-p2) { text-shadow: 0 2px 0 rgb(var(--c-deep)); }
+html[data-theme='cosy-jumper']:not([data-crt='off'])::before,
+html[data-theme='cosy-jumper']:not([data-crt='off'])::after { content: ''; position: fixed; z-index: -1; pointer-events: none; will-change: transform; }
+html[data-theme='cosy-jumper']:not([data-crt='off'])::before { inset: -240px 0 0 0; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%3E%3Ccircle%20cx%3D%22221.0%22%20cy%3D%2269.4%22%20r%3D%221.20%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.63%22%2F%3E%3Ccircle%20cx%3D%22127.9%22%20cy%3D%2279.0%22%20r%3D%222.22%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%22130.3%22%20cy%3D%22164.3%22%20r%3D%222.26%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.80%22%2F%3E%3Ccircle%20cx%3D%2258.1%22%20cy%3D%2289.8%22%20r%3D%222.34%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.83%22%2F%3E%3Ccircle%20cx%3D%2212.9%22%20cy%3D%22164.1%22%20r%3D%222.18%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.74%22%2F%3E%3Ccircle%20cx%3D%22193.8%22%20cy%3D%2229.5%22%20r%3D%222.49%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.76%22%2F%3E%3Ccircle%20cx%3D%22165.2%22%20cy%3D%22154.5%22%20r%3D%222.49%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%22218.0%22%20cy%3D%2289.3%22%20r%3D%222.48%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%2279.7%22%20cy%3D%2236.6%22%20r%3D%222.37%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.67%22%2F%3E%3Ccircle%20cx%3D%2270.8%22%20cy%3D%22224.9%22%20r%3D%221.80%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.77%22%2F%3E%3Ccircle%20cx%3D%22210.7%22%20cy%3D%2214.1%22%20r%3D%222.22%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.66%22%2F%3E%3Ccircle%20cx%3D%22122.1%22%20cy%3D%22101.1%22%20r%3D%221.98%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.63%22%2F%3E%3Ccircle%20cx%3D%2213.2%22%20cy%3D%2287.7%22%20r%3D%222.47%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.69%22%2F%3E%3C%2Fsvg%3E") 0 0 / 240px 240px; animation: gn-snow-near 18s linear infinite; }
+html[data-theme='cosy-jumper']:not([data-crt='off'])::after { inset: -180px -180px 0 0; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Ccircle%20cx%3D%224.6%22%20cy%3D%2268.2%22%20r%3D%220.60%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.54%22%2F%3E%3Ccircle%20cx%3D%226.5%22%20cy%3D%2214.8%22%20r%3D%220.78%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.56%22%2F%3E%3Ccircle%20cx%3D%2289.6%22%20cy%3D%22147.7%22%20r%3D%221.04%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22143.1%22%20cy%3D%2241.3%22%20r%3D%220.68%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.41%22%2F%3E%3Ccircle%20cx%3D%2231.9%22%20cy%3D%22147.3%22%20r%3D%220.91%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.54%22%2F%3E%3Ccircle%20cx%3D%22143.2%22%20cy%3D%2298.4%22%20r%3D%221.02%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%2221.5%22%20cy%3D%2220.7%22%20r%3D%220.92%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.36%22%2F%3E%3Ccircle%20cx%3D%2222.9%22%20cy%3D%22168.7%22%20r%3D%221.00%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.54%22%2F%3E%3Ccircle%20cx%3D%2216.5%22%20cy%3D%22167.4%22%20r%3D%220.63%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.54%22%2F%3E%3Ccircle%20cx%3D%2271.5%22%20cy%3D%22142.9%22%20r%3D%220.99%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%22107.8%22%20cy%3D%22111.8%22%20r%3D%221.08%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.46%22%2F%3E%3Ccircle%20cx%3D%22120.9%22%20cy%3D%2295.0%22%20r%3D%221.29%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%226.7%22%20cy%3D%22113.3%22%20r%3D%220.79%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.70%22%2F%3E%3Ccircle%20cx%3D%2258.1%22%20cy%3D%2247.4%22%20r%3D%220.93%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22116.3%22%20cy%3D%22164.1%22%20r%3D%220.73%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%22108.7%22%20cy%3D%22157.4%22%20r%3D%221.16%22%20fill%3D%22rgb(255%2C255%2C255)%22%20fill-opacity%3D%220.47%22%2F%3E%3C%2Fsvg%3E") 0 0 / 180px 180px; animation: gn-snow-far 40s linear infinite; }
+@keyframes gn-snow-near { to { transform: translate3d(0, 240px, 0); } }
+@keyframes gn-snow-far { to { transform: translate3d(-180px, 180px, 0); } }
 
 /* SHORELINE: midday, seen from above. The sea fills the top of the page (about
    a third of the screen, --beach-sea) with the header floating on it, and its

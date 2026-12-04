@@ -19,6 +19,7 @@ import GameOptionsSheet from '../components/GameOptionsSheet'
 import RulesModal from '../components/LazyRulesModal'
 import { useAuth } from '../lib/AuthContext'
 import SaveCard from '../components/SaveCard'
+import SeasonCard from '../components/SeasonCard'
 import { dismissInvite } from '../lib/social'
 import { partyInviteLine } from '../lib/partyLogic'
 import { defaultAvatarForId } from '../lib/avatarKit'
@@ -172,6 +173,8 @@ export default function Home() {
         )}
 
         <div className="max-w-md mx-auto w-full empty:hidden"><SaveCard surface="home" compact /></div>
+
+        <SeasonCard />
 
         <section className="max-w-md mx-auto w-full text-center pt-2">
           <p className="font-pixel text-[10px] text-retro-cta tracking-[0.2em] truncate">

@@ -8,7 +8,7 @@ import { setTrackingOptOut, trackingConfigured, trackingOptedOut } from '../lib/
 import ThemePreview from './ThemePreview'
 import { VideoCallSettingsPanel } from './VideoCallLayout'
 import { FONTS, applyFont, getStoredFont } from '../lib/font'
-import { THEMES, applyTheme, getStoredTheme, pairedFont, pickTheme } from '../lib/theme'
+import { THEMES, applyTheme, getStoredTheme, offeredThemes, pairedFont, pickTheme } from '../lib/theme'
 import {
   applyCrt, applyMotion, applyPortalLetters, applyTextSize, applyThemePreview, applyWinFx, defaultTextSize, textSizeOptions,
   getPortalLetters, getStoredCrt, getStoredMotion, getStoredTextSize, getThemePreview, getWinFx, resetDisplayPrefs,
@@ -262,7 +262,7 @@ export default function SettingsButton({ className = '' }) {
                 className="relative grid max-h-52 grid-cols-2 gap-2 overflow-y-auto overscroll-contain rounded border border-retro-border p-2 md:max-h-72"
                 {...clearPeek(setHoverTheme)}
               >
-                {THEMES.map(option => <button
+                {offeredThemes().map(option => <button
                   key={option.id}
                   type="button"
                   aria-pressed={theme === option.id}

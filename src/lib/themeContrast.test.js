@@ -10,7 +10,7 @@ const EXPECTED_THEME_IDS = [
   'c64', 'blueprint', 'sakura', 'matcha', 'matcha-strawberry', 'matcha-blueberry',
   'cotton-candy', 'arctic-frost', 'shoreline', 'glass', 'glass-night',
   'cartridge', 'notebook', 'hicontrast', 'fantasy', 'sweetie', 'cga', 'riso', 'gold', 'holo', 'carpet', 'radar',
-  'pumpkin', 'campfire',
+  'pumpkin', 'campfire', 'cosy-jumper',
 ]
 
 const TINTS = ['tint-p1', 'tint-p2', 'tint-p3', 'tint-p4', 'tint-cta', 'tint-danger']
