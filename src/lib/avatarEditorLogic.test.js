@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  EDITOR_GROUPS, PET_FIELD, groupOfTab, firstTabOf, previewViewFor, thumbLook, currentChoiceLabel,
+  EDITOR_GROUPS, PET_FIELD, groupOfTab, firstTabOf, previewViewFor, thumbLook, lookWith, currentChoiceLabel,
   createHistory, pushHistory, undoHistory, redoHistory, canUndo, canRedo, HISTORY_CAP,
   pickAction, previewAvatar, shuffleTab, petOptions, petOf, withPet, petTierText,
 } from './avatarEditorLogic'
@@ -176,5 +176,20 @@ describe('pets', () => {
     expect(renderPet('nope')).toBeNull()
     expect(isPetAnimated('ufo')).toBe(true)
     expect(isPetAnimated('duck')).toBe(false)
+  })
+})
+
+describe('lookWith (parts that bring their colours)', () => {
+  const base = { ...DEFAULTS, hatColor: 'purple', hatAccent: 'teal' }
+
+  it('dresses a Christmas hat in its own colours', () => {
+    expect(lookWith(base, 'hat', 'santa')).toMatchObject({ hat: 'santa', hatColor: 'red', hatAccent: 'white' })
+    expect(lookWith(base, 'hat', 'elf')).toMatchObject({ hatColor: 'green', hatAccent: 'red' })
+  })
+
+  it('leaves ordinary parts and the other fields alone', () => {
+    expect(lookWith(base, 'hat', 'cap')).toEqual({ ...base, hat: 'cap' })
+    expect(lookWith(base, 'extra', 'scarf')).toEqual({ ...base, extra: 'scarf' })
+    expect(thumbLook(base, 'hat', 'santa')).toMatchObject({ hat: 'santa', hatColor: 'red', pet: 'none' })
   })
 })

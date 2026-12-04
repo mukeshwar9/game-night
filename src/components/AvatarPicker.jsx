@@ -5,7 +5,7 @@ import {
 } from '../lib/avatarKit'
 import { categoryOptions, colourOptions, swatchBackground, tierBadge } from '../lib/avatarKit/categories'
 import {
-  EDITOR_GROUPS, editorCategory, groupOfTab, firstTabOf, previewViewFor, thumbLook, currentChoiceLabel,
+  EDITOR_GROUPS, editorCategory, groupOfTab, firstTabOf, previewViewFor, thumbLook, lookWith, currentChoiceLabel,
   createHistory, pushHistory, undoHistory, redoHistory, canUndo, canRedo, pickAction, previewAvatar, shuffleTab,
 } from '../lib/avatarEditorLogic'
 import { CREATURES, TONES, TONE_LABEL, makeAvatar, parseAvatar } from '../lib/avatars'
@@ -88,7 +88,7 @@ export default function AvatarPicker({ value, onChange, name = '', previewSize =
 
   // Editing a classic critter's person-less look starts from a seed person.
   const baseLook = look || decodeAvatar(defaultKitAvatar(current))
-  const withField = (key, id) => encodeAvatar({ ...baseLook, [key]: id })
+  const withField = (key, id) => encodeAvatar(lookWith(baseLook, key, id))
   const pick = (key, id) => {
     const locked = lockedItem(key, id)
     const action = pickAction({ locked: Boolean(locked), tryOn, field: key, id })
@@ -284,7 +284,7 @@ export default function AvatarPicker({ value, onChange, name = '', previewSize =
             </div>
             {cat.field && (
               <div role="radiogroup" aria-label={cat.label} onKeyDown={onRadioGroupKeyDown} className="grid grid-cols-4 gap-1.5">
-                {categoryOptions(cat).map((opt, i, opts) => {
+                {categoryOptions(cat, { keep: isKit ? baseLook[cat.field] : undefined }).map((opt, i, opts) => {
                   const selected = isKit && baseLook[cat.field] === opt.id
                   const tabStop = i === tabStopIndex(opts.map(o => isKit && baseLook[cat.field] === o.id))
                   const trying = tryOn?.field === cat.field && tryOn.id === opt.id

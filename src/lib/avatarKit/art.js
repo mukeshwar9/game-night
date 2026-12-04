@@ -391,3 +391,18 @@ pets.hooky = AP({
   ],
 })
 pets.goldsnake = AP({ label: 'GOLDEN ARROW', ...arrowsEarn(400), anim: 3, map: { '#': { ramp: 'goldfx', s: 'auto' }, G: { ramp: 'goldfx', s: 3 } }, frames: snakeFrames })
+
+// ── Christmas (free, offered 1 Dec to 6 Jan). `season: true` parts are listed in the
+// picker only while lib/season.js says Christmas is on, and never rolled by SHUFFLE;
+// an avatar that already wears one keeps drawing it all year. `dress` sets the hat
+// colours when the part is picked, so a Santa hat arrives red and white (the colours stay editable). Appended after the
+// Arrows rewards, so every saved avatar is unchanged. The scarf rides the `extra`
+// (EXTRAS) slot to leave the wire format alone; a dedicated neck field would be a new
+// FIELD and is a separate decision.
+hat.santa = { label: 'SANTA HAT', tier: 'free', season: true, dress: { hatColor: 'red', hatAccent: 'white' }, cast: true, hide: 'top', rows: ['.........####...', '......########ed', '....##########dc', '...###########..', '..############..', '.eddddddddddddd.'] }
+hat.elf = { label: 'ELF HAT', tier: 'free', season: true, dress: { hatColor: 'green', hatAccent: 'red' }, cast: true, hide: 'top', map: { B: { ramp: 'gold', s: 3 } }, rows: ['.......B........', '.......##.......', '......####......', '....########....', '...##########...', '..dcdcdcdcdcdc..'] }
+hat.antlers = { label: 'ANTLERS', tier: 'free', season: true, map: { A: { ramp: 'brown', s: 3 }, a: { ramp: 'brown', s: 2 } }, rows: ['A.A..........A.A', 'AaA..........AaA', '.aa..........aa.', '..aa........aa..'] }
+hat.earmuffs = { label: 'EARMUFFS', tier: 'free', season: true, dress: { hatColor: 'white', hatAccent: 'red' }, rows: ['', '', '....bbbbbbbb....', '..bb........bb..', '.b............b.', '.b............b.', '43............34', '33............33', '33............33', '32............23'] }
+hat.bobble = { label: 'FAIR ISLE BOBBLE', tier: 'free', season: true, dress: { hatColor: 'red', hatAccent: 'white' }, cast: true, hide: 'top', rows: ['.......ee.......', '.....######.....', '...##########...', '..d#d#d##d#d#d..', '..############..', '.dcdcdcdcdcdcdc.'] }
+nose.rudolph = { label: 'RED NOSE', tier: 'free', season: true, map: { R: { rgb: [226, 44, 52] }, r: { rgb: [255, 150, 140] } }, y: 6, rows: ['......rR......', '......RR......'] }
+extra.scarf = { label: 'SCARF', tier: 'free', season: true, y: 11, rows: ['.333333333333.', '.#d##d##d##d#.', '.........33...', '.........dd...', '.........##...'] }

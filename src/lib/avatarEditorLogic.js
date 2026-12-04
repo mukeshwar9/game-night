@@ -10,6 +10,7 @@
 import { CATEGORIES } from './avatarKit/categories.js'
 import { optionsFor, optionInfo, isPremiumTier, decodeAvatar, encodeAvatar, isKitAvatar } from './avatarKit/catalog.js'
 import { RAMP_LABEL } from './avatarKit/palette.js'
+import { PART_CATALOGS } from './avatarKit/character.js'
 
 /** @typedef {import('./avatarKit/categories.js').Category} Category */
 /** @typedef {Record<string, string>} Look */
@@ -49,6 +50,16 @@ export function previewViewFor(tabId) {
 }
 
 /**
+ * The look wearing one option. A part with `dress` (the Christmas hats) also sets
+ * its colours, so Santa's hat is red and white the moment it is picked.
+ * @param {Look} look @param {string} field @param {string} id @returns {Look}
+ */
+export function lookWith(look, field, id) {
+  const dress = /** @type {Record<string, string> | undefined} */ (/** @type {any} */ (PART_CATALOGS)[field]?.[id]?.dress)
+  return { ...look, [field]: id, ...dress }
+}
+
+/**
  * The look a thumbnail draws for one option: the current look wearing it. Hair
  * thumbnails take the headwear off, otherwise a cap hides every hairstyle and the
  * whole row looks identical. The pet stays out of every thumbnail: it has its own
@@ -56,7 +67,7 @@ export function previewViewFor(tabId) {
  * @param {Look} look @param {string} field @param {string} id @returns {Look}
  */
 export function thumbLook(look, field, id) {
-  const next = { ...look, [PET_FIELD]: 'none', [field]: id }
+  const next = /** @type {Look} */ ({ ...lookWith(look, field, id), [PET_FIELD]: 'none' })
   if (field === 'hair' || field === 'hairColor') next.hat = 'none'
   return next
 }
