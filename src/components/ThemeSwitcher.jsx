@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import LockBadge from './premium/LockBadge'
 import useAccess from '../hooks/useAccess'
 import { openPaywall } from '../lib/premiumUi'
+import { syncMusic } from '../lib/music'
 
 export default function ThemeSwitcher() {
   const [open, setOpen] = useState(false)
@@ -20,7 +21,8 @@ export default function ThemeSwitcher() {
     if (option && isLocked(option)) { setOpen(false); openPaywall({ kind: 'theme', ...option }); return }
     // A theme with a matching font brings it along; the font stays changeable.
     const font = pairedFont(id)
-    pickTheme(id, { from, alsoApply: font ? () => applyFont(font) : undefined })
+    // The loop follows the theme (festive sound defaults on with COSY JUMPER), so re-sync it.
+    pickTheme(id, { from, alsoApply: () => { if (font) applyFont(font); syncMusic() } })
     setSelected(id)
     setOpen(false)
     // Fire-and-forget: sync the choice to the account so it follows across

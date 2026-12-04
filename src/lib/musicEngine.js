@@ -99,21 +99,70 @@ export function createMusicEngine(ctx) {
     src.stop(t + dur + 0.01)
   }
 
+  // A struck bell (music box / celesta): the fundamental plus two upper partials that die
+  // quickly, no sustain. The Christmas loops' `voice: 'bell'` lead.
+  function bell(bus, { f, t, dur, vol, send }) {
+    const ring = Math.max(0.45, dur * 1.6)
+    for (const [mult, level, life] of [[1, 1, 1], [4, 0.2, 0.35], [6.3, 0.07, 0.18]]) {
+      const o = ctx.createOscillator(), g = ctx.createGain()
+      o.type = 'sine'
+      o.frequency.setValueAtTime(f * mult, t)
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(vol * level, t + 0.004)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + ring * life)
+      o.connect(g)
+      g.connect(bus.gain)
+      if (send && bus.delay) g.connect(bus.delay)
+      o.start(t)
+      o.stop(t + ring * life + 0.02)
+    }
+  }
+
+  // One shake of sleigh bells: a ringing band of noise plus three detuned high partials.
+  function sleigh(bus, t, vol) {
+    const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain()
+    src.buffer = noise
+    bp.type = 'bandpass'
+    bp.frequency.value = 6800
+    bp.Q.value = 5
+    g.gain.setValueAtTime(vol, t)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09)
+    src.connect(bp)
+    bp.connect(g)
+    g.connect(bus.gain)
+    src.start(t, Math.random() * 0.5)
+    src.stop(t + 0.1)
+    ;[4186, 5274, 6645].forEach((f, k) => {
+      const o = ctx.createOscillator(), og = ctx.createGain()
+      o.type = 'sine'
+      o.frequency.value = f
+      og.gain.setValueAtTime(vol * 0.5, t + k * 0.004)
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.11 + k * 0.01)
+      o.connect(og)
+      og.connect(bus.gain)
+      o.start(t + k * 0.004)
+      o.stop(t + 0.14)
+    })
+  }
+
   function playStep(tr, bus, step, t, sd) {
-    const bar = Math.floor(step / 16) % tr.bars
-    const i = step % 16
+    const S = tr.steps
+    const bar = Math.floor(step / S) % tr.bars
+    const i = step % S
     // Four-pass arrangement so a short loop doesn't wear thin: two plain
     // passes, one with the lead up an octave on a thin pulse, one without the
     // lead (a breakdown), then around again.
-    const pass = Math.floor(step / (16 * tr.bars)) % 4
-    const ch = chordTones(tr.chords[bar % tr.chords.length])
+    const pass = Math.floor(step / (S * tr.bars)) % 4
+    // A bar may hold several chords ('F C'): they share the bar evenly.
+    const syms = tr.chords[bar % tr.chords.length].split(' ')
+    const ch = chordTones(syms[Math.min(syms.length - 1, Math.floor((i * syms.length) / S))])
     const root = ch[0]
 
     const bass = (m, len = 1, vol = 0.16) => tone(bus, { f: hz(m), t, dur: sd * len * 0.95, wave: 'triangle', vol, r: 0.03 })
     switch (tr.bass) {
       case 'oct8': if (i % 2 === 0) bass(root - 12 + (i % 4 === 2 ? 12 : 0), 1.8); break
-      case 'half': if (i % 8 === 0) bass(root - 12, 7.5, 0.14); break
-      case 'whole': if (i === 0) bass(root - 12, 15, 0.12); break
+      case 'half': if (i % (S / 2) === 0) bass(root - 12, S / 2 - 0.5, 0.14); break
+      case 'whole': if (i === 0) bass(root - 12, S - 1, 0.12); break
       case 'drive16': bass(root - 12 + (i % 4 === 3 ? 12 : 0), 0.9, 0.15); break
       case 'pulse8': if (i % 2 === 0) tone(bus, { f: hz(root - 12), t, dur: sd * 1.6, duty: 0.5, vol: 0.07, cutoff: 600 }); break
       case 'bounce': if (i % 4 === 0) bass(root - 12, 1.5); else if (i % 4 === 2) bass(root - 5, 1.5, 0.13); break
@@ -129,11 +178,13 @@ export function createMusicEngine(ctx) {
     }
     if (tr.pad && i === 0) {
       const saw = tr.wave === 'sawtooth'
-      ch.forEach(m => tone(bus, { f: hz(m + 12), t, dur: sd * 16, wave: saw ? 'sawtooth' : 'sine', vol: saw ? 0.018 : 0.025, a: sd * 3, r: sd * 3, cutoff: 1100 }))
+      ch.forEach(m => tone(bus, { f: hz(m + 12), t, dur: sd * S, wave: saw ? 'sawtooth' : 'sine', vol: saw ? 0.018 : 0.025, a: sd * 3, r: sd * 3, cutoff: 1100 }))
     }
 
     const n = pass === 3 ? null : tr.lines[bar % tr.lines.length][i]
-    if (n) {
+    if (n && tr.voice === 'bell') {
+      bell(bus, { f: hz(n.m + 12), t, dur: sd * n.len, vol: 0.085, send: !!tr.delay })
+    } else if (n) {
       const up = pass === 2 && !tr.wave
       tone(bus, {
         f: hz(n.m + (up ? 12 : 0)), t, dur: sd * n.len * 0.92,
@@ -145,7 +196,11 @@ export function createMusicEngine(ctx) {
       })
     }
 
-    for (const [kind, hits] of Object.entries(tr.hits)) if (hits[i]) drum(bus, kind, t, hits[i])
+    for (const [kind, hits] of Object.entries(tr.hits)) {
+      if (!hits[i]) continue
+      if (kind === 'sleigh') sleigh(bus, t, 0.05 * hits[i])
+      else drum(bus, kind, t, hits[i])
+    }
   }
 
   function makeBus(tr) {
@@ -175,7 +230,7 @@ export function createMusicEngine(ctx) {
   function tick() {
     const now = ctx.currentTime
     for (const p of current ? [current, ...fading] : fading) {
-      if (p.ambience) continue
+      if (!TRACKS[p.id]) continue // an ambience-only track has no steps
       const tr = TRACKS[p.id], sd = 60 / tr.bpm / 4
       // After a stall (hidden tab, long frame) skip ahead instead of
       // machine-gunning every missed step at once.
@@ -224,7 +279,9 @@ export function createMusicEngine(ctx) {
         const bus = makeBus(TRACKS[id] ?? {})
         bus.gain.gain.setValueAtTime(0.0001, now)
         bus.gain.gain.exponentialRampToValueAtTime(1, now + fade)
-        const ambience = AMBIENCES[id] ? AMBIENCES[id](ctx, bus.gain) : null
+        // A loop may run an ambience under its notes (`ambience: 'hearth'`); a pure ambience track is the texture alone.
+        const factory = AMBIENCES[TRACKS[id]?.ambience ?? id]
+        const ambience = factory ? factory(ctx, bus.gain) : null
         current = { id, bus, ambience, step: 0, next: now + 0.06 }
       }
       if (!timer && (current || fading.length)) timer = setInterval(tick, TICK_MS)

@@ -59,8 +59,11 @@ describe('theme lobby tracks', () => {
     }
   })
 
-  it('AMBIENT_TRACKS lists exactly the engine ambiences, none clashing with a loop', () => {
-    expect(Object.keys(AMBIENCES).sort()).toEqual([...AMBIENT_TRACKS].sort())
+  it('AMBIENT_TRACKS lists exactly the stand-alone engine ambiences, none clashing with a loop', () => {
+    // 'hearth' is not a track: a Christmas loop names it with `ambience` and it plays under the notes.
+    const underLoops = new Set(Object.values(TRACKS).map(t => t.ambience).filter(Boolean))
+    expect(Object.keys(AMBIENCES).filter(id => !underLoops.has(id)).sort()).toEqual([...AMBIENT_TRACKS].sort())
+    for (const id of underLoops) expect(AMBIENCES[id], id).toBeTypeOf('function')
     for (const id of AMBIENT_TRACKS) expect(TRACKS[id]).toBeUndefined()
   })
 })

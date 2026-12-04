@@ -46,7 +46,9 @@ if (isNative) {
 
 // Press feedback for every .press / .press-card control (one delegated
 // listener). Loaded after the entry: CSS :active covers the first moments.
-import('./lib/pressFeedback').then(m => m.installPressFeedback())
+// The festive tap tick (sounds.tap) rides the same listener.
+Promise.all([import('./lib/pressFeedback'), import('./lib/sounds')])
+  .then(([m, s]) => m.installPressFeedback(document, { onTick: () => s.sounds.tap() }))
 
 // Safari's Smart App Banner (the meta tag vite.config.js adds once
 // VITE_APPSTORE_ID is set): hand the page itself, usually an invite link, to

@@ -1,4 +1,5 @@
-// The seven background-music loops, original compositions for Game Night.
+// The seven background-music loops, original compositions for Game Night, plus the six
+// Christmas loops of musicTracksXmas.js.
 // Pure data in the pattern language parsed by musicLogic.js, loaded lazily
 // with the engine (musicEngine.js) the first time music starts.
 //
@@ -8,6 +9,7 @@
 // `drums` (16-step hit strings) and `delay` (echo time in seconds).
 
 import { parseHits, parseLine } from './musicLogic'
+import XMAS_TRACKS from './musicTracksXmas'
 
 const TRACKS = {
   coin: {
@@ -111,12 +113,16 @@ const TRACKS = {
   },
 }
 
-// Parsed once: melody lines, drum hit lists, loop length.
+Object.assign(TRACKS, XMAS_TRACKS)
+
+// Parsed once: melody lines, drum hit lists, loop length. `steps` is the bar length
+// in 16th steps (16 = 4/4; the waltz carols use 12).
 for (const t of Object.values(TRACKS)) {
+  t.steps = t.steps || 16
   t.lines = t.melody.map(parseLine)
   t.hits = Object.fromEntries(Object.entries(t.drums).map(([k, v]) => [k, parseHits(v)]))
   t.bars = Math.max(t.chords.length, t.melody.length)
-  t.seconds = t.bars * 16 * (60 / t.bpm / 4)
+  t.seconds = t.bars * t.steps * (60 / t.bpm / 4)
 }
 
 export default TRACKS

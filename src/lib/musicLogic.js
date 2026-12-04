@@ -79,6 +79,16 @@ export const THEME_LOBBY_TRACK = { synthwave: 'neon', grid: 'neon', shoreline: '
 /** Track ids that are ambient textures (musicAmbience.js), not sequenced loops. */
 export const AMBIENT_TRACKS = ['shore']
 
+/**
+ * The Christmas loop that takes a regular loop's slot while festive sound is on
+ * (musicTracksXmas.js). Loops not listed here (NEON DRIVE, the SHORELINE surf, a
+ * game's own `music` override) are left alone.
+ */
+export const FESTIVE_TRACK = { coin: 'jingle', wait: 'hearth', think: 'sugar', turbo: 'bells', party: 'deck', score: 'wish' }
+
+/** Is `id` a results loop (regular or festive)? Results play a set number of passes, then hand back to the lobby loop. @param {string | null} id */
+export const isResultsTrack = (id) => id === 'score' || id === 'wish'
+
 /** How many times the results loop plays before the lobby loop takes over. */
 export const RESULTS_LOOPS = 2
 
@@ -89,10 +99,17 @@ export const RESULTS_LOOPS = 2
  *   'results' a finished round (until `resultsDone`, then the lobby loop)
  *   'game'    in a game: the registry `music` override, else by `category`
  * @param {string | null | undefined} scene
- * @param {{ category?: string, music?: string, theme?: string, resultsDone?: boolean }} [ctx]
+ * `festive` swaps in the Christmas loop for each regular one (FESTIVE_TRACK).
+ * @param {{ category?: string, music?: string, theme?: string, resultsDone?: boolean, festive?: boolean }} [ctx]
  * @returns {string}
  */
-export function trackForScene(scene, { category, music, theme, resultsDone } = {}) {
+export function trackForScene(scene, { category, music, theme, resultsDone, festive } = {}) {
+  const id = baseTrack(scene, { category, music, theme, resultsDone })
+  return (festive && FESTIVE_TRACK[/** @type {keyof FESTIVE_TRACK} */ (id)]) || id
+}
+
+/** @param {string | null | undefined} scene @param {{ category?: string, music?: string, theme?: string, resultsDone?: boolean }} ctx */
+function baseTrack(scene, { category, music, theme, resultsDone }) {
   const lobby = (theme && THEME_LOBBY_TRACK[/** @type {keyof THEME_LOBBY_TRACK} */ (theme)]) || 'coin'
   switch (scene) {
     case 'wait': return 'wait'

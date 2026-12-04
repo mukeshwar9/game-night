@@ -4,6 +4,9 @@ import Avatar from './Avatar'
 import BottomSheet from './BottomSheet'
 import PixelDots from './loading/PixelDots'
 import SwitchRow from './SwitchRow'
+import { festiveSwitchShown, setFestiveSound } from '../lib/festiveSound'
+import { FESTIVE_KEY, resolveFestiveSound } from '../lib/festiveSoundLogic'
+import { XMAS } from '../lib/features'
 import { setTrackingOptOut, trackingConfigured, trackingOptedOut } from '../lib/track'
 import ThemePreview from './ThemePreview'
 import { VideoCallSettingsPanel } from './VideoCallLayout'
@@ -69,6 +72,10 @@ export default function SettingsButton({ className = '' }) {
   const [reactionMuted, setReactionMuted] = useState(() => sounds.isReactionMuted())
   const [volume, setVolume] = useState(() => sounds.getVolume())
   const music = useMusic()
+  // Festive sound: the player's own choice (null = never chosen), else on with the Christmas theme in season.
+  const [festiveChoice, setFestiveChoice] = useState(() => { try { return localStorage.getItem(FESTIVE_KEY) } catch { return null } })
+  const festive = resolveFestiveSound({ stored: festiveChoice, theme, enabled: XMAS })
+  const selectFestive = (on) => { setFestiveSound(on); setFestiveChoice(on ? 'on' : 'off'); syncMusic() }
   const musicNote = music.status === 'blocked' ? `PAUSED: ${blockLabel(music.blocked)}`
     : music.status === 'failed' ? 'COULD NOT LOAD MUSIC. TAP THE NOTE TO RETRY'
     : null
@@ -162,6 +169,8 @@ export default function SettingsButton({ className = '' }) {
     applyFont('press-start')
     sounds.resetAudioDefaults()
     resetMusicDefaults()
+    try { localStorage.removeItem(FESTIVE_KEY) } catch { /* storage unavailable */ }
+    setFestiveChoice(null)
     resetDisplayPrefs()
     setTheme('matcha')
     setFont('press-start')
@@ -349,6 +358,9 @@ export default function SettingsButton({ className = '' }) {
           <span className="mb-2 flex justify-between"><span>MUSIC VOLUME</span><span className="text-retro-dim">{Math.round(music.volume * 100)}%</span></span>
           <input type="range" min="0" max="1" step="0.05" value={music.volume} onChange={e => setMusicVolume(e.target.value)} aria-label="Music volume" className="w-full accent-retro-cta" />
         </label>
+        {festiveSwitchShown() && (
+          <SwitchRow label="FESTIVE SOUND" checked={festive} onChange={selectFestive} ariaLabel="Christmas music and sound effects, until 6 January" />
+        )}
         <SwitchRow label="GAME SOUNDS" checked={!muted} onChange={toggleMute} ariaLabel="Enable game sounds" />
         <SwitchRow label="REACTION SOUNDS" checked={!reactionMuted} onChange={toggleReactionMute} ariaLabel="Enable reaction sounds" />
         {hapticsAvailable() && (

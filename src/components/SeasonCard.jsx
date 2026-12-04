@@ -3,6 +3,7 @@ import { applyFont } from '../lib/font'
 import { pairedFont, pickTheme, seasonalOffer, getStoredTheme } from '../lib/theme'
 import { seasonYear } from '../lib/season'
 import { setProfile } from '../lib/social'
+import { syncMusic } from '../lib/music'
 
 const DISMISS_KEY = 'gn-season-dismissed'
 
@@ -42,7 +43,7 @@ export default function SeasonCard() {
 
   const apply = (e) => {
     const font = pairedFont(offer.id)
-    pickTheme(offer.id, { from: e.currentTarget.getBoundingClientRect(), alsoApply: font ? () => applyFont(font) : undefined })
+    pickTheme(offer.id, { from: e.currentTarget.getBoundingClientRect(), alsoApply: () => { if (font) applyFont(font); syncMusic() } })
     setProfile(font ? { theme: offer.id, fontFamily: font } : { theme: offer.id }).catch(() => {})
     setHidden(true)
   }

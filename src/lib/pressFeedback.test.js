@@ -67,3 +67,33 @@ describe('installPressFeedback', () => {
     expect([disabled, plain, right].some(e => e.attrs.size)).toBe(false)
   })
 })
+
+describe('festive tap tick', () => {
+  // closest() answers per selector: `pressable` for the press selector, `ticks` for the tick one.
+  const target = ({ pressable = false, ticks = false, disabled = false } = {}) => {
+    const el = {
+      closest: (sel) => ((sel.includes('app-tabbar') ? ticks : pressable) ? el : null),
+      matches: (sel) => sel === ':disabled' && disabled,
+      setAttribute: () => {},
+      removeAttribute: () => {},
+    }
+    return el
+  }
+
+  it('ticks once on a primary button or tab, and not on a board cell or a disabled button', () => {
+    const doc = fakeDoc()
+    const onTick = vi.fn()
+    installPressFeedback(doc, { onTick })
+    doc.fire('pointerdown', { button: 0, target: target({ pressable: true, ticks: true }) })
+    expect(onTick).toHaveBeenCalledTimes(1)
+    doc.fire('pointerdown', { button: 0, target: target({ pressable: true }) })
+    doc.fire('pointerdown', { button: 0, target: target({ pressable: true, ticks: true, disabled: true }) })
+    expect(onTick).toHaveBeenCalledTimes(1)
+  })
+
+  it('does nothing without a tick handler', () => {
+    const doc = fakeDoc()
+    installPressFeedback(doc)
+    expect(() => doc.fire('pointerdown', { button: 0, target: target({ pressable: true, ticks: true }) })).not.toThrow()
+  })
+})
