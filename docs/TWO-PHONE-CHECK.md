@@ -1,0 +1,78 @@
+# Two-phone check
+
+One command that puts the latest build on the Pixel 4a and the Pixel 7a, starts
+a party on one, joins it from the other, and saves side-by-side screenshots.
+It is phase 1 of the two-phone plan: it proves install, party create and join
+across two real devices. It does not play a game, use voice or camera, or sign
+in with Google.
+
+```bash
+scripts/two-phone-check.sh                 # build, install, 4a hosts, 7a joins
+scripts/two-phone-check.sh --host 7a       # 7a hosts, 4a joins
+scripts/two-phone-check.sh --skip-build    # reuse the newest APK from the last build
+scripts/two-phone-check.sh --apk FILE      # install this APK (implies --skip-build)
+scripts/two-phone-check.sh --build-only    # just build the APK, touch no phone
+scripts/two-phone-check.sh --out DIR       # output folder (default ~/phone-lab-out/two-phone-<time>)
+```
+
+## Before you run it
+
+- Both phones on the same Wi-Fi as the Mac, wireless debugging on, reachable at
+  `192.168.1.14:5555` (4a) and `192.168.1.38:5555` (7a). Override with
+  `PHONE_4A_SERIAL` / `PHONE_7A_SERIAL`. The 7a must be installed over Wi-Fi:
+  its USB link drops on a 29 MB transfer.
+- Both phones **unlocked**. The script wakes the screen and checks the
+  keyguard, but never unlocks or bypasses it: a locked phone ends the run with
+  `BLOCKED` and exit code 3.
+- A guest already set up on each phone (home shows START A PARTY). Installs use
+  `adb install -r`, so the existing guest and profile survive.
+- For a build: `.env.local` (copy it from the main checkout), `node_modules`,
+  and JDK 21 (`/usr/libexec/java_home -v 21`).
+
+## What it does
+
+1. Connects both phones, takes `~/.cache/fm-phone-lab.lock` for the whole run
+   (released on exit, also on error), checks both are unlocked, and clears the
+   crash buffers.
+2. Builds: `npm run build`, `npx cap sync android`, then `gradlew assembleDebug`
+   under `~/.cache/fm-heavy-step.lock`. The Gradle step runs in a scratch copy of
+   `android/` under `~/.cache/game-night-two-phone/`, where `versionCode` is set
+   to one more than the highest installed on either phone (and `versionName`
+   gets the commit sha appended). Nothing in the repo is edited, so the worktree
+   stays clean and the bump can never be committed.
+3. Installs the APK on both phones with `adb install -r`.
+4. Force-stops and launches the app on both; waits for START A PARTY.
+5. Host taps START A PARTY and the script reads the room code from the screen.
+6. Guest taps JOIN ROOM, types the code, taps JOIN ROOM again; the script waits
+   for the room on the guest and for the guest to show as present in seat 2 on
+   the host.
+7. Checks `adb logcat -b crash` is empty on both.
+
+Taps find elements by their text or content description through
+`uiautomator dump`, so they follow the layout on both screen sizes (1080x2340
+and 1080x2400) instead of using fixed coordinates.
+
+## Output
+
+The folder holds `result.txt` (one `PASS | FAIL | BLOCKED` line per step),
+`build.log`, and for each of four moments a screenshot per phone plus a
+side-by-side composite (4a on the left, 7a on the right):
+
+| Moment | Files |
+|---|---|
+| Both phones on Home | `01-home-4a.png` `01-home-7a.png` `01-home-side.png` |
+| Party created on the host | `02-party-created-*` |
+| Room code typed on the guest | `03-code-typed-*` |
+| Guest joined, both in the lobby | `04-joined-*` |
+
+Composites need `ffmpeg`; without it the per-phone shots are still saved.
+
+## Notes
+
+- If `adb connect` answers "No route to host" while `ping` and `nc` work, the
+  long-lived adb server has lost macOS local-network permission. The script
+  falls back to a private adb server on port 5038 (it does not touch the shared
+  one); to use it by hand, `export ADB_SERVER_SOCKET=tcp:localhost:5038`.
+- First-run guests (name and look screens) are not automated: finish setup on
+  the phone once, then run the script.
+- Exit codes: 0 pass, 1 a step failed, 2 usage error, 3 a phone is locked.
