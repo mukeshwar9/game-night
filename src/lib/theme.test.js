@@ -113,6 +113,14 @@ describe('COSY JUMPER (Christmas)', () => {
     expect(seasonRevert('midnight', before, day(2027, 1, 7))).toBeNull()
   })
 
+  it('freezes the snow under Reduce Motion and removes it with CRT EFFECTS', () => {
+    expect(css).toContain("html[data-motion='reduced'][data-theme='cosy-jumper']::before")
+    expect(css).toMatch(/html:not\(\[data-motion='full'\]\)\[data-theme='cosy-jumper'\]::before/)
+    expect(css).toContain("html[data-theme='cosy-jumper']:not([data-crt='off'])::before")
+    // The wool and vignette ride the scanline layers, so the global CRT-off rule must still win.
+    expect(css).not.toMatch(/\[data-theme='cosy-jumper'\] body::(before|after) \{ display:/)
+  })
+
   it('paints the same window before first paint in index.html', () => {
     const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
     expect(html).toContain("theme === 'cosy-jumper'")
