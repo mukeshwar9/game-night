@@ -42,7 +42,7 @@ export const THEMES = [
   { id: 'holo',       label: 'HOLOFOIL' },
   { id: 'carpet',     label: 'COSMIC CARPET' },
   { id: 'radar',      label: 'P7 RADAR' },
-  { id: 'cosy-jumper', label: 'COSY JUMPER', font: 'pixelify', season: CHRISTMAS, flag: XMAS },
+  { id: 'cosy-jumper', label: 'COSY JUMPER', font: 'pixelify', backdrop: 'christmas', season: CHRISTMAS, flag: XMAS },
   { id: 'pumpkin',    label: 'PUMPKIN NIGHT', tier: 'seasonal', premium: true, pack: 'themes-seasonal' },
   { id: 'campfire',   label: 'CAMPFIRE', tier: 'premium', premium: true, pack: 'themes-seasonal' },
 ]

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import ThemeBackdrop from './ThemeBackdrop'
 import BeachBackdrop from './BeachBackdrop'
 import GlassBackdrop from './GlassBackdrop'
+import ChristmasScene from './ChristmasScene'
 
 // No DOM here: the markup is rendered to a string. On the server the theme
 // snapshot is null, so ThemeBackdrop itself draws nothing; BeachBackdrop is
@@ -72,5 +73,21 @@ describe('GlassBackdrop', () => {
 
   it('holds still on game screens', () => {
     expect(renderToStaticMarkup(<GlassBackdrop still />)).toMatch(/^<div class="glass-backdrop glass-backdrop--still"/)
+  })
+})
+
+describe('ChristmasScene', () => {
+  const html = renderToStaticMarkup(<ChristmasScene />)
+
+  it('is decorative and draws two sides of stockings, a tree and a snowman', () => {
+    expect(html).toMatch(/^<div class="christmas-backdrop" aria-hidden="true"/)
+    expect(html.match(/class="christmas-side"/g)).toHaveLength(2)
+    expect(html.match(/class="christmas-hang"/g)).toHaveLength(4)
+  })
+
+  it('colours every stocking from its seat token and never hardcodes a colour', () => {
+    for (const seat of [1, 2, 3, 4]) expect(html).toContain(`rgb(var(--c-p${seat}))`)
+    expect(html).not.toMatch(/#[0-9a-f]{3,6}\b/i)
+    expect(html).not.toMatch(/NaN|Infinity/)
   })
 })

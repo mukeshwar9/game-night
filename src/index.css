@@ -3542,3 +3542,25 @@ html[data-theme='cosy-jumper']:not([data-crt='off'])::after { inset: -180px -180
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) .glass-backdrop > * { animation: none; }
 }
+
+/* COSY JUMPER side scenery (components/ChristmasScene.jsx): knitted pixel art in the wide margins of a TV
+   or desktop window. Static, behind nothing that matters (pointer-events none), off below 1500 px
+   where the page column leaves no margin, and gone with the CRT EFFECTS switch like the other
+   decorations. zoom steps the art up on bigger screens. */
+.christmas-backdrop { display: none; position: fixed; inset: 64px 0 0 0; z-index: 1; pointer-events: none; }
+@media (min-width: 1500px) {
+  [data-theme='cosy-jumper']:not([data-crt='off']) .christmas-backdrop { display: block; }
+}
+.christmas-side { position: absolute; top: 0; bottom: var(--app-tabbar-h, 64px); width: 200px; display: flex; flex-direction: column; }
+.christmas-side:first-child { left: 8px; }
+.christmas-side:last-child { right: 8px; }
+.christmas-rope { display: block; width: 100%; height: 28px; stroke: rgb(var(--c-knit-cream) / .7); fill: none; }
+.christmas-row { display: flex; justify-content: space-around; margin-top: -14px; }
+.christmas-hang { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.christmas-string { width: 2px; height: 22px; background: rgb(var(--c-knit-cream) / .7); }
+.christmas-name { font-size: 9px; letter-spacing: .06em; }
+.christmas-hook { display: grid; place-items: center; width: 77px; height: 98px; border: 2px dashed rgb(var(--c-border)); border-radius: 6px; font-size: 22px; }
+.christmas-flake { align-self: center; margin-top: 40px; }
+.christmas-ground { margin-top: auto; display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
+@media (min-width: 1800px) { .christmas-side { zoom: 1.6; } }
+@media (min-width: 2400px) { .christmas-side { zoom: 2.2; } }
