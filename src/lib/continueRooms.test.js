@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { deriveChip, getOpponent } from './continueRooms'
+import { deriveChip, getOpponent, isRoomOver } from './continueRooms'
 
 const twoPlayerGame = (overrides = {}) => ({
   gameType: 'tictactoe',
@@ -106,5 +106,29 @@ describe('getOpponent', () => {
   it('resolves seat via sessionSeat fallback', () => {
     const game = twoPlayerGame({ players: { X: { name: 'Alice', playerId: 'uid-alice' }, O: { name: 'Bob', playerId: 'uid-bob' } } })
     expect(getOpponent(game, 'uid-unknown', 'X')).toEqual({ name: 'Bob', avatar: undefined })
+  })
+})
+
+describe('isRoomOver', () => {
+  const now = 1_000_000_000_000
+  const H = 60 * 60 * 1000
+  it('keeps a just-finished match for the rematch window, then drops it', () => {
+    const g = twoPlayerGame({ status: 'finished', winner: 'X' })
+    expect(isRoomOver(g, now - 0.5 * H, now)).toBe(false)
+    expect(isRoomOver(g, now - 2 * H, now)).toBe(true)
+  })
+  it('drops a room nobody joined after six hours', () => {
+    const g = twoPlayerGame({ status: 'waiting', players: { X: { name: 'A', playerId: 'a' } } })
+    expect(isRoomOver(g, now - 5 * H, now)).toBe(false)
+    expect(isRoomOver(g, now - 7 * H, now)).toBe(true)
+  })
+  it('drops a played-out room after a day, keeps a live one', () => {
+    const g = twoPlayerGame({ status: 'playing', currentTurn: 'O' })
+    expect(isRoomOver(g, now - 8 * H, now)).toBe(false)
+    expect(isRoomOver(g, now - 25 * H, now)).toBe(true)
+  })
+  it('keeps an unwaited-on party lobby for the day, and rooms with no timestamp', () => {
+    expect(isRoomOver(partyGame({ status: 'waiting' }), now - 8 * H, now)).toBe(false)
+    expect(isRoomOver(twoPlayerGame({ status: 'finished' }), undefined, now)).toBe(false)
   })
 })
