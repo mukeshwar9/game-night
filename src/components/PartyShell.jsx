@@ -25,6 +25,7 @@ import {
 } from '../lib/partyShellLogic'
 import { CHAT_DRAWER_KEY, effectiveChatDrawer, parseChatDrawer } from '../lib/chatDrawerLogic'
 import useKeyboardInset from '../hooks/useKeyboardInset'
+import { seatsFromTiles, setFestiveSeats } from '../lib/festiveSeats'
 
 const EmoteBar = lazy(() => import('./EmoteBar'))
 
@@ -263,6 +264,9 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
 
   const tiles = useMemo(() => shellTiles(game, { inLobby, hostUid }), [game, inLobby, hostUid])
   const family = isPartyFamily(game)
+  // COSY JUMPER hangs a stocking per seat in the wide margins (ChristmasScene).
+  useEffect(() => { setFestiveSeats(seatsFromTiles(tiles)) }, [tiles])
+  useEffect(() => () => setFestiveSeats(null), [])
   const present = tiles.filter(t => t.uid && memberPresent(game, t.uid, family)).length
   const showFooter = active && !!footer && (game?.status !== 'waiting' || tiles.filter(t => t.uid).length >= 2)
   const drawerOpts = { fast, chat: !!footer?.onSendText && !footer?.quiet }

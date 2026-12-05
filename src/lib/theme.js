@@ -1,4 +1,6 @@
 import { track } from './track'
+import { CHRISTMAS, inSeason } from './season'
+import { XMAS } from './features'
 
 // `tier` marks cosmetics sold as 'premium' or time-limited ('seasonal'). Those
 // entries also carry `premium: true` and the `pack` that unlocks them (see
@@ -6,7 +8,10 @@ import { track } from './track'
 // without the flag is free for good.
 // `font` pairs a theme with a FONTS id that picking the theme also applies
 // (the player can still change the font afterwards). `backdrop` names the
-// animated scene ThemeBackdrop draws behind the menus.
+// animated scene ThemeBackdrop draws behind the menus. `season` ({ from, to },
+// lib/season.js) lists a theme only inside its window: the picker and the Home
+// card hide it outside, and a player still wearing it after the window goes back
+// to the theme they had before (endSeasonTheme).
 export const THEMES = [
   { id: 'midnight',  label: 'MIDNIGHT ARCADE' },
   { id: 'phosphor',  label: 'PHOSPHOR' },
@@ -37,11 +42,48 @@ export const THEMES = [
   { id: 'holo',       label: 'HOLOFOIL' },
   { id: 'carpet',     label: 'COSMIC CARPET' },
   { id: 'radar',      label: 'P7 RADAR' },
+  { id: 'cosy-jumper', label: 'COSY JUMPER', font: 'pixelify', backdrop: 'christmas', season: CHRISTMAS, flag: XMAS },
   { id: 'pumpkin',    label: 'PUMPKIN NIGHT', tier: 'seasonal', premium: true, pack: 'themes-seasonal' },
   { id: 'campfire',   label: 'CAMPFIRE', tier: 'premium', premium: true, pack: 'themes-seasonal' },
 ]
 
 const STORAGE_KEY = 'retro-theme'
+const BEFORE_KEY = 'retro-theme-before'
+
+/** Is `theme` offered today? Seasonal themes need their window and their build flag. */
+export function themeOffered(theme, date = new Date()) {
+  if (!theme) return false
+  if (theme.flag === false) return false
+  return inSeason(theme.season, date)
+}
+
+/** The themes the picker lists today. */
+export function offeredThemes(date = new Date()) {
+  return THEMES.filter(t => themeOffered(t, date))
+}
+
+/** The Christmas theme entry when it is on offer today, else null. */
+export function seasonalOffer(date = new Date()) {
+  return THEMES.find(t => t.season && themeOffered(t, date)) ?? null
+}
+
+/**
+ * Pure: what a stored theme should become once its season has ended.
+ * Returns the theme to switch to, or null when nothing changes.
+ * @param {string|null} stored
+ * @param {{ theme?: string, font?: string }|null} before what the player wore before the seasonal theme
+ * @param {Date} [date]
+ */
+export function seasonRevert(stored, before, date = new Date()) {
+  const current = THEMES.find(t => t.id === stored)
+  if (!current?.season || themeOffered(current, date)) return null
+  const back = THEMES.find(t => t.id === before?.theme && !t.season)
+  return { theme: back ? back.id : 'matcha', font: back ? before?.font ?? null : null }
+}
+
+function readJson(key) {
+  try { return JSON.parse(localStorage.getItem(key)) } catch { return null }
+}
 
 /** The font picking `id` also applies, or null when the theme has none. */
 export function pairedFont(id) {
@@ -69,6 +111,7 @@ export function getStoredTheme() {
  */
 export function pickTheme(id, opts = {}) {
   track('theme_changed', { theme: id })
+  rememberBefore(id)
   import('./themeSwitch')
     .then(m => m.switchTheme(id, opts))
     .catch(() => { applyTheme(id); opts.alsoApply?.() })
@@ -84,4 +127,32 @@ export function applyTheme(id) {
 
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.setAttribute('content', color)
+}
+
+/** Remember the theme and font a player leaves for a seasonal theme, so the season's end can restore them. */
+export function rememberBefore(nextId) {
+  try {
+    const next = THEMES.find(t => t.id === nextId)
+    const current = THEMES.find(t => t.id === getStoredTheme())
+    if (next?.season && !current?.season) {
+      localStorage.setItem(BEFORE_KEY, JSON.stringify({ theme: current?.id ?? 'matcha', font: localStorage.getItem('retro-font') }))
+    }
+  } catch { /* storage unavailable */ }
+}
+
+/**
+ * Run once at boot: a player still on a seasonal theme after its window goes
+ * back to what they wore before. Returns { from, to } for a one-line notice, or null.
+ * @param {(font: string) => void} [setFont]
+ */
+export function endSeasonTheme(setFont, date = new Date()) {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    const revert = seasonRevert(stored, readJson(BEFORE_KEY), date)
+    if (!revert) return null
+    applyTheme(revert.theme)
+    if (revert.font && setFont) setFont(revert.font)
+    localStorage.removeItem(BEFORE_KEY)
+    return { from: THEMES.find(t => t.id === stored)?.label, to: THEMES.find(t => t.id === revert.theme)?.label }
+  } catch { return null }
 }

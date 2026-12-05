@@ -4,6 +4,8 @@
 
 import { optionsFor, optionInfo, isPremiumTier, TIER_LABEL, PREMIUM_PACKS } from './catalog.js'
 import { RAMP_LABEL, colourAt, PREMIUM_RAMPS } from './palette.js'
+import { inSeason, CHRISTMAS } from '../season.js'
+import { XMAS } from '../features.js'
 
 /**
  * @typedef {{ key: string, label: string }} ColourRow
@@ -22,7 +24,7 @@ export const CATEGORIES = [
   { id: 'beard', label: 'BEARD', field: 'beard', colours: [], thumb: 'bust' },
   { id: 'hat', label: 'HEADWEAR', field: 'hat', colours: [{ key: 'hatColor', label: 'MAIN' }, { key: 'hatAccent', label: 'TRIM' }], thumb: 'bust' },
   { id: 'glasses', label: 'GLASSES', field: 'glasses', colours: [], thumb: 'bust' },
-  { id: 'extra', label: 'EARRINGS', field: 'extra', colours: [], thumb: 'bust' },
+  { id: 'extra', label: 'EXTRAS', field: 'extra', colours: [], thumb: 'bust' },
   {
     id: 'outfit', label: 'OUTFIT', field: 'outfit', thumb: 'hero',
     colours: [{ key: 'topColor', label: 'TOP' }, { key: 'bottomColor', label: 'BOTTOM' }, { key: 'shoeColor', label: 'SHOES' }],
@@ -32,10 +34,17 @@ export const CATEGORIES = [
   { id: 'frame', label: 'FRAME', field: 'frame', colours: [], thumb: 'bust' },
 ]
 
-/** One option of a tab, with its premium flag. @param {Category} cat */
-export function categoryOptions(cat) {
+/**
+ * One option of a tab, with its premium flag. Seasonal parts (Christmas hats and
+ * scarf) are listed only inside their window, unless `keep` is the one the avatar
+ * already wears. @param {Category} cat @param {{ keep?: string, date?: Date }} [opts]
+ */
+export function categoryOptions(cat, { keep, date = new Date() } = {}) {
   if (!cat.field) return []
-  return optionsFor(cat.field).map((id) => ({ id, ...optionInfo(/** @type {string} */ (cat.field), id) }))
+  const christmas = XMAS && inSeason(CHRISTMAS, date)
+  return optionsFor(cat.field)
+    .map((id) => ({ id, ...optionInfo(/** @type {string} */ (cat.field), id) }))
+    .filter((o) => !o.season || christmas || o.id === keep)
 }
 
 /** Colour choices of a row, with premium flag and a display label. @param {string} key */

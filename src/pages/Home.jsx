@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { configError, db } from '../lib/firebase'
 import { ref, get } from 'firebase/database'
@@ -26,6 +26,8 @@ import { checkShouldOnboard } from '../lib/onboarding'
 import { homeGreeting } from '../lib/onboardingLogic'
 import { parseAppStoreId, playLiveFrom, storeBadgeFor } from '../lib/storeLinks'
 import { isNative } from '../lib/platform'
+import { lazyWithRetry } from '../lib/lazyWithRetry'
+const SeasonCard = lazyWithRetry(() => import('../components/SeasonCard'))
 
 const getPlayerName = (profile) => profile?.displayName || localStorage.getItem('playerName') || ''
 
@@ -172,6 +174,8 @@ export default function Home() {
         )}
 
         <div className="max-w-md mx-auto w-full empty:hidden"><SaveCard surface="home" compact /></div>
+
+        <Suspense fallback={null}><SeasonCard /></Suspense>
 
         <section className="max-w-md mx-auto w-full text-center pt-2">
           <p className="font-pixel text-[10px] text-retro-cta tracking-[0.2em] truncate">

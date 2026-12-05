@@ -26,3 +26,8 @@ export const VOICE_ENABLED = import.meta.env?.VITE_VOICE_ENABLED === '1'
 // with VITE_ROW_ROW=0 brings back the crates scene (ChopScene.jsx), kept as the
 // back-out for one release, and the crates e2e spec runs that way.
 export const ROW_ROW = import.meta.env?.VITE_ROW_ROW !== '0'
+
+// Christmas: the COSY JUMPER theme, its snow, avatar holiday parts and festive
+// sound, all offered 1 Dec to 6 Jan (lib/season.js). On by default; a build with
+// VITE_XMAS=0 hides all of it, so the work can merge early and stay dark.
+export const XMAS = import.meta.env?.VITE_XMAS !== '0'

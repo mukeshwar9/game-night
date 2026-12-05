@@ -21,8 +21,9 @@ import { getGameConfig } from './games'
 import { getStoredTheme } from './theme'
 import {
   DEFAULT_MUSIC_VOLUME, REVIVE_TAP_MS, RESULTS_LOOPS, engineRetryDelay, musicStatus,
-  normalizeMusicVolume, resolveMusicOn, trackForScene,
+  isResultsTrack, normalizeMusicVolume, resolveMusicOn, trackForScene,
 } from './musicLogic'
+import { isFestiveSound } from './festiveSound'
 
 const KEY = 'music'
 const VOL_KEY = 'musicVolume'
@@ -71,7 +72,7 @@ function currentTrack() {
   const top = scenes[scenes.length - 1]
   const cfg = top?.gameType ? getGameConfig(top.gameType) : null
   return trackForScene(top?.scene ?? 'lobby', {
-    category: cfg?.category, music: cfg?.music, theme: getStoredTheme(), resultsDone,
+    category: cfg?.category, music: cfg?.music, theme: getStoredTheme(), resultsDone, festive: isFestiveSound(),
   })
 }
 
@@ -119,9 +120,9 @@ function apply() {
   }
   const before = engine.current
   engine.play(want)
-  if (want === 'score' && before !== 'score') {
+  if (isResultsTrack(want) && !isResultsTrack(before)) {
     clearTimeout(resultsTimer)
-    resultsTimer = setTimeout(() => { resultsDone = true; apply() }, engine.seconds('score') * RESULTS_LOOPS * 1000)
+    resultsTimer = setTimeout(() => { resultsDone = true; apply() }, engine.seconds(want) * RESULTS_LOOPS * 1000)
   }
 }
 

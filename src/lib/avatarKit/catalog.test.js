@@ -3,6 +3,8 @@ import {
   FIELDS, DEFAULTS, PREFIX, optionsFor, encodeAvatar, decodeAvatar, isKitAvatar, isValidKitAvatar, canonicalKit,
   randomLook, shuffleAvatar, defaultKitAvatar, optionInfo, premiumItems, isPremiumTier,
 } from './catalog.js'
+import { CATEGORIES, categoryOptions } from './categories.js'
+import { renderPixels } from './character.js'
 
 function seeded(seed) {
   let a = seed >>> 0
@@ -26,7 +28,11 @@ describe('catalog stability (append-only wire format)', () => {
     expect(optionsFor('hatColor').slice(14)).toEqual(['holo', 'galaxy', 'goldfx', 'lava', 'neon', 'ice'])
     expect(optionsFor('bgColor')).toHaveLength(14)
     // Arrows rewards were appended after the original entries, never inserted.
-    expect(optionsFor('hat').slice(-2)).toEqual(['arrowband', 'arrowcrown'])
+    expect(optionsFor('hat').slice(-7, -5)).toEqual(['arrowband', 'arrowcrown'])
+    // Christmas parts were appended after them, again never inserted.
+    expect(optionsFor('hat').slice(-5)).toEqual(['santa', 'elf', 'antlers', 'earmuffs', 'bobble'])
+    expect(optionsFor('nose').slice(-1)).toEqual(['rudolph'])
+    expect(optionsFor('extra').slice(-1)).toEqual(['scarf'])
     expect(optionsFor('bg').slice(-2)).toEqual(['arrowfield', 'portalsky'])
     expect(optionsFor('frame').slice(-3)).toEqual(['portalrim', 'arrowchase', 'goldarrow'])
     expect(optionsFor('pet').slice(-5)).toEqual(['snakeegg', 'arrowsnake', 'portalpy', 'hooky', 'goldsnake'])
@@ -134,5 +140,46 @@ describe('shuffle and default', () => {
     const set = new Set(Array.from({ length: 30 }, (_, i) => defaultKitAvatar(`uid-${i}`)))
     expect(set.size).toBeGreaterThan(25)
     expect(isValidKitAvatar(defaultKitAvatar(''))).toBe(true)
+  })
+})
+
+describe('Christmas avatar parts', () => {
+  const day = (y, m, d) => new Date(y, m - 1, d, 12)
+  const hats = CATEGORIES.find((c) => c.id === 'hat')
+  const ids = (cat, opts) => categoryOptions(cat, opts).map((o) => o.id)
+
+  it('are free and flagged seasonal', () => {
+    for (const [key, id] of [['hat', 'santa'], ['hat', 'elf'], ['hat', 'antlers'], ['hat', 'earmuffs'], ['hat', 'bobble'], ['nose', 'rudolph'], ['extra', 'scarf']]) {
+      expect(optionInfo(key, id), `${key}.${id}`).toMatchObject({ tier: 'free', season: true })
+    }
+    expect(optionInfo('hat', 'cap').season).toBe(false)
+  })
+
+  it('show in the picker only from 1 Dec to 6 Jan', () => {
+    expect(ids(hats, { date: day(2026, 12, 4) })).toContain('santa')
+    expect(ids(hats, { date: day(2027, 1, 6) })).toContain('bobble')
+    expect(ids(hats, { date: day(2027, 1, 7) })).not.toContain('santa')
+    expect(ids(hats, { date: day(2027, 7, 1) })).toContain('cap')
+  })
+
+  it('stay listed after the season for an avatar already wearing one', () => {
+    expect(ids(hats, { date: day(2027, 7, 1), keep: 'santa' })).toContain('santa')
+    expect(ids(hats, { date: day(2027, 7, 1), keep: 'santa' })).not.toContain('elf')
+  })
+
+  it('are never rolled by SHUFFLE', () => {
+    const rand = seeded(11)
+    for (let i = 0; i < 600; i++) {
+      const look = randomLook(rand, { premium: true })
+      expect(['santa', 'elf', 'antlers', 'earmuffs', 'bobble']).not.toContain(look.hat)
+      expect(look.nose).not.toBe('rudolph')
+      expect(look.extra).not.toBe('scarf')
+    }
+  })
+
+  it('round-trip through the saved code and draw something new', () => {
+    const base = { ...DEFAULTS, hat: 'santa', hatColor: 'red', hatAccent: 'white', nose: 'rudolph', extra: 'scarf' }
+    expect(decodeAvatar(encodeAvatar(base))).toMatchObject({ hat: 'santa', nose: 'rudolph', extra: 'scarf' })
+    expect(renderPixels(base, 'bust', { t: 0, tile: false })).not.toEqual(renderPixels(DEFAULTS, 'bust', { t: 0, tile: false }))
   })
 })

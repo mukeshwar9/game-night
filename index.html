@@ -33,6 +33,12 @@
       var theme = localStorage.getItem('retro-theme')
       // PAPERWHITE was retired; keep its players on the default.
       if (theme === 'paper') { theme = null; localStorage.removeItem('retro-theme') }
+      // COSY JUMPER is a Christmas theme (lib/season.js: 1 Dec to 6 Jan): outside the
+      // window, paint the default until endSeasonTheme() restores the player's own.
+      if (theme === 'cosy-jumper') {
+        var now = new Date(), md = (now.getMonth() + 1) * 100 + now.getDate()
+        if (!(md >= 1201 || md <= 106)) theme = null
+      }
       document.documentElement.dataset.theme = theme || 'matcha'
       ;(function () {
         var font = localStorage.getItem('retro-font') || 'press-start'

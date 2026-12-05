@@ -204,5 +204,52 @@ function createShore(ctx, out) {
   }
 }
 
-/** Ambient track id -> factory(ctx, outputNode) -> { stop() }. */
-export const AMBIENCES = { shore: createShore }
+// 'hearth' (the Christmas waiting-room loop, musicTracksXmas.js): a low fire rumble and
+// irregular crackles under the music-box notes. A loop names it with `ambience: 'hearth'`,
+// so the engine runs it on the loop's own bus. Quiet by design: the room is talking.
+const HEARTH_RUMBLE = 0.2
+
+function createHearth(ctx, out) {
+  const nodes = []
+  const rumble = loop(ctx, noiseBuffer(ctx, 4, 'brown'))
+  const low = filter(ctx, 'lowpass', 170)
+  const gain = ctx.createGain()
+  gain.gain.value = HEARTH_RUMBLE
+  rumble.connect(low)
+  low.connect(gain)
+  gain.connect(out)
+  nodes.push(low, gain)
+
+  const crackle = noiseBuffer(ctx, 1, 'white')
+  let next = ctx.currentTime + 0.1
+  // Schedule crackles a little ahead, at irregular gaps, with the odd loud pop.
+  function pump() {
+    while (next < ctx.currentTime + SCHEDULE_AHEAD) {
+      const src = ctx.createBufferSource(), bp = filter(ctx, 'bandpass', 900 + Math.random() * 4200, 1.4), g = ctx.createGain()
+      const dur = 0.006 + Math.random() * 0.03
+      const loud = Math.random()
+      src.buffer = crackle
+      g.gain.setValueAtTime(0.012 + loud * loud * loud * 0.2, next)
+      g.gain.exponentialRampToValueAtTime(0.0001, next + dur)
+      src.connect(bp)
+      bp.connect(g)
+      g.connect(out)
+      src.start(next, Math.random() * 0.9)
+      src.stop(next + dur + 0.01)
+      next += 0.03 + Math.random() * Math.random() * 0.55
+    }
+  }
+  pump()
+  const timer = setInterval(pump, PUMP_MS)
+
+  return {
+    stop() {
+      clearInterval(timer)
+      try { rumble.stop() } catch { /* already stopped */ }
+      for (const n of nodes) n.disconnect()
+    },
+  }
+}
+
+/** Ambience id -> factory(ctx, outputNode) -> { stop() }. A track id that is only an ambience ('shore') plays the texture alone; a loop can name one with `ambience`. */
+export const AMBIENCES = { shore: createShore, hearth: createHearth }

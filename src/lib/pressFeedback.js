@@ -9,9 +9,15 @@
 import { pressReleaseDelay } from './spring'
 
 const SELECTOR = '.press, .press-card'
+// Festive sound gives primary buttons and the tab bar one very soft tick on contact (sounds.tap is
+// silent otherwise). Board cells and in-game controls also carry `press`, so they stay out of it.
+const TICK = ".bg-retro-cta:is(.press, .press-card), .app-tabbar a"
 
-/** @param {Document} [doc] */
-export function installPressFeedback(doc = document) {
+/**
+ * @param {Document} [doc]
+ * @param {{ onTick?: () => void }} [opts] `onTick` plays the festive tap tick (sounds.tap; silent unless festive sound is on)
+ */
+export function installPressFeedback(doc = document, { onTick } = {}) {
   /** @type {Element | null} */
   let pressed = null
   let downAt = 0
@@ -25,6 +31,8 @@ export function installPressFeedback(doc = document) {
     if (e.button !== 0) return
     const target = /** @type {Element | null} */ (e.target)
     const el = typeof target?.closest === 'function' ? target.closest(SELECTOR) : null
+    const tick = typeof target?.closest === 'function' ? target.closest(TICK) : null
+    if (tick && !tick.matches(':disabled')) onTick?.()
     if (!el || el.matches(':disabled')) return
     clearTimeout(timer)
     if (pressed && pressed !== el) clear(pressed)

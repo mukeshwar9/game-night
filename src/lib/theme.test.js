@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs'
 import { describe, expect, it } from 'vitest'
-import { THEMES, pairedFont, themeBackdrop } from './theme'
+import { THEMES, offeredThemes, pairedFont, seasonRevert, seasonalOffer, themeBackdrop, themeOffered } from './theme'
 import { themeReveal } from './themeSwitch'
 import { FONTS } from './font'
 import { AMBIENT_TRACKS, THEME_LOBBY_TRACK } from './musicLogic'
@@ -59,8 +59,11 @@ describe('theme lobby tracks', () => {
     }
   })
 
-  it('AMBIENT_TRACKS lists exactly the engine ambiences, none clashing with a loop', () => {
-    expect(Object.keys(AMBIENCES).sort()).toEqual([...AMBIENT_TRACKS].sort())
+  it('AMBIENT_TRACKS lists exactly the stand-alone engine ambiences, none clashing with a loop', () => {
+    // 'hearth' is not a track: a Christmas loop names it with `ambience` and it plays under the notes.
+    const underLoops = new Set(Object.values(TRACKS).map(t => t.ambience).filter(Boolean))
+    expect(Object.keys(AMBIENCES).filter(id => !underLoops.has(id)).sort()).toEqual([...AMBIENT_TRACKS].sort())
+    for (const id of underLoops) expect(AMBIENCES[id], id).toBeTypeOf('function')
     for (const id of AMBIENT_TRACKS) expect(TRACKS[id]).toBeUndefined()
   })
 })
@@ -75,5 +78,52 @@ describe('themeReveal', () => {
   it('covers the whole screen from the middle too', () => {
     const { r } = themeReveal({ left: 195, top: 422, width: 0, height: 0 }, 390, 844)
     expect(r).toBeGreaterThanOrEqual(Math.hypot(195, 422))
+  })
+})
+
+describe('COSY JUMPER (Christmas)', () => {
+  const day = (y, m, d) => new Date(y, m - 1, d, 12)
+  const jumper = THEMES.find(t => t.id === 'cosy-jumper')
+
+  it('is a free, Pixelify-paired theme with a Christmas window', () => {
+    expect(jumper).toMatchObject({ label: 'COSY JUMPER', font: 'pixelify', season: { from: '12-01', to: '01-06' } })
+    expect(jumper.premium).toBeUndefined()
+  })
+
+  it('is offered only inside the window', () => {
+    expect(themeOffered(jumper, day(2026, 12, 4))).toBe(true)
+    expect(themeOffered(jumper, day(2027, 1, 6))).toBe(true)
+    expect(themeOffered(jumper, day(2027, 1, 7))).toBe(false)
+    expect(offeredThemes(day(2027, 6, 1)).some(t => t.id === 'cosy-jumper')).toBe(false)
+    expect(offeredThemes(day(2026, 12, 25)).some(t => t.id === 'cosy-jumper')).toBe(true)
+    expect(seasonalOffer(day(2026, 12, 25))?.id).toBe('cosy-jumper')
+    expect(seasonalOffer(day(2027, 3, 1))).toBeNull()
+  })
+
+  it('stays hidden when the build flag is off', () => {
+    expect(themeOffered({ ...jumper, flag: false }, day(2026, 12, 25))).toBe(false)
+  })
+
+  it('sends a player back to their previous theme after the season, never during it', () => {
+    const before = { theme: 'midnight', font: 'vt323' }
+    expect(seasonRevert('cosy-jumper', before, day(2026, 12, 25))).toBeNull()
+    expect(seasonRevert('cosy-jumper', before, day(2027, 1, 7))).toEqual({ theme: 'midnight', font: 'vt323' })
+    expect(seasonRevert('cosy-jumper', null, day(2027, 1, 7))).toEqual({ theme: 'matcha', font: null })
+    expect(seasonRevert('cosy-jumper', { theme: 'cosy-jumper' }, day(2027, 1, 7))).toEqual({ theme: 'matcha', font: null })
+    expect(seasonRevert('midnight', before, day(2027, 1, 7))).toBeNull()
+  })
+
+  it('freezes the snow under Reduce Motion and removes it with CRT EFFECTS', () => {
+    expect(css).toContain("html[data-motion='reduced'][data-theme='cosy-jumper']::before")
+    expect(css).toMatch(/html:not\(\[data-motion='full'\]\)\[data-theme='cosy-jumper'\]::before/)
+    expect(css).toContain("html[data-theme='cosy-jumper']:not([data-crt='off'])::before")
+    // The wool and vignette ride the scanline layers, so the global CRT-off rule must still win.
+    expect(css).not.toMatch(/\[data-theme='cosy-jumper'\] body::(before|after) \{ display:/)
+  })
+
+  it('paints the same window before first paint in index.html', () => {
+    const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
+    expect(html).toContain("theme === 'cosy-jumper'")
+    expect(html).toMatch(/md >= 1201 \|\| md <= 106/)
   })
 })

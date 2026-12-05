@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { THEMES, getStoredTheme, pairedFont, pickTheme } from '../lib/theme'
+import { THEMES, getStoredTheme, offeredThemes, pairedFont, pickTheme } from '../lib/theme'
 import { applyFont } from '../lib/font'
 import { setProfile } from '../lib/social'
 import { cn } from '@/lib/utils'
 import LockBadge from './premium/LockBadge'
 import useAccess from '../hooks/useAccess'
 import { openPaywall } from '../lib/premiumUi'
+import { syncMusic } from '../lib/music'
 
 export default function ThemeSwitcher() {
   const [open, setOpen] = useState(false)
@@ -20,7 +21,8 @@ export default function ThemeSwitcher() {
     if (option && isLocked(option)) { setOpen(false); openPaywall({ kind: 'theme', ...option }); return }
     // A theme with a matching font brings it along; the font stays changeable.
     const font = pairedFont(id)
-    pickTheme(id, { from, alsoApply: font ? () => applyFont(font) : undefined })
+    // The loop follows the theme (festive sound defaults on with COSY JUMPER), so re-sync it.
+    pickTheme(id, { from, alsoApply: () => { if (font) applyFont(font); syncMusic() } })
     setSelected(id)
     setOpen(false)
     // Fire-and-forget: sync the choice to the account so it follows across
@@ -63,7 +65,7 @@ export default function ThemeSwitcher() {
 
       {open && (
         <div className="absolute right-0 top-full mt-1 z-50 bg-retro-card border-2 border-retro-border rounded min-w-[140px]">
-          {THEMES.map((t) => { const { id, label } = t; return (
+          {offeredThemes().map((t) => { const { id, label } = t; return (
             <button
               key={id}
               onClick={(e) => handleSelect(id, e.currentTarget.getBoundingClientRect())}

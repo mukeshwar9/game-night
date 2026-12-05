@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   CATEGORY_TRACK, DEFAULT_MUSIC_VOLUME, chordTones, hz, midi, normalizeMusicVolume, parseHits, parseLine,
-  ENGINE_RETRY_MS, blockLabel, engineRetryDelay, musicStatus, resolveMusicOn, roomMusicScene, trackForScene, volumeToGain,
+  ENGINE_RETRY_MS, FESTIVE_TRACK, blockLabel, isResultsTrack, engineRetryDelay, musicStatus, resolveMusicOn, roomMusicScene, trackForScene, volumeToGain,
 } from './musicLogic'
 import { GAME_CATEGORIES } from './games'
 import TRACKS from './musicTracks'
@@ -136,5 +136,47 @@ describe('preferences', () => {
     expect(volumeToGain(0)).toBe(0)
     expect(volumeToGain(0.5)).toBe(0.25)
     expect(volumeToGain(1)).toBe(1)
+  })
+})
+
+describe('festive loops', () => {
+  it('re-skin each of the six regular slots, and every target is a real loop', () => {
+    expect(Object.keys(FESTIVE_TRACK).sort()).toEqual(['coin', 'party', 'score', 'think', 'turbo', 'wait'])
+    for (const [from, to] of Object.entries(FESTIVE_TRACK)) {
+      expect(TRACKS[from], from).toBeDefined()
+      expect(TRACKS[to], to).toBeDefined()
+    }
+  })
+
+  it('plays the festive loop for every screen when festive is on', () => {
+    expect(trackForScene('lobby', { festive: true })).toBe('jingle')
+    expect(trackForScene('wait', { festive: true })).toBe('hearth')
+    expect(trackForScene('results', { festive: true })).toBe('wish')
+    expect(trackForScene('results', { festive: true, resultsDone: true })).toBe('jingle')
+    expect(trackForScene('game', { festive: true, category: 'board' })).toBe('sugar')
+    expect(trackForScene('game', { festive: true, category: 'word' })).toBe('sugar')
+    expect(trackForScene('game', { festive: true, category: 'reflex' })).toBe('bells')
+    expect(trackForScene('game', { festive: true, category: 'party' })).toBe('deck')
+  })
+
+  it('covers every game category and keeps today\'s loops when festive is off', () => {
+    for (const cat of Object.keys(CATEGORY_TRACK)) {
+      expect(TRACKS[trackForScene('game', { festive: true, category: cat })].festive, cat).toBe(true)
+      expect(trackForScene('game', { category: cat })).toBe(CATEGORY_TRACK[cat])
+    }
+    expect(trackForScene('lobby')).toBe('coin')
+  })
+
+  it('leaves the theme lobby loops and a game\'s own music override alone', () => {
+    expect(trackForScene('lobby', { festive: true, theme: 'synthwave' })).toBe('neon')
+    expect(trackForScene('lobby', { festive: true, theme: 'shoreline' })).toBe('shore')
+    expect(trackForScene('game', { festive: true, music: 'neon' })).toBe('neon')
+  })
+
+  it('knows both results loops', () => {
+    expect(isResultsTrack('score')).toBe(true)
+    expect(isResultsTrack('wish')).toBe(true)
+    expect(isResultsTrack('jingle')).toBe(false)
+    expect(isResultsTrack(null)).toBe(false)
   })
 })

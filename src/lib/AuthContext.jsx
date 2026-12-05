@@ -12,7 +12,7 @@ import { syncStatsOnBoot } from './statsSync'
 import { ensureCacheOwner } from './playerCache'
 import { shouldMergeGuest } from './playerCacheLogic'
 import { mergeGuestAccount, claimSavedBadge } from './accountMerge'
-import { THEMES, applyTheme, getStoredTheme } from './theme'
+import { THEMES, applyTheme, getStoredTheme, themeOffered } from './theme'
 import { FONTS, applyFont, getStoredFont } from './font'
 import { applyStoredDisplayPrefs } from './displayPrefs'
 import { recordAttribution } from './analytics'
@@ -164,7 +164,7 @@ export function AuthProvider({ children }) {
         setProfileAdmin(p?.admin === true)
         // Theme follows the account across devices: applyTheme only touches
         // DOM + localStorage, so this can't loop back into another setProfile write.
-        if (p?.theme && THEMES.some(t => t.id === p.theme && isUnlockedNow({ kind: 'theme', ...t })) && p.theme !== getStoredTheme()) {
+        if (p?.theme && THEMES.some(t => t.id === p.theme && themeOffered(t) && isUnlockedNow({ kind: 'theme', ...t })) && p.theme !== getStoredTheme()) {
           applyTheme(p.theme)
         }
         if (p?.fontFamily && FONTS.some(font => font.id === p.fontFamily && isUnlockedNow({ kind: 'font', ...font })) && p.fontFamily !== getStoredFont()) {

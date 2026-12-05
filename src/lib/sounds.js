@@ -2,6 +2,7 @@ import { haptic, hapticNotify } from './haptics'
 import { isNative } from './platform'
 import { getWinFx } from './displayPrefs'
 import { duckMusic, resumeAudio } from './audioContext'
+import { isFestiveSound } from './festiveSound'
 
 let _volume = Number(localStorage.getItem('sfxVolume') ?? 1)
 let _reactionMuted = localStorage.getItem('reactionSfx') === 'off'
@@ -134,18 +135,49 @@ function matchWinFanfare() {
   seq([[523, 0, 0.1], [659, 0.12, 0.1], [784, 0.24, 0.1], [1047, 0.36, 0.16], [784, 0.54, 0.1], [1047, 0.66, 0.5, 'square', 0.13]])
 }
 
+// ── Festive cues ─────────────────────────────────────────────────────────────────────────────
+// The nine cues every game shares get a bell or sleigh-bell voice while festive sound is on
+// (cue set in soundsFestive.js, loaded on demand). The first cue before it has loaded plays as
+// the regular one; the module is requested at start-up when festive sound is already on.
+/** @type {Record<string, (...a: any[]) => void> | null} */
+let festiveSet = null
+let festiveLoading = false
+function loadFestive() {
+  if (festiveSet || festiveLoading) return
+  festiveLoading = true
+  import('./soundsFestive').then(m => {
+    festiveSet = m.createFestive({
+      note, noise, ctx,
+      duck: (level, secs) => { if (!_muted && _volume > 0) duckMusic(level, secs) },
+    })
+  }).catch(() => { festiveLoading = false })
+}
+
+/** Play a festive cue when festive sound is on. Returns true when it did (the caller then skips the regular cue). @param {string} name */
+function festiveCue(name, ...args) {
+  if (!isFestiveSound()) return false
+  if (_muted) return true
+  if (!festiveSet) { loadFestive(); return false }
+  try { festiveSet[name](...args) } catch { /* audio unavailable */ }
+  return true
+}
+
+if (isFestiveSound()) loadFestive()
+
 // Classic four Simon tones: A4, E4, C5, G4
 const SIMON_FREQS = [440, 330, 524, 392]
 
 export const sounds = {
   simPad: (i) => { seq([[SIMON_FREQS[i] ?? 440, 0, 0.25, 'sine', 0.18]]); vibrate(6) },
-  go:    ()    => { seq([[880, 0, 0.06, 'sine', 0.15]]); vibrate(22) },
+  go:    ()    => { if (!festiveCue('go')) seq([[880, 0, 0.06, 'sine', 0.15]]); vibrate(22) },
+  // One very soft tick on a primary button or tab (pressFeedback.js); silent unless festive sound is on.
+  tap:   ()    => { festiveCue('tap') },
   // SKETCH: a hint letter lands in the blanks — two soft rising notes.
   hint:  ()    => { seq([[660, 0, 0.07, 'triangle', 0.13], [990, 0.09, 0.12, 'triangle', 0.11]]); vibrate(12) },
   miss:  ()    => { seq([[180, 0, 0.08, 'sawtooth', 0.12], [130, 0.09, 0.18, 'sawtooth', 0.09], [90, 0.25, 0.22, 'sawtooth', 0.07]]); vibrate(120) },
   // Flat held buzzer for a per-question timeout — distinct from miss()'s descending tone
   buzz:  ()    => { seq([[140, 0, 0.28, 'sawtooth', 0.13]]); notice('WARNING') },
-  move:  (sym) => { seq([[sym === 'X' ? 440 : 330, 0, 0.07]]); vibrate(9) },
+  move:  (sym) => { if (!festiveCue('move', sym)) seq([[sym === 'X' ? 440 : 330, 0, 0.07]]); vibrate(9) },
   // The finger's contact with a board whose piece lands later (landMs):
   // a light tick now, the move's sound and haptic when the piece lands.
   touch: ()    => { vibrate(6) },
@@ -230,17 +262,17 @@ export const sounds = {
     seq([[freq, 0, 0.08, 'square', 0.1]])
     vibrate(6 + Math.min(streak, 6) * 2)
   },
-  join:  ()    => { seq([[440, 0, 0.06], [880, 0.08, 0.12]]); vibrate([0, 15, 30, 25]) },
-  win:   ()    => { if (!getWinFx()) return; winFanfare(); notice('SUCCESS') },
+  join:  ()    => { if (!festiveCue('join')) seq([[440, 0, 0.06], [880, 0.08, 0.12]]); vibrate([0, 15, 30, 25]) },
+  win:   ()    => { if (!getWinFx()) return; if (!festiveCue('win')) winFanfare(); notice('SUCCESS') },
   // Bigger fanfare + longer rumble for clinching the whole match
   matchWin: () => {
     if (!getWinFx()) return
-    matchWinFanfare()
+    if (!festiveCue('matchWin')) matchWinFanfare()
     vibrate([0, 60, 40, 60, 40, 140])
   },
   // A loss is not an error: two soft taps, never the platform's ERROR haptic.
-  lose:  ()    => { seq([[330, 0, 0.12], [277, 0.14, 0.12], [220, 0.28, 0.35]]); vibrate([0, 12, 90, 12]) },
-  draw:  ()    => { seq([[392, 0, 0.14], [392, 0.18, 0.14, 'triangle', 0.07]]); vibrate([0, 30, 40, 30]) },
+  lose:  ()    => { if (!festiveCue('lose')) seq([[330, 0, 0.12], [277, 0.14, 0.12], [220, 0.28, 0.35]]); vibrate([0, 12, 90, 12]) },
+  draw:  ()    => { if (!festiveCue('draw')) seq([[392, 0, 0.14], [392, 0.18, 0.14, 'triangle', 0.07]]); vibrate([0, 30, 40, 30]) },
   drop:  ()    => { seq([[70, 0, 0.06, 'square', 0.17], [45, 0.04, 0.32, 'sawtooth', 0.15]]); vibrate(35) },
   bell:  ()    => seq([[98, 0, 1.8, 'sine', 0.16], [196, 0, 1.4, 'sine', 0.08]]),
   // Sumo Arena: a stomp per push, a body-slam thud scaled by impact, a

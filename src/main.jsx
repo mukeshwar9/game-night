@@ -12,6 +12,8 @@ import { isNative, nativePlatform } from './lib/platform'
 import { NATIVE_PUSH } from './lib/features'
 import { parseAppStoreId, smartBannerContent } from './lib/storeLinks'
 import { installStaleBuildRecovery } from './lib/lazyWithRetry'
+import { endSeasonTheme } from './lib/theme'
+import { applyFont } from './lib/font'
 
 // Before the first render, so errors thrown while the app boots are reported
 // too. ErrorBoundary covers render-time crashes; these cover event handlers,
@@ -44,7 +46,9 @@ if (isNative) {
 
 // Press feedback for every .press / .press-card control (one delegated
 // listener). Loaded after the entry: CSS :active covers the first moments.
-import('./lib/pressFeedback').then(m => m.installPressFeedback())
+// The festive tap tick (sounds.tap) rides the same listener.
+Promise.all([import('./lib/pressFeedback'), import('./lib/sounds')])
+  .then(([m, s]) => m.installPressFeedback(document, { onTick: () => s.sounds.tap() }))
 
 // Safari's Smart App Banner (the meta tag vite.config.js adds once
 // VITE_APPSTORE_ID is set): hand the page itself, usually an invite link, to
@@ -52,6 +56,11 @@ import('./lib/pressFeedback').then(m => m.installPressFeedback())
 const appStoreId = parseAppStoreId(import.meta.env.VITE_APPSTORE_ID)
 const bannerMeta = !isNative && appStoreId ? document.querySelector('meta[name="apple-itunes-app"]') : null
 if (bannerMeta) bannerMeta.setAttribute('content', smartBannerContent(appStoreId, window.location.href))
+
+// A seasonal theme (COSY JUMPER) steps back to the player's previous theme once its
+// window has closed; the line below tells them why (shown by SeasonEndedNotice).
+const seasonEnded = endSeasonTheme(applyFont)
+if (seasonEnded) { try { sessionStorage.setItem('gn-season-ended', JSON.stringify(seasonEnded)) } catch { /* storage unavailable */ } }
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
