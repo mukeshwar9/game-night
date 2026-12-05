@@ -3,6 +3,7 @@ import {
   ageFromBirthYear, voiceMembers, voiceAccess, isAudioOnlyOffer, allowedPulls, rateAllow,
   newPullQueue, setWanted, nextStep, startStep, finishStep, wantedFromDirectory,
   shouldRejoinAfterPause, newAttemptId, isSpeaking, voiceErrorText, VOICE_REJOIN_AFTER_MS,
+  stripH265, pullRetryDelayMs, PULL_RETRY_MAX,
 } from './voiceLogic'
 
 const NOW = new Date('2026-10-02T00:00:00Z')
@@ -366,5 +367,50 @@ describe('link quality', () => {
   it('has wording for the new refusals', () => {
     expect(voiceErrorText('cameras-off')).toMatch(/CAMERAS OFF/)
     expect(voiceErrorText('cam-denied')).toMatch(/CAMERA/)
+  })
+})
+
+describe('stripH265', () => {
+  const sdp = [
+    'v=0',
+    'm=audio 9 UDP/TLS/RTP/SAVPF 111',
+    'a=rtpmap:111 opus/48000/2',
+    'm=video 9 UDP/TLS/RTP/SAVPF 96 97 116 117',
+    'a=rtpmap:96 H264/90000',
+    'a=rtpmap:97 rtx/90000',
+    'a=fmtp:97 apt=96',
+    'a=rtpmap:116 H265/90000',
+    'a=rtcp-fb:116 nack',
+    'a=fmtp:116 level-id=123',
+    'a=rtpmap:117 rtx/90000',
+    'a=fmtp:117 apt=116',
+    'a=mid:1',
+    '',
+  ].join('\r\n')
+
+  it('drops H265 payloads, their feedback and their RTX', () => {
+    const out = stripH265(sdp)
+    expect(out).not.toMatch(/H265/)
+    expect(out).toContain('m=video 9 UDP/TLS/RTP/SAVPF 96 97\r\n')
+    expect(out).not.toMatch(/:116 |:117 /)
+    expect(out).toContain('a=rtpmap:96 H264/90000')
+    expect(out).toContain('a=fmtp:97 apt=96')
+    expect(out).toContain('a=mid:1')
+  })
+  it('leaves the audio section and a clean SDP untouched', () => {
+    expect(stripH265(sdp)).toContain('m=audio 9 UDP/TLS/RTP/SAVPF 111\r\na=rtpmap:111 opus/48000/2')
+    const clean = 'v=0\r\nm=video 9 X 96\r\na=rtpmap:96 VP8/90000\r\n'
+    expect(stripH265(clean)).toBe(clean)
+    expect(stripH265(null)).toBe(null)
+  })
+})
+
+describe('pullRetryDelayMs', () => {
+  it('backs off and stops at the cap', () => {
+    expect(pullRetryDelayMs(1)).toBe(600)
+    expect(pullRetryDelayMs(2)).toBe(1200)
+    expect(pullRetryDelayMs(PULL_RETRY_MAX)).toBe(2400)
+    expect(pullRetryDelayMs(PULL_RETRY_MAX + 1)).toBeNull()
+    expect(pullRetryDelayMs(0)).toBeNull()
   })
 })

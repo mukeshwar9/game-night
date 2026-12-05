@@ -446,3 +446,63 @@ const ERROR_TEXT = {
 export function voiceErrorText(code) {
   return ERROR_TEXT[/** @type {keyof typeof ERROR_TEXT} */ (code)] || 'VOICE COULDN’T CONNECT — TRY AGAIN'
 }
+
+/**
+ * Remove every video/H265 payload type from an SDP. The SFU offers H265 with
+ * several level-ids that share one payload type, which Chromium refuses with
+ * "Bundled payload type collision" (the whole pull then fails). The cameras
+ * this app publishes are H264/VP8/VP9, so H265 is never needed.
+ * Drops the rtpmap/fmtp/rtcp-fb lines of those payloads and their entries in
+ * the m=video format list, along with any RTX payload that points at one.
+ * @param {string} sdp
+ * @returns {string}
+ */
+export function stripH265(sdp) {
+  if (typeof sdp !== 'string' || !/H265/i.test(sdp)) return sdp
+  const eol = sdp.includes('\r\n') ? '\r\n' : '\n'
+  const lines = sdp.split(/\r?\n/)
+  // Sections start at each m= line.
+  const sections = []
+  for (const line of lines) {
+    if (line.startsWith('m=')) sections.push([line])
+    else if (sections.length) sections[sections.length - 1].push(line)
+    else sections.push([line])
+  }
+  const out = sections.map((sec) => {
+    if (!sec[0].startsWith('m=video')) return sec
+    const drop = new Set()
+    for (const l of sec) {
+      const m = /^a=rtpmap:(\d+) H265\//i.exec(l)
+      if (m) drop.add(m[1])
+    }
+    if (!drop.size) return sec
+    // RTX payloads whose apt= points at a dropped payload go too.
+    for (const l of sec) {
+      const m = /^a=fmtp:(\d+) apt=(\d+)/.exec(l)
+      if (m && drop.has(m[2])) drop.add(m[1])
+    }
+    const keepLine = (l) => {
+      const m = /^a=(?:rtpmap|fmtp|rtcp-fb):(\d+)\s/.exec(l)
+      return !(m && drop.has(m[1]))
+    }
+    const body = sec.slice(1).filter(keepLine)
+    const head = sec[0].split(' ')
+    const formats = head.slice(3).filter(pt => !drop.has(pt))
+    return [[...head.slice(0, 3), ...formats].join(' '), ...body]
+  })
+  return out.flat().join(eol)
+}
+
+/** Most times one pull step is retried before waiting for the next directory change. */
+export const PULL_RETRY_MAX = 3
+
+/**
+ * Delay before retrying a failed pull step, or null once `attempts` failures
+ * in a row have used up the cap.
+ * @param {number} attempts failures so far (1 after the first failure)
+ * @returns {number | null} milliseconds
+ */
+export function pullRetryDelayMs(attempts) {
+  if (!Number.isInteger(attempts) || attempts < 1 || attempts > PULL_RETRY_MAX) return null
+  return 600 * 2 ** (attempts - 1)
+}

@@ -28,6 +28,9 @@ import {
 } from '../voiceLogic'
 import { openVoiceSession, voiceErrorCode, VIDEO_CONSTRAINTS } from './sfuSession'
 
+/** How long the "voice paused while you were away" notice stays once voice is back. */
+export const RESUMED_NOTICE_MS = 4000
+
 const FIRST_USE_KEY = 'gn-voice-intro-seen'
 
 const INITIAL = Object.freeze({
@@ -95,6 +98,7 @@ export function createVoiceController({ gameId, me, enabled, io: ioOverride = nu
   let linkTimer = null
   let link = LINK_START
   let pausedAt = null
+  let noticeTimer = null
   let camWasOn = false // the camera was on when the app went to the background
   const nodes = new Map() // uid -> { source, gain, analyser, el }
 
@@ -428,6 +432,9 @@ export function createVoiceController({ gameId, me, enabled, io: ioOverride = nu
     if (want && was !== null) {
       emit({ notice: 'resumed' })
       await join({ listenOnly: want.listenOnly, keepMute: true })
+      // The notice has done its job once voice is back: it clears itself.
+      clearTimeout(noticeTimer)
+      noticeTimer = setTimeout(() => { if (state.notice === 'resumed') emit({ notice: null }) }, RESUMED_NOTICE_MS)
       // The camera consent was given this session (camAll is kept), so it
       // comes straight back; a refusal or device error lands in camError.
       if (restoreCam) await startCamera()
@@ -468,12 +475,13 @@ export function createVoiceController({ gameId, me, enabled, io: ioOverride = nu
     setHideAllVideo(v) { emit({ hideAllVideo: !!v }); syncPulls() },
     clearCamError: () => emit({ camError: null }),
     clearError: () => emit({ error: null }),
-    clearNotice: () => emit({ notice: null }),
+    clearNotice: () => { clearTimeout(noticeTimer); emit({ notice: null }) },
     dispose() {
       if (typeof window !== 'undefined') {
         window.removeEventListener('native-pause', onPause)
         window.removeEventListener('native-resume', onResume)
       }
+      clearTimeout(noticeTimer)
       unwatchDirectory()
       intent = null
       return leave()

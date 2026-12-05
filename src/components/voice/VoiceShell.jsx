@@ -118,7 +118,8 @@ export default function VoiceShell({ gameId, ...shellProps }) {
         type="button"
         onClick={startJoin}
         disabled={joining}
-        aria-label="Join voice"
+        aria-label={joining ? 'Connecting voice' : 'Join voice'}
+        aria-busy={joining || undefined}
         data-testid="voice-join"
         className={cn(BTN, 'border-retro-cta bg-retro-card text-retro-cta disabled:opacity-50')}
       >

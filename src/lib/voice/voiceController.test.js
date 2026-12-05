@@ -7,7 +7,7 @@ beforeEach(() => {
 })
 afterEach(() => { delete globalThis.window })
 
-const { createVoiceController } = await import('./voiceController')
+const { createVoiceController, RESUMED_NOTICE_MS } = await import('./voiceController')
 const { CAM_SHOW_EVERYONE_BY_DEFAULT } = await import('../voiceLogic')
 
 const room = (over = {}) => ({
@@ -176,6 +176,25 @@ describe('voice controller', () => {
     window.dispatchEvent(new Event('native-resume'))
     await flush()
     expect(f.sessions).toHaveLength(2)
+  })
+
+  it('the resumed notice clears itself a few seconds after voice is back', async () => {
+    vi.useFakeTimers()
+    try {
+      const f = fakeIo()
+      const ctl = createVoiceController({ gameId: 'G1', me: 'me', enabled: true, io: f.io })
+      ctl.setRoom(room())
+      await ctl.join()
+      window.dispatchEvent(new Event('native-pause'))
+      await vi.advanceTimersByTimeAsync(0)
+      window.dispatchEvent(new Event('native-resume'))
+      await vi.advanceTimersByTimeAsync(0)
+      expect(ctl.getState().notice).toBe('resumed')
+      await vi.advanceTimersByTimeAsync(RESUMED_NOTICE_MS - 1)
+      expect(ctl.getState().notice).toBe('resumed')
+      await vi.advanceTimersByTimeAsync(2)
+      expect(ctl.getState().notice).toBeNull()
+    } finally { vi.useRealTimers() }
   })
 
   it('the host’s soft mute mutes the mic until the player unmutes', async () => {
