@@ -236,14 +236,17 @@ export function claimAbandonedPatch(cur, mySym, now = Date.now()) {
  * Transaction body for giving up the current round (the CONNECTION FAILED card's
  * LEAVE ROUND): the opponent takes the point, in the same finish shape as
  * claimAbandonedPatch but with no presence guard, since the player is leaving
- * a link that never came up. Undefined aborts (not playing / not a seat).
+ * a link that never came up. Not playing returns the room unchanged (server-verified no-op); undefined only for a bogus seat.
  */
 export function forfeitRoundPatch(cur, mySym, now = Date.now()) {
   if (mySym !== 'X' && mySym !== 'O') return undefined
   // A cold local cache hands the handler null first. Returning null (not undefined) lets the
   // transaction go to the server, which re-runs the handler against the real room.
   if (cur == null) return null
-  if (cur.status !== 'playing') return undefined
+  // Not playing in OUR copy: that copy may be stale (the sweep's host phone kept a room view
+  // that never applied the round end). Hand the room back unchanged instead of aborting, so
+  // the server checks it against its own copy and re-runs this with the real one.
+  if (cur.status !== 'playing') return cur
   const opSym = mySym === 'X' ? 'O' : 'X'
   return {
     ...cur,

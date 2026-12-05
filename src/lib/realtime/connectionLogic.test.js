@@ -328,8 +328,12 @@ describe('forfeitRoundPatch', () => {
     expect(forfeitRoundPatch(room, 'X', 7)).toMatchObject({ winner: 'O', status: 'finished', scores: { X: 1, O: 1 } })
   })
 
-  it('aborts when the round is not live or the caller has no seat', () => {
-    expect(forfeitRoundPatch({ ...room, status: 'finished' }, 'X')).toBeUndefined()
+  it('hands a not-playing copy back unchanged so a stale cache is checked by the server, not trusted', () => {
+    const stale = { ...room, status: 'finished', winner: 'X' }
+    expect(forfeitRoundPatch(stale, 'X')).toBe(stale)
+  })
+
+  it('aborts only when the caller has no seat', () => {
     expect(forfeitRoundPatch(room, null)).toBeUndefined()
   })
 

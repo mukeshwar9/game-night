@@ -18,10 +18,13 @@ export async function claimAbandonedRound(gameId, mySymbol) {
 
 // Give up the current round from the CONNECTION FAILED card, so a player is never
 // stranded on a link that will not come up. The opponent is credited the round.
+// @returns {Promise<string|null>} the room's status on the server afterwards ('finished'
+//   when the round is over, whoever ended it), judged from the transaction's own server read
+//   rather than this phone's possibly stale room view.
 export async function forfeitRound(gameId, mySymbol) {
-  const { committed } = await runTransaction(
+  const { snapshot } = await runTransaction(
     ref(db, `games/${gameId}`),
     cur => forfeitRoundPatch(cur, mySymbol),
   )
-  return committed
+  return snapshot?.val()?.status ?? null
 }

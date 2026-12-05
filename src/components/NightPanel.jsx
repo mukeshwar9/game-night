@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import useBusy from '../hooks/useBusy'
 import { getPlayerId } from '../lib/playerId'
@@ -39,6 +39,21 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
     if (!ok) toast.error(game?.locked ? 'ROOM IS LOCKED' : "COULDN'T JOIN THE LINE")
   }, () => toast.error("COULDN'T JOIN THE LINE — TRY AGAIN"))
 
+  // Height of GameStatus's fixed result bar while one is up, so the pinned button rides above it.
+  const [barH, setBarH] = useState(0)
+  useEffect(() => {
+    if (!liftBack) return undefined
+    const bar = document.querySelector('.glass-tx.fixed')
+    if (!bar) return undefined
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads a DOM height that does not exist during render
+    const measure = () => setBarH(bar.offsetHeight)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return undefined
+    const ro = new ResizeObserver(measure)
+    ro.observe(bar)
+    return () => ro.disconnect()
+  }, [liftBack, game?.status])
+
   const [partyBusy, runParty] = useBusy()
   const onToParty = () => runParty(() => onBackToParty(), () => toast.error("COULDN'T GO BACK TO THE PARTY — TRY AGAIN"))
   const hostName = roomMembers(game, nPlayer).find(m => m.uid === hostUid)?.name
@@ -49,9 +64,9 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
   // stage (above the party footer) so a tall game page never pushes it out of reach.
   const toParty = onBackToParty && game?.status !== 'playing' && (isHost ? (
     <div className={pinBack
-      // liftBack: the result screen's fixed PLAY AGAIN / GG / SHARE bar (GameStatus, 4.5rem tall) would sit on top of the pinned button.
-      ? `sticky ${liftBack ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))]' : 'bottom-0'} z-20 w-full bg-retro-bg/90 py-2 backdrop-blur-sm`
-      : 'w-full py-2'}>
+      // liftBack: the result screen's fixed PLAY AGAIN / GG / SHARE bar (GameStatus; it wraps to two rows on a narrow phone, so its height is measured) would sit on top of the pinned button.
+      ? 'sticky bottom-0 z-20 w-full bg-retro-bg/90 py-2 backdrop-blur-sm'
+      : 'w-full py-2'} style={liftBack && barH ? { bottom: barH } : undefined}>
       <button
         onClick={onToParty}
         disabled={partyBusy}

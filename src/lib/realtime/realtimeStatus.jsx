@@ -8,7 +8,7 @@
 // When the link is down AND the opponent's room presence is offline, it
 // offers WAIT / CLAIM WIN (dropPrompt in connectionLogic.js) instead of
 // leaving the player on a spinner until Game.jsx's 60 s abandon banner.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import PixelDots from '@/components/loading/PixelDots'
 import useBusy from '@/hooks/useBusy'
@@ -75,6 +75,8 @@ export function RealtimeOverlay({ conn, countdown, retry, gameId, mySymbol, oppo
   // FORFEIT, so a stray touch cannot concede the round.
   const [leaveArmed, setLeaveArmed] = useState(false)
   const [leaving, runLeave] = useBusy()
+  const reloadTimer = useRef(null)
+  useEffect(() => () => clearTimeout(reloadTimer.current), [])
   useEffect(() => {
     if (!leaveArmed) return
     const t = setTimeout(() => setLeaveArmed(false), 3000)
@@ -84,10 +86,14 @@ export function RealtimeOverlay({ conn, countdown, retry, gameId, mySymbol, oppo
     if (!leaveArmed) { setLeaveArmed(true); return }
     setLeaveArmed(false)
     runLeave(async () => {
-      // An aborted transaction (the round is already over, or the room moved on) is not a
-      // success: say so instead of leaving the card as it was.
-      const ok = await forfeitRound(gameId, mySymbol)
-      if (!ok) toast.error("COULDN'T LEAVE — THE ROUND MAY ALREADY BE OVER")
+      const status = await forfeitRound(gameId, mySymbol)
+      if (status !== 'finished') {
+        toast.error("COULDN'T LEAVE — TRY AGAIN")
+        return
+      }
+      // The server says the round is over. If this phone's room view applies it the card
+      // unmounts on its own; if not (a stalled feed), reload so the phone shows the result.
+      reloadTimer.current = setTimeout(() => window.location.reload(), 2000)
     }, () => toast.error('LEAVE FAILED — CHECK CONNECTION'))
   }
   const claimLabel = claiming
