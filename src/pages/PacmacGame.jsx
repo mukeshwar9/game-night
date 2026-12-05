@@ -339,13 +339,13 @@ export default function PacmacGame({
   // overlay would leave a dimming veil over the whole match.
   const connected = conn.status === 'connected'
   const overlay = !connected || render.countdown > 0
-    ? <RealtimeOverlay conn={conn.status} countdown={render.countdown} retry={conn.retry} />
+    ? <RealtimeOverlay conn={conn.status} countdown={render.countdown} retry={conn.retry} gameId={gameId} mySymbol={mySymbol} opponentOnline={opponentOnline} />
     : null
 
   return (
     <div
       className="space-y-2"
-      style={{ '--pacmac-reserve': coarse ? '292px' : '190px' }}
+      style={{ '--pacmac-reserve': `calc(${coarse ? '292px' : '190px'} + var(--shell-top, 0px) + var(--shell-bottom, 0px))` }}
     >
       <div ref={zoneRef} className="space-y-3">
         <PacmacArena

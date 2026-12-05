@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   makeAttemptId, makeAttempt, normalizeAttempt, shouldFollowAttempt,
-  initialConnState, connReducer, dropPrompt, claimAbandonedPatch, showRealtimeOverlay,
+  initialConnState, connReducer, dropPrompt, claimAbandonedPatch, forfeitRoundPatch, showRealtimeOverlay,
   DISCONNECT_GRACE_MS, NEGOTIATION_TIMEOUT_MS, MAX_AUTO_RETRIES, CLAIM_AFTER_MS,
 } from './connectionLogic'
 
@@ -317,5 +317,20 @@ describe('showRealtimeOverlay', () => {
     for (const c of ['idle', 'connecting', 'reconnecting', 'failed', null]) {
       expect(showRealtimeOverlay(c, 0)).toBe(true)
     }
+  })
+})
+
+describe('forfeitRoundPatch', () => {
+  const room = { status: 'playing', scores: { X: 1, O: 0 }, presence: { X: { online: true }, O: { online: true } }, pongScoreX: 3 }
+
+  it('hands the round to the opponent even while both seats are online', () => {
+    expect(forfeitRoundPatch(room, 'O', 7)).toMatchObject({ winner: 'X', status: 'finished', scores: { X: 2, O: 0 }, lastActivityAt: 7, pongScoreX: 3 })
+    expect(forfeitRoundPatch(room, 'X', 7)).toMatchObject({ winner: 'O', status: 'finished', scores: { X: 1, O: 1 } })
+  })
+
+  it('aborts when the round is not live or the caller has no seat', () => {
+    expect(forfeitRoundPatch({ ...room, status: 'finished' }, 'X')).toBeUndefined()
+    expect(forfeitRoundPatch(null, 'X')).toBeUndefined()
+    expect(forfeitRoundPatch(room, null)).toBeUndefined()
   })
 })

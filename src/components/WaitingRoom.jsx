@@ -203,11 +203,13 @@ export default function WaitingRoom({ gameId, gameType, game, mySymbol, onSwitch
         <p className="font-pixel text-xs text-retro-text" data-testid="waiting-status">
           {readyToPlay ? 'READY TO PLAY' : arrivingN > 0 ? 'SOMEONE OPENED YOUR LINK…' : waitingFor}
         </p>
-        {arrivingN > 0 && !readyToPlay && (
-          <p className="font-mono text-xs text-retro-dim">they&apos;re picking a name — hang tight</p>
+        {/* These two lines come and go as a friend arrives. Their slots keep their height
+            (nbsp when empty) so the hint, the picker and the buttons below never jump. */}
+        {mySymbol === 'X' && (
+          <p className="font-mono text-xs text-retro-dim min-h-[1.25rem]">{arrivingN > 0 && !readyToPlay ? 'they\u2019re picking a name — hang tight' : '\u00a0'}</p>
         )}
-        {hostLine && (
-          <p className="font-pixel text-[9px] text-retro-cta tracking-wider" data-testid="host-waiting">{hostLine}</p>
+        {mySymbol === 'O' && (
+          <p className="font-pixel text-[9px] text-retro-cta tracking-wider min-h-[1.25rem] leading-[1.25rem]" data-testid="host-waiting">{hostLine ?? '\u00a0'}</p>
         )}
         {/* The room line above already names the game (lobbies show it in
             their GAME row), and SHARE INVITE LINK says what to do next, so a

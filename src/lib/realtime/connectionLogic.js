@@ -231,3 +231,22 @@ export function claimAbandonedPatch(cur, mySym, now = Date.now()) {
     lastActivityAt: now,
   }
 }
+
+/**
+ * Transaction body for giving up the current round (the CONNECTION FAILED card's
+ * LEAVE ROUND): the opponent takes the point, in the same finish shape as
+ * claimAbandonedPatch but with no presence guard, since the player is leaving
+ * a link that never came up. Undefined aborts (not playing / not a seat).
+ */
+export function forfeitRoundPatch(cur, mySym, now = Date.now()) {
+  if (!cur || cur.status !== 'playing') return undefined
+  if (mySym !== 'X' && mySym !== 'O') return undefined
+  const opSym = mySym === 'X' ? 'O' : 'X'
+  return {
+    ...cur,
+    winner: opSym,
+    status: 'finished',
+    scores: { ...(cur.scores || {}), [opSym]: (cur.scores?.[opSym] || 0) + 1 },
+    lastActivityAt: now,
+  }
+}
