@@ -22,6 +22,7 @@ import {
   voidSet,
 } from '../lib/arrowsLogic'
 import {
+  bleedFitCamera,
   centerOn,
   doubleTapCamera,
   fitCamera,
@@ -386,6 +387,7 @@ export default function ArrowsBoard({
   focusOverlay = null,
   stage = false,
   stageFooter = null,
+  stageCoach = null,
   routes = false,
   routePick = -1,
   onRoutePick = null,
@@ -422,13 +424,23 @@ export default function ArrowsBoard({
   const focused = stage || focusedState
   const [focusBox, setFocusBox] = useState(null)
   const boxRef = useRef(null)
+  // Solo stage: the board runs edge to edge under a top and a bottom bar that
+  // float over it; their heights shape the fit so the board sits between them.
+  const topBarRef = useRef(null)
+  const botBarRef = useRef(null)
+  const [bars, setBars] = useState({ top: 0, bottom: 0 })
 
   // Camera (big boards, or any board in full screen): the viewBox follows
   // `cam`; camRef mirrors it so gesture handlers always read the latest one.
   const camOn = (zoomable && needsCamera(level)) || focused
   const fit = useMemo(
-    () => (focused && focusBox ? focusFitCamera(width, height, PAD, focusBox.w, focusBox.h) : fitCamera(width, height, PAD)),
-    [width, height, focused, focusBox],
+    () => {
+      if (!focused || !focusBox) return fitCamera(width, height, PAD)
+      return stage
+        ? bleedFitCamera(width, height, PAD, focusBox.w, focusBox.h, bars.top, bars.bottom)
+        : focusFitCamera(width, height, PAD, focusBox.w, focusBox.h)
+    },
+    [width, height, focused, focusBox, stage, bars],
   )
   const [cam, setCam] = useState(fit)
   const camRef = useRef(fit)
@@ -477,6 +489,21 @@ export default function ArrowsBoard({
     // A crate arriving on a shared board swaps `level` but not its arrows: keep the player's camera.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startZoomed, level.arrows, fit, home])
+
+  // Track the floating bars' heights (the observer reports them on start).
+  useEffect(() => {
+    if (!stage) return undefined
+    const measure = () => {
+      const top = topBarRef.current?.offsetHeight ?? 0
+      const bottom = botBarRef.current?.offsetHeight ?? 0
+      setBars((b) => (b.top === top && b.bottom === bottom ? b : { top, bottom }))
+    }
+    const ro = new ResizeObserver(measure)
+    if (topBarRef.current) ro.observe(topBarRef.current)
+    if (botBarRef.current) ro.observe(botBarRef.current)
+    measure()
+    return () => ro.disconnect()
+  }, [stage])
 
   // Track the full-screen stage's size (the observer reports it on start).
   useEffect(() => {
@@ -1146,14 +1173,45 @@ export default function ArrowsBoard({
   }
 
   const view = camOn ? cam : fit
-  const zoomBtn = 'min-h-9 min-w-9 px-2 font-pixel text-[9px] rounded border border-retro-border text-retro-dim hover:border-retro-cta/50 hover:text-retro-text transition press disabled:opacity-40 disabled:pointer-events-none'
+  const zoomBtn = cn(
+    'min-h-9 min-w-9 px-2 font-pixel text-[9px] rounded border border-retro-border text-retro-dim hover:border-retro-cta/50 hover:text-retro-text transition press disabled:opacity-40 disabled:pointer-events-none',
+    stage && 'bg-retro-card/90',
+  )
+
+  const camBar = (
+        <div className={cn('flex items-center justify-between gap-2', stage ? 'pointer-events-auto' : 'px-2 py-1 border-t border-retro-border/60')}>
+          {camOn ? (
+            <span className="min-w-0 font-pixel text-[7px] text-retro-dim leading-relaxed" aria-hidden="true">
+              {zoom <= 1.02 ? 'DRAG TO MOVE · PINCH TO ZOOM' : `${zoom.toFixed(1)}× · DRAG TO MOVE`}
+            </span>
+          ) : <span />}
+          <div className="flex gap-1.5">
+            {focusable && !focused && (
+              <button type="button" className={cn(zoomBtn, 'flex items-center justify-center')} aria-label="Play full screen" title="Full screen" onClick={enterFocus}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" aria-hidden="true">
+                  <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+                </svg>
+              </button>
+            )}
+            {camOn && (
+              <>
+                <button type="button" className={zoomBtn} aria-label="Zoom out" disabled={zoom <= 1.02} onClick={() => applyCam((c) => stepZoom(c, fit, -1))}>−</button>
+                <button type="button" className={zoomBtn} aria-label="Fit the whole board" disabled={zoom <= 1.02} onClick={() => applyCam(fit)}>FIT</button>
+                <button type="button" className={zoomBtn} aria-label="Zoom in" disabled={zoom >= MAX_ZOOM - 0.02} onClick={() => applyCam((c) => stepZoom(c, fit, 1))}>+</button>
+              </>
+            )}
+          </div>
+        </div>
+  )
 
   const board = (
     <div
       ref={stageRef}
       className={cn(
-        'arrows-stage w-full bg-retro-surface border-2 border-retro-border rounded-lg overflow-hidden',
-        compact && 'border',
+        'arrows-stage w-full bg-retro-surface overflow-hidden',
+        // The solo stage is full-bleed: no frame, the paper meets the screen edge.
+        !stage && 'border-2 border-retro-border rounded-lg',
+        compact && !stage && 'border',
         camOn && 'outline-none focus-visible:ring-2 focus-visible:ring-retro-cta',
         focused && 'h-full flex flex-col',
       )}
@@ -1401,7 +1459,7 @@ export default function ArrowsBoard({
         <g ref={sparkRef} strokeLinecap="round" aria-hidden="true" style={{ pointerEvents: 'none' }} />
       </svg>
       </div>
-      {startZoomed && (
+      {!stage && startZoomed && (
         <div className="px-2 pt-1.5 pb-0.5 border-t border-retro-border/60">
           <ArrowsOverview
             level={level}
@@ -1414,36 +1472,61 @@ export default function ArrowsBoard({
           />
         </div>
       )}
-      {(stage ? camOn && needsCamera(level) : (camOn || (focusable && !focused))) && (
-        // Outside the board so the buttons never cover a ring or an arrow.
-        <div className="flex items-center justify-between gap-2 px-2 py-1 border-t border-retro-border/60">
-          {camOn ? (
-            <span className="min-w-0 font-pixel text-[7px] text-retro-dim leading-relaxed" aria-hidden="true">
-              {zoom <= 1.02 ? 'DRAG TO MOVE · PINCH TO ZOOM' : `${zoom.toFixed(1)}× · DRAG TO MOVE`}
-            </span>
-          ) : <span />}
-          <div className="flex gap-1.5">
-            {focusable && !focused && (
-              <button type="button" className={cn(zoomBtn, 'flex items-center justify-center')} aria-label="Play full screen" title="Full screen" onClick={enterFocus}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" aria-hidden="true">
-                  <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
-                </svg>
-              </button>
-            )}
-            {camOn && (
-              <>
-                <button type="button" className={zoomBtn} aria-label="Zoom out" disabled={zoom <= 1.02} onClick={() => applyCam((c) => stepZoom(c, fit, -1))}>−</button>
-                <button type="button" className={zoomBtn} aria-label="Fit the whole board" disabled={zoom <= 1.02} onClick={() => applyCam(fit)}>FIT</button>
-                <button type="button" className={zoomBtn} aria-label="Zoom in" disabled={zoom >= MAX_ZOOM - 0.02} onClick={() => applyCam((c) => stepZoom(c, fit, 1))}>+</button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {!stage && (camOn || (focusable && !focused)) && camBar}
     </div>
   )
 
   if (!focused) return board
+  if (stage) {
+    // Solo stage: one full-bleed board with the bars floating over it. The
+    // coach line and the camera chrome float above the footer without
+    // taking board height, so a tip appearing never rescales the board.
+    return createPortal(
+      <div
+        role="region"
+        aria-label="Arrows board"
+        className="arrows-focus fixed inset-0 z-50 bg-retro-surface"
+        style={{ height: '100dvh' }}
+      >
+        <div className="absolute inset-0">{board}</div>
+        <div
+          ref={topBarRef}
+          className="absolute inset-x-0 top-0 z-10 pointer-events-none bg-gradient-to-b from-retro-surface/95 via-retro-surface/80 to-retro-surface/0 pt-[max(0.25rem,env(safe-area-inset-top))] pb-2 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]"
+        >
+          <div className="pointer-events-auto">{focusHud}</div>
+        </div>
+        <div
+          className="absolute inset-x-0 z-10 pointer-events-none flex flex-col gap-1.5 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]"
+          style={{ bottom: bars.bottom }}
+        >
+          {stageCoach}
+          {startZoomed && (
+            <div className="w-24 pointer-events-auto opacity-90">
+              <ArrowsOverview
+                level={level}
+                gone={gone}
+                cam={cam}
+                fit={fitCamera(width, height, PAD)}
+                cell={CELL}
+                height={72}
+                onJump={(x, y) => applyCam((c) => centerOn(c, fit, x, y))}
+              />
+            </div>
+          )}
+          {camOn && needsCamera(level) && camBar}
+        </div>
+        <div
+          ref={botBarRef}
+          className="absolute inset-x-0 bottom-0 z-10 pointer-events-none bg-gradient-to-t from-retro-surface/95 via-retro-surface/80 to-retro-surface/0 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]"
+        >
+          <div className="pointer-events-auto">{stageFooter}</div>
+        </div>
+        {focusOverlay && <div className="absolute inset-0 z-20">{focusOverlay}</div>}
+      </div>,
+      document.body,
+    )
+  }
+
   // Full screen: a fixed stage over everything (portalled to <body> so no
   // transformed ancestor can trap it), safe-area padded, 100dvh tall.
   return createPortal(

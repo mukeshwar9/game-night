@@ -233,7 +233,7 @@ function StampStars({ n }) {
   )
 }
 
-const THUMB = 'min-h-12 flex-1 flex items-center justify-center gap-2 px-2 font-pixel text-[9px] rounded border transition press'
+const THUMB = 'min-h-12 flex-1 flex items-center justify-center gap-2 px-2 font-pixel text-[9px] rounded border bg-retro-card/90 transition press'
 
 // One puzzle board on its own full-height stage: a slim top bar (back, level,
 // the three stars), the board edge to edge, and a thumb bar with HINT, ROUTES
@@ -330,7 +330,7 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
 
   // The result lies over the board.
   const resultPanel = result && (
-    <div className="absolute inset-0 flex items-center justify-center px-4 bg-retro-bg/70 rounded-lg">
+    <div className="absolute inset-0 flex items-center justify-center px-4 bg-retro-bg/70">
       <div className="w-full max-w-xs flex flex-col items-center gap-3 rounded-lg border-2 border-retro-border bg-retro-card px-4 py-5 text-center">
         {resultTag && <p className="font-pixel text-[9px] text-retro-dim">{resultTag}</p>}
         <p className="font-pixel text-base text-retro-win text-glow-win">BOARD CLEAR</p>
@@ -379,20 +379,25 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
     </div>
   )
 
+  // The coach line floats above the thumb bar and exists only while it has a
+  // line, so the board never gives up room to an empty strip.
+  const coachLine = coach?.text ? (
+    <p
+      className={cn(
+        'mx-auto max-w-sm rounded border border-retro-border bg-retro-card/90 px-3 py-1.5 text-center font-pixel text-[8px] leading-snug',
+        coach.tone === 'win' && 'text-retro-win',
+        coach.tone === 'danger' && 'text-retro-danger',
+        coach.tone === 'cta' && 'text-retro-cta',
+        coach.tone === 'dim' && 'text-retro-dim',
+      )}
+      role="note"
+    >
+      {coach.text}
+    </p>
+  ) : null
+
   const thumbBar = (
     <div className="space-y-1.5 pb-1">
-      <p
-        className={cn(
-          'h-14 overflow-hidden flex items-center justify-center px-2 text-center font-pixel text-[8px] leading-snug',
-          coach?.tone === 'win' && 'text-retro-win',
-          coach?.tone === 'danger' && 'text-retro-danger',
-          coach?.tone === 'cta' && 'text-retro-cta',
-          (!coach || coach.tone === 'dim') && 'text-retro-dim',
-        )}
-        role="note"
-      >
-        {coach?.text ?? ''}
-      </p>
       <div className="flex gap-2">
         <button onClick={showHint} disabled={!!result} className={cn(THUMB, 'border-retro-border text-retro-text hover:border-retro-cta/50')}>
           {bulbIcon}HINT{hints > 0 ? ` ${hints}` : ''}
@@ -436,6 +441,7 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
         label={`${title} board, ${left} arrows left`}
         focusHud={topBar}
         stageFooter={thumbBar}
+        stageCoach={coachLine}
         focusOverlay={resultPanel || null}
       />
       <p className="sr-only" aria-live="polite">
