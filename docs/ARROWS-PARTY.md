@@ -16,7 +16,7 @@ Every racer clears the same puzzle at the same time. The puzzle is one seeded zo
 
 - `transformLevel(level, 'id' | 'flipX' | 'flipY' | 'rot180')` moves cells, maps each heading through the transform and swaps a hook's turn under a mirror. Arrows keep their index, so a cleared set made on one copy is valid on all of them. `arrowsPartyLogic.test.js` proves, on generated boards of every tier and size, that every copy has the same depth and the same number of free arrows at the start.
 - Zones are separated by a one-cell void gutter, so the picture is one shaped board (`mask`) where an arrow that reaches its zone's border has left. No rival can ever block your route: your puzzle depends on nothing but the seed.
-- Zone size grows with the tier and shrinks with the racer count (`PARTY_ZONE_SIZES`). The picture is often bigger than the phone: `ArrowsBoard` opens its camera (drag, pinch, wheel, − FIT +) zoomed on your own zone (`home`).
+- Zone size grows with the tier and shrinks with the racer count (`PARTY_ZONE_SIZES`). The picture is often bigger than the phone: A racer plays on the full-bleed stage (`ArrowsBoard` `stage`): the camera opens framed on your own zone (`frame`, `frameCamera` in `arrowsCameraLogic.js`) between a floating rival strip (live progress per racer) and the status line, so nothing scrolls. Drag, pinch, wheel and − FIT + still work.
 - Arrow indexes are listed seat by seat (`seat * perZone + i`), whichever way the picture is turned. Seats are the sorted racer uids of the round.
 
 ## Rules
@@ -43,4 +43,4 @@ The host can fill empty seats with AI racers (`arrowsPartyConfig.bots`, 0–3, n
 - `src/lib/arrowsPartyLogic.js` (+ test): transforms, zone sizes and specs, the shared picture, stats / ranking / config, sabotage.
 - `src/pages/ArrowsPartyGame.jsx`: the racer, the spectator view and the RaceShell config.
 - `src/components/ArrowsPartySettings.jsx`: the host's difficulty / rounds / sabotage picker.
-- `ArrowsBoard.jsx`: `zones` (owner tint and % watermark), `rivals` (dim, not tappable), `home` (camera start); crates may be scoped to a zone (`crateCleared` in `arrowsLogic.js`).
+- `ArrowsBoard.jsx`: `zones` (owner tint; the % label is only drawn for spectators, a racer reads progress in the strip), `rivals` (dim, not tappable), `home` (free arrows that count for the start view), `frame` (your zone's rectangle in cells, the camera's opening frame); crates may be scoped to a zone (`crateCleared` in `arrowsLogic.js`).

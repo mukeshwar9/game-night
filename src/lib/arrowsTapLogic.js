@@ -58,3 +58,21 @@ export function snapToFree(level, gone, x, y, hit, cell, slop = TAP_SLOP) {
 export function resolveTap(level, gone, x, y, cell, slop = TAP_SLOP) {
   return snapToFree(level, gone, x, y, pickArrowAt(level, gone, x, y, cell, slop), cell, slop)
 }
+
+// The tap that clears the last arrow ends over the result panel that mounts at
+// once; the panel ignores pointer input for this long so that release (a ghost
+// click) cannot hit REPLAY or CHAPTERS.
+export const RESULT_GUARD_MS = 350
+
+// Does a panel mounted at `mountedAt` (ms) take pointer input at `now`? Bad
+// timestamps count as open, so a broken clock never locks the buttons.
+export function resultInputOpen(mountedAt, now) {
+  if (!Number.isFinite(mountedAt) || !Number.isFinite(now)) return true
+  return now - mountedAt >= RESULT_GUARD_MS
+}
+
+// Milliseconds left before the panel opens (0 once open).
+export function resultGuardLeft(mountedAt, now) {
+  if (resultInputOpen(mountedAt, now)) return 0
+  return Math.ceil(RESULT_GUARD_MS - (now - mountedAt))
+}

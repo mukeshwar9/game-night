@@ -22,7 +22,8 @@ import {
 import { ARROWS_TWIST_TIPS, newTwist } from '../lib/arrowsLevelsLogic'
 import { markTwistSeen, readSeenTwists } from '../lib/arrowsProgress'
 import { sounds } from '../lib/sounds'
-import { melodicNote } from '../lib/arrowsSoundLogic'
+import { clearCue } from '../lib/arrowsSoundLogic'
+import { arrowsSounds } from '../lib/arrowsSounds'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
@@ -116,6 +117,12 @@ export default function ArrowsGame({
     }
   }, [isRacing, isSpectator])
 
+  // A tick per countdown number for the two racers (GO has its own cue).
+  const countdownLeft = isCountdown ? Math.max(1, Math.ceil((countdownEnd - serverNow) / 1000)) : 0
+  useEffect(() => {
+    if (countdownLeft > 0 && !isSpectator) arrowsSounds.tick(countdownLeft)
+  }, [countdownLeft, isSpectator])
+
   // Auto-start: once both players are seated and online, the first client to
   // notice stamps a shared start time (server clock) — and a seed, for a room
   // that predates it. The transaction makes a double start a no-op.
@@ -172,13 +179,13 @@ export default function ArrowsGame({
       streak.current = 0
       setMyLives(applied.lives)
       setFeedback({ index, blocker: applied.blocker, gap: applied.gap, key: Date.now() })
-      sounds.buzz()
       writeProgress({ [`arrowsLives${me}`]: applied.lives, lastActivityAt: Date.now() })
       if (applied.lives <= 0) resolveEnd(op)
       return
     }
     setMyGone(applied.gone)
-    sounds.hitNote(melodicNote(streak.current), streak.current)
+    const cue = clearCue(streak.current)
+    arrowsSounds.clear(cue.freq, cue.harmony)
     streak.current += 1
     writeProgress({ [`arrowsGone${me}/${index}`]: true, lastActivityAt: Date.now() })
     if (countGone(applied.gone) >= total) resolveEnd(me)
@@ -348,6 +355,8 @@ export default function ArrowsGame({
           onTap={handleTap}
           interactive={isRacing && myLives > 0}
           feedback={feedback}
+          sfx
+          onContact={() => arrowsSounds.blocked()}
           focusable
           focusHud={(
             <div className="flex items-center gap-2 min-w-0 font-pixel text-[8px] text-retro-dim tabular-nums">

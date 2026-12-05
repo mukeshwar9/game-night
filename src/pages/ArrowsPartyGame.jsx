@@ -16,8 +16,8 @@ import {
 } from '../lib/arrowsPartyLogic'
 import { roomCoordinator } from '../lib/coordinator'
 import { defaultAvatarForId } from '../lib/avatarKit'
-import { melodicNote } from '../lib/arrowsSoundLogic'
-import { sounds } from '../lib/sounds'
+import { clearCue } from '../lib/arrowsSoundLogic'
+import { arrowsSounds } from '../lib/arrowsSounds'
 import { cn } from '@/lib/utils'
 
 // ARROWS PARTY: 2–4 racers clear the same seeded puzzle at the same time on one
@@ -56,6 +56,7 @@ const RACE = {
   title: 'ARROWS PARTY',
   sameWhat: 'PUZZLE',
   maxRacers: 4,
+  countdownTick: (n) => arrowsSounds.tick(n),
   rules: [
     'EVERYONE CLEARS THE SAME PUZZLE ON ONE SHARED BOARD · YOURS IS AT THE BOTTOM',
     'TAP AN ARROW WHOSE PATH IS CLEAR · IT SLIDES OFF YOUR ZONE',
@@ -109,30 +110,40 @@ const RACE = {
 }
 
 /** Zone overlay for the board: each racer's tone, % cleared (or finish time) and the seat's rectangle. */
-function zoneOverlay({ zones, racers, perSeat, stats, per, mySeat }) {
+function zoneOverlay({ zones, racers, perSeat, stats, per, mySeat, labels = true }) {
   return zones.map((z) => {
     const uid = racers[z.seat]
     const s = normalizePartyStats(stats[uid], per)
     const cleared = uid === mySeat ? countGone(perSeat[z.seat]) : s.cleared
     const done = cleared >= per
     const label = s.out ? 'OUT' : done ? (s.fin != null ? formatPartyTime(s.fin) : '✓') : `${Math.round((cleared / per) * 100)}%`
-    return { x: z.x, y: z.y, w: z.w, h: z.h, tone: TONES[z.seat], label, mine: uid === mySeat }
+    // A racer reads progress in the strip above the board; a % across the zone sat under the arrows.
+    return { x: z.x, y: z.y, w: z.w, h: z.h, tone: TONES[z.seat], label: labels ? label : undefined, mine: uid === mySeat }
   })
 }
 
-function Legend({ racers, players, mySeat, perSeat, stats, per, lives, myMisses = 0 }) {
+function Legend({ racers, players, mySeat, perSeat, stats, per, lives, myMisses = 0, bars = false }) {
   return (
-    <ul className="flex flex-wrap gap-x-3 gap-y-1 justify-center font-pixel text-[8px]" aria-label="Racers">
+    <ul className={cn('flex flex-wrap gap-x-3 justify-center font-pixel text-[8px]', bars ? 'gap-y-2' : 'gap-y-1')} aria-label="Racers">
       {racers.map((uid, seat) => {
         const s = normalizePartyStats(stats[uid], per)
         const cleared = uid === mySeat ? countGone(perSeat[seat]) : s.cleared
         const tone = TONES[seat]
         return (
-          <li key={uid} className={cn('flex items-center gap-1', TONE_TEXT[tone], !isBotId(uid) && players?.[uid] && players[uid].online === false && 'opacity-50')}>
+          <li key={uid} className={cn('relative flex items-center gap-1', TONE_TEXT[tone], !isBotId(uid) && players?.[uid] && players[uid].online === false && 'opacity-50')}>
             <span aria-hidden="true">●</span>
             <span className="max-w-[72px] truncate">{uid === mySeat ? 'YOU' : nameFor(players, uid)}</span>
             <span className="tabular-nums text-retro-dim">{s.fin != null ? formatPartyTime(s.fin) : `${cleared}/${per}`}</span>
             {lives && <Lives n={partyLivesLeft(uid === mySeat ? myMisses : s.misses)} size="sm" />}
+            {bars && (
+              <span className="absolute inset-x-0 -bottom-1.5 h-[3px] overflow-hidden rounded-sm" aria-hidden="true">
+                <span className="absolute inset-0 bg-current opacity-20" />
+                <span
+                  className="absolute inset-0 origin-left bg-current transition-transform duration-base ease-standard"
+                  style={{ transform: `scaleX(${s.fin != null ? 1 : Math.min(1, cleared / per)})` }}
+                />
+              </span>
+            )}
           </li>
         )
       })}
@@ -274,7 +285,6 @@ function PartyRacer({ gameId, game, round, mySeat, myStats, statsPath, goAt, pha
       const m = misses + 1
       setMisses(m)
       setFeedback({ index, blocker: applied.blocker, gap: applied.gap, asleep: applied.asleep, key: Date.now() })
-      sounds.buzz()
       const patch = { m }
       if (usesLives && partyLivesLeft(m) <= 0) patch.x = 1
       else if (!usesLives) setFrozenUntil(Date.now() + PARTY_FREEZE_MS)
@@ -285,7 +295,8 @@ function PartyRacer({ gameId, game, round, mySeat, myStats, statsPath, goAt, pha
     const next = myGone.slice()
     next[local] = true
     setMyGone(next)
-    sounds.hitNote(melodicNote(streak.current), streak.current)
+    const cue = clearCue(streak.current)
+    arrowsSounds.clear(cue.freq, cue.harmony)
     streak.current += 1
     const patch = { [`g/${local}`]: true }
     const cleared = countGone(next)
@@ -294,50 +305,77 @@ function PartyRacer({ gameId, game, round, mySeat, myStats, statsPath, goAt, pha
     if (sab && cleared < per && streak.current % SABOTAGE_STREAK === 0) sendCrate(cleared)
   }
 
-  const overlay = zoneOverlay({ zones, racers, perSeat, stats: round.stats, per, mySeat })
+  const overlay = zoneOverlay({ zones, racers, perSeat, stats: round.stats, per, mySeat, labels: false })
   const myFin = normalizePartyStats(myStats, per).fin
   const layout = PARTY_LAYOUT_INFO[n]
 
-  return (
-    <div className="space-y-2">
-      <Legend racers={racers} players={game.players} mySeat={mySeat} perSeat={perSeat} stats={round.stats} per={per} lives={usesLives} myMisses={misses} />
-      <div className="relative">
-        <ArrowsBoard
-          key={round.id}
-          level={level}
-          gone={gone}
-          onTap={handleTap}
-          interactive={racing && !done && !finished && !knockedOut && !frozen}
-          feedback={feedback}
-          zoomable
-          rivals={rivals}
-          zones={overlay}
-          home={home}
-          label={`${layout.label} board, ${per - countGone(myGone)} of your ${per} arrows left`}
-        />
-        {notice && (
-        <p className={cn('text-center font-pixel text-[9px] arcade-blink', notice.bad ? 'text-retro-danger' : 'text-retro-cta')} role="status">
+  // A thaw and a rival crossing the line are heard, not only seen.
+  const wasFrozen = useRef(false)
+  useEffect(() => {
+    if (wasFrozen.current && !frozen) arrowsSounds.thaw()
+    wasFrozen.current = frozen
+  }, [frozen])
+  const rivalsDone = racers.filter((uid) => uid !== mySeat && partyIsDone(round.stats[uid])).length
+  const seenRivalsDone = useRef(rivalsDone)
+  useEffect(() => {
+    if (rivalsDone > seenRivalsDone.current && !finished) arrowsSounds.rivalFinish()
+    seenRivalsDone.current = rivalsDone
+  }, [rivalsDone]) // eslint-disable-line react-hooks/exhaustive-deps -- fires on a new finisher only
+
+  // Your zone fills the stage; the rivals are a strip of live progress across
+  // the top and the status line is the footer. Chips float over the board.
+  const strip = (
+    <div className="rounded border border-retro-border bg-retro-card/90 px-2 pt-1.5 pb-2.5">
+      <Legend racers={racers} players={game.players} mySeat={mySeat} perSeat={perSeat} stats={round.stats} per={per} lives={usesLives} myMisses={misses} bars />
+    </div>
+  )
+  const chips = (
+    <>
+      {notice && (
+        <p className={cn('mx-auto rounded border bg-retro-card/90 px-2 py-1 text-center font-pixel text-[9px] arcade-blink', notice.bad ? 'border-retro-danger text-retro-danger' : 'border-retro-cta text-retro-cta')} role="status">
           {notice.bad ? '⚠ ' : '➤ '}{notice.text}{notice.bad ? ` · OPENS AFTER ${SABOTAGE_CLEARS} MORE CLEARS` : ''}
         </p>
       )}
       {frozen && (
-          <div className="absolute inset-x-0 top-1 flex justify-center pointer-events-none" role="status">
-            <span className="font-pixel text-[9px] px-2 py-1 rounded border border-retro-danger bg-retro-bg/90 text-retro-danger text-glow-danger arcade-blink">
-              FROZEN · {Math.max(1, Math.ceil((frozenUntil - tick) / 1000))}
-            </span>
-          </div>
-        )}
-      </div>
-      <p className="text-center font-pixel text-[8px] leading-relaxed text-retro-dim">
-        {knockedOut
-          ? 'OUT OF LIVES — WATCH THE REST FINISH'
-          : finished || myFin != null
-            ? `CLEARED${myFin != null ? ` IN ${formatPartyTime(myFin)}` : ''} ✓`
-            : usesLives
-              ? <>LIVES <Lives n={livesLeft} size="sm" /> · FIRST TO CLEAR WINS</>
-              : `${layout.label} · A BLOCKED TAP FREEZES YOU 2 S`}
-      </p>
-    </div>
+        <p className="mx-auto font-pixel text-[9px] px-2 py-1 rounded border border-retro-danger bg-retro-card/90 text-retro-danger text-glow-danger arcade-blink" role="status">
+          FROZEN · {Math.max(1, Math.ceil((frozenUntil - tick) / 1000))}
+        </p>
+      )}
+    </>
+  )
+  const status = (
+    <p className="text-center font-pixel text-[8px] leading-relaxed text-retro-dim rounded bg-retro-surface/70 px-2 py-1">
+      {knockedOut
+        ? 'OUT OF LIVES — WATCH THE REST FINISH'
+        : finished || myFin != null
+          ? `CLEARED${myFin != null ? ` IN ${formatPartyTime(myFin)}` : ''} ✓`
+          : usesLives
+            ? <>LIVES <Lives n={livesLeft} size="sm" /> · FIRST TO CLEAR WINS</>
+            : `${layout.label} · A BLOCKED TAP FREEZES YOU 2 S`}
+    </p>
+  )
+
+  return (
+    <ArrowsBoard
+      key={round.id}
+      level={level}
+      gone={gone}
+      onTap={handleTap}
+      interactive={racing && !done && !finished && !knockedOut && !frozen}
+      feedback={feedback}
+      sfx
+      onContact={() => arrowsSounds.blocked()}
+      zoomable
+      stage
+      rivals={rivals}
+      zones={overlay}
+      home={home}
+      raceStage
+      focusHud={strip}
+      stageCoach={chips}
+      stageFooter={status}
+      label={`${layout.label} board, ${per - countGone(myGone)} of your ${per} arrows left`}
+    />
   )
 }
 
