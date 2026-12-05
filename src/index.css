@@ -2362,6 +2362,24 @@ body::before {
 .arrows-arrow .ar-head { fill: rgb(var(--c-text)); stroke: none; }
 /* A rival's arrows on a shared board (Arrows Party): a dim silhouette, never tappable. */
 .arrows-arrow.is-rival { opacity: 0.36; }
+/* SNAP tap: touch-down arms the arrow (a heavier line, a bigger head, ARM_MS in
+   arrowsMotionLogic.js); the launch, trail, lit lane and sparks are drawn in
+   ArrowsBoard.jsx. Presses are state, so reduced motion keeps them, un-tweened. */
+.arrows-arrow { transform-box: fill-box; transform-origin: center; }
+.arrows-arrow .ar-body { transition: stroke-width var(--dur-press) var(--ease-standard); }
+.arrows-arrow .ar-head { transform-box: fill-box; transform-origin: center; transition: transform var(--dur-press) var(--ease-standard); }
+.arrows-arrow.is-armed .ar-body { stroke-width: 2.6; }
+.arrows-arrow.is-armed .ar-head { transform: scale(1.12); }
+.ar-dot { transform-box: fill-box; transform-origin: center; }
+.ar-trail .ar-body { stroke: rgb(var(--c-text)); fill: none; }
+.ar-trail .ar-head { fill: rgb(var(--c-text)); stroke: none; }
+.ar-spark { stroke-width: 0.7; fill: none; }
+[data-motion="reduced"] .arrows-arrow .ar-body,
+[data-motion="reduced"] .arrows-arrow .ar-head { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .arrows-arrow .ar-body,
+  :root:not([data-motion="full"]) .arrows-arrow .ar-head { transition: none; }
+}
 .arrows-arrow.is-error .ar-body { stroke: rgb(var(--c-danger)); }
 .arrows-arrow.is-error .ar-head { fill: rgb(var(--c-danger)); }
 @keyframes arrows-blocker {

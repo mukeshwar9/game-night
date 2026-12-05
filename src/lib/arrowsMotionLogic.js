@@ -78,6 +78,17 @@ export function launchPose(elapsed, cell) {
   return pos < 0 ? { back: -pos, travel: 0 } : { back: 0, travel: pos }
 }
 
+// ms after release at which the head has flown `distance` board units (the
+// inverse of launchPose's forward travel), for effects timed to the head.
+export function launchTimeToTravel(distance, cell) {
+  if (!(distance > 0)) return PULL_MS
+  const pull = PULL_BACK_CELLS * cell
+  const v = cell / LAUNCH_MS_PER_CELL
+  const flown = distance + pull
+  const t = flown <= (v * LAUNCH_ACCEL_MS) / 2 ? Math.sqrt((2 * LAUNCH_ACCEL_MS * flown) / v) : flown / v + LAUNCH_ACCEL_MS / 2
+  return PULL_MS + t
+}
+
 // Opacity of the trail copy `elapsed` ms after release.
 export function trailOpacity(elapsed) {
   if (!(elapsed > 0)) return TRAIL_OPACITY

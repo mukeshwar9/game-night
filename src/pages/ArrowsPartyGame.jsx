@@ -16,7 +16,7 @@ import {
 } from '../lib/arrowsPartyLogic'
 import { roomCoordinator } from '../lib/coordinator'
 import { defaultAvatarForId } from '../lib/avatarKit'
-import { melodicNote } from '../lib/arrowsSoundLogic'
+import { clearCue } from '../lib/arrowsSoundLogic'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 
@@ -274,7 +274,6 @@ function PartyRacer({ gameId, game, round, mySeat, myStats, statsPath, goAt, pha
       const m = misses + 1
       setMisses(m)
       setFeedback({ index, blocker: applied.blocker, gap: applied.gap, asleep: applied.asleep, key: Date.now() })
-      sounds.buzz()
       const patch = { m }
       if (usesLives && partyLivesLeft(m) <= 0) patch.x = 1
       else if (!usesLives) setFrozenUntil(Date.now() + PARTY_FREEZE_MS)
@@ -285,7 +284,8 @@ function PartyRacer({ gameId, game, round, mySeat, myStats, statsPath, goAt, pha
     const next = myGone.slice()
     next[local] = true
     setMyGone(next)
-    sounds.hitNote(melodicNote(streak.current), streak.current)
+    const cue = clearCue(streak.current)
+    sounds.arrowsClear(cue.freq, cue.harmony)
     streak.current += 1
     const patch = { [`g/${local}`]: true }
     const cleared = countGone(next)
@@ -309,6 +309,8 @@ function PartyRacer({ gameId, game, round, mySeat, myStats, statsPath, goAt, pha
           onTap={handleTap}
           interactive={racing && !done && !finished && !knockedOut && !frozen}
           feedback={feedback}
+          sfx
+          onContact={() => sounds.arrowsBlocked()}
           zoomable
           rivals={rivals}
           zones={overlay}

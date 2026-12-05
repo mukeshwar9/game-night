@@ -17,6 +17,7 @@ import {
   isHarmonyClear,
   lanePassed,
   launchPose,
+  launchTimeToTravel,
   sparkLines,
   trailOpacity,
 } from './arrowsMotionLogic'
@@ -214,5 +215,18 @@ describe('squash', () => {
     expect(SQUASH_FRAMES[0].scale).toBe(1)
     expect(Math.min(...SQUASH_FRAMES.map((f) => f.scale))).toBeCloseTo(0.94)
     expect(SQUASH_FRAMES[SQUASH_FRAMES.length - 1]).toEqual({ offset: 1, scale: 1 })
+  })
+})
+
+describe('launchTimeToTravel', () => {
+  const CELL = 10
+  it('inverts launchPose', () => {
+    for (const d of [1, 5, 10, 33, 120]) {
+      const t = launchTimeToTravel(d, CELL)
+      expect(launchPose(t, CELL).travel).toBeCloseTo(d, 3)
+    }
+  })
+  it('is the end of the pull-back at no distance', () => {
+    expect(launchTimeToTravel(0, CELL)).toBe(PULL_MS)
   })
 })

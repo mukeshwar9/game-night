@@ -45,7 +45,7 @@ import {
 } from '../lib/arrowsProgress'
 import { REWARD_SEEN_KEY, parseRewardSeen, stepsToAnnounce } from '../lib/arrowsRewardsLogic'
 import { sounds } from '../lib/sounds'
-import { melodicNote } from '../lib/arrowsSoundLogic'
+import { clearCue } from '../lib/arrowsSoundLogic'
 import { track } from '../lib/track'
 import { cn } from '@/lib/utils'
 
@@ -289,7 +289,6 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
       streak.current = 0
       setMistakes((m) => m + 1)
       setFeedback({ index, blocker: applied.blocker, gap: applied.gap, asleep: applied.asleep, crate: applied.crate, wall: applied.wall, key: Date.now() })
-      sounds.buzz()
       if (!routesNudged) {
         routesNudged = true
         setNudge(true)
@@ -297,7 +296,8 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
       return
     }
     setGone(applied.gone)
-    sounds.hitNote(melodicNote(streak.current), streak.current)
+    const cue = clearCue(streak.current)
+    sounds.arrowsClear(cue.freq, cue.harmony)
     streak.current += 1
     if (countGone(applied.gone) >= total) {
       const stars = starsFor({ mistakes, hints })
@@ -430,6 +430,8 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
         onRoutePick={setRoutePick}
         interactive={!result && !lesson}
         feedback={feedback}
+        sfx
+        onContact={() => sounds.arrowsBlocked()}
         hint={hint}
         label={`${title} board, ${left} arrows left`}
         focusHud={topBar}
