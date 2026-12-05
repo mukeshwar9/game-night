@@ -27,6 +27,7 @@ import {
   doubleTapCamera,
   fitCamera,
   focusFitCamera,
+  frameCamera,
   isDoubleTap,
   isTap,
   keyPan,
@@ -396,6 +397,7 @@ export default function ArrowsBoard({
   rivals = null,
   zones = null,
   home = null,
+  frame = null,
   sfx = false,
   onContact = null,
 }) {
@@ -472,14 +474,23 @@ export default function ArrowsBoard({
   // so reduced motion needs nothing extra.
   const goneRef = useRef(gone)
   useLayoutEffect(() => { goneRef.current = gone })
-  const startZoomed = camOn && needsCamera(level) && target < 0 && preview < 0
+  // `frame` ({ x, y, w, h } in cells): open framed on that rectangle (your zone on a shared board).
+  const frameKey = frame ? `${frame.x},${frame.y},${frame.w},${frame.h}` : ''
+  const startZoomed = camOn && (needsCamera(level) || !!frame) && target < 0 && preview < 0
   useLayoutEffect(() => {
     const svg = svgRef.current
     if (!startZoomed || !svg) return undefined
     const open = () => {
       const px = svg.getBoundingClientRect().width
       if (!px || pointers.current.size) return false
-      applyCam(startCamera(level, goneRef.current, fit, px, CELL, home))
+      applyCam(frame
+        ? frameCamera(
+          fit,
+          { x: frame.x * CELL, y: frame.y * CELL, w: frame.w * CELL, h: frame.h * CELL },
+          CELL * 0.6,
+          stage && focusBox ? { boxH: focusBox.h, top: bars.top, bottom: bars.bottom } : null,
+        )
+        : startCamera(level, goneRef.current, fit, px, CELL, home))
       return true
     }
     if (open()) return undefined
@@ -489,7 +500,7 @@ export default function ArrowsBoard({
     // Once per board and fit; applyCam only touches refs and state.
     // A crate arriving on a shared board swaps `level` but not its arrows: keep the player's camera.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startZoomed, level.arrows, fit, home])
+  }, [startZoomed, level.arrows, fit, home, frameKey])
 
   // Track the floating bars' heights (the observer reports them on start).
   useEffect(() => {

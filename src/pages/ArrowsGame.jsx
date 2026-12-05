@@ -117,6 +117,12 @@ export default function ArrowsGame({
     }
   }, [isRacing, isSpectator])
 
+  // A tick per countdown number for the two racers (GO has its own cue).
+  const countdownLeft = isCountdown ? Math.max(1, Math.ceil((countdownEnd - serverNow) / 1000)) : 0
+  useEffect(() => {
+    if (countdownLeft > 0 && !isSpectator) arrowsSounds.tick(countdownLeft)
+  }, [countdownLeft, isSpectator])
+
   // Auto-start: once both players are seated and online, the first client to
   // notice stamps a shared start time (server clock) — and a seed, for a room
   // that predates it. The transaction makes a double start a no-op.
