@@ -301,8 +301,10 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
     : mini
       ? 'flex flex-col gap-1'
       : isFull
-      ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2'
-      : 'grid grid-cols-2 gap-2'
+      ? 'grid grid-cols-1 min-[480px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2'
+      // One column on a phone (under 480 px, which includes a 411 px Pixel 7a): two half-width rows (icon + name) were
+      // too narrow for BREAKTHROUGH or CONNECT FOUR, which split mid-word.
+      : 'grid grid-cols-1 min-[480px]:grid-cols-2 gap-2'
 
   const renderGrid = (list) => (
     <div className={gridClass}>

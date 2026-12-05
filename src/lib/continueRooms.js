@@ -97,6 +97,22 @@ function isStaleWaitingRoom(game) {
   return typeof game.createdAt === 'number' && Date.now() - game.createdAt > WAITING_ROOM_MAX_AGE_MS
 }
 
+// Rows for rooms that are over. `ts` is when this browser last opened the room
+// (profile.js recordRoom). A finished match lingers for an hour (rematch
+// window), a room nobody joined for six, and anything else for a day; after
+// that the row only said "WAITING FOR OPPONENT" about a game nobody was in.
+const FINISHED_ROOM_MAX_AGE_MS = 60 * 60 * 1000
+const EMPTY_ROOM_MAX_AGE_MS = 6 * 60 * 60 * 1000
+const ROOM_MAX_AGE_MS = 24 * 60 * 60 * 1000
+
+export function isRoomOver(game, ts, now = Date.now()) {
+  if (typeof ts !== 'number' || !ts) return false
+  const age = now - ts
+  if (game?.status === 'finished') return age > FINISHED_ROOM_MAX_AGE_MS
+  if (game?.status === 'waiting' && !game.players?.O && !isNPlayerGame(game)) return age > EMPTY_ROOM_MAX_AGE_MS
+  return age > ROOM_MAX_AGE_MS
+}
+
 export async function fetchContinueRooms({ limit = 4 } = {}) {
   const rooms = getRooms().slice(0, limit)
   if (!db || !rooms.length) return []
@@ -116,6 +132,7 @@ export async function fetchContinueRooms({ limit = 4 } = {}) {
     }
     const game = res.value.val()
     if (isStaleWaitingRoom(game)) return
+    if (isRoomOver(game, room.ts)) { forgetRoom(room.id); return }
     const sessionSeat = readSessionSeat(room.id)
     out.push({
       id: room.id,

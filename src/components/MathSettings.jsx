@@ -21,7 +21,7 @@ export default function MathSettings({ config, disabled = false, busy = false, o
   const blocked = disabled || busy
   const enabledCount = MATH_OPERATIONS.filter(op => value.operations[op]).length
   const optionClass = (selected) => cn(
-    'min-h-11 flex-1 rounded border px-2 py-2 font-pixel text-[8px] transition-colors motion-reduce:transition-none',
+    'min-h-11 min-w-0 flex-1 rounded border px-px py-2 font-pixel text-[8px] [overflow-wrap:normal] transition-colors motion-reduce:transition-none',
     selected
       ? 'border-retro-cta bg-retro-tint-cta text-retro-cta'
       : 'border-retro-border bg-retro-card text-retro-dim hover:border-retro-p1/60 hover:text-retro-text',
@@ -37,7 +37,7 @@ export default function MathSettings({ config, disabled = false, busy = false, o
     <section className="bg-retro-card border border-retro-border rounded p-3 space-y-3" aria-label="Mental Math setup">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-pixel text-[9px] text-retro-text">MATH SETUP</h3>
-        <span className="font-pixel text-[8px] text-retro-dim">{busy ? 'SAVING…' : disabled ? 'HOST CONFIG' : 'HOST ONLY · LOCKS AT START'}</span>
+        <span className="min-w-0 text-right font-pixel text-[8px] leading-snug text-retro-dim">{busy ? 'SAVING…' : disabled ? 'HOST CONFIG' : 'HOST ONLY · LOCKS AT START'}</span>
       </div>
 
       <fieldset disabled={blocked} className="space-y-1.5">
@@ -84,7 +84,8 @@ export default function MathSettings({ config, disabled = false, busy = false, o
 
       <fieldset disabled={blocked} className="space-y-1.5">
         <legend className="font-pixel text-[8px] text-retro-dim mb-1">SHARED DIFFICULTY</legend>
-        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Shared difficulty">
+        {/* One column on a phone: "Progressive" is wider than a third of the card. */}
+        <div className="grid grid-cols-1 min-[480px]:grid-cols-3 gap-1.5" role="group" aria-label="Shared difficulty">
           {DIFFICULTIES.map(([difficulty, label]) => (
             <button
               key={difficulty}
