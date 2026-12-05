@@ -23,6 +23,7 @@ import { ARROWS_TWIST_TIPS, newTwist } from '../lib/arrowsLevelsLogic'
 import { markTwistSeen, readSeenTwists } from '../lib/arrowsProgress'
 import { sounds } from '../lib/sounds'
 import { clearCue } from '../lib/arrowsSoundLogic'
+import { arrowsSounds } from '../lib/arrowsSounds'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
@@ -178,7 +179,7 @@ export default function ArrowsGame({
     }
     setMyGone(applied.gone)
     const cue = clearCue(streak.current)
-    sounds.arrowsClear(cue.freq, cue.harmony)
+    arrowsSounds.clear(cue.freq, cue.harmony)
     streak.current += 1
     writeProgress({ [`arrowsGone${me}/${index}`]: true, lastActivityAt: Date.now() })
     if (countGone(applied.gone) >= total) resolveEnd(me)
@@ -349,7 +350,7 @@ export default function ArrowsGame({
           interactive={isRacing && myLives > 0}
           feedback={feedback}
           sfx
-          onContact={() => sounds.arrowsBlocked()}
+          onContact={() => arrowsSounds.blocked()}
           focusable
           focusHud={(
             <div className="flex items-center gap-2 min-w-0 font-pixel text-[8px] text-retro-dim tabular-nums">

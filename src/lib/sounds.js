@@ -35,13 +35,6 @@ function vibrate(pattern) {
   if (isNative) haptic(pattern)
 }
 
-// Arrows buzzes in the browser too: navigator.vibrate on Android (an iPhone
-// browser has no vibration API, so haptic() is a no-op there). It still follows
-// the player's HAPTICS switch, not the sound switch.
-function vibrateWeb(pattern) {
-  haptic(pattern)
-}
-
 // Outcomes use the platform's notification haptics (success / warning / error).
 function notice(type) {
   if (isNative) hapticNotify(type)
@@ -269,35 +262,6 @@ export const sounds = {
     seq([[freq, 0, 0.08, 'square', 0.1]])
     vibrate(6 + Math.min(streak, 6) * 2)
   },
-  // ---- Arrows (every cue also buzzes in an Android browser) ----
-  // Touch-down on an arrow: the haptic alone, the sound waits for release.
-  arrowsArm: () => { vibrateWeb(6) },
-  // A clear: the melodic note, plus on every fifth in a row a harmony note a
-  // fifth above and a slightly firmer tick.
-  arrowsClear: (freq, harmony = 0) => {
-    seq([[freq, 0, 0.08, 'square', 0.1], ...(harmony ? [[harmony, 0.02, 0.1, 'triangle', 0.08]] : [])])
-    vibrateWeb(harmony ? 14 : 6)
-  },
-  // A blocked tap, at the moment the head meets the blocker: a low thunk and a
-  // short noise burst, two firm pulses.
-  arrowsBlocked: () => {
-    try { noise(ctx().currentTime, 0.05, 0.09, 700) } catch { /* audio unavailable */ }
-    seq([[110, 0, 0.06, 'triangle', 0.2, 70]])
-    vibrateWeb([0, 18, 40, 18])
-  },
-  arrowsHint: () => { seq([[660, 0, 0.07, 'triangle', 0.13], [990, 0.09, 0.12, 'triangle', 0.11]]); vibrateWeb(12) },
-  // A piece passes through a portal ring or tunnel.
-  arrowsPortal: () => { seq([[400, 0, 0.05, 'sine', 0.08], [700, 0.05, 0.05, 'sine', 0.08], [1100, 0.1, 0.08, 'sine', 0.08]]) },
-  arrowsCrate: () => {
-    try { noise(ctx().currentTime, 0.07, 0.1, 500) } catch { /* audio unavailable */ }
-    seq([[170, 0, 0.07, 'triangle', 0.16, 110]])
-    vibrateWeb(12)
-  },
-  arrowsWake: () => { seq([[523, 0, 0.07, 'triangle', 0.1], [784, 0.08, 0.1, 'triangle', 0.1]]) },
-  // Race countdown: a tick per number (higher on the last), GO stays sounds.go().
-  arrowsTick: (n = 3) => { seq([[n <= 1 ? 740 : 560, 0, 0.05, 'square', 0.08]]); vibrateWeb(10) },
-  arrowsRivalFinish: () => { seq([[660, 0, 0.08, 'triangle', 0.1], [440, 0.09, 0.14, 'triangle', 0.09]]); vibrateWeb(12) },
-  arrowsThaw: () => { seq([[1400, 0, 0.025, 'square', 0.06], [900, 0.03, 0.04, 'triangle', 0.06]]); vibrateWeb(8) },
   join:  ()    => { if (!festiveCue('join')) seq([[440, 0, 0.06], [880, 0.08, 0.12]]); vibrate([0, 15, 30, 25]) },
   win:   ()    => { if (!getWinFx()) return; if (!festiveCue('win')) winFanfare(); notice('SUCCESS') },
   // Bigger fanfare + longer rumble for clinching the whole match

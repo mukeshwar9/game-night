@@ -17,7 +17,7 @@ import {
 import { roomCoordinator } from '../lib/coordinator'
 import { defaultAvatarForId } from '../lib/avatarKit'
 import { clearCue } from '../lib/arrowsSoundLogic'
-import { sounds } from '../lib/sounds'
+import { arrowsSounds } from '../lib/arrowsSounds'
 import { cn } from '@/lib/utils'
 
 // ARROWS PARTY: 2–4 racers clear the same seeded puzzle at the same time on one
@@ -285,7 +285,7 @@ function PartyRacer({ gameId, game, round, mySeat, myStats, statsPath, goAt, pha
     next[local] = true
     setMyGone(next)
     const cue = clearCue(streak.current)
-    sounds.arrowsClear(cue.freq, cue.harmony)
+    arrowsSounds.clear(cue.freq, cue.harmony)
     streak.current += 1
     const patch = { [`g/${local}`]: true }
     const cleared = countGone(next)
@@ -310,7 +310,7 @@ function PartyRacer({ gameId, game, round, mySeat, myStats, statsPath, goAt, pha
           interactive={racing && !done && !finished && !knockedOut && !frozen}
           feedback={feedback}
           sfx
-          onContact={() => sounds.arrowsBlocked()}
+          onContact={() => arrowsSounds.blocked()}
           zoomable
           rivals={rivals}
           zones={overlay}

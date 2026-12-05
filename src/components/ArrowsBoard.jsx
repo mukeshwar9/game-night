@@ -43,6 +43,7 @@ import {
   zoomAt,
   zoomOf,
 } from '../lib/arrowsCameraLogic'
+import './ArrowsBoard.css'
 import ArrowsOverview from './ArrowsOverview'
 import { cn } from '@/lib/utils'
 import { isReducedMotion } from '../hooks/useMotionPref'
@@ -67,7 +68,7 @@ import {
   launchTimeToTravel,
   sparkLines,
 } from '../lib/arrowsMotionLogic'
-import { sounds } from '../lib/sounds'
+import { arrowsSounds } from '../lib/arrowsSounds'
 import { portalColourLabel, vBendD } from '../lib/arrowsLook'
 
 // Board units: one grid cell = CELL units. Stroke and head sizes are fractions
@@ -645,7 +646,7 @@ export default function ArrowsBoard({
     if (idx < 0 || !interactive || gone[idx]) return
     groupRefs.current[idx]?.classList.add('is-armed')
     armedRef.current = idx
-    if (sfx) sounds.arrowsArm()
+    if (sfx) arrowsSounds.arm()
   }
 
   const tick = (now) => {
@@ -824,7 +825,7 @@ export default function ArrowsBoard({
     group.classList.remove('is-hint')
     void group.getBoundingClientRect()
     group.classList.add('is-hint')
-    if (sfx) sounds.arrowsHint()
+    if (sfx) arrowsSounds.hint()
     const hinted = level.arrows[hint.index]
     reveal([hinted.cells[hinted.cells.length - 1]])
     const t = setTimeout(() => group.classList.remove('is-hint'), HINT_MS)
@@ -884,7 +885,7 @@ export default function ArrowsBoard({
         const el = pieceRefs.current.get(c)
         if (!el) return
         timers.push(setTimeout(() => {
-          if (!warped) { warped = true; sounds.arrowsPortal() }
+          if (!warped) { warped = true; arrowsSounds.portal() }
           lit.add(el)
           el.classList.remove('is-pass'); void el.getBBox(); el.classList.add('is-pass')
           timers.push(setTimeout(() => el.classList.remove('is-pass'), 700))
@@ -907,9 +908,9 @@ export default function ArrowsBoard({
     if (!sfx || before === gone) return
     const mine = (x, y) => !zones || zones.some((z) => z.mine && x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h)
     const broke = level.crates?.some((c) => mine(c.x, c.y) && c.k - crateCleared(c, before) > 0 && c.k - crateCleared(c, gone) <= 0)
-    if (broke) sounds.arrowsCrate()
+    if (broke) arrowsSounds.crate()
     const woke = level.arrows.some((a, i) => isSleeper(a) && !gone[i] && !rivals?.has(i) && !isAwake(level, before, i) && isAwake(level, gone, i))
-    if (woke) sounds.arrowsWake()
+    if (woke) arrowsSounds.wake()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gone])
 

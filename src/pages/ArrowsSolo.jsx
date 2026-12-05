@@ -46,6 +46,7 @@ import {
 import { REWARD_SEEN_KEY, parseRewardSeen, stepsToAnnounce } from '../lib/arrowsRewardsLogic'
 import { sounds } from '../lib/sounds'
 import { clearCue } from '../lib/arrowsSoundLogic'
+import { arrowsSounds } from '../lib/arrowsSounds'
 import { track } from '../lib/track'
 import { cn } from '@/lib/utils'
 
@@ -297,7 +298,7 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
     }
     setGone(applied.gone)
     const cue = clearCue(streak.current)
-    sounds.arrowsClear(cue.freq, cue.harmony)
+    arrowsSounds.clear(cue.freq, cue.harmony)
     streak.current += 1
     if (countGone(applied.gone) >= total) {
       const stars = starsFor({ mistakes, hints })
@@ -436,7 +437,7 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
         interactive={!result && !lesson}
         feedback={feedback}
         sfx
-        onContact={() => sounds.arrowsBlocked()}
+        onContact={() => arrowsSounds.blocked()}
         hint={hint}
         label={`${title} board, ${left} arrows left`}
         focusHud={topBar}
