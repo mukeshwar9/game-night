@@ -18,11 +18,12 @@ const wordsFit = (el) => {
 }
 
 test('long game names fit in the switch-game sheet without splitting a word', async ({ page }) => {
+  await page.setViewportSize({ width: 411, height: 800 }) // a Pixel 7a
   await onboard(page, 'Alice')
   await createRoom(page, 'TIC TAC TOE')
   await page.getByRole('button', { name: /^switch game$/i }).first().click()
   const sheet = page.getByRole('dialog', { name: 'Play another game' })
-  for (const name of ['BREAKTHROUGH', 'CONNECT FOUR']) {
+  for (const name of ['BREAKTHROUGH', 'CONNECT FOUR', 'CHAIN REACTION']) {
     await sheet.getByRole('textbox').first().fill(name.toLowerCase())
     const label = sheet.locator('span.font-pixel', { hasText: new RegExp(`^${name}$`) }).first()
     await expect(label).toBeVisible()
@@ -48,6 +49,19 @@ test('Mental Math setup chips keep their text inside the button', async ({ page 
     .filter((el) => el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0)
     .map((el) => el.textContent.trim()))
   expect(overflowing).toEqual([])
+  // No word of a chip label is split: each label's widest word fits its box.
+  const split = await setup.evaluate((root) => [...root.querySelectorAll('button')].flatMap((b) => {
+    const leaf = [...b.querySelectorAll('span')].filter((el) => el.textContent.trim() && !el.querySelector('span'))
+    return (leaf.length ? leaf : [b]).filter((el) => {
+      const probe = document.createElement('span')
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:' + getComputedStyle(el).font
+      document.body.appendChild(probe)
+      const widest = Math.max(...el.textContent.trim().split(/\s+/).map((w) => { probe.textContent = w; return probe.getBoundingClientRect().width }))
+      probe.remove()
+      return widest > b.getBoundingClientRect().width - 2
+    }).map((el) => el.textContent.trim())
+  }))
+  expect(split).toEqual([])
   const box = await setup.boundingBox()
   expect(box.x + box.width).toBeLessThanOrEqual(360)
 })

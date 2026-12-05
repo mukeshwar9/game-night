@@ -59,8 +59,8 @@ export default function ChompBoard({ board, onMove, disabled, lastMove = null })
                   // explains itself without a legend to read.
                   <span className="flex flex-col items-center justify-center leading-none text-retro-p2 text-glow-p2" title="POISON">
                     <span aria-hidden="true" className="text-xl sm:text-3xl leading-none">☠</span>
-                    {/* A phone cell is narrower than the word at 8px (it was clipped), so the label is smaller there. */}
-                    <span className="font-pixel text-[6px] sm:text-[8px] mt-0.5">POISON</span>
+                    {/* A phone cell is narrower than the word (it clipped, then touched the border at 6px); the caption under the board names the skull there. */}
+                    <span aria-hidden="true" className="hidden sm:block font-pixel text-[8px] mt-0.5">POISON</span>
                   </span>
                 ) : null}
               </button>
