@@ -14,7 +14,7 @@ import TimerScalePicker from './TimerScalePicker'
 // WaitingRoom), tonight's scoreboard between games, and the host controls.
 // `nPlayer` is the current game's seat family. (Party-lobby latecomers are
 // seated by useRoomSession, which also honours LOCK ROOM / KICK.)
-export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null }) {
+export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null, pinBack = true, liftBack = false }) {
   const myUid = getPlayerId()
   const hostUid = hostUidOf(game)
   const isHost = !!myUid && hostUid === myUid
@@ -48,7 +48,10 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
   // The host's way back to the party, docked at the bottom of the scrolling
   // stage (above the party footer) so a tall game page never pushes it out of reach.
   const toParty = onBackToParty && game?.status !== 'playing' && (isHost ? (
-    <div className="sticky bottom-0 z-20 w-full bg-retro-bg/90 py-2 backdrop-blur-sm">
+    <div className={pinBack
+      // liftBack: the result screen's fixed PLAY AGAIN / GG / SHARE bar (GameStatus, 4.5rem tall) would sit on top of the pinned button.
+      ? `sticky ${liftBack ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))]' : 'bottom-0'} z-20 w-full bg-retro-bg/90 py-2 backdrop-blur-sm`
+      : 'w-full py-2'}>
       <button
         onClick={onToParty}
         disabled={partyBusy}

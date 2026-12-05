@@ -330,7 +330,12 @@ describe('forfeitRoundPatch', () => {
 
   it('aborts when the round is not live or the caller has no seat', () => {
     expect(forfeitRoundPatch({ ...room, status: 'finished' }, 'X')).toBeUndefined()
-    expect(forfeitRoundPatch(null, 'X')).toBeUndefined()
     expect(forfeitRoundPatch(room, null)).toBeUndefined()
+  })
+
+  it('lets a cold cache through (null, not undefined) so the server re-runs it on the real room', () => {
+    expect(forfeitRoundPatch(null, 'X')).toBeNull()
+    expect(forfeitRoundPatch(undefined, 'O')).toBeNull()
+    expect(forfeitRoundPatch(null, null)).toBeUndefined()
   })
 })

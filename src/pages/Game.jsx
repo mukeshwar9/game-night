@@ -61,6 +61,7 @@ import useScreenWakeLock from '../hooks/room/useScreenWakeLock'
 import { buildSwitchUpdates, nextStarter } from '../hooks/room/roomUpdates'
 // Game-night mode: night scoreboard, winner-stays seating, host controls.
 import NightPanel from '../components/NightPanel'
+import useRoomFeedWatchdog from '../hooks/room/useRoomFeedWatchdog'
 import BottomSheet from '../components/BottomSheet'
 import { RoomSwitchContext } from '../lib/roomSwitchContext'
 import { recordNightMatch, nightSwitchUpdates, hostUidOf } from '../lib/night'
@@ -224,6 +225,7 @@ export default function Game() {
     game, loading, error, errorGameType, needName, invite, joinWithName, opponentOnline, opponentLeft, opponentAway,
     mySeat, mySymbol, connected, seatOffer, takeSeat, midJoin,
   } = useRoomSession(gameId)
+  useRoomFeedWatchdog(gameId, game?.gameType)
   const [creatingRoom, setCreatingRoom] = useState(false)
   const [showWinEffect, setShowWinEffect] = useState(false)
   const [winEffectWinner, setWinEffectWinner] = useState(null)
@@ -1391,7 +1393,7 @@ export default function Game() {
         {!shellOn && partyMode && (!isSpectator || !!game.queue?.[getPlayerId()]) && <VoicePanel game={game} gameId={gameId} compact />}
 
         {/* Game night: winner-stays line, kicked notice, tonight's scoreboard between games, host controls */}
-        <NightPanel game={game} gameId={gameId} nPlayer={false} onBackToParty={partyMode ? () => applySwitchGame(PARTY_LOBBY.type) : null} />
+        <NightPanel game={game} gameId={gameId} nPlayer={false} pinBack={game.status !== 'waiting'} liftBack={game.status === 'finished' && !isSpectator} onBackToParty={partyMode ? () => applySwitchGame(PARTY_LOBBY.type) : null} />
 
         {!isCustom && isSpectator && (game.status === 'playing' || game.status === 'finished') && (
           <div className="flex flex-col items-center gap-2">

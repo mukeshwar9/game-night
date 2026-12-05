@@ -239,8 +239,11 @@ export function claimAbandonedPatch(cur, mySym, now = Date.now()) {
  * a link that never came up. Undefined aborts (not playing / not a seat).
  */
 export function forfeitRoundPatch(cur, mySym, now = Date.now()) {
-  if (!cur || cur.status !== 'playing') return undefined
   if (mySym !== 'X' && mySym !== 'O') return undefined
+  // A cold local cache hands the handler null first. Returning null (not undefined) lets the
+  // transaction go to the server, which re-runs the handler against the real room.
+  if (cur == null) return null
+  if (cur.status !== 'playing') return undefined
   const opSym = mySym === 'X' ? 'O' : 'X'
   return {
     ...cur,

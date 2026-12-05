@@ -83,7 +83,12 @@ export function RealtimeOverlay({ conn, countdown, retry, gameId, mySymbol, oppo
   const leave = () => {
     if (!leaveArmed) { setLeaveArmed(true); return }
     setLeaveArmed(false)
-    runLeave(() => forfeitRound(gameId, mySymbol), () => toast.error('LEAVE FAILED — CHECK CONNECTION'))
+    runLeave(async () => {
+      // An aborted transaction (the round is already over, or the room moved on) is not a
+      // success: say so instead of leaving the card as it was.
+      const ok = await forfeitRound(gameId, mySymbol)
+      if (!ok) toast.error("COULDN'T LEAVE — THE ROUND MAY ALREADY BE OVER")
+    }, () => toast.error('LEAVE FAILED — CHECK CONNECTION'))
   }
   const claimLabel = claiming
     ? 'CLAIMING…'
