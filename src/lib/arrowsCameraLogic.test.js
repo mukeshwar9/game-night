@@ -15,6 +15,7 @@ import {
   bleedFitCamera,
   fitCamera,
   focusFitCamera,
+  frameCamera,
   ZOOM_STEP,
   inView,
   isDoubleTap,
@@ -328,5 +329,41 @@ describe('bleedFitCamera', () => {
   })
   it('falls back when the bars leave no room', () => {
     expect(bleedFitCamera(50, 60, 2, W, 100, 80, 80)).toEqual(focusFitCamera(50, 60, 2, W, 100))
+  })
+})
+
+describe('frameCamera', () => {
+  const fit = bleedFitCamera(80, 170, 2, 390, 844, 52, 60)
+  const zone = { x: 0, y: 120, w: 80, h: 50 }
+  it('keeps the fit aspect and stays inside the fit', () => {
+    const cam = frameCamera(fit, zone, 4)
+    expect(cam.w / cam.h).toBeCloseTo(fit.w / fit.h, 5)
+    expect(cam.x).toBeGreaterThanOrEqual(fit.x - 1e-9)
+    expect(cam.y).toBeGreaterThanOrEqual(fit.y - 1e-9)
+    expect(cam.x + cam.w).toBeLessThanOrEqual(fit.x + fit.w + 1e-9)
+    expect(cam.y + cam.h).toBeLessThanOrEqual(fit.y + fit.h + 1e-9)
+  })
+  it('shows the whole zone with its margin', () => {
+    const cam = frameCamera(fit, zone, 4)
+    expect(cam.x).toBeLessThanOrEqual(zone.x - 4 + 1e-9)
+    expect(cam.x + cam.w).toBeGreaterThanOrEqual(zone.x + zone.w + 4 - 1e-9)
+    expect(cam.y).toBeLessThanOrEqual(zone.y - 4 + 1e-9)
+    expect(cam.y + cam.h).toBeGreaterThanOrEqual(zone.y + zone.h + 4 - 1e-9)
+  })
+  it('never zooms past MAX_ZOOM', () => {
+    const cam = frameCamera(fit, { x: 30, y: 140, w: 10, h: 10 }, 1)
+    expect(zoomOf(cam, fit)).toBeLessThanOrEqual(MAX_ZOOM + 1e-9)
+  })
+  it('zooms to the zone, not the whole picture, when the zone is smaller', () => {
+    expect(zoomOf(frameCamera(fit, { x: 20, y: 130, w: 40, h: 30 }, 4), fit)).toBeGreaterThan(1.3)
+  })
+  it('fits the zone inside the band between floating bars', () => {
+    const band = { boxH: 844, top: 120, bottom: 90 }
+    const cam = frameCamera(fit, { x: 0, y: 60, w: 80, h: 40 }, 2, band)
+    const scale = 390 / cam.w
+    const top = (60 - cam.y) * scale
+    const bottom = (100 - cam.y) * scale
+    expect(top).toBeGreaterThanOrEqual(band.top - 1e-6)
+    expect(bottom).toBeLessThanOrEqual(band.boxH - band.bottom + 1e-6)
   })
 })

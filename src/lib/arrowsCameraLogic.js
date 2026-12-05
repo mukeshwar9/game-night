@@ -243,6 +243,29 @@ export function startCamera(level, gone, fit, viewPx, cell, only = null) {
   return clampCamera({ x: px - w / 2, y: py - (fit.h / z) / 2, w, h: fit.h / z }, fit)
 }
 
+/**
+ * The camera that frames a rectangle of the board (`rect`, board units, plus
+ * `margin` all round) as large as the view allows, capped at MAX_ZOOM: a shared
+ * board opens on your own zone. `band` ({ boxH, top, bottom } px) says that bars
+ * float over the top and bottom of a view `boxH` tall, so the rectangle is
+ * fitted to, and centred in, the band between them.
+ */
+export function frameCamera(fit, rect, margin = 0, band = null) {
+  const ratio = fit.h / fit.w
+  const boxH = band?.boxH > 0 ? band.boxH : 0
+  const top = boxH && band.top > 0 ? band.top : 0
+  const bottom = boxH && band.bottom > 0 ? band.bottom : 0
+  const free = boxH ? Math.max(0.2, (boxH - top - bottom) / boxH) : 1
+  const w0 = rect.w + margin * 2
+  const h0 = rect.h + margin * 2
+  const w = Math.min(fit.w, Math.max(fit.w / MAX_ZOOM, w0, h0 / (ratio * free)))
+  const h = w * ratio
+  const shift = boxH ? (((bottom - top) / 2) * h) / boxH : 0
+  const cx = rect.x + rect.w / 2
+  const cy = rect.y + rect.h / 2 + shift
+  return clampCamera({ x: cx - w / 2, y: cy - h / 2, w, h }, fit)
+}
+
 /** Move the camera so the board point is at the middle of the view. */
 export function centerOn(cam, fit, fx, fy) {
   return clampCamera({ ...cam, x: fx - cam.w / 2, y: fy - cam.h / 2 }, fit)
