@@ -13,7 +13,7 @@ import { toast } from 'sonner'
 import PixelDots from '@/components/loading/PixelDots'
 import useBusy from '@/hooks/useBusy'
 import { dropPrompt } from './connectionLogic'
-import { claimAbandonedRound } from './claimWin'
+import { claimAbandonedRound, forfeitRound } from './claimWin'
 
 const btn = 'min-h-11 px-4 py-2 font-pixel text-[10px] rounded press disabled:opacity-50'
 
@@ -71,6 +71,25 @@ export function RealtimeOverlay({ conn, countdown, retry, gameId, mySymbol, oppo
     const ok = await claimAbandonedRound(gameId, mySymbol)
     if (!ok) toast.error(`COULDN'T CLAIM — ${who} MAY BE BACK`)
   }, () => toast.error('CLAIM FAILED — CHECK CONNECTION'))
+  // CONNECTION FAILED: a way out that needs no link. Two taps, like each page's
+  // FORFEIT, so a stray touch cannot concede the round.
+  const [leaveArmed, setLeaveArmed] = useState(false)
+  const [leaving, runLeave] = useBusy()
+  useEffect(() => {
+    if (!leaveArmed) return
+    const t = setTimeout(() => setLeaveArmed(false), 3000)
+    return () => clearTimeout(t)
+  }, [leaveArmed])
+  const leave = () => {
+    if (!leaveArmed) { setLeaveArmed(true); return }
+    setLeaveArmed(false)
+    runLeave(async () => {
+      // An aborted transaction (the round is already over, or the room moved on) is not a
+      // success: say so instead of leaving the card as it was.
+      const ok = await forfeitRound(gameId, mySymbol)
+      if (!ok) toast.error("COULDN'T LEAVE — THE ROUND MAY ALREADY BE OVER")
+    }, () => toast.error('LEAVE FAILED — CHECK CONNECTION'))
+  }
   const claimLabel = claiming
     ? 'CLAIMING…'
     : prompt.canClaim ? 'CLAIM WIN' : `CLAIM WIN IN ${Math.ceil((prompt.claimInMs ?? 0) / 1000)}`
@@ -125,6 +144,17 @@ export function RealtimeOverlay({ conn, countdown, retry, gameId, mySymbol, oppo
         </p>
         <p className="font-pixel text-[8px] text-retro-dim">EITHER PLAYER CAN RETRY</p>
         <RetryButton retry={retry} />
+        {canPrompt && (
+          <div>
+            <button
+              onClick={leave}
+              disabled={leaving}
+              className={`min-h-11 px-3 font-pixel text-[8px] disabled:opacity-50 ${leaveArmed ? 'text-retro-danger' : 'text-retro-dim hover:text-retro-danger'}`}
+            >
+              {leaving ? 'LEAVING…' : leaveArmed ? 'TAP AGAIN TO CONCEDE' : 'LEAVE ROUND'}
+            </button>
+          </div>
+        )}
       </div>
     )
   }

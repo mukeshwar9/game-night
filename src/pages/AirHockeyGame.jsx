@@ -100,7 +100,9 @@ export default function AirHockeyGame({
   const finishRound = useCallback(async (winner) => {
     try {
       await runTransaction(dbRef(db, `games/${gameId}`), (current) => {
-        if (!current || current.status === 'finished') return
+        // null, not undefined: a cold local cache retries against the server instead of aborting
+        if (!current) return null
+        if (current.status === 'finished') return
         const scores = { ...(current.scores || {}) }
         scores[winner] = (scores[winner] || 0) + 1
         return {
@@ -289,14 +291,18 @@ export default function AirHockeyGame({
         <span className="text-[8px] text-retro-dim tracking-widest">AIR HOCKEY</span>
         <span className="text-retro-p2">{render.scoreO}</span>
       </div>
-      <AirHockeyTable
-        tableRef={tableRef}
-        puck={render.puck}
-        mallets={render.mallets}
-        flash={flash}
-        dim={conn.status !== 'connected'}
-        overlay={overlay}
-      />
+      {/* In a party room the table also gives up the shell's faces and chat dock (--shell-top / --shell-bottom),
+          so the whole table, own goal included, fits the stage; the vars are unset outside a party room. */}
+      <div className="mx-auto w-full" style={{ maxWidth: 'calc((100dvh - 260px - var(--shell-top, 0px) - var(--shell-bottom, 0px)) / 1.5)' }}>
+        <AirHockeyTable
+          tableRef={tableRef}
+          puck={render.puck}
+          mallets={render.mallets}
+          flash={flash}
+          dim={conn.status !== 'connected'}
+          overlay={overlay}
+        />
+      </div>
       <p className="text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">
         DRAG YOUR MALLET · FIRST TO {WIN_SCORE} GOALS · FIRST TO {matchTarget} ROUNDS WINS
       </p>

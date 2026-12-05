@@ -111,7 +111,9 @@ export default function PacmacGame({
   const finishRound = useCallback(async (winner) => {
     try {
       await runTransaction(ref(db, `games/${gameId}`), (current) => {
-        if (!current || current.status === 'finished') return
+        // null, not undefined: a cold local cache retries against the server instead of aborting
+        if (!current) return null
+        if (current.status === 'finished') return
         const scores = { ...(current.scores || {}) }
         if (winner !== 'draw') scores[winner] = (scores[winner] || 0) + 1
         const sim = simRef.current
@@ -339,13 +341,13 @@ export default function PacmacGame({
   // overlay would leave a dimming veil over the whole match.
   const connected = conn.status === 'connected'
   const overlay = !connected || render.countdown > 0
-    ? <RealtimeOverlay conn={conn.status} countdown={render.countdown} retry={conn.retry} />
+    ? <RealtimeOverlay conn={conn.status} countdown={render.countdown} retry={conn.retry} gameId={gameId} mySymbol={mySymbol} opponentOnline={opponentOnline} />
     : null
 
   return (
     <div
       className="space-y-2"
-      style={{ '--pacmac-reserve': coarse ? '292px' : '190px' }}
+      style={{ '--pacmac-reserve': `calc(${coarse ? '292px' : '190px'} + var(--shell-top, 0px) + var(--shell-bottom, 0px))` }}
     >
       <div ref={zoneRef} className="space-y-3">
         <PacmacArena

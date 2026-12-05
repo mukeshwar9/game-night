@@ -139,7 +139,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
   )
 
   return (
-    <div className="space-y-4" data-testid="party-lobby">
+    <div className="relative space-y-4" data-testid="party-lobby">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-pixel text-[13px] text-retro-text text-glow-cta tracking-wider truncate">
           {host ? `${host.name.toUpperCase()}'S PARTY` : 'PARTY'}
@@ -150,8 +150,11 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
       </div>
 
       {arrived && (
-        <div data-testid="party-arrived" role="status" className="seat-pop rounded border-2 border-retro-cta bg-retro-tint-cta px-3 py-2 text-center shadow-neon-cta">
-          <p className="font-pixel text-[11px] text-retro-cta text-glow-cta tracking-wider break-words">{arrived} IS HERE!</p>
+        // An overlay on the title row, not a row of its own: the picker below never moves when it appears or clears.
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 rounded bg-retro-bg">
+          <div data-testid="party-arrived" role="status" className="seat-pop rounded border-2 border-retro-cta bg-retro-tint-cta px-3 py-2 text-center shadow-neon-cta">
+            <p className="font-pixel text-[11px] text-retro-cta text-glow-cta tracking-wider break-words">{arrived} IS HERE!</p>
+          </div>
         </div>
       )}
 

@@ -14,7 +14,7 @@ import TimerScalePicker from './TimerScalePicker'
 // WaitingRoom), tonight's scoreboard between games, and the host controls.
 // `nPlayer` is the current game's seat family. (Party-lobby latecomers are
 // seated by useRoomSession, which also honours LOCK ROOM / KICK.)
-export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null }) {
+export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null, pinBack = true, liftBack = false }) {
   const myUid = getPlayerId()
   const hostUid = hostUidOf(game)
   const isHost = !!myUid && hostUid === myUid
@@ -45,7 +45,30 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
 
   const onLeaveQueue = () => runQueue(() => leaveQueue(gameId), () => toast.error("COULDN'T LEAVE THE LINE — TRY AGAIN"))
 
+  // The host's way back to the party, docked at the bottom of the scrolling
+  // stage (above the party footer) so a tall game page never pushes it out of reach.
+  const toParty = onBackToParty && game?.status !== 'playing' && (isHost ? (
+    <div className={pinBack
+      // liftBack: the result screen's fixed PLAY AGAIN / GG / SHARE bar (GameStatus, 4.5rem tall) would sit on top of the pinned button.
+      ? `sticky ${liftBack ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))]' : 'bottom-0'} z-20 w-full bg-retro-bg/90 py-2 backdrop-blur-sm`
+      : 'w-full py-2'}>
+      <button
+        onClick={onToParty}
+        disabled={partyBusy}
+        data-testid="back-to-party"
+        className="w-full min-h-11 border-2 border-retro-cta text-retro-cta font-pixel text-[9px] tracking-wider rounded hover:bg-retro-tint-cta transition press-card disabled:opacity-50"
+      >
+        {partyBusy ? 'GOING BACK…' : 'BACK TO PARTY'}
+      </button>
+    </div>
+  ) : game?.status === 'finished' && (
+    <p className="text-center font-pixel text-[8px] text-retro-dim tracking-wider" data-testid="host-picks-next">
+      {(hostName || 'THE HOST').toUpperCase()} PICKS NEXT
+    </p>
+  ))
+
   return (
+    <>
     <div className="w-full space-y-3" data-testid="night-panel">
       {kicked && (
         <div className="border-2 border-retro-danger/60 bg-retro-card rounded p-3 text-center space-y-1" role="status">
@@ -85,23 +108,6 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
         </div>
       )}
 
-      {/* Party-first rooms: the host takes everyone back to the party lobby
-          between games; everyone else sees who decides. */}
-      {onBackToParty && game?.status !== 'playing' && (isHost ? (
-        <button
-          onClick={onToParty}
-          disabled={partyBusy}
-          data-testid="back-to-party"
-          className="w-full min-h-11 border-2 border-retro-cta text-retro-cta font-pixel text-[9px] tracking-wider rounded hover:bg-retro-tint-cta transition press-card disabled:opacity-50"
-        >
-          {partyBusy ? 'GOING BACK…' : 'BACK TO PARTY'}
-        </button>
-      ) : game?.status === 'finished' && (
-        <p className="text-center font-pixel text-[8px] text-retro-dim tracking-wider" data-testid="host-picks-next">
-          {(hostName || 'THE HOST').toUpperCase()} PICKS NEXT
-        </p>
-      ))}
-
       {nPlayer && game?.status === 'waiting' && game?.gameType !== 'party' && (
         <TimerScalePicker gameId={gameId} game={game} canEdit={isHost} />
       )}
@@ -114,5 +120,7 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
         <HostControls game={game} gameId={gameId} nPlayer={nPlayer} myUid={myUid} hostUid={hostUid} />
       )}
     </div>
+    {toParty}
+    </>
   )
 }
