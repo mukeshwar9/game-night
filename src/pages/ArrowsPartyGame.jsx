@@ -136,9 +136,10 @@ function Legend({ racers, players, mySeat, perSeat, stats, per, lives, myMisses 
             <span className="tabular-nums text-retro-dim">{s.fin != null ? formatPartyTime(s.fin) : `${cleared}/${per}`}</span>
             {lives && <Lives n={partyLivesLeft(uid === mySeat ? myMisses : s.misses)} size="sm" />}
             {bars && (
-              <span className="absolute inset-x-0 -bottom-1.5 h-[3px] rounded-sm bg-current/20 overflow-hidden" aria-hidden="true">
+              <span className="absolute inset-x-0 -bottom-1.5 h-[3px] overflow-hidden rounded-sm" aria-hidden="true">
+                <span className="absolute inset-0 bg-current opacity-20" />
                 <span
-                  className="block h-full w-full origin-left bg-current transition-transform duration-base ease-standard"
+                  className="absolute inset-0 origin-left bg-current transition-transform duration-base ease-standard"
                   style={{ transform: `scaleX(${s.fin != null ? 1 : Math.min(1, cleared / per)})` }}
                 />
               </span>
