@@ -46,6 +46,7 @@ import {
 import { REWARD_SEEN_KEY, parseRewardSeen, stepsToAnnounce } from '../lib/arrowsRewardsLogic'
 import { sounds } from '../lib/sounds'
 import { clearCue } from '../lib/arrowsSoundLogic'
+import { resultGuardLeft } from '../lib/arrowsTapLogic'
 import { arrowsSounds } from '../lib/arrowsSounds'
 import { track } from '../lib/track'
 import { cn } from '@/lib/utils'
@@ -234,6 +235,17 @@ function StampStars({ n }) {
   )
 }
 
+// A panel that takes no pointer input for RESULT_GUARD_MS after it mounts: the
+// finger that cleared the last arrow is still lifting over it.
+function InputGuard({ className, children }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setOpen(true), resultGuardLeft(0, 0))
+    return () => clearTimeout(t)
+  }, [])
+  return <div className={cn(className, !open && 'pointer-events-none')}>{children}</div>
+}
+
 const THUMB = 'min-h-12 flex-1 flex items-center justify-center gap-2 px-2 font-pixel text-[9px] rounded border bg-retro-card/90 transition press'
 
 // One puzzle board on its own full-height stage: a slim top bar (back, level,
@@ -331,7 +343,7 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
 
   // The result lies over the board.
   const resultPanel = result && (
-    <div className="absolute inset-0 flex items-center justify-center px-4 bg-retro-bg/70">
+    <InputGuard className="absolute inset-0 flex items-center justify-center px-4 bg-retro-bg/70">
       <div className="w-full max-w-xs flex flex-col items-center gap-3 rounded-lg border-2 border-retro-border bg-retro-card px-4 py-5 text-center">
         {resultTag && <p className="font-pixel text-[9px] text-retro-dim">{resultTag}</p>}
         <p className="font-pixel text-base text-retro-win text-glow-win">BOARD CLEAR</p>
@@ -354,7 +366,7 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
           <button onClick={onBack} className={cn(SEC, 'w-full')}>{backLabel}</button>
         </div>
       </div>
-    </div>
+    </InputGuard>
   )
 
   const topBar = (
