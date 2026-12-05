@@ -13,7 +13,7 @@
 import { getApp, getApps } from 'firebase/app'
 import { getFunctions, httpsCallable, connectFunctionsEmulator } from 'firebase/functions'
 import { usingEmulators } from '../firebase'
-import { newAttemptId, newPullQueue, setWanted, nextStep, startStep, finishStep, splitKeys, CAMERA_LIMITS } from '../voiceLogic'
+import { newAttemptId, newPullQueue, setWanted, nextStep, startStep, finishStep, splitKeys, CAMERA_LIMITS, stripH265, pullRetryDelayMs } from '../voiceLogic'
 
 let functions = null
 function voiceCallable() {
@@ -72,6 +72,12 @@ export async function openVoiceSession({ gameId, listenOnly = false, onTrack, on
   // Last inbound-video counters, for a loss ratio between two samples.
   let lastVideo = { received: 0, lost: 0 }
 
+  // The ICE call and the microphone prompt do not depend on each other, so
+  // they run together: a first join no longer waits for the call after the OS
+  // prompt.
+  const icePromise = sfu({ op: 'ice' }).then(r => r.iceServers)
+  icePromise.catch(() => {}) // surfaced below; no unhandled rejection if the mic fails first
+
   let mic = null
   if (!listenOnly) {
     try {
@@ -85,7 +91,7 @@ export async function openVoiceSession({ gameId, listenOnly = false, onTrack, on
 
   let iceServers
   try {
-    iceServers = (await sfu({ op: 'ice' })).iceServers
+    iceServers = await icePromise
   } catch (err) {
     mic?.getTracks().forEach(t => t.stop())
     throw err
@@ -121,6 +127,8 @@ export async function openVoiceSession({ gameId, listenOnly = false, onTrack, on
 
   // One step at a time; changes arriving mid-step run next.
   let running = false
+  let failures = 0
+  let retryTimer = null
   async function pump() {
     if (running || closed) return
     const step = nextStep(queue)
@@ -136,7 +144,7 @@ export async function openVoiceSession({ gameId, listenOnly = false, onTrack, on
           const res = await sfu({ op: 'pull', uids: audio, videoUids: video, attempt })
           for (const t of res.tracks || []) uidByMid.set(t.mid, t.uid)
           if (res.sdp && !closed) {
-            await pc.setRemoteDescription({ type: 'offer', sdp: res.sdp })
+            await pc.setRemoteDescription({ type: 'offer', sdp: stripH265(res.sdp) })
             const answer = await pc.createAnswer()
             await pc.setLocalDescription(answer)
             await sfu({ op: 'renegotiate', sdp: pc.localDescription.sdp, attempt })
@@ -153,7 +161,15 @@ export async function openVoiceSession({ gameId, listenOnly = false, onTrack, on
     } catch { ok = false }
     queue = finishStep(queue, { attempt, op: step.op, uids: step.uids, ok })
     running = false
-    if (ok) pump()
+    if (ok) {
+      failures = 0
+      pump()
+    } else if (step.op === 'pull') {
+      // A failed pull is not marked as handled, so ask again shortly instead
+      // of leaving the person silent until the next directory change.
+      const delay = pullRetryDelayMs(++failures)
+      if (delay !== null && !closed) retryTimer = setTimeout(() => { retryTimer = null; pump() }, delay)
+    }
   }
 
   return {
@@ -234,6 +250,7 @@ export async function openVoiceSession({ gameId, listenOnly = false, onTrack, on
     async close() {
       if (closed) return
       closed = true
+      clearTimeout(retryTimer)
       camTx = null
       try { await sfu({ op: 'leave' }) } catch { /* the SFU drops idle tracks itself */ }
       pc.close()
