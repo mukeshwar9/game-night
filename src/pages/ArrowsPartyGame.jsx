@@ -308,7 +308,6 @@ function PartyRacer({ gameId, game, round, mySeat, myStats, statsPath, goAt, pha
   const overlay = zoneOverlay({ zones, racers, perSeat, stats: round.stats, per, mySeat, labels: false })
   const myFin = normalizePartyStats(myStats, per).fin
   const layout = PARTY_LAYOUT_INFO[n]
-  const frame = useMemo(() => ({ x: mine.x, y: mine.y, w: mine.w, h: mine.h }), [mine.x, mine.y, mine.w, mine.h])
 
   // A thaw and a rival crossing the line are heard, not only seen.
   const wasFrozen = useRef(false)
@@ -371,7 +370,7 @@ function PartyRacer({ gameId, game, round, mySeat, myStats, statsPath, goAt, pha
       rivals={rivals}
       zones={overlay}
       home={home}
-      frame={frame}
+      raceStage
       focusHud={strip}
       stageCoach={chips}
       stageFooter={status}

@@ -27,7 +27,6 @@ import {
   doubleTapCamera,
   fitCamera,
   focusFitCamera,
-  frameCamera,
   isDoubleTap,
   isTap,
   keyPan,
@@ -397,7 +396,8 @@ export default function ArrowsBoard({
   rivals = null,
   zones = null,
   home = null,
-  frame = null,
+  raceStage = false,
+  coachReserve = 0,
   sfx = false,
   onContact = null,
 }) {
@@ -431,7 +431,8 @@ export default function ArrowsBoard({
   // float over it; their heights shape the fit so the board sits between them.
   const topBarRef = useRef(null)
   const botBarRef = useRef(null)
-  const [bars, setBars] = useState({ top: 0, bottom: 0 })
+  const chromeRef = useRef(null)
+  const [bars, setBars] = useState({ top: 0, bottom: 0, chrome: 0 })
 
   // Camera (big boards, or any board in full screen): the viewBox follows
   // `cam`; camRef mirrors it so gesture handlers always read the latest one.
@@ -440,10 +441,10 @@ export default function ArrowsBoard({
     () => {
       if (!focused || !focusBox) return fitCamera(width, height, PAD)
       return stage
-        ? bleedFitCamera(width, height, PAD, focusBox.w, focusBox.h, bars.top, bars.bottom)
+        ? bleedFitCamera(width, height, PAD, focusBox.w, focusBox.h, bars.top, bars.bottom + bars.chrome + coachReserve)
         : focusFitCamera(width, height, PAD, focusBox.w, focusBox.h)
     },
-    [width, height, focused, focusBox, stage, bars],
+    [width, height, focused, focusBox, stage, bars, coachReserve],
   )
   const [cam, setCam] = useState(fit)
   const camRef = useRef(fit)
@@ -474,23 +475,18 @@ export default function ArrowsBoard({
   // so reduced motion needs nothing extra.
   const goneRef = useRef(gone)
   useLayoutEffect(() => { goneRef.current = gone })
-  // `frame` ({ x, y, w, h } in cells): open framed on that rectangle (your zone on a shared board).
-  const frameKey = frame ? `${frame.x},${frame.y},${frame.w},${frame.h}` : ''
-  const startZoomed = camOn && (needsCamera(level) || !!frame) && target < 0 && preview < 0
+  // `raceStage` (a shared board in a race): the board opens at FIT with your zone
+  // in view, and the DRAG TO MOVE hint stays off the arrows.
+  const startZoomed = camOn && needsCamera(level) && target < 0 && preview < 0 && !raceStage
+  // Camera chrome (minimap, zoom buttons) floats in a band the fit reserves.
+  const chromeOn = stage && camOn && needsCamera(level)
   useLayoutEffect(() => {
     const svg = svgRef.current
     if (!startZoomed || !svg) return undefined
     const open = () => {
       const px = svg.getBoundingClientRect().width
       if (!px || pointers.current.size) return false
-      applyCam(frame
-        ? frameCamera(
-          fit,
-          { x: frame.x * CELL, y: frame.y * CELL, w: frame.w * CELL, h: frame.h * CELL },
-          CELL * 0.6,
-          stage && focusBox ? { boxH: focusBox.h, top: bars.top, bottom: bars.bottom } : null,
-        )
-        : startCamera(level, goneRef.current, fit, px, CELL, home))
+      applyCam(startCamera(level, goneRef.current, fit, px, CELL, home))
       return true
     }
     if (open()) return undefined
@@ -500,7 +496,7 @@ export default function ArrowsBoard({
     // Once per board and fit; applyCam only touches refs and state.
     // A crate arriving on a shared board swaps `level` but not its arrows: keep the player's camera.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startZoomed, level.arrows, fit, home, frameKey])
+  }, [startZoomed, level.arrows, fit, home])
 
   // Track the floating bars' heights (the observer reports them on start).
   useEffect(() => {
@@ -508,14 +504,16 @@ export default function ArrowsBoard({
     const measure = () => {
       const top = topBarRef.current?.offsetHeight ?? 0
       const bottom = botBarRef.current?.offsetHeight ?? 0
-      setBars((b) => (b.top === top && b.bottom === bottom ? b : { top, bottom }))
+      const chrome = chromeRef.current?.offsetHeight ?? 0
+      setBars((b) => (b.top === top && b.bottom === bottom && b.chrome === chrome ? b : { top, bottom, chrome }))
     }
     const ro = new ResizeObserver(measure)
     if (topBarRef.current) ro.observe(topBarRef.current)
     if (botBarRef.current) ro.observe(botBarRef.current)
+    if (chromeRef.current) ro.observe(chromeRef.current)
     measure()
     return () => ro.disconnect()
-  }, [stage])
+  }, [stage, chromeOn])
 
   // Track the full-screen stage's size (the observer reports it on start).
   useEffect(() => {
@@ -1192,7 +1190,7 @@ export default function ArrowsBoard({
 
   const camBar = (
     <div className={cn('flex items-center justify-between gap-2', stage ? 'pointer-events-auto' : 'px-2 py-1 border-t border-retro-border/60')}>
-      {camOn ? (
+      {camOn && !raceStage ? (
         <span className="min-w-0 font-pixel text-[7px] text-retro-dim leading-relaxed" aria-hidden="true">
           {zoom <= 1.02 ? 'DRAG TO MOVE · PINCH TO ZOOM' : `${zoom.toFixed(1)}× · DRAG TO MOVE`}
         </span>
@@ -1508,24 +1506,29 @@ export default function ArrowsBoard({
           <div className="pointer-events-auto">{focusHud}</div>
         </div>
         <div
-          className="absolute inset-x-0 z-10 pointer-events-none flex flex-col gap-1.5 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]"
+          className="absolute inset-x-0 z-10 pointer-events-none flex flex-col justify-end gap-1.5 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]"
           style={{ bottom: bars.bottom }}
         >
-          {stageCoach}
-          {startZoomed && (
-            <div className="w-24 pointer-events-auto opacity-90">
-              <ArrowsOverview
-                level={level}
-                gone={gone}
-                cam={cam}
-                fit={fitCamera(width, height, PAD)}
-                cell={CELL}
-                height={72}
-                onJump={(x, y) => applyCam((c) => centerOn(c, fit, x, y))}
-              />
+          {/* The coach line lives in the band the fit reserves (`coachReserve`), so it never covers a row. */}
+          {stageCoach && <div className="overflow-hidden" style={coachReserve ? { maxHeight: coachReserve } : undefined}>{stageCoach}</div>}
+          {chromeOn && (
+            <div ref={chromeRef} className="flex items-end justify-between gap-2">
+              {startZoomed ? (
+                <div className="w-24 pointer-events-auto opacity-90">
+                  <ArrowsOverview
+                    level={level}
+                    gone={gone}
+                    cam={cam}
+                    fit={fitCamera(width, height, PAD)}
+                    cell={CELL}
+                    height={72}
+                    onJump={(x, y) => applyCam((c) => centerOn(c, fit, x, y))}
+                  />
+                </div>
+              ) : <span />}
+              <div className="min-w-0 flex-1 self-end">{camBar}</div>
             </div>
           )}
-          {camOn && needsCamera(level) && camBar}
         </div>
         <div
           ref={botBarRef}

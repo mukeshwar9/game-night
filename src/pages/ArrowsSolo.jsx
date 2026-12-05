@@ -397,7 +397,7 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
   const coachLine = coach?.text ? (
     <p
       className={cn(
-        'mx-auto max-w-sm rounded border border-retro-border bg-retro-card/90 px-3 py-1.5 text-center font-pixel text-[8px] leading-snug',
+        'mx-auto max-w-sm line-clamp-3 rounded border border-retro-border bg-retro-card/90 px-3 py-1.5 text-center font-pixel text-[8px] leading-snug',
         coach.tone === 'win' && 'text-retro-win',
         coach.tone === 'danger' && 'text-retro-danger',
         coach.tone === 'cta' && 'text-retro-cta',
@@ -455,6 +455,7 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
         focusHud={topBar}
         stageFooter={thumbBar}
         stageCoach={coachLine}
+        coachReserve={twist ? 64 : 0}
         focusOverlay={resultPanel || null}
       />
       <p className="sr-only" aria-live="polite">
