@@ -8,12 +8,12 @@
 // When the link is down AND the opponent's room presence is offline, it
 // offers WAIT / CLAIM WIN (dropPrompt in connectionLogic.js) instead of
 // leaving the player on a spinner until Game.jsx's 60 s abandon banner.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import PixelDots from '@/components/loading/PixelDots'
 import useBusy from '@/hooks/useBusy'
 import { dropPrompt } from './connectionLogic'
-import { claimAbandonedRound } from './claimWin'
+import { claimAbandonedRound, forfeitRound } from './claimWin'
 
 const btn = 'min-h-11 px-4 py-2 font-pixel text-[10px] rounded press disabled:opacity-50'
 
@@ -71,6 +71,31 @@ export function RealtimeOverlay({ conn, countdown, retry, gameId, mySymbol, oppo
     const ok = await claimAbandonedRound(gameId, mySymbol)
     if (!ok) toast.error(`COULDN'T CLAIM — ${who} MAY BE BACK`)
   }, () => toast.error('CLAIM FAILED — CHECK CONNECTION'))
+  // CONNECTION FAILED: a way out that needs no link. Two taps, like each page's
+  // FORFEIT, so a stray touch cannot concede the round.
+  const [leaveArmed, setLeaveArmed] = useState(false)
+  const [leaving, runLeave] = useBusy()
+  const reloadTimer = useRef(null)
+  useEffect(() => () => clearTimeout(reloadTimer.current), [])
+  useEffect(() => {
+    if (!leaveArmed) return
+    const t = setTimeout(() => setLeaveArmed(false), 3000)
+    return () => clearTimeout(t)
+  }, [leaveArmed])
+  const leave = () => {
+    if (!leaveArmed) { setLeaveArmed(true); return }
+    setLeaveArmed(false)
+    runLeave(async () => {
+      const status = await forfeitRound(gameId, mySymbol)
+      if (status !== 'finished') {
+        toast.error("COULDN'T LEAVE — TRY AGAIN")
+        return
+      }
+      // The server says the round is over. If this phone's room view applies it the card
+      // unmounts on its own; if not (a stalled feed), reload so the phone shows the result.
+      reloadTimer.current = setTimeout(() => window.location.reload(), 2000)
+    }, () => toast.error('LEAVE FAILED — CHECK CONNECTION'))
+  }
   const claimLabel = claiming
     ? 'CLAIMING…'
     : prompt.canClaim ? 'CLAIM WIN' : `CLAIM WIN IN ${Math.ceil((prompt.claimInMs ?? 0) / 1000)}`
@@ -125,6 +150,17 @@ export function RealtimeOverlay({ conn, countdown, retry, gameId, mySymbol, oppo
         </p>
         <p className="font-pixel text-[8px] text-retro-dim">EITHER PLAYER CAN RETRY</p>
         <RetryButton retry={retry} />
+        {canPrompt && (
+          <div>
+            <button
+              onClick={leave}
+              disabled={leaving}
+              className={`min-h-11 px-3 font-pixel text-[8px] disabled:opacity-50 ${leaveArmed ? 'text-retro-danger' : 'text-retro-dim hover:text-retro-danger'}`}
+            >
+              {leaving ? 'LEAVING…' : leaveArmed ? 'TAP AGAIN TO CONCEDE' : 'LEAVE ROUND'}
+            </button>
+          </div>
+        )}
       </div>
     )
   }

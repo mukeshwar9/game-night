@@ -8,14 +8,19 @@
    use stepped or keyed keyframes. Only transform and opacity animate. */
 
 .fc-arena {
-  position: relative; width: 100%; max-width: 380px; aspect-ratio: 9 / 15.5; margin: 0 auto; border-radius: 28px; overflow: hidden;
+  /* The table never outgrows the band the shell leaves it (header faces and the chat dock are
+     --shell-top / --shell-bottom), so the tap pads stay on screen on a short phone. */
+  --fc-rows: 15.5;
+  position: relative; width: 100%; aspect-ratio: 9 / var(--fc-rows); margin: 0 auto;
+  max-width: min(380px, max(240px, calc((100dvh - 190px - var(--shell-top, 0px) - var(--shell-bottom, 0px)) * 9 / var(--fc-rows))));
+  border-radius: 28px; border-radius: 28px; overflow: hidden;
   touch-action: none; user-select: none; -webkit-user-select: none; container-type: inline-size;
   background: rgb(var(--c-surface));
   border: 1px solid rgb(var(--c-border));
   box-shadow: 0 18px 40px rgb(0 0 0 / .3), 0 0 calc(var(--glow, 0) * 26px) rgb(var(--c-p1) / .35);
   font-family: var(--font-pixel);
 }
-.fc-arena.fc-short { aspect-ratio: 9 / 13; }
+.fc-arena.fc-short { --fc-rows: 13; }
 [data-theme^="glass"] .fc-arena {
   background:
     radial-gradient(60% 40% at 20% 12%, rgb(var(--c-art-1) / .8), transparent 70%),

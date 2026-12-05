@@ -108,7 +108,9 @@ export default function PuckRushGame({
   const finishRound = useCallback(async (winner) => {
     try {
       await runTransaction(dbRef(db, `games/${gameId}`), (current) => {
-        if (!current || current.status === 'finished') return
+        // null, not undefined: a cold local cache retries against the server instead of aborting
+        if (!current) return null
+        if (current.status === 'finished') return
         const scores = { ...(current.scores || {}) }
         scores[winner] = (scores[winner] || 0) + 1
         return { ...current, winner, status: 'finished', scores }

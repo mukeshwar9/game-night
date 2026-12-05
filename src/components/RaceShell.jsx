@@ -493,32 +493,8 @@ export default function RaceShell({
         </div>
       </div>
 
-      {settingsPanel}
-      {race.Prefs && <race.Prefs />}
-
-      <div className="space-y-1.5">
-        <p className="font-pixel text-[9px] text-retro-dim tracking-widest">PLAYERS ({seats.length})</p>
-        <PlayerList ids={seats} players={players} mySeat={mySeat} readySet={readySet} scores={scores} />
-        {lobbyBots.length > 0 && (
-          <ul className="bg-retro-card border border-retro-border rounded p-3 space-y-1.5" aria-label="AI racers">
-            {lobbyBots.map(id => (
-              <li key={id} className="flex items-center gap-2">
-                <Avatar id={race.botAvatar?.(id)} size={20} />
-                <span className="font-mono text-[11px] truncate flex-1 text-retro-text">{race.botName?.(id) ?? 'BOT'}</span>
-                {(Number(scores?.[id]) || 0) > 0 && <span className="font-pixel text-[8px] text-retro-cta" title="Cup points">★{Number(scores[id])}</span>}
-                <span className="font-pixel text-[8px] w-14 text-right text-retro-win">AI</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      {!enough && (
-        <p className="font-pixel text-[10px] text-retro-p2 text-center arcade-blink leading-relaxed">
-          NEED {RACE_MIN_PLAYERS}+ PLAYERS — INVITE A FRIEND
-        </p>
-      )}
-
+      {/* The actions come right after the rules so READY / START NOW / SWITCH GAME are on screen
+          without scrolling past setup and the roster on a short phone. */}
       {isSeated && (
         <div className="flex flex-wrap items-center justify-center gap-2">
           <button
@@ -555,6 +531,32 @@ export default function RaceShell({
       )}
 
       {switcher}
+
+      {settingsPanel}
+      {race.Prefs && <race.Prefs />}
+
+      <div className="space-y-1.5">
+        <p className="font-pixel text-[9px] text-retro-dim tracking-widest">PLAYERS ({seats.length})</p>
+        <PlayerList ids={seats} players={players} mySeat={mySeat} readySet={readySet} scores={scores} />
+        {lobbyBots.length > 0 && (
+          <ul className="bg-retro-card border border-retro-border rounded p-3 space-y-1.5" aria-label="AI racers">
+            {lobbyBots.map(id => (
+              <li key={id} className="flex items-center gap-2">
+                <Avatar id={race.botAvatar?.(id)} size={20} />
+                <span className="font-mono text-[11px] truncate flex-1 text-retro-text">{race.botName?.(id) ?? 'BOT'}</span>
+                {(Number(scores?.[id]) || 0) > 0 && <span className="font-pixel text-[8px] text-retro-cta" title="Cup points">★{Number(scores[id])}</span>}
+                <span className="font-pixel text-[8px] w-14 text-right text-retro-win">AI</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {!enough && (
+        <p className="font-pixel text-[10px] text-retro-p2 text-center arcade-blink leading-relaxed">
+          NEED {RACE_MIN_PLAYERS}+ PLAYERS — INVITE A FRIEND
+        </p>
+      )}
     </div>
   )
 }

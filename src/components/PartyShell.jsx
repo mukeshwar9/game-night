@@ -54,7 +54,7 @@ function readDrawer() {
   try { return parseChatDrawer(localStorage.getItem(CHAT_DRAWER_KEY)) } catch { return parseChatDrawer(null) }
 }
 
-/** The footer's live height, for --shell-bottom. */
+/** A shell bar's live height, for --shell-bottom (footer) and --shell-top (header). */
 function useHeight(ref, on) {
   const [h, setH] = useState(0)
   useLayoutEffect(() => {
@@ -273,6 +273,8 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
   const drawer = showFooter ? effectiveChatDrawer(pickedDrawer, drawerOpts) : 'closed'
   const footerRef = useRef(null)
   const footerH = useHeight(footerRef, showFooter)
+  const headerRef = useRef(null)
+  const headerH = useHeight(headerRef, active)
   const keyboard = useKeyboardInset(active)
 
   const seated = tiles.filter(t => !t.invite)
@@ -284,13 +286,14 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
   return (
     <div
       className={cn('party-shell', active && 'h-[100dvh] flex flex-col overflow-hidden')}
-      style={active ? { '--shell-bottom': `${footerH}px`, paddingBottom: keyboard || undefined } : undefined}
+      style={active ? { '--shell-bottom': `${footerH}px`, '--shell-top': `${headerH}px`, paddingBottom: keyboard || undefined } : undefined}
       data-testid={active ? 'party-shell' : undefined}
       data-view={view}
       data-drawer={active ? drawer : undefined}
       data-present={present}
     >
       {active && <header
+        ref={headerRef}
         className="relative shrink-0 z-30 border-b border-retro-border bg-retro-bg/95 backdrop-blur pt-[env(safe-area-inset-top)]"
         data-testid="shell-header"
       >
