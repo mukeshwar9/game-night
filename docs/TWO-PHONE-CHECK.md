@@ -76,3 +76,49 @@ Composites need `ffmpeg`; without it the per-phone shots are still saved.
 - First-run guests (name and look screens) are not automated: finish setup on
   the phone once, then run the script.
 - Exit codes: 0 pass, 1 a step failed, 2 usage error, 3 a phone is locked.
+
+## After every deploy (phase 5)
+
+`npm run deploy` ends, after a successful production hosting deploy, with a
+live-site check on the same two phones: `scripts/post-deploy-phone-check.sh`.
+It uses phone **Chrome** (not the app) on the Pixel 4a and 7a and the same adb,
+serial, lock and screenshot conventions as the APK check above.
+
+What it does: opens the live site on both phones (tapping RELOAD past an
+UPDATE READY banner), waits for Home (START A PARTY), starts a party on the
+host phone (4a by default), opens the room URL on the other phone, waits for it
+to be seated in seat 2 on the host, checks that the game list (the party
+lobby's game picker, "Search N games") is open on both, and checks
+`adb logcat -b crash` is empty on both. Chrome is read and tapped through its
+DevTools socket (`scripts/phone-cdp.mjs`, `adb forward` to
+`chrome_devtools_remote`), because Chrome 158 on the 4a does not expose the page to
+uiautomator. The game list is the picker checked because a party room's in-game
+Switch game icon is host-only. The check plays no game. When it ends both
+phones are sent back to Home.
+
+```bash
+scripts/post-deploy-phone-check.sh                  # by hand, against the live site
+scripts/post-deploy-phone-check.sh --host 7a        # 7a hosts, 4a joins
+scripts/post-deploy-phone-check.sh --url URL        # another site (default https://game-night-91464.web.app)
+scripts/post-deploy-phone-check.sh --out DIR --sha SHA
+```
+
+- **Never blocks a deploy.** The deploy's exit code is always firebase's own; a
+  failing, blocked, skipped or crashed phone check only prints a result. It
+  runs for production hosting deploys only (not `--only database`, another
+  `--project`, or a preview channel) and is limited to 8 minutes.
+- **Skip it:** `npm run deploy -- --no-phone-check` or `GN_SKIP_PHONE_CHECK=1`.
+- **Exit codes:** 0 all steps passed, or SKIPPED (no adb or node, a phone not
+  reachable, or `~/.cache/fm-phone-lab.lock` still held after
+  `GN_PHONE_LOCK_WAIT` seconds, default 60; a `SKIPPED` line is printed and
+  written to `result.txt`); 1 a step failed; 2 usage error; 3 a phone is locked
+  (never unlocked by the script). It never runs `adb kill-server` or restarts
+  adb; if the default server cannot reach a phone it uses a private server on
+  `:5038`.
+- **Results:** `~/.cache/game-night-two-phone/post-deploy-<short sha>-<timestamp>/`
+  (or `--out`) holds `result.txt` (a `PASS | FAIL | BLOCKED | SKIP | SKIPPED`
+  line per step) and side-by-side screenshots, 4a on the left and 7a on the
+  right: `01-home-side.png`, `02-party-created-side.png`, `03-joined-side.png`,
+  `04-switch-picker-side.png` (plus the per-phone files).
+- The pure parts (deploy flags, "is this a production hosting deploy",
+  result summary) live in `src/lib/postDeployCheckLogic.js`.
