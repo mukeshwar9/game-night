@@ -58,8 +58,9 @@ export default function ChompBoard({ board, onMove, disabled, lastMove = null })
                   // Big skull + label on the cell itself, so the poison square
                   // explains itself without a legend to read.
                   <span className="flex flex-col items-center justify-center leading-none text-retro-p2 text-glow-p2" title="POISON">
-                    <span aria-hidden="true" className="text-2xl sm:text-3xl leading-none">☠</span>
-                    <span className="font-pixel text-[8px] mt-0.5">POISON</span>
+                    <span aria-hidden="true" className="text-xl sm:text-3xl leading-none">☠</span>
+                    {/* A phone cell is narrower than the word (it was clipped to "POISO"); the caption under the board explains the skull there. */}
+                    <span aria-hidden="true" className="hidden sm:block font-pixel text-[8px] mt-0.5">POISON</span>
                   </span>
                 ) : null}
               </button>
