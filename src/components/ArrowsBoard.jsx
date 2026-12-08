@@ -22,6 +22,7 @@ import {
   voidSet,
 } from '../lib/arrowsLogic'
 import {
+  bleedFitCamera,
   centerOn,
   doubleTapCamera,
   fitCamera,
@@ -42,12 +43,32 @@ import {
   zoomAt,
   zoomOf,
 } from '../lib/arrowsCameraLogic'
+import './ArrowsBoard.css'
 import ArrowsOverview from './ArrowsOverview'
 import { cn } from '@/lib/utils'
 import { isReducedMotion } from '../hooks/useMotionPref'
 import { pickArrowAt, resolveTap } from '../lib/arrowsTapLogic'
 import { HOVER_DWELL_MS, PEEK_HOLD_MS, PEEK_LINGER_MS, canHold, peekOutcome } from '../lib/arrowsPeekLogic'
-import { bumpPlan, bumpProgress } from '../lib/arrowsMotionLogic'
+import {
+  DOT_POP_MS,
+  DOT_POP_SCALE,
+  FREED_PULSE_MS,
+  FREED_STROKE,
+  SPARK_MS,
+  SQUASH_FRAMES,
+  SQUASH_MS,
+  TRAIL_FADE_MS,
+  TRAIL_OPACITY,
+  bumpPlan,
+  bumpProgress,
+  burstAngles,
+  fanAngles,
+  lanePassed,
+  launchPose,
+  launchTimeToTravel,
+  sparkLines,
+} from '../lib/arrowsMotionLogic'
+import { arrowsSounds } from '../lib/arrowsSounds'
 import { portalColourLabel, vBendD } from '../lib/arrowsLook'
 
 // Board units: one grid cell = CELL units. Stroke and head sizes are fractions
@@ -63,10 +84,12 @@ const HEAD_LEN = 4.4
 const HEAD_HALF = 2.9
 const TIP_AHEAD = 1.6
 const BODY_INSET = 2
-// Leave animation: the snake slithers along its own body then straight off
-// the board at a constant speed, after a very short ease-in.
-const MS_PER_CELL = 34
-const ACCEL_MS = 70
+// Leave animation (SNAP): a short pull-back, then the snake slithers along its
+// own body and straight off the board on an ease-in to a constant speed (timing
+// in arrowsMotionLogic.js).
+const SVG_NS = 'http://www.w3.org/2000/svg'
+// Reduced motion: a cleared arrow crossfades out instead of flying.
+const REDUCED_FADE_MS = 150
 // Blocked tap: glide the whole way to the blocker and ease back (timing in
 // arrowsMotionLogic.js).
 const ERROR_MS = 620
@@ -272,10 +295,31 @@ function arrowLabel(arrow, i, asleep) {
   return `Arrow ${i + 1}, ${len}, pointing ${ARROWS_DIR_NAMES[arrow.dir]}`
 }
 
-function leaveTravel(elapsed) {
-  const v = CELL / MS_PER_CELL
-  if (elapsed < ACCEL_MS) return (v * elapsed * elapsed) / (2 * ACCEL_MS)
-  return v * (elapsed - ACCEL_MS / 2)
+// WAAPI where the browser has it (every target browser); a no-op elsewhere.
+const canAnimate = (el) => !!el && typeof el.animate === 'function'
+
+// A short spark of line spokes at a board point, drawn into `layer`, fading
+// over SPARK_MS. `colour` is a --c-* token name.
+function spawnSpark(layer, x, y, angles, colour, inner = 1, outer = 4.5) {
+  if (!layer || isReducedMotion()) return
+  for (const l of sparkLines(x, y, angles, inner, outer)) {
+    const line = document.createElementNS(SVG_NS, 'line')
+    line.setAttribute('x1', l.x1)
+    line.setAttribute('y1', l.y1)
+    line.setAttribute('x2', l.x2)
+    line.setAttribute('y2', l.y2)
+    line.setAttribute('class', 'ar-spark')
+    line.style.stroke = `rgb(var(${colour}))`
+    layer.appendChild(line)
+    if (!canAnimate(line)) { setTimeout(() => line.remove(), SPARK_MS); continue }
+    const dx = (l.x2 - l.x1) * 0.4
+    const dy = (l.y2 - l.y1) * 0.4
+    const a = line.animate(
+      [{ opacity: 1, transform: 'translate(0px, 0px)' }, { opacity: 0, transform: `translate(${dx}px, ${dy}px)` }],
+      { duration: SPARK_MS, easing: 'ease-out', fill: 'forwards' },
+    )
+    a.onfinish = () => line.remove()
+  }
 }
 
 // When the blocker should flash: as the bumping head arrives (the plan's out
@@ -344,6 +388,7 @@ export default function ArrowsBoard({
   focusOverlay = null,
   stage = false,
   stageFooter = null,
+  stageCoach = null,
   routes = false,
   routePick = -1,
   onRoutePick = null,
@@ -351,6 +396,10 @@ export default function ArrowsBoard({
   rivals = null,
   zones = null,
   home = null,
+  raceStage = false,
+  coachReserve = 0,
+  sfx = false,
+  onContact = null,
 }) {
   const svgRef = useRef(null)
   const stageRef = useRef(null)
@@ -361,6 +410,10 @@ export default function ArrowsBoard({
   const coreRefs = useRef([])
   const groupRefs = useRef([])
   const anims = useRef(new Map())
+  const trailRef = useRef(null)
+  const sparkRef = useRef(null)
+  const dotRefs = useRef(new Map())
+  const armedRef = useRef(-1)
   const rafRef = useRef(0)
   const prevGone = useRef(gone)
   const [hidden, setHidden] = useState(() => new Set(gone.flatMap((g, i) => (g ? [i] : []))))
@@ -374,13 +427,24 @@ export default function ArrowsBoard({
   const focused = stage || focusedState
   const [focusBox, setFocusBox] = useState(null)
   const boxRef = useRef(null)
+  // Solo stage: the board runs edge to edge under a top and a bottom bar that
+  // float over it; their heights shape the fit so the board sits between them.
+  const topBarRef = useRef(null)
+  const botBarRef = useRef(null)
+  const chromeRef = useRef(null)
+  const [bars, setBars] = useState({ top: 0, bottom: 0, chrome: 0 })
 
   // Camera (big boards, or any board in full screen): the viewBox follows
   // `cam`; camRef mirrors it so gesture handlers always read the latest one.
   const camOn = (zoomable && needsCamera(level)) || focused
   const fit = useMemo(
-    () => (focused && focusBox ? focusFitCamera(width, height, PAD, focusBox.w, focusBox.h) : fitCamera(width, height, PAD)),
-    [width, height, focused, focusBox],
+    () => {
+      if (!focused || !focusBox) return fitCamera(width, height, PAD)
+      return stage
+        ? bleedFitCamera(width, height, PAD, focusBox.w, focusBox.h, bars.top, bars.bottom + bars.chrome + coachReserve)
+        : focusFitCamera(width, height, PAD, focusBox.w, focusBox.h)
+    },
+    [width, height, focused, focusBox, stage, bars, coachReserve],
   )
   const [cam, setCam] = useState(fit)
   const camRef = useRef(fit)
@@ -411,7 +475,11 @@ export default function ArrowsBoard({
   // so reduced motion needs nothing extra.
   const goneRef = useRef(gone)
   useLayoutEffect(() => { goneRef.current = gone })
-  const startZoomed = camOn && needsCamera(level) && target < 0 && preview < 0
+  // `raceStage` (a shared board in a race): the board opens at FIT with your zone
+  // in view, and the DRAG TO MOVE hint stays off the arrows.
+  const startZoomed = camOn && needsCamera(level) && target < 0 && preview < 0 && !raceStage
+  // Camera chrome (minimap, zoom buttons) floats in a band the fit reserves.
+  const chromeOn = stage && camOn && needsCamera(level)
   useLayoutEffect(() => {
     const svg = svgRef.current
     if (!startZoomed || !svg) return undefined
@@ -429,6 +497,23 @@ export default function ArrowsBoard({
     // A crate arriving on a shared board swaps `level` but not its arrows: keep the player's camera.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startZoomed, level.arrows, fit, home])
+
+  // Track the floating bars' heights (the observer reports them on start).
+  useEffect(() => {
+    if (!stage) return undefined
+    const measure = () => {
+      const top = topBarRef.current?.offsetHeight ?? 0
+      const bottom = botBarRef.current?.offsetHeight ?? 0
+      const chrome = chromeRef.current?.offsetHeight ?? 0
+      setBars((b) => (b.top === top && b.bottom === bottom && b.chrome === chrome ? b : { top, bottom, chrome }))
+    }
+    const ro = new ResizeObserver(measure)
+    if (topBarRef.current) ro.observe(topBarRef.current)
+    if (botBarRef.current) ro.observe(botBarRef.current)
+    if (chromeRef.current) ro.observe(chromeRef.current)
+    measure()
+    return () => ro.disconnect()
+  }, [stage, chromeOn])
 
   // Track the full-screen stage's size (the observer reports it on start).
   useEffect(() => {
@@ -527,14 +612,88 @@ export default function ArrowsBoard({
     return pose
   }
 
+  // A grid dot lights up and pops as the head passes it.
+  const popDot = (cell) => {
+    const el = dotRefs.current.get(cell)
+    if (!canAnimate(el)) return
+    el.animate(
+      [
+        { transform: 'scale(1)', fill: 'rgb(var(--c-structure))' },
+        { transform: `scale(${DOT_POP_SCALE})`, fill: 'rgb(var(--c-cta))', offset: 0.4 },
+        { transform: 'scale(1)', fill: 'rgb(var(--c-structure))' },
+      ],
+      { duration: DOT_POP_MS, easing: 'ease-out' },
+    )
+  }
+
+  // A faint copy of the arrow stays where it was and fades.
+  const leaveTrail = (index) => {
+    const layer = trailRef.current
+    if (!layer) return
+    const wrap = document.createElementNS(SVG_NS, 'g')
+    wrap.setAttribute('class', 'ar-trail')
+    for (const el of [bodyRefs.current[index], headRefs.current[index], head2Refs.current[index]]) {
+      if (!el) continue
+      const copy = el.cloneNode(false)
+      copy.removeAttribute('style')
+      wrap.appendChild(copy)
+    }
+    layer.appendChild(wrap)
+    if (!canAnimate(wrap)) { setTimeout(() => wrap.remove(), TRAIL_FADE_MS); return }
+    const a = wrap.animate([{ opacity: TRAIL_OPACITY }, { opacity: 0 }], { duration: TRAIL_FADE_MS, easing: 'linear', fill: 'forwards' })
+    a.onfinish = () => wrap.remove()
+  }
+
+  // Touch-down: the arrow under the finger thickens (CSS `.is-armed`).
+  const disarm = () => {
+    if (armedRef.current >= 0) groupRefs.current[armedRef.current]?.classList.remove('is-armed')
+    armedRef.current = -1
+  }
+  const arm = (idx) => {
+    if (idx === armedRef.current) return
+    disarm()
+    if (idx < 0 || !interactive || gone[idx]) return
+    groupRefs.current[idx]?.classList.add('is-armed')
+    armedRef.current = idx
+    if (sfx) arrowsSounds.arm()
+  }
+
   const tick = (now) => {
     const finished = []
     for (const [index, anim] of anims.current) {
       const elapsed = now - anim.start
       if (anim.type === 'leave') {
-        const pose = drawPose(index, leaveTravel(elapsed))
+        const { back, travel } = launchPose(elapsed, CELL)
+        const pose = drawPose(index, travel)
+        // Pull-back: the whole piece slides a hair against its heading first.
+        const group = groupRefs.current[index]
+        if (back > 0) {
+          group?.setAttribute('transform', `translate(${f2(-anim.dx * back)} ${f2(-anim.dy * back)})`)
+          anim.pulled = true
+        } else if (anim.pulled) {
+          group?.removeAttribute('transform')
+          anim.pulled = false
+        }
+        // Lit lane: each dot the head passes pops once.
+        const passed = lanePassed(travel, CELL, anim.lane.length)
+        while (anim.lit < passed) {
+          popDot(anim.lane[anim.lit])
+          anim.lit += 1
+        }
         const [tx, ty] = pose[0] ?? [0, 0]
-        if (tx < bounds.minX - CELL || tx > bounds.maxX + CELL || ty < bounds.minY - CELL || ty > bounds.maxY + CELL) {
+        // Exit spark where the head crosses the edge of the board.
+        if (!anim.sparked && (tx < 0 || tx > width || ty < 0 || ty > height)) {
+          anim.sparked = true
+          spawnSpark(sparkRef.current, Math.min(width, Math.max(0, tx)), Math.min(height, Math.max(0, ty)), fanAngles(Math.atan2(-anim.dy, -anim.dx), 3, 100), '--c-cta')
+        }
+        // The arrow runs on until it is off the screen, not only off the board:
+        // a full-bleed stage shows paper beyond the grid.
+        const v = camOn ? camRef.current : fit
+        const minX = Math.min(bounds.minX, v.x - CELL)
+        const maxX = Math.max(bounds.maxX, v.x + v.w + CELL)
+        const minY = Math.min(bounds.minY, v.y - CELL)
+        const maxY = Math.max(bounds.maxY, v.y + v.h + CELL)
+        if (tx < minX - CELL || tx > maxX + CELL || ty < minY - CELL || ty > maxY + CELL) {
           finished.push(index)
         }
       } else {
@@ -555,6 +714,7 @@ export default function ArrowsBoard({
   }
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), [])
+  useEffect(() => disarm, [])
 
   // Newly-gone arrows slide out along their heading.
   useEffect(() => {
@@ -566,12 +726,36 @@ export default function ArrowsBoard({
     // In-app motion setting (falls back to the OS query), read per change so a
     // mid-round toggle applies to the next cleared arrow.
     if (isReducedMotion()) {
-      // Reduced motion: the gone prop flip removes the arrow outright.
-      setHidden((p) => new Set([...p, ...fresh]))
+      // Reduced motion: a 150 ms crossfade instead of the flight.
+      for (const i of fresh) {
+        const g = groupRefs.current[i]
+        if (canAnimate(g)) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: REDUCED_FADE_MS, easing: 'linear', fill: 'forwards' })
+      }
+      setTimeout(() => setHidden((p) => new Set([...p, ...fresh])), REDUCED_FADE_MS)
       return
     }
     // A leave supersedes any bump still playing on the same arrow.
-    for (const i of fresh) startAnim(i, { type: 'leave' })
+    for (const i of fresh) {
+      disarm()
+      const arrow = level.arrows[i]
+      const rest = arrowPose(arrow, CELL, 0, level)
+      const { dx, dy } = exitVector(rest)
+      leaveTrail(i)
+      startAnim(i, { type: 'leave', dx, dy, lane: arrowRoute(level, arrow).cells, lit: 0, sparked: false, pulled: false })
+    }
+    // Arrows this clear unblocked breathe once: the chain, pointed out without a hint.
+    if (sfx) {
+      level.arrows.forEach((_, i) => {
+        if (gone[i] || rivals?.has(i) || exitCheck(level, prev, i).free || !exitCheck(level, gone, i).free) return
+        const body = bodyRefs.current[i]
+        if (canAnimate(body)) {
+          body.animate(
+            [{ strokeWidth: STROKE }, { strokeWidth: FREED_STROKE, offset: 0.4 }, { strokeWidth: STROKE }],
+            { duration: FREED_PULSE_MS, delay: 120, easing: 'ease-out' },
+          )
+        }
+      })
+    }
     // startAnim/tick close over level, which is fixed for a mounted board.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gone])
@@ -598,7 +782,27 @@ export default function ArrowsBoard({
     const delay = contactDelay(feedback)
     restart(group, 'is-error')
     restart(stage, 'is-error')
-    const flash = setTimeout(() => { for (const g of blockerGroups) restart(g, 'is-blocker') }, delay)
+    const tapped = level.arrows[index]
+    const flash = setTimeout(() => {
+      for (const g of blockerGroups) restart(g, 'is-blocker')
+      // Contact: the sound and haptic land with the visible hit, the blocker
+      // squashes along the travel axis, a red spark marks the spot.
+      onContact?.(feedback)
+      const [ux, uy] = ARROWS_DIRS[tapped.dir]
+      const axis = (Math.atan2(uy, ux) * 180) / Math.PI
+      if (!isReducedMotion()) {
+        for (const g of blockerGroups) {
+          if (!canAnimate(g)) continue
+          g.animate(
+            SQUASH_FRAMES.map((fr) => ({ offset: fr.offset, transform: `rotate(${axis}deg) scale(${fr.scale}, 1) rotate(${-axis}deg)` })),
+            { duration: SQUASH_MS, easing: 'ease-out' },
+          )
+        }
+        const peak = arrowPose(tapped, CELL, asleep ? 0 : routeDistance(tapped, bumpPlan(gap).cells, CELL), level)
+        const v = exitVector(peak)
+        spawnSpark(sparkRef.current, peak[0][0] + v.dx * TIP_AHEAD, peak[0][1] + v.dy * TIP_AHEAD, burstAngles(4), '--c-danger', 0.8, 3.6)
+      }
+    }, delay)
     // On a zoomed board the blocker may be off-screen: pan to it.
     const fixed = feedback.crate ?? feedback.wall
     if (fixed != null) {
@@ -630,6 +834,7 @@ export default function ArrowsBoard({
     group.classList.remove('is-hint')
     void group.getBoundingClientRect()
     group.classList.add('is-hint')
+    if (sfx) arrowsSounds.hint()
     const hinted = level.arrows[hint.index]
     reveal([hinted.cells[hinted.cells.length - 1]])
     const t = setTimeout(() => group.classList.remove('is-hint'), HINT_MS)
@@ -684,21 +889,39 @@ export default function ArrowsBoard({
     const lit = new Set()
     gone.forEach((g, i) => {
       if (!g || before[i]) return
+      let warped = rivals?.has(i) || !sfx
       arrowRoute(level, level.arrows[i]).cells.forEach((c, step) => {
         const el = pieceRefs.current.get(c)
         if (!el) return
         timers.push(setTimeout(() => {
+          if (!warped) { warped = true; arrowsSounds.portal() }
           lit.add(el)
           el.classList.remove('is-pass'); void el.getBBox(); el.classList.add('is-pass')
           timers.push(setTimeout(() => el.classList.remove('is-pass'), 700))
-        }, (step + 1) * MS_PER_CELL + ACCEL_MS / 2))
+        }, launchTimeToTravel((step + 1) * CELL, CELL)))
       })
     })
     return () => {
       timers.forEach(clearTimeout)
       lit.forEach((el) => el.classList.remove('is-pass'))
     }
+    // rivals and sfx are fixed for a mounted board.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gone, level])
+
+  // Crates breaking and sleepers waking get a cue (your own zone only on a shared board).
+  const sfxGone = useRef(gone)
+  useEffect(() => {
+    const before = sfxGone.current
+    sfxGone.current = gone
+    if (!sfx || before === gone) return
+    const mine = (x, y) => !zones || zones.some((z) => z.mine && x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h)
+    const broke = level.crates?.some((c) => mine(c.x, c.y) && c.k - crateCleared(c, before) > 0 && c.k - crateCleared(c, gone) <= 0)
+    if (broke) arrowsSounds.crate()
+    const woke = level.arrows.some((a, i) => isSleeper(a) && !gone[i] && !rivals?.has(i) && !isAwake(level, before, i) && isAwake(level, gone, i))
+    if (woke) arrowsSounds.wake()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gone])
 
   // The arrow under a screen position (its cell, or a near miss — thumbs are
   // wider than lines), or -1. A blocked hit with a free arrow in near-miss
@@ -784,6 +1007,7 @@ export default function ArrowsBoard({
     }
     svgRef.current?.setPointerCapture?.(e.pointerId)
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.current.size === 1 && interactive) arm(arrowAtClient(e.clientX, e.clientY))
     if (pointers.current.size === 1) {
       const g = { start: { x: e.clientX, y: e.clientY }, moved: false, multi: false, t0: performance.now(), type: e.pointerType, holdArrow: -1, peeked: false }
       gesture.current = g
@@ -797,6 +1021,7 @@ export default function ArrowsBoard({
             holdTimer.current = setTimeout(() => {
               if (gesture.current !== g || g.moved || g.multi) return
               g.peeked = true
+              disarm()
               showPeek(g.holdArrow, 'hold')
             }, PEEK_HOLD_MS)
           }
@@ -804,6 +1029,7 @@ export default function ArrowsBoard({
       }
     } else if (gesture.current) {
       gesture.current.multi = true
+      disarm()
       if (peek) {
         clearTimeout(holdTimer.current)
         if (gesture.current.peeked) hidePeek()
@@ -832,6 +1058,7 @@ export default function ArrowsBoard({
       if (!gesture.current.moved && !isTap(gesture.current.start, next)) {
         gesture.current.moved = true
         clearTimeout(holdTimer.current)
+        disarm()
       }
       if (gesture.current.moved && camOn) {
         applyCam((c) => panByScreen(c, fit, next.x - prev.x, next.y - prev.y, viewPx()))
@@ -844,6 +1071,7 @@ export default function ArrowsBoard({
     if ((!camOn && !peek) || !pointers.current.has(e.pointerId)) return
     const g = gesture.current
     const alone = pointers.current.size === 1
+    disarm()
     pointers.current.delete(e.pointerId)
     if (!pointers.current.size) gesture.current = null
     if (peek && g) {
@@ -885,6 +1113,7 @@ export default function ArrowsBoard({
   }
 
   const handlePointerCancel = (e) => {
+    disarm()
     pointers.current.delete(e.pointerId)
     if (peek) {
       clearTimeout(holdTimer.current)
@@ -939,19 +1168,60 @@ export default function ArrowsBoard({
       if (voids) shapeD += `M${x * CELL} ${y * CELL}h${CELL}v${CELL}h${-CELL}z`
       if (pieceCells.has(y * level.cols + x)) continue
       const [px, py] = cellCenter([x, y], CELL)
-      dots.push(<circle key={`${x}-${y}`} cx={px} cy={py} r={compact ? 0.9 : 0.75} />)
+      const dotCell = y * level.cols + x
+      dots.push(
+        <circle
+          key={`${x}-${y}`}
+          ref={(el) => { if (el) dotRefs.current.set(dotCell, el); else dotRefs.current.delete(dotCell) }}
+          className="ar-dot"
+          cx={px}
+          cy={py}
+          r={compact ? 0.9 : 0.75}
+        />,
+      )
     }
   }
 
   const view = camOn ? cam : fit
-  const zoomBtn = 'min-h-9 min-w-9 px-2 font-pixel text-[9px] rounded border border-retro-border text-retro-dim hover:border-retro-cta/50 hover:text-retro-text transition press disabled:opacity-40 disabled:pointer-events-none'
+  const zoomBtn = cn(
+    'min-h-9 min-w-9 px-2 font-pixel text-[9px] rounded border border-retro-border text-retro-dim hover:border-retro-cta/50 hover:text-retro-text transition press disabled:opacity-40 disabled:pointer-events-none',
+    stage && 'bg-retro-card/90',
+  )
+
+  const camBar = (
+    <div className={cn('flex items-center justify-between gap-2', stage ? 'pointer-events-auto' : 'px-2 py-1 border-t border-retro-border/60')}>
+      {camOn && !raceStage ? (
+        <span className="min-w-0 font-pixel text-[7px] text-retro-dim leading-relaxed" aria-hidden="true">
+          {zoom <= 1.02 ? 'DRAG TO MOVE · PINCH TO ZOOM' : `${zoom.toFixed(1)}× · DRAG TO MOVE`}
+        </span>
+      ) : <span />}
+      <div className="flex gap-1.5">
+        {focusable && !focused && (
+          <button type="button" className={cn(zoomBtn, 'flex items-center justify-center')} aria-label="Play full screen" title="Full screen" onClick={enterFocus}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" aria-hidden="true">
+              <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+            </svg>
+          </button>
+        )}
+        {camOn && (
+          <>
+            <button type="button" className={zoomBtn} aria-label="Zoom out" disabled={zoom <= 1.02} onClick={() => applyCam((c) => stepZoom(c, fit, -1))}>−</button>
+            <button type="button" className={zoomBtn} aria-label="Fit the whole board" disabled={zoom <= 1.02} onClick={() => applyCam(fit)}>FIT</button>
+            <button type="button" className={zoomBtn} aria-label="Zoom in" disabled={zoom >= MAX_ZOOM - 0.02} onClick={() => applyCam((c) => stepZoom(c, fit, 1))}>+</button>
+          </>
+        )}
+      </div>
+    </div>
+  )
 
   const board = (
     <div
       ref={stageRef}
       className={cn(
-        'arrows-stage w-full bg-retro-surface border-2 border-retro-border rounded-lg overflow-hidden',
-        compact && 'border',
+        'arrows-stage w-full bg-retro-surface overflow-hidden',
+        // The solo stage is full-bleed: no frame, the paper meets the screen edge.
+        !stage && 'border-2 border-retro-border rounded-lg',
+        compact && !stage && 'border',
         camOn && 'outline-none focus-visible:ring-2 focus-visible:ring-retro-cta',
         focused && 'h-full flex flex-col',
       )}
@@ -1097,6 +1367,7 @@ export default function ArrowsBoard({
             aria-hidden="true"
           />
         )}
+        <g ref={trailRef} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ pointerEvents: 'none' }} />
         <g strokeLinecap="round" strokeLinejoin="round">
           {level.arrows.map((arrow, i) => {
             if (hidden.has(i)) return null
@@ -1195,9 +1466,10 @@ export default function ArrowsBoard({
             )
           })}
         </g>
+        <g ref={sparkRef} strokeLinecap="round" aria-hidden="true" style={{ pointerEvents: 'none' }} />
       </svg>
       </div>
-      {startZoomed && (
+      {!stage && startZoomed && (
         <div className="px-2 pt-1.5 pb-0.5 border-t border-retro-border/60">
           <ArrowsOverview
             level={level}
@@ -1210,36 +1482,66 @@ export default function ArrowsBoard({
           />
         </div>
       )}
-      {(stage ? camOn && needsCamera(level) : (camOn || (focusable && !focused))) && (
-        // Outside the board so the buttons never cover a ring or an arrow.
-        <div className="flex items-center justify-between gap-2 px-2 py-1 border-t border-retro-border/60">
-          {camOn ? (
-            <span className="min-w-0 font-pixel text-[7px] text-retro-dim leading-relaxed" aria-hidden="true">
-              {zoom <= 1.02 ? 'DRAG TO MOVE · PINCH TO ZOOM' : `${zoom.toFixed(1)}× · DRAG TO MOVE`}
-            </span>
-          ) : <span />}
-          <div className="flex gap-1.5">
-            {focusable && !focused && (
-              <button type="button" className={cn(zoomBtn, 'flex items-center justify-center')} aria-label="Play full screen" title="Full screen" onClick={enterFocus}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" aria-hidden="true">
-                  <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
-                </svg>
-              </button>
-            )}
-            {camOn && (
-              <>
-                <button type="button" className={zoomBtn} aria-label="Zoom out" disabled={zoom <= 1.02} onClick={() => applyCam((c) => stepZoom(c, fit, -1))}>−</button>
-                <button type="button" className={zoomBtn} aria-label="Fit the whole board" disabled={zoom <= 1.02} onClick={() => applyCam(fit)}>FIT</button>
-                <button type="button" className={zoomBtn} aria-label="Zoom in" disabled={zoom >= MAX_ZOOM - 0.02} onClick={() => applyCam((c) => stepZoom(c, fit, 1))}>+</button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {!stage && (camOn || (focusable && !focused)) && camBar}
     </div>
   )
 
   if (!focused) return board
+  if (stage) {
+    // Solo stage: one full-bleed board with the bars floating over it. The
+    // coach line and the camera chrome float above the footer without
+    // taking board height, so a tip appearing never rescales the board.
+    return createPortal(
+      <div
+        role="region"
+        aria-label="Arrows board"
+        className="arrows-focus fixed inset-0 z-50 bg-retro-surface"
+        style={{ height: '100dvh' }}
+      >
+        <div className="absolute inset-0">{board}</div>
+        <div
+          ref={topBarRef}
+          className="absolute inset-x-0 top-0 z-10 pointer-events-none bg-gradient-to-b from-retro-surface/95 via-retro-surface/80 to-retro-surface/0 pt-[max(0.25rem,env(safe-area-inset-top))] pb-2 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]"
+        >
+          <div className="pointer-events-auto">{focusHud}</div>
+        </div>
+        <div
+          className="absolute inset-x-0 z-10 pointer-events-none flex flex-col justify-end gap-1.5 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]"
+          style={{ bottom: bars.bottom }}
+        >
+          {/* The coach line lives in the band the fit reserves (`coachReserve`), so it never covers a row. */}
+          {stageCoach && <div className="overflow-hidden" style={coachReserve ? { maxHeight: coachReserve } : undefined}>{stageCoach}</div>}
+          {chromeOn && (
+            <div ref={chromeRef} className="flex items-end justify-between gap-2">
+              {startZoomed ? (
+                <div className="w-24 pointer-events-auto opacity-90">
+                  <ArrowsOverview
+                    level={level}
+                    gone={gone}
+                    cam={cam}
+                    fit={fitCamera(width, height, PAD)}
+                    cell={CELL}
+                    height={72}
+                    onJump={(x, y) => applyCam((c) => centerOn(c, fit, x, y))}
+                  />
+                </div>
+              ) : <span />}
+              <div className="min-w-0 flex-1 self-end">{camBar}</div>
+            </div>
+          )}
+        </div>
+        <div
+          ref={botBarRef}
+          className="absolute inset-x-0 bottom-0 z-10 pointer-events-none bg-gradient-to-t from-retro-surface/95 via-retro-surface/80 to-retro-surface/0 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]"
+        >
+          <div className="pointer-events-auto">{stageFooter}</div>
+        </div>
+        {focusOverlay && <div className="absolute inset-0 z-20">{focusOverlay}</div>}
+      </div>,
+      document.body,
+    )
+  }
+
   // Full screen: a fixed stage over everything (portalled to <body> so no
   // transformed ancestor can trap it), safe-area padded, 100dvh tall.
   return createPortal(

@@ -59,6 +59,23 @@ export function focusFitCamera(width, height, pad, stageW, stageH) {
   return { x: base.x, y: base.y - (h - base.h) / 2, w: base.w, h }
 }
 
+/**
+ * Full-bleed fit: a camera that covers the whole stage (`stageW` × `stageH` px)
+ * while the board, with `pad`, sits centred in the band left between a bar
+ * floating over the top (`top` px) and one over the bottom (`bottom` px). The
+ * paper runs under the bars, so arrows and dots reach the real screen edge.
+ */
+export function bleedFitCamera(width, height, pad, stageW, stageH, top = 0, bottom = 0) {
+  const t = top > 0 ? top : 0
+  const b = bottom > 0 ? bottom : 0
+  const bandH = stageH - t - b
+  if (!(stageW > 0) || !(bandH > 0)) return focusFitCamera(width, height, pad, stageW, stageH)
+  const band = focusFitCamera(width, height, pad, stageW, bandH)
+  const scale = stageW / band.w
+  const h = stageH / scale
+  return { x: band.x, y: band.y - t / scale, w: band.w, h }
+}
+
 /** Zoom of `cam` relative to `fit` (1 = the whole board). */
 export function zoomOf(cam, fit) {
   return fit.w / cam.w

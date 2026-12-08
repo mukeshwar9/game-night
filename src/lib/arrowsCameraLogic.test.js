@@ -12,6 +12,7 @@ import {
   startZoomFor,
   stripToBoard,
   doubleTapCamera,
+  bleedFitCamera,
   fitCamera,
   focusFitCamera,
   ZOOM_STEP,
@@ -294,5 +295,38 @@ describe('overview strip mapping', () => {
     const c = centerOn(cam, fitCamera(200, 280, 0), 0, 0)
     expect(c.x).toBe(0)
     expect(c.y).toBe(0)
+  })
+})
+
+describe('bleedFitCamera', () => {
+  const W = 390
+  const H = 844
+  it('covers the whole stage at the stage aspect', () => {
+    const cam = bleedFitCamera(50, 60, 2, W, H, 52, 60)
+    expect(cam.w / cam.h).toBeCloseTo(W / H, 5)
+  })
+  it('keeps the board inside the band between the floating bars', () => {
+    const top = 52
+    const bottom = 60
+    const cam = bleedFitCamera(50, 60, 2, W, H, top, bottom)
+    const scale = W / cam.w
+    // Board (0..60 tall) in px from the stage top.
+    const boardTop = (0 - cam.y) * scale
+    const boardBottom = (60 - cam.y) * scale
+    expect(boardTop).toBeGreaterThanOrEqual(top - 1e-6)
+    expect(boardBottom).toBeLessThanOrEqual(H - bottom + 1e-6)
+  })
+  it('centres the board in the band', () => {
+    const cam = bleedFitCamera(50, 60, 2, W, H, 100, 20)
+    const scale = W / cam.w
+    const above = (0 - cam.y) * scale - 100
+    const below = H - 20 - (60 - cam.y) * scale
+    expect(above).toBeCloseTo(below, 3)
+  })
+  it('with no bars is the plain focus fit', () => {
+    expect(bleedFitCamera(50, 60, 2, W, H)).toEqual(focusFitCamera(50, 60, 2, W, H))
+  })
+  it('falls back when the bars leave no room', () => {
+    expect(bleedFitCamera(50, 60, 2, W, 100, 80, 80)).toEqual(focusFitCamera(50, 60, 2, W, 100))
   })
 })

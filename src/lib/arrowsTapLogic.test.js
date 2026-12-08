@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { applyArrowTap, cellCenter, freeArrows, generateArrowsLevel, occupancy } from './arrowsLogic'
 import { getArrowsLevel } from './arrowsLevelsLogic'
-import { pickArrowAt, resolveTap, snapToFree } from './arrowsTapLogic'
+import { RESULT_GUARD_MS, pickArrowAt, resolveTap, resultGuardLeft, resultInputOpen, snapToFree } from './arrowsTapLogic'
 
 const CELL = 10
 const boards = () => [getArrowsLevel(160), getArrowsLevel(40), generateArrowsLevel(7, 'hard')]
@@ -128,5 +128,27 @@ describe('snapToFree', () => {
         }
       }
     }
+  })
+})
+
+describe('result panel input guard', () => {
+  it('ignores input until RESULT_GUARD_MS after it mounts', () => {
+    expect(RESULT_GUARD_MS).toBeGreaterThanOrEqual(300)
+    expect(RESULT_GUARD_MS).toBeLessThanOrEqual(400)
+    expect(resultInputOpen(1000, 1000)).toBe(false)
+    // the ghost click arrives ~83 ms after the clear
+    expect(resultInputOpen(1000, 1083)).toBe(false)
+    expect(resultInputOpen(1000, 1000 + RESULT_GUARD_MS - 1)).toBe(false)
+    expect(resultInputOpen(1000, 1000 + RESULT_GUARD_MS)).toBe(true)
+  })
+  it('reports the time left and never goes negative', () => {
+    expect(resultGuardLeft(0, 0)).toBe(RESULT_GUARD_MS)
+    expect(resultGuardLeft(0, 100)).toBe(RESULT_GUARD_MS - 100)
+    expect(resultGuardLeft(0, 5000)).toBe(0)
+  })
+  it('never locks the buttons on a bad clock', () => {
+    expect(resultInputOpen(NaN, 10)).toBe(true)
+    expect(resultInputOpen(10, undefined)).toBe(true)
+    expect(resultGuardLeft(NaN, NaN)).toBe(0)
   })
 })

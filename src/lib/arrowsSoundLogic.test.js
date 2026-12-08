@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ARROWS_PENTATONIC, melodicNote } from './arrowsSoundLogic'
+import { ARROWS_PENTATONIC, clearCue, melodicNote } from './arrowsSoundLogic'
 
 describe('melodicNote', () => {
   it('starts on the root and ascends through the scale', () => {
@@ -23,5 +23,16 @@ describe('melodicNote', () => {
     expect(melodicNote(-5)).toBe(523)
     expect(melodicNote(NaN)).toBe(523)
     expect(melodicNote(undefined)).toBe(523)
+  })
+})
+
+describe('clearCue', () => {
+  it('is the melodic note, with a harmony on every fifth clear', () => {
+    expect(clearCue(0)).toEqual({ freq: 523, harmony: 0 })
+    expect(clearCue(3).harmony).toBe(0)
+    const fifth = clearCue(4)
+    expect(fifth.freq).toBe(melodicNote(4))
+    expect(fifth.harmony).toBe(Math.round(melodicNote(4) * 1.5))
+    expect(clearCue(9).harmony).toBeGreaterThan(0)
   })
 })

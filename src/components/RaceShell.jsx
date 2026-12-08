@@ -41,7 +41,7 @@ import { cn } from '@/lib/utils'
 //   isDone(stats), row(stats, round, id), liveKey?(stats, round, id), configKey?,
 //   normalizeConfig?, durationMs?(room), Config?, start?(room, seed, config),
 //   coop?: { won, lost } — round headlines for a co-op race,
-//   maxRacers?, hideClock?, hideLive?, liveCountdown?, decorate?(round, result),
+//   maxRacers?, hideClock?, hideLive?, liveCountdown?, countdownTick?(n), decorate?(round, result),
 //   decided?(statsById, racers, { now, round }),
 //   Prefs?: a component with the rider's own device settings, shown in the lobby,
 //   Watcher?: what a spectator or a benched seat sees of the live round (the room's
@@ -250,6 +250,13 @@ export default function RaceShell({
     startRound(false).catch(() => { autoStartRef.current = null })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- startRound reads the live room inside its transaction
   }, [amCoordinator, readyKey])
+
+  // A tick per countdown number for racers, when the race opts in (`countdownTick(n)`).
+  const countdownLeft = phase === 'countdown' && isRacer ? secondsLeft(goAt - now) : 0
+  useEffect(() => {
+    if (countdownLeft > 0) race.countdownTick?.(countdownLeft)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one tick per number
+  }, [countdownLeft])
 
   // GO beep for racers when the countdown ends.
   useEffect(() => {

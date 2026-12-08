@@ -45,7 +45,9 @@ import {
 } from '../lib/arrowsProgress'
 import { REWARD_SEEN_KEY, parseRewardSeen, stepsToAnnounce } from '../lib/arrowsRewardsLogic'
 import { sounds } from '../lib/sounds'
-import { melodicNote } from '../lib/arrowsSoundLogic'
+import { clearCue } from '../lib/arrowsSoundLogic'
+import { resultGuardLeft } from '../lib/arrowsTapLogic'
+import { arrowsSounds } from '../lib/arrowsSounds'
 import { track } from '../lib/track'
 import { cn } from '@/lib/utils'
 
@@ -233,7 +235,18 @@ function StampStars({ n }) {
   )
 }
 
-const THUMB = 'min-h-12 flex-1 flex items-center justify-center gap-2 px-2 font-pixel text-[9px] rounded border transition press'
+// A panel that takes no pointer input for RESULT_GUARD_MS after it mounts: the
+// finger that cleared the last arrow is still lifting over it.
+function InputGuard({ className, children }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setOpen(true), resultGuardLeft(0, 0))
+    return () => clearTimeout(t)
+  }, [])
+  return <div className={cn(className, !open && 'pointer-events-none')}>{children}</div>
+}
+
+const THUMB = 'min-h-12 flex-1 flex items-center justify-center gap-2 px-2 font-pixel text-[9px] rounded border bg-retro-card/90 transition press'
 
 // One puzzle board on its own full-height stage: a slim top bar (back, level,
 // the three stars), the board edge to edge, and a thumb bar with HINT, ROUTES
@@ -289,7 +302,6 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
       streak.current = 0
       setMistakes((m) => m + 1)
       setFeedback({ index, blocker: applied.blocker, gap: applied.gap, asleep: applied.asleep, crate: applied.crate, wall: applied.wall, key: Date.now() })
-      sounds.buzz()
       if (!routesNudged) {
         routesNudged = true
         setNudge(true)
@@ -297,7 +309,8 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
       return
     }
     setGone(applied.gone)
-    sounds.hitNote(melodicNote(streak.current), streak.current)
+    const cue = clearCue(streak.current)
+    arrowsSounds.clear(cue.freq, cue.harmony)
     streak.current += 1
     if (countGone(applied.gone) >= total) {
       const stars = starsFor({ mistakes, hints })
@@ -330,7 +343,7 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
 
   // The result lies over the board.
   const resultPanel = result && (
-    <div className="absolute inset-0 flex items-center justify-center px-4 bg-retro-bg/70 rounded-lg">
+    <InputGuard className="absolute inset-0 flex items-center justify-center px-4 bg-retro-bg/70">
       <div className="w-full max-w-xs flex flex-col items-center gap-3 rounded-lg border-2 border-retro-border bg-retro-card px-4 py-5 text-center">
         {resultTag && <p className="font-pixel text-[9px] text-retro-dim">{resultTag}</p>}
         <p className="font-pixel text-base text-retro-win text-glow-win">BOARD CLEAR</p>
@@ -353,7 +366,7 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
           <button onClick={onBack} className={cn(SEC, 'w-full')}>{backLabel}</button>
         </div>
       </div>
-    </div>
+    </InputGuard>
   )
 
   const topBar = (
@@ -379,20 +392,25 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
     </div>
   )
 
+  // The coach line floats above the thumb bar and exists only while it has a
+  // line, so the board never gives up room to an empty strip.
+  const coachLine = coach?.text ? (
+    <p
+      className={cn(
+        'mx-auto max-w-sm line-clamp-3 rounded border border-retro-border bg-retro-card/90 px-3 py-1.5 text-center font-pixel text-[8px] leading-snug',
+        coach.tone === 'win' && 'text-retro-win',
+        coach.tone === 'danger' && 'text-retro-danger',
+        coach.tone === 'cta' && 'text-retro-cta',
+        coach.tone === 'dim' && 'text-retro-dim',
+      )}
+      role="note"
+    >
+      {coach.text}
+    </p>
+  ) : null
+
   const thumbBar = (
     <div className="space-y-1.5 pb-1">
-      <p
-        className={cn(
-          'h-14 overflow-hidden flex items-center justify-center px-2 text-center font-pixel text-[8px] leading-snug',
-          coach?.tone === 'win' && 'text-retro-win',
-          coach?.tone === 'danger' && 'text-retro-danger',
-          coach?.tone === 'cta' && 'text-retro-cta',
-          (!coach || coach.tone === 'dim') && 'text-retro-dim',
-        )}
-        role="note"
-      >
-        {coach?.text ?? ''}
-      </p>
       <div className="flex gap-2">
         <button onClick={showHint} disabled={!!result} className={cn(THUMB, 'border-retro-border text-retro-text hover:border-retro-cta/50')}>
           {bulbIcon}HINT{hints > 0 ? ` ${hints}` : ''}
@@ -430,10 +448,14 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
         onRoutePick={setRoutePick}
         interactive={!result && !lesson}
         feedback={feedback}
+        sfx
+        onContact={() => arrowsSounds.blocked()}
         hint={hint}
         label={`${title} board, ${left} arrows left`}
         focusHud={topBar}
         stageFooter={thumbBar}
+        stageCoach={coachLine}
+        coachReserve={twist ? 64 : 0}
         focusOverlay={resultPanel || null}
       />
       <p className="sr-only" aria-live="polite">
