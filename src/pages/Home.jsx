@@ -10,7 +10,7 @@ import useCreateGame from '../hooks/useCreateGame'
 import Avatar from '../components/Avatar'
 import Onboarding from '../components/LazyOnboarding'
 import DailyTile, { DailyMemoryTile } from '../components/DailyTile'
-import ContinuePlaying from '../components/ContinuePlaying'
+import ContinuePlaying, { BackToParty, useContinueRooms } from '../components/ContinuePlaying'
 import RecentlyPlayed from '../components/RecentlyPlayed'
 import HeadlineGames from '../components/HeadlineGames'
 import { readRecent } from '../lib/recentRail'
@@ -54,6 +54,8 @@ function ActionRow({ to, title, detail, action }) {
 
 export default function Home() {
   const navigate = useNavigate()
+  const [continueRooms, onRoomDismissed] = useContinueRooms()
+  const liveParty = continueRooms?.find(r => r.partyFriends?.length) ?? null
   const [joinCode, setJoinCode] = useState('')
   const [joinOpen, setJoinOpen] = useState(false)
   const [joinError, setJoinError] = useState(null)
@@ -173,6 +175,8 @@ export default function Home() {
           </section>
         )}
 
+        <BackToParty room={liveParty} />
+
         <div className="max-w-md mx-auto w-full empty:hidden"><SaveCard surface="home" compact /></div>
 
         <Suspense fallback={null}><SeasonCard /></Suspense>
@@ -220,8 +224,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="max-w-md mx-auto w-full">
-          <ContinuePlaying />
+        <section className="max-w-md mx-auto w-full empty:hidden">
+          <ContinuePlaying rooms={continueRooms?.filter(r => r.id !== liveParty?.id) ?? null} onDismissed={onRoomDismissed} />
         </section>
 
         <section className="max-w-md mx-auto w-full">

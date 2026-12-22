@@ -9,6 +9,7 @@ import { ref, get, set } from 'firebase/database'
 import { db } from './firebase'
 import { getRooms, forgetRoom } from './profile'
 import { getPlayerId } from './playerId'
+import { partyMembers, partyPresentMembers } from './partyLogic'
 
 const WAITING_ROOM_MAX_AGE_MS = 24 * 60 * 60 * 1000
 
@@ -34,11 +35,21 @@ function resolveSeat(game, myId, sessionSeat) {
   return sessionSeat || null
 }
 
+// Names of the friends currently in a party room (its seats and queue), me
+// excluded; empty when I hold no place in it.
+export function partyFriendsHere(game, myId) {
+  if (!game?.partyRoom) return []
+  const nPlayer = isNPlayerGame(game)
+  if (!partyMembers(game, nPlayer).some(m => m.uid === myId)) return []
+  return partyPresentMembers(game, nPlayer).filter(m => m.uid !== myId).map(m => m.name)
+}
+
 export function deriveChip(game, myId, sessionSeat) {
   const mySeat = resolveSeat(game, myId, sessionSeat)
   const isNPlayer = isNPlayerGame(game)
 
   if (game?.status === 'waiting') {
+    if (partyFriendsHere(game, myId).length > 0) return { text: 'PARTY OPEN', tone: 'action' }
     const bothSeated = !isNPlayer && game.players?.X && game.players?.O
     if (bothSeated) return { text: 'READY TO START', tone: 'action' }
     return { text: 'WAITING FOR OPPONENT', tone: 'dim' }
@@ -144,6 +155,7 @@ export async function fetchContinueRooms({ limit = 4 } = {}) {
       // room can be torn down entirely if I'm the creator (X seat); anyone
       // else dismissing just forgets it locally.
       isCreator: game.players?.X?.playerId === myId,
+      partyFriends: partyFriendsHere(game, myId),
     })
   })
   return out

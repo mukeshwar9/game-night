@@ -166,18 +166,19 @@ function GameAreaFallback() {
 // confirmations. Rendered above everything else, including modal backdrops.
 // A centred BottomSheet without its own history marker: the back gesture that
 // opened it is already being guarded (useBackGuard).
-function LeaveMatchConfirm({ onConfirm, onCancel }) {
+function LeaveMatchConfirm({ party = false, onConfirm, onCancel }) {
+  const title = party ? 'LEAVE THE PARTY?' : 'LEAVE MATCH?'
   return (
     <BottomSheet glass
       centered
       history={false}
       onClose={onCancel}
-      ariaLabel="Leave match?"
+      ariaLabel={party ? 'Leave the party?' : 'Leave match?'}
       layerClassName="z-[70]"
       className="border-retro-danger/60 text-center space-y-4"
     >
-      <p className="font-pixel text-[11px] text-retro-danger text-glow-danger tracking-widest">LEAVE MATCH?</p>
-      <p className="font-mono text-[11px] text-retro-dim leading-relaxed">YOU&apos;LL LEAVE THE ROUND MID-PLAY.</p>
+      <p className="font-pixel text-[11px] text-retro-danger text-glow-danger tracking-widest">{title}</p>
+      <p className="font-mono text-[11px] text-retro-dim leading-relaxed">{party ? 'YOUR FRIENDS STAY HERE. YOU CAN COME BACK FROM HOME.' : "YOU'LL LEAVE THE ROUND MID-PLAY."}</p>
       <div className="flex gap-2">
         <button
           onClick={onCancel}
@@ -263,7 +264,7 @@ export default function Game() {
   }, [game?.gameType])
   const { showAbandonBanner, claimingWin, claimAbandonedWin } =
     useAbandonRecovery({ game, gameId, mySymbol, opponentOnline, opponentLeft })
-  const { showLeaveConfirm, cancelLeaveMatch, confirmLeaveMatch, handleHomeLinkClick } =
+  const { showLeaveConfirm, leaveKind, cancelLeaveMatch, confirmLeaveMatch, handleHomeLinkClick } =
     useBackGuard({ game, gameId, mySeat })
   // Per-game background protocols (registry `roomEffect`, e.g. Pig's seed).
   useRoomEffect({ game, gameId, mySymbol })
@@ -938,7 +939,7 @@ export default function Game() {
       {withShell(
       <VideoCallShell><div className={roomFrameClass(shellOn)}>
         {showLeaveConfirm && (
-          <LeaveMatchConfirm onConfirm={confirmLeaveMatch} onCancel={cancelLeaveMatch} />
+          <LeaveMatchConfirm party={leaveKind === 'party'} onConfirm={confirmLeaveMatch} onCancel={cancelLeaveMatch} />
         )}
         {showRules && (
           <RulesModal gameType={game.gameType} onClose={() => setShowRules(false)} />
@@ -947,7 +948,7 @@ export default function Game() {
         <LiveAnnouncer message={announcement} />
         <LiveAnnouncer message={chatAnnouncement} />
         <div className={cn('w-full', shellOn ? 'space-y-3' : 'space-y-4', cfg.maxWidth)} key={game.gameType}>
-          <div className={cn('game-header flex justify-between gap-2', shellOn ? 'items-center' : 'items-start')}>
+          <div data-typing-hide="" className={cn('game-header flex justify-between gap-2', shellOn ? 'items-center' : 'items-start')}>
             <HomeLink compact={shellOn} onClick={handleHomeLinkClick} />
             {shellOn && <RoomMeta label={cfg.label} gameId={gameId} inline />}
             <div className="game-header-actions flex items-center justify-end gap-3">
@@ -976,7 +977,7 @@ export default function Game() {
               <WatchingChip count={watching} />
             </div>
           </div>
-          {!shellOn && <RoomMeta label={cfg.label} gameId={gameId} />}
+          {!shellOn && <div data-typing-hide=""><RoomMeta label={cfg.label} gameId={gameId} /></div>}
 
           <PartyAccessNotice game={game} cfg={cfg} onStartOwn={startOwnParty} busy={creatingRoom} />
 
@@ -1173,7 +1174,7 @@ export default function Game() {
       reservesStickyBar && 'pb-24',
     )}>
       {showLeaveConfirm && (
-        <LeaveMatchConfirm onConfirm={confirmLeaveMatch} onCancel={cancelLeaveMatch} />
+        <LeaveMatchConfirm party={leaveKind === 'party'} onConfirm={confirmLeaveMatch} onCancel={cancelLeaveMatch} />
       )}
 
       {/* M-24: modals hide a still-simulating real-time match — surface the

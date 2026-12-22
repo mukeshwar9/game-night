@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   ARRIVING_TTL_MS, BANNER_MS, COUNTDOWN_MS, arrivalCopy, arrivalProgress, arrivalState, arrivingCount,
   countdownEligible, hostWaitingLine, inviteShareText, movesBlocked, newcomerName,
+  steppedAwayLine,
 } from './arrivalLogic'
 
 describe('countdownEligible', () => {
@@ -145,5 +146,19 @@ describe('newcomerName', () => {
   it('never names yourself and falls back on a blank name', () => {
     expect(newcomerName([], [me], 'me')).toBeNull()
     expect(newcomerName([me], [me, { uid: 'a', name: ' ' }], 'me')).toBe('A FRIEND')
+  })
+})
+
+describe('steppedAwayLine', () => {
+  const members = [{ uid: 'a', name: 'Asha' }, { uid: 'b', name: 'Ben' }, { uid: 'c', name: 'Cy' }]
+
+  it('names who holds a place but is not here', () => {
+    expect(steppedAwayLine(members, [{ uid: 'a' }, { uid: 'c' }], 'a')).toBe('BEN STEPPED AWAY')
+    expect(steppedAwayLine(members, [{ uid: 'a' }], 'a')).toBe('BEN & CY STEPPED AWAY')
+  })
+
+  it('says nothing when everyone else is here', () => {
+    expect(steppedAwayLine(members, members, 'a')).toBeNull()
+    expect(steppedAwayLine(members, [{ uid: 'b' }, { uid: 'c' }], 'a')).toBeNull()
   })
 })

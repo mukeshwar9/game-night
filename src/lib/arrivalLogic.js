@@ -131,6 +131,20 @@ export function arrivalProgress({ present, cap }) {
 }
 
 /**
+ * Party lobby: who holds a place but is not here, as one line for those left.
+ * @param {{ uid: string, name?: string }[]} members
+ * @param {{ uid: string }[]} present
+ * @param {string | null | undefined} selfUid
+ * @returns {string | null}
+ */
+export function steppedAwayLine(members, present, selfUid) {
+  const here = new Set((present || []).map(m => m.uid))
+  const away = (members || []).filter(m => m.uid !== selfUid && !here.has(m.uid))
+  if (!away.length) return null
+  return `${away.map(m => nameOf(m.name, 'A FRIEND')).join(' & ')} STEPPED AWAY`
+}
+
+/**
  * Someone new joined the party while the host was alone (or warming up): the
  * return cue's name. `before` and `after` are uid-keyed member lists.
  * @param {{ uid: string, name?: string }[]} before

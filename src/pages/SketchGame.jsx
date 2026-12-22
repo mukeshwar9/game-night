@@ -77,6 +77,7 @@ import SketchGalleryShare from '../components/SketchShare'
 import { shareFavourite, sharePodium } from '../lib/sketchShareLogic'
 import Avatar from '../components/Avatar'
 import GameSwitcher from '../components/GameSwitcher'
+import { getStageTyping, setStageTyping } from '../lib/shellBridge'
 import RoundEndPanel from '../components/RoundEndPanel'
 import PixelDots from '../components/loading/PixelDots'
 import WordFeedback from '../components/WordFeedback'
@@ -172,19 +173,29 @@ function useStageSide(role) {
     const measure = () => {
       const vv = window.visualViewport
       const viewportH = vv?.height ?? window.innerHeight
-      // In a party room the shell's footer (--shell-bottom) holds the bottom of the screen.
-      const footerH = parseFloat(getComputedStyle(stage).getPropertyValue('--shell-bottom')) || 0
+      // In a party room the shell's faces (--shell-top) and footer
+      // (--shell-bottom) take their share of the screen.
+      const style = getComputedStyle(stage)
+      const headerH = parseFloat(style.getPropertyValue('--shell-top')) || 0
+      const footerH = parseFloat(style.getPropertyValue('--shell-bottom')) || 0
       const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')
       if (!typing || viewportH > baselineRef.current) baselineRef.current = viewportH
       const keyboardUp = isKeyboardUp(baselineRef.current, viewportH)
       // The moment the keyboard opens, bring the stage to the top of what is
       // left, so faces, blanks, drawing and the guess box share one screen.
-      if (keyboardUp && !keyboardUpRef.current && typing) stage.scrollIntoView({ block: 'start' })
-      keyboardUpRef.current = keyboardUp
+      const opened = keyboardUp && typing
+      if (opened !== getStageTyping()) setStageTyping(opened)
+      // Again after the shell and room have folded their rows away.
+      if (opened && !keyboardUpRef.current) {
+        stage.scrollIntoView({ block: 'start' })
+        requestAnimationFrame(() => stage.scrollIntoView({ block: 'start' }))
+      }
+      keyboardUpRef.current = opened
       const next = canvasSide({
         availW: stage.clientWidth,
-        viewportH: viewportH - footerH,
-        stageTop: stage.getBoundingClientRect().top + window.scrollY,
+        viewportH: viewportH - headerH - footerH,
+        // How far down its own band the stage starts (the header is already off).
+        stageTop: Math.max(0, stage.getBoundingClientRect().top + window.scrollY - headerH),
         keyboardUp,
         role,
       })
@@ -195,10 +206,23 @@ function useStageSide(role) {
     window.visualViewport?.addEventListener('resize', measure)
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
     ro?.observe(stage)
+    // The shell publishes its bar heights as style vars; a change there resizes
+    // nothing the observer above watches.
+    const shell = stage.closest('.party-shell')
+    const mo = shell && typeof MutationObserver !== 'undefined' ? new MutationObserver(measure) : null
+    mo?.observe(shell, { attributes: true, attributeFilter: ['style'] })
+    // Focus can move without the viewport changing (tap away, Android Back).
+    const onFocusChange = () => requestAnimationFrame(measure)
+    document.addEventListener('focusin', onFocusChange)
+    document.addEventListener('focusout', onFocusChange)
     return () => {
       window.removeEventListener('resize', measure)
       window.visualViewport?.removeEventListener('resize', measure)
+      document.removeEventListener('focusin', onFocusChange)
+      document.removeEventListener('focusout', onFocusChange)
       ro?.disconnect()
+      mo?.disconnect()
+      setStageTyping(false)
     }
   }, [role])
   return [stageRef, side]
@@ -1173,6 +1197,8 @@ export default function SketchGame({
                   className="min-h-11 min-w-0 flex-1 rounded border-2 border-retro-border bg-retro-surface px-3 py-2 font-mono text-[12px] text-retro-text focus:border-retro-p1 focus:outline-none"
                 />
                 <button
+                  // keep the keyboard (and this button's place) while tapping GO
+                  onPointerDown={e => e.preventDefault()}
                   onClick={() => runGuess(handleSubmitGuess)}
                   disabled={guessing || !guessInput.trim()}
                   className="min-h-11 min-w-[4.5rem] rounded bg-retro-cta px-4 py-2 font-pixel text-[10px] text-retro-bg transition press disabled:opacity-40"
@@ -1272,7 +1298,9 @@ export default function SketchGame({
         </BottomSheet>
       )}
 
-      {isPlayer && !proposal && onSwitchGame && <GameSwitcher currentType="sketch" onSwitch={onSwitchGame} />}
+      {isPlayer && !proposal && onSwitchGame && (
+        <div data-typing-hide=""><GameSwitcher currentType="sketch" onSwitch={onSwitchGame} /></div>
+      )}
     </div>
   )
 }

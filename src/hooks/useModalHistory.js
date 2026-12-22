@@ -16,6 +16,13 @@ import { useEffect, useRef } from 'react'
 // listener and instantly closes the freshly opened overlay.
 let pendingBack = false
 
+// Overlays mounted right now, for the room's leave guard: a popstate that lands
+// on a marker whose overlay is already gone is a real back gesture.
+let openModals = 0
+export function hasOpenModal() {
+  return openModals > 0
+}
+
 // history.back() only queues a traversal. A navigate() that lands between
 // scheduling the marker's back-step and the traversal itself gets popped by
 // it — seen when a room is created in a few ms right after its bottom sheet
@@ -61,6 +68,7 @@ export default function useModalHistory(onClose, enabled = true) {
       window.history.pushState({ modalHistory: true }, '')
     }
     pushedRef.current = true
+    openModals += 1
 
     const onPopState = () => {
       if (consuming) return
@@ -70,6 +78,7 @@ export default function useModalHistory(onClose, enabled = true) {
     window.addEventListener('popstate', onPopState)
 
     return () => {
+      openModals -= 1
       window.removeEventListener('popstate', onPopState)
       if (pushedRef.current) {
         pushedRef.current = false

@@ -26,6 +26,7 @@ import {
 import { CHAT_DRAWER_KEY, effectiveChatDrawer, parseChatDrawer } from '../lib/chatDrawerLogic'
 import useKeyboardInset from '../hooks/useKeyboardInset'
 import { seatsFromTiles, setFestiveSeats } from '../lib/festiveSeats'
+import { setConnectionSlot, useStageTyping } from '../lib/shellBridge'
 
 const EmoteBar = lazy(() => import('./EmoteBar'))
 
@@ -255,7 +256,10 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
     try { localStorage.setItem(SHELL_VIEW_KEY, picked) } catch { /* private mode */ }
   }, [picked])
   const shortLandscape = useSyncExternalStore(subscribeShortLandscape, shortLandscapeNow, () => false)
-  const view = effectiveShellView(picked, shortLandscape)
+  // Typing on the stage with the keyboard up: faces fold to one line of dots
+  // and the chat row steps aside (the player's own view choice is untouched).
+  const typing = useStageTyping()
+  const view = typing ? 'mini' : effectiveShellView(picked, shortLandscape)
 
   const [pickedDrawer, setDrawer] = useState(readDrawer)
   useEffect(() => {
@@ -348,6 +352,8 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
         )}
       </header>}
 
+      {active && <div ref={setConnectionSlot} className="shrink-0" data-connection-slot="" data-testid="shell-connection-slot" />}
+
       <div
         className={active ? cn('relative min-h-0 overflow-y-auto overscroll-contain', drawer === 'open' ? 'flex-none h-[max(8rem,24dvh)]' : 'flex-1') : undefined}
         data-testid={active ? 'shell-stage' : undefined}
@@ -362,6 +368,7 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
             'relative z-30 border-t border-retro-border bg-retro-bg/95 backdrop-blur px-2 pt-1.5',
             keyboard ? 'pb-1.5' : 'pb-[max(0.375rem,env(safe-area-inset-bottom))]',
             drawer === 'open' ? 'flex-1 min-h-0 flex flex-col' : 'shrink-0',
+            typing && 'hidden',
           )}
           data-testid="shell-footer"
         >

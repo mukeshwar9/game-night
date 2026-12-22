@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 import useModalHistory from '../hooks/useModalHistory'
@@ -79,7 +79,10 @@ export default function BottomSheetPanel({
   const layerRef = useRef(null)
   const backdropRef = useRef(null)
   const panelRef = useRef(null)
-  const openerRef = useRef(null)
+  // Read during the first render: by the time effects run, a sheet's own
+  // autoFocus field already holds focus, so this is the last moment the
+  // opener is still the active element.
+  const [opener] = useState(() => (typeof document === 'undefined' ? null : document.activeElement))
   const onCloseRef = useRef(onClose)
   const modeRef = useRef(centered ? 'dialog' : 'sheet')
   // Live motion state: panel offset (px), the spring driving it, and the
@@ -95,18 +98,24 @@ export default function BottomSheetPanel({
   // (StrictMode's dev double-mount restores to the opener then re-captures
   // it — harmless).
   useEffect(() => {
-    openerRef.current = document.activeElement
-    panelRef.current?.focus({ preventScroll: true })
+    // A sheet with its own first field (autoFocus) keeps it: taking focus to
+    // the panel closed the phone keyboard the field had just opened.
+    const panel = panelRef.current
+    if (panel && !panel.contains(document.activeElement)) panel.focus({ preventScroll: true })
     const prevOverflow = document.body.style.overflow
     openSheets += 1
     if (openSheets === 1) document.body.style.overflow = 'hidden'
     return () => {
       openSheets -= 1
       if (openSheets === 0) document.body.style.overflow = prevOverflow
-      const opener = openerRef.current
-      if (opener && opener.isConnected) opener.focus({ preventScroll: true })
+      // Once React is done: a dev StrictMode re-run keeps the panel (and its
+      // focused field); a real close has removed it.
+      queueMicrotask(() => {
+        if (!panel?.isConnected && opener && opener.isConnected) opener.focus({ preventScroll: true })
+      })
     }
-  }, [])
+    // Runs once per mount; `opener` never changes after the first render.
+  }, [opener])
 
   // Escape close + Tab trap (window-level so focus that somehow lands
   // outside the panel is pulled back in on the next Tab).
