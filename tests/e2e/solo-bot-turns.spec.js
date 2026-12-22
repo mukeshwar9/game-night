@@ -7,6 +7,7 @@
 // "RIVAL SOWS…" forever. Math.random is seeded so both games replay the same
 // way every run.
 import { test, expect } from '@playwright/test'
+import { openLevel } from './helpers.js'
 
 // mulberry32, installed before any app code runs.
 const seedRandom = (seed) => {
@@ -62,9 +63,11 @@ test('solo Mancala: the bot keeps sowing after an extra turn', async ({ page }) 
 test('solo board games keep your record against each CPU level', async ({ page }) => {
   await page.addInitScript(seedRandom, 7)
   await page.goto('/solo/tictactoe')
-  await page.getByRole('slider', { name: 'CPU difficulty' }).fill('2')
-  await expect(page.getByRole('slider', { name: 'CPU difficulty' })).toHaveAttribute('aria-valuetext', 'hard')
+  const level = await openLevel(page)
+  await level.getByRole('slider').fill('2')
+  await expect(level.getByRole('slider')).toHaveAttribute('aria-valuetext', 'hard')
   await expect(page.getByText('YOU VS CPU', { exact: false })).toHaveCount(0)
+  await level.getByRole('button', { name: 'DONE' }).click()
 
   const result = page.getByText(/^(DRAW!|YOU WIN!|CPU WINS!)$/)
   const open = page.getByRole('button', { name: /^Row \d, column \d, empty/ }).and(page.locator(':enabled'))
@@ -73,11 +76,14 @@ test('solo board games keep your record against each CPU level', async ({ page }
     await page.waitForTimeout(150)
   }
   // Hard tic-tac-toe never loses: the game is a draw or a CPU win.
+  await openLevel(page)
   const record = page.getByTestId('bot-record-hard')
   await expect(record).toHaveText(/^0–[01](–[01])?$/)
   await expect(page.getByLabel(/^your record 0 wins, /)).toBeVisible()
 
   // It is kept on this device across visits.
+  const kept = await record.textContent()
   await page.reload()
-  await expect(page.getByTestId('bot-record-hard')).toHaveText(await record.textContent() ?? '')
+  await openLevel(page)
+  await expect(page.getByTestId('bot-record-hard')).toHaveText(kept ?? '')
 })

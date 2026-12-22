@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 import useModalHistory from '../hooks/useModalHistory'
 import useFocusMode from '../hooks/useFocusMode'
 import { fitScale, unionBox } from '../lib/focusLogic'
+import { SoloHeaderContext } from '../lib/soloHeaderContext'
 import { FocusFrameContext } from './focusFrameContext'
 
 // Focus mode: the game alone on the screen. A full-screen stage (above the
@@ -141,7 +142,7 @@ export function FocusButton({ onClick, className }) {
       aria-label="Focus mode: the game full screen"
       title="Focus mode"
       data-testid="focus-enter"
-      className={cn('text-retro-dim hover:text-retro-text transition-colors p-3 -m-2 rounded', className)}
+      className={cn('text-retro-dim hover:text-retro-text transition-colors min-h-11 min-w-11 inline-flex items-center justify-center shrink-0 rounded', className)}
     >
       <FocusIcon />
     </button>
@@ -266,14 +267,21 @@ export function FocusFrame({ label, mode, children }) {
   )
 }
 
+// The enter button of a solo or one-phone page: in the page's one-row header
+// when there is one, else where the caller puts it.
+export function HeaderFocusButton({ onClick, className }) {
+  const slots = useContext(SoloHeaderContext)
+  if (!slots) return <FocusButton onClick={onClick} className={className} />
+  return slots.focus ? createPortal(<FocusButton onClick={onClick} />, slots.focus) : null
+}
+
 // Focus mode for a play surface with no room header (the /solo and /local
-// pages): owns the mode and puts the same enter button in the corner of the
-// card, above the game.
+// pages): owns the mode and shows the enter button.
 export function FocusPlay({ label, children }) {
   const mode = useFocusMode()
   return (
     <div className="relative">
-      {!mode.on && <FocusButton onClick={mode.enter} className="absolute -top-9 right-0 z-10" />}
+      {!mode.on && <HeaderFocusButton onClick={mode.enter} className="absolute -top-11 right-0 z-10" />}
       <FocusFrame label={label} mode={mode}>{children}</FocusFrame>
     </div>
   )

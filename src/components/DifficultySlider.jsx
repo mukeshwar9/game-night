@@ -1,4 +1,8 @@
+import { useContext, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
+import { SoloHeaderContext } from '../lib/soloHeaderContext'
+import BottomSheet from './BottomSheet'
 import {
   FACE_SIZE, MOOD_TOKENS, faceCells, levelCopy, moodFor, stopIndex, stopPercent,
 } from '../lib/difficultySliderLogic'
@@ -37,7 +41,42 @@ export function DifficultyFace({ mood, size = 48, className }) {
 // `onChange` and stored by the page is unchanged. A native range input sits
 // over the bar, so touch drag, tap, arrow keys, Home/End and screen readers
 // all work. `note` is a line under the blurb (e.g. the player's record).
-export default function DifficultySlider({
+//
+// On a solo page (SoloHeader) it is a chip in the header row, NORMAL ▾, and the
+// slider opens in a sheet: the level is set once, the board needs the room.
+export default function DifficultySlider(props) {
+  const slots = useContext(SoloHeaderContext)
+  const [open, setOpen] = useState(false)
+  if (!slots) return <LevelSlider {...props} />
+  const { levels, value, ariaLabel = 'CPU difficulty' } = props
+  const copy = levelCopy(levels[stopIndex(levels, value)])
+  return (
+    <>
+      {slots.level && createPortal(
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={`${ariaLabel}: ${copy.label.toLowerCase()}. Change`}
+          aria-haspopup="dialog"
+          data-testid="level-chip"
+          className="min-h-11 inline-flex items-center gap-1.5 px-2.5 rounded border-2 border-retro-border bg-retro-card font-pixel text-[9px] text-retro-text press"
+        >
+          {copy.label}
+          <svg width="9" height="6" viewBox="0 0 9 6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M1 1 L4.5 4.5 L8 1" /></svg>
+        </button>,
+        slots.level,
+      )}
+      {open && (
+        <BottomSheet glass onClose={() => setOpen(false)} ariaLabel={ariaLabel} className="space-y-3">
+          <LevelSlider {...props} />
+          <button type="button" onClick={() => setOpen(false)} className="w-full min-h-11 rounded bg-retro-cta text-retro-bg font-pixel text-[10px] tracking-wider press">DONE</button>
+        </BottomSheet>
+      )}
+    </>
+  )
+}
+
+function LevelSlider({
   levels, value, onChange, note, className, label = 'CPU', ariaLabel = 'CPU difficulty',
 }) {
   const count = levels.length

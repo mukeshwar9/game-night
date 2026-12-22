@@ -27,3 +27,14 @@ html:has([data-focus-stage]) [data-connection-slot] > * {
   inset: calc(env(safe-area-inset-top, 0px) + 3rem) 0 auto;
   z-index: 50;
 }
+
+/* The docked result card (ResultCard.jsx): it rises, then the score lands. */
+.result-card-in { animation: result-card-in var(--spring-ui-dur) var(--spring-ui) backwards; }
+.result-score-in { animation: result-score-in var(--dur-base) var(--ease-enter) var(--dur-base) backwards; }
+@keyframes result-card-in { from { transform: translateY(40%); opacity: 0; } }
+@keyframes result-score-in { from { transform: scale(1.35); opacity: 0; } }
+/* A phone on its side: the words beside the buttons, not above them. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .result-card { display: flex; align-items: center; gap: 0.75rem; max-width: 44rem; padding: 0.5rem 0.75rem; }
+  .result-card > * { flex: 1 1 0; min-width: 0; margin-top: 0; }
+}

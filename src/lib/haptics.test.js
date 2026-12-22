@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { planHaptics, createHaptic, MAX_EVENTS, MAX_TOTAL_MS, NOTICE_PATTERNS } from './haptics'
+import { planHaptics, createHaptic, MAX_EVENTS, MAX_TOTAL_MS, NOTICE_PATTERNS, TAP_MS, TAP_GAP_MS } from './haptics'
 
 describe('planHaptics: single pulses', () => {
   it('plans nothing for zero, negative, NaN, empty and non-patterns', () => {
@@ -168,5 +168,23 @@ describe('the HAPTICS switch and outcome notices', () => {
     const vibrate = vi.fn()
     createHaptic({ native: false, nav: { vibrate } }).notify('ERROR')
     expect(vibrate).toHaveBeenCalledWith(NOTICE_PATTERNS.ERROR)
+  })
+})
+
+describe('the light tap', () => {
+  it('ticks once when one touch picks a card and opens its sheet', () => {
+    const vibrate = vi.fn()
+    let at = 1000
+    const { tap } = createHaptic({ native: false, nav: { vibrate }, enabled: () => true, now: () => at })
+    tap(); at += 120; tap()
+    expect(vibrate).toHaveBeenCalledTimes(1)
+    expect(vibrate).toHaveBeenCalledWith(TAP_MS)
+    at += TAP_GAP_MS; tap()
+    expect(vibrate).toHaveBeenCalledTimes(2)
+  })
+  it('stays silent with haptics off', () => {
+    const vibrate = vi.fn()
+    createHaptic({ native: false, nav: { vibrate }, enabled: () => false }).tap()
+    expect(vibrate).not.toHaveBeenCalled()
   })
 })

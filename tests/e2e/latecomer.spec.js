@@ -2,7 +2,7 @@
 // while a round is running watches it, and is seated automatically the next
 // time the room is back in its lobby — no reload, no extra tap.
 import { test, expect } from '@playwright/test'
-import { completeOnboarding, createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } from './helpers.js'
+import { completeOnboarding, createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard, roomMenuPick } from './helpers.js'
 
 test('a 4th player who arrives mid-round is seated at the next lobby', async ({ browser }) => {
   const host = await newPlayer(browser)
@@ -31,7 +31,7 @@ test('a 4th player who arrives mid-round is seated at the next lobby', async ({ 
   })
 
   await test.step('the host takes the room back to a lobby (switch game)', async () => {
-    await host.page.getByRole('button', { name: 'Switch game' }).click()
+    await roomMenuPick(host.page, 'SWITCH GAME')
     const sheet = host.page.getByRole('dialog', { name: 'Play another game' })
     await sheet.getByRole('button', { name: /^WAVELENGTH\b/ }).first().click()
   })

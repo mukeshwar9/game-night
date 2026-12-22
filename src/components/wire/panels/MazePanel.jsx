@@ -23,7 +23,7 @@ function MazeCellTech({ cell, pos, exit, size, showFlag }) {
       )}>
         {cell === pos ? <span className="text-retro-cta">●</span>
           : showFlag && cell === exit ? <span className="text-retro-win">⚑</span>
-            : <span className="text-retro-dim text-[6px]">·</span>}
+            : <span className="text-retro-dim text-[8px]">·</span>}
       </span>
     </>
   )

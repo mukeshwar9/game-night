@@ -9,7 +9,7 @@ describe('titleForPath', () => {
   })
   it('names the game on solo, local and play links', () => {
     expect(titleForPath('/solo/connectfour')).toBe('Connect four vs the CPU — Game Night')
-    expect(titleForPath('/local/dotsandboxes')).toBe('Dots & boxes — pass and play — Game Night')
+    expect(titleForPath('/local/dotsandboxes')).toBe('Dots & boxes — one phone — Game Night')
     expect(titleForPath('/play/battleship')).toBe('Battleship vs the CPU — Game Night')
   })
   it('calls a memory solo run a solo run, not a CPU game', () => {

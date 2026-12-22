@@ -1,7 +1,7 @@
 // Memory shelf flows that only show up in a real browser: the pass-and-play
 // handoff gate, the pause after a slip in a solo run, and the Simon pad identity.
 import { test, expect } from '@playwright/test'
-import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } from './helpers.js'
+import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard, openLevel } from './helpers.js'
 
 const litLabels = page => page.locator('button[aria-label$=", lit"]').evaluateAll(els => els.map(e => e.getAttribute('aria-label')))
 
@@ -174,8 +174,7 @@ test('Number Memory duel: a shared 3-2-1, then GOT IT from both players skips to
 
 test('Pairs vs CPU offers three levels, and PAIRS 4×4 deals 16 cards', async ({ page }) => {
   await page.goto('/solo/pairs')
-  const levels = page.getByRole('group', { name: 'CPU difficulty' })
-  const slider = levels.getByRole('slider')
+  const slider = (await openLevel(page)).getByRole('slider')
   await expect(slider).toHaveAttribute('max', '2')
   for (const [i, level] of ['easy', 'normal', 'hard'].entries()) {
     await slider.fill(String(i))

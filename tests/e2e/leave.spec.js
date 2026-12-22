@@ -17,7 +17,7 @@ test('tapping LEAVE lets the opponent claim the win at once', async ({ browser }
   })
 
   await test.step('Bob leaves through the HOME confirm', async () => {
-    await bob.page.getByRole('link', { name: '← HOME' }).click()
+    await bob.page.getByRole('link', { name: 'Home', exact: true }).click()
     await expect(bob.page.getByText('LEAVE MATCH?')).toBeVisible()
     await bob.page.getByRole('button', { name: 'LEAVE', exact: true }).click()
     await expect(bob.page).not.toHaveURL(/\/game\//)

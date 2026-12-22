@@ -17,6 +17,7 @@ import { shareLink } from '../lib/share'
 import { HEADLINE_GAMES } from '../lib/adLanding'
 import { arrivalProgress, arrivingCount, inviteShareText, newcomerName, steppedAwayLine } from '../lib/arrivalLogic'
 import { sounds } from '../lib/sounds'
+import { tapHaptic } from '../lib/haptics'
 import useServerClock from '../hooks/useServerClock'
 import { lazyWithRetry } from '../lib/lazyWithRetry'
 import BottomSheet from '../components/BottomSheet'
@@ -124,7 +125,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
       )}
       {shownGroups.short.length > 0 && (
         <details className="rounded border border-dashed border-retro-border px-3 py-2" data-testid="party-group-short">
-          <summary className="cursor-pointer font-pixel text-[8px] tracking-wider text-retro-dim min-h-9 flex items-center">
+          <summary className="cursor-pointer font-pixel text-[8px] tracking-wider text-retro-dim min-h-11 flex items-center">
             NEEDS MORE PLAYERS · {shownGroups.short.length}
           </summary>
           <ul className="space-y-1 pt-1">
@@ -219,7 +220,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
 
       {alone ? (
         <details className="rounded border border-dashed border-retro-border px-3 py-2" data-testid="party-browse">
-          <summary className="cursor-pointer font-pixel text-[8px] tracking-wider text-retro-dim min-h-9 flex items-center">
+          <summary className="cursor-pointer font-pixel text-[8px] tracking-wider text-retro-dim min-h-11 flex items-center">
             BROWSE GAMES ANYWAY
           </summary>
           <div className="space-y-4 pt-2">{pickerGroups}</div>
@@ -260,7 +261,7 @@ function PickerGroup({ testId, title, tone, games, onPick, picking, showAll = fa
               key={g.type}
               type="button"
               data-game={g.type}
-              onClick={onPick ? () => onPick(g.type) : undefined}
+              onClick={onPick ? () => { tapHaptic(); onPick(g.type) } : undefined}
               disabled={!onPick || !!picking}
               aria-label={onPick ? `Play ${g.label}` : g.label}
               className={cn(

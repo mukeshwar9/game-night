@@ -71,10 +71,10 @@ function LevelGrid({ chapter, progress, onPlay }) {
             <span className="font-pixel text-[12px] tabular-nums">{n}</span>
             {open ? <Stars n={got} label={false} /> : <LockGlyph />}
             {open && intro && (
-              <span className="absolute -top-1.5 -right-1.5 font-pixel text-[6px] px-1 py-0.5 rounded bg-retro-cta text-retro-bg">NEW</span>
+              <span className="absolute -top-1.5 -right-1.5 font-mono font-bold text-[10px] leading-none px-1 py-0.5 rounded bg-retro-cta text-retro-bg">NEW</span>
             )}
             {fresh && (
-              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap font-pixel text-[5px] px-1 py-0.5 rounded bg-retro-win text-retro-bg">NEW BOARD</span>
+              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono font-bold text-[10px] leading-none px-1 py-0.5 rounded bg-retro-win text-retro-bg">NEW BOARD</span>
             )}
           </button>
         )
@@ -120,13 +120,13 @@ function ChapterCard({ chapter, index, progress, expanded, onToggle, onPlay }) {
               />
               <span className="absolute top-0 bottom-0 w-px bg-retro-text" style={{ left: `${(gold / max) * 100}%` }} />
             </span>
-            <span className="h-[11px] flex items-center">
+            <span className="h-[14px] flex items-center">
               {done ? (
-                <span className="font-pixel text-[6px] px-1 py-0.5 rounded bg-retro-win text-retro-bg">{max}/{max}</span>
+                <span className="font-mono font-bold text-[10px] leading-none px-1 py-0.5 rounded bg-retro-win text-retro-bg">{max}/{max}</span>
               ) : isGold ? (
-                <span className="font-pixel text-[6px] px-1 py-0.5 rounded bg-retro-win text-retro-bg">GOLD</span>
+                <span className="font-mono font-bold text-[10px] leading-none px-1 py-0.5 rounded bg-retro-win text-retro-bg">GOLD</span>
               ) : got > 0 ? (
-                <span className="font-pixel text-[6px] text-retro-dim tabular-nums">{toGold} TO GOLD</span>
+                <span className="font-mono font-bold text-[10px] leading-none text-retro-dim tabular-nums">{toGold} TO GOLD</span>
               ) : null}
             </span>
           </span>

@@ -77,21 +77,9 @@
 .video-call-reaction-dock .video-call-preview { grid-column: 2; }
 @media (max-width: 430px) {
   .video-call-reaction-dock { grid-template-columns: minmax(0, 1fr) minmax(64px, 30%); gap: .5rem; }
-  .video-call-preview { min-height: 112px; font-size: 6px; }
+  .video-call-preview { min-height: 112px; font-size: 9px; }
 }
 @media (max-width: 900px) {
-  .game-header-actions {
-    max-width: calc(100% - 2rem);
-    flex-wrap: wrap;
-    gap: .5rem;
-  }
-  .game-header-actions > button,
-  .game-header-actions > div > button {
-    padding: .75rem;
-    margin: -.25rem;
-  }
-  .game-header-meta { display: none; }
-
     .video-call-reaction-dock {
       display: block;
     }

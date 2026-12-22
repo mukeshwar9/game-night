@@ -16,6 +16,8 @@ import { getGameConfig, supportsLocalPlay } from '../lib/games'
 import { canFocusPage } from '../lib/focusLogic'
 import { localPlayerRange } from '../lib/onePhoneLogic'
 import { FocusPlay } from '../components/FocusStage'
+import SoloHeader from '../components/SoloHeader'
+import { cn } from '@/lib/utils'
 import { useMusicScene } from '../lib/music'
 import { ROW_ROW } from '../lib/features'
 import { recordPlay } from '../lib/analytics'
@@ -206,6 +208,9 @@ const SOLO_PICKER_TYPES = DEMOS.map(d => d.type).filter(type => !OFF_SHELF.has(t
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
+const LOCAL_SUB = 'ONE PHONE · TAKE TURNS'
+// The page column under the one-row header: the game is the page.
+const PAGE_COLUMN = 'w-full max-w-md space-y-3 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]'
 // Pass-and-play pages that open on the shared intro card. A local constant,
 // not a registry flag: src/lib/games.js is hashed into every game's HOW TO PLAY
 // capture (ruleMedia.json), so touching it would need a full recapture.
@@ -233,15 +238,17 @@ function LocalPlayPage({ routeType }) {
   if (!started) {
     return (
       <VideoCallShell><main className="min-h-screen bg-retro-bg flex flex-col items-center">
-        <div className="w-full max-w-md p-4 pt-5 flex-1 flex flex-col">
+        <div className={cn(PAGE_COLUMN, 'flex-1 flex flex-col')}>
+          <SoloHeader gameType={routeType} title={cfg.label} sub={LOCAL_SUB}>
           <IntroCard
             gameType={routeType}
             seats={introSeats(me, [{ id: 'friend', name: 'Friend' }])}
-            modes={cfg.solo ? [{ id: 'solo', label: 'VS AI' }, { id: 'local', label: 'SAME PHONE' }] : undefined}
+            modes={cfg.solo ? [{ id: 'solo', label: 'VS CPU' }, { id: 'local', label: 'ONE PHONE' }] : undefined}
             mode="local"
             onMode={(id) => { if (id === 'solo') navigate(`/solo/${routeType}`) }}
             onPlay={() => setStarted(true)}
           />
+          </SoloHeader>
         </div>
       </main></VideoCallShell>
     )
@@ -249,24 +256,20 @@ function LocalPlayPage({ routeType }) {
 
   return (
     <VideoCallShell><main className="min-h-screen bg-retro-bg flex flex-col items-center">
-      <div className="w-full max-w-md space-y-5 p-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="-mx-2 sm:mx-0 border border-retro-border rounded p-2 sm:p-4 bg-retro-card space-y-1">
-          <h1 className="font-pixel text-xs text-retro-text text-center tracking-wider">
-            {cfg.label}
-          </h1>
-          <p className="font-pixel text-[9px] text-retro-dim text-center">
-            {cfg.localBlurb || 'PASS & PLAY · ONE SCREEN, TAKE TURNS'}{cfg.localMaxPlayers ? ` · ${localPlayerRange(cfg).min}-${cfg.localMaxPlayers} PLAYERS` : ''}
-          </p>
-          <div className="pt-3">
-            <Suspense fallback={<DemoFallback />}>
-              {cfg.LocalPage ? (
-                canFocusPage(cfg)
-                  ? <FocusPlay label={cfg.label}><cfg.LocalPage mode="local" /></FocusPlay>
-                  : <cfg.LocalPage mode="local" />
-              ) : <BotBoardDemo type={routeType} mode="local" />}
-            </Suspense>
-          </div>
-        </div>
+      <div className={PAGE_COLUMN}>
+        <SoloHeader
+          gameType={routeType}
+          title={cfg.label}
+          sub={cfg.localBlurb || `${LOCAL_SUB}${cfg.localMaxPlayers ? ` · ${localPlayerRange(cfg).min}-${cfg.localMaxPlayers} PLAYERS` : ''}`}
+        >
+          <Suspense fallback={<DemoFallback />}>
+            {cfg.LocalPage ? (
+              canFocusPage(cfg)
+                ? <FocusPlay label={cfg.label}><cfg.LocalPage mode="local" /></FocusPlay>
+                : <cfg.LocalPage mode="local" />
+            ) : <BotBoardDemo type={routeType} mode="local" />}
+          </Suspense>
+        </SoloHeader>
       </div>
     </main></VideoCallShell>
   )
@@ -285,8 +288,8 @@ function SoloNotAvailable({ routeType }) {
   const known = cfg?.type === routeType
   return (
     <VideoCallShell><main className="min-h-screen bg-retro-bg flex flex-col items-center">
-      <div className="w-full max-w-md space-y-5 p-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="border border-retro-border rounded p-6 bg-retro-card text-center space-y-3">
+      <div className={PAGE_COLUMN}>
+        <div className="mt-8 border border-retro-border rounded p-6 bg-retro-card text-center space-y-3">
           <p className="font-pixel text-[10px] text-retro-p2 text-glow-p2 tracking-wider">NO SOLO DEMO</p>
           <p className="font-mono text-xs text-retro-dim leading-relaxed">
             {known
@@ -344,7 +347,7 @@ function DemoHub() {
   // other selection mounts a fresh bot/skill demo, so that's the play. Landing
   // on the bare /demo hub defaults to tictactoe with no explicit intent, so
   // that first mount is skipped — but arriving via a /solo/:type deep link
-  // (e.g. from the catalog's VS AI option) IS an intentional play and should
+  // (e.g. from the catalog's VS CPU option) IS an intentional play and should
   // be recorded immediately.
   const playRecorded = useRef(hasRouteType)
   useEffect(() => {
@@ -362,32 +365,9 @@ function DemoHub() {
     requestAnimationFrame(() => boardRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }))
   }
 
-  // Board-first: the game is the page. Switching lives in the shared
-  // "play another game" popup (search + categories), not an inline grid.
-  const switchButton = (
-    <button
-      type="button"
-      onClick={() => setPickerOpen(true)}
-      aria-haspopup="dialog"
-      className="shrink-0 min-h-11 px-3 inline-flex items-center gap-2 rounded border border-retro-p1 text-retro-p1 font-pixel text-[9px] tracking-wider hover:shadow-neon-p1 transition press"
-    >
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
-      </svg>
-      SWITCH GAME
-    </button>
-  )
-
   // Active demo — key forces fresh mount on game switch
   const board = (
-    <div key={selected} ref={boardRef} data-demo-board className="scroll-mt-3 -mx-2 sm:mx-0 border border-retro-border rounded p-2 sm:p-4 bg-retro-card">
-      <p className="font-pixel text-xs text-retro-text text-center tracking-wider mb-4">
-        {getGameConfig(active.type)?.label || active.short.replace('\n', ' ')}{active.solo ? ' · SOLO RUN' : ''}
-      </p>
+    <div key={selected} ref={boardRef} data-demo-board className="scroll-mt-3">
       <Suspense fallback={<DemoFallback />}>
         {canFocusPage(getGameConfig(active.type))
           ? <FocusPlay label={getGameConfig(active.type).label}><active.Component /></FocusPlay>
@@ -398,14 +378,15 @@ function DemoHub() {
 
   return (
     <VideoCallShell><main className="min-h-screen bg-retro-bg flex flex-col items-center">
-      <div className="w-full max-w-md space-y-5 p-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0 space-y-1.5">
-            <h1 className="font-pixel text-sm text-retro-cta tracking-wider whitespace-nowrap">{active?.heading ?? 'PLAY SOLO'}</h1>
-            <p className="font-pixel text-[9px] text-retro-dim tracking-wider">{active?.subheading ?? (active?.solo ? 'BEAT YOUR BEST' : 'VS CPU')}<span className="max-sm:hidden"> · NO WAITING</span></p>
-          </div>
-          {switchButton}
-        </div>
+      <div className={PAGE_COLUMN}>
+        {/* Board-first: the game is the page. Switching lives in the header's
+            menu, in the shared "play another game" popup. */}
+        <SoloHeader
+          gameType={selected}
+          title={active.heading ?? getGameConfig(selected).label}
+          sub={active.subheading ?? (active.solo ? 'SOLO · BEAT YOUR BEST' : 'SOLO · VS CPU')}
+          onSwitch={() => setPickerOpen(true)}
+        >
         {beat && (
           <p className="rounded border border-retro-win/60 bg-retro-tint-p1/20 px-3 py-2 text-center font-pixel text-[9px] tracking-wider text-retro-win" role="status">
             A FRIEND SET {beat} — CAN YOU BEAT IT?
@@ -428,6 +409,7 @@ function DemoHub() {
             </>
           )
           : board}
+        </SoloHeader>
       </div>
       {pickerOpen && (
         <GamePickerSheet
