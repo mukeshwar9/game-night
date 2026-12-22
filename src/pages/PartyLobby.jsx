@@ -15,7 +15,7 @@ import { track } from '../lib/track'
 import { shareUrl } from '../lib/platform'
 import { shareLink } from '../lib/share'
 import { HEADLINE_GAMES } from '../lib/adLanding'
-import { arrivalProgress, arrivingCount, inviteShareText, newcomerName } from '../lib/arrivalLogic'
+import { arrivalProgress, arrivingCount, inviteShareText, newcomerName, steppedAwayLine } from '../lib/arrivalLogic'
 import { sounds } from '../lib/sounds'
 import useServerClock from '../hooks/useServerClock'
 import { lazyWithRetry } from '../lib/lazyWithRetry'
@@ -61,6 +61,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
   const canPick = isHost && amMember && !!onSwitchGame
   // Host alone: the lobby is a waiting room, not a game list.
   const alone = canPick && present.length <= 1
+  const away = amMember ? steppedAwayLine(members, present, mySeat) : null
   const progress = arrivalProgress({ present: present.length, cap })
   const arrivingN = alone ? arrivingCount(game?.arriving, { now: clockNow, selfUid: mySeat, seatedUids: seatedIds(game?.players) }) : 0
 
@@ -148,6 +149,10 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
           {members.length} / {cap}
         </span>
       </div>
+
+      {away && (
+        <p data-testid="party-away" role="status" className="rounded border border-retro-p2/60 bg-retro-tint-p2 px-3 py-2 text-center font-pixel text-[9px] leading-relaxed tracking-wider text-retro-text break-words">{away}</p>
+      )}
 
       {arrived && (
         // An overlay on the title row, not a row of its own: the picker below never moves when it appears or clears.

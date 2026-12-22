@@ -63,7 +63,7 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
   // The host's way back to the party, docked at the bottom of the scrolling
   // stage (above the party footer) so a tall game page never pushes it out of reach.
   const toParty = onBackToParty && game?.status !== 'playing' && (isHost ? (
-    <div className={pinBack
+    <div data-typing-hide="" className={pinBack
       // liftBack: the result screen's fixed PLAY AGAIN / GG / SHARE bar (GameStatus; it wraps to two rows on a narrow phone, so its height is measured) would sit on top of the pinned button.
       ? 'sticky bottom-0 z-20 w-full bg-retro-bg/90 py-2 backdrop-blur-sm'
       : 'w-full py-2'} style={liftBack && barH ? { bottom: barH } : undefined}>
@@ -84,7 +84,7 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
 
   return (
     <>
-    <div className="w-full space-y-3" data-testid="night-panel">
+    <div className="w-full space-y-3" data-testid="night-panel" data-typing-hide="">
       {kicked && (
         <div className="border-2 border-retro-danger/60 bg-retro-card rounded p-3 text-center space-y-1" role="status">
           <p className="font-pixel text-[10px] text-retro-danger text-glow-danger tracking-widest">REMOVED BY HOST</p>

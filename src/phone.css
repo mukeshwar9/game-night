@@ -1,0 +1,29 @@
+/* Phone layout rules that are not part of any theme (kept out of index.css,
+   which the rules-sheet stills are fingerprinted against). */
+
+/* Sticky chrome never sits above the status bar, even with the header gone:
+   the safe area stays covered (SafeTopStrip). */
+html.header-hidden,
+html[data-theme='shoreline'] { --app-header-offset: env(safe-area-inset-top, 0px); }
+
+.safe-top-strip {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top, 0px);
+  background: rgb(var(--c-bg));
+  z-index: 35;
+  pointer-events: none;
+  visibility: hidden;
+}
+html.page-scrolled .safe-top-strip { visibility: visible; }
+
+/* A player typing on the game stage with the keyboard up (Sketch guesses): the
+   room's own rows make way for the drawing. */
+html[data-stage-typing] [data-typing-hide] { display: none; }
+
+/* A full-screen game covers the party shell, its connection row included. */
+html:has([data-focus-stage]) [data-connection-slot] > * {
+  position: fixed;
+  inset: calc(env(safe-area-inset-top, 0px) + 3rem) 0 auto;
+  z-index: 50;
+}

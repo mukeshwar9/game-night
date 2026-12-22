@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useConnectionSlot } from '../lib/shellBridge'
 import { ref, onValue } from 'firebase/database'
 import { db } from '../lib/firebase'
 import { CONNECTION_COPY, INITIAL_GRACE_MS, LOST_GRACE_MS, connectionBannerState } from '../lib/connectionLogic'
@@ -15,11 +17,14 @@ import PixelDots from './loading/PixelDots'
 // (Firebase missing/misconfigured is the room's configuration error instead.)
 // It sits just under the header (--app-header-h includes the safe-area inset),
 // so on a notched phone it no longer covers the header and the page heading.
+// In a party room the faces are taller than that header, so the message takes
+// its own row under them (the shell's slot) instead of covering names.
 export default function ConnectionBanner() {
   const [netOffline, setNetOffline] = useState(() => !navigator.onLine)
   const [everConnected, setEverConnected] = useState(false)
   const [signalLost, setSignalLost] = useState(false)
   const [initialExpired, setInitialExpired] = useState(false)
+  const slot = useConnectionSlot()
 
   useEffect(() => {
     const handleOnline = () => setNetOffline(false)
@@ -63,8 +68,10 @@ export default function ConnectionBanner() {
   if (state === 'hidden') return null
   const unreachable = state === 'unreachable'
 
-  return (
-    <div className="fixed top-[calc(var(--app-header-h)+0.5rem)] inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+  const banner = (
+    <div className={slot
+      ? 'flex justify-center px-4 py-1.5'
+      : 'fixed top-[calc(var(--app-header-h)+0.5rem)] inset-x-0 z-50 flex justify-center px-4 pointer-events-none'}>
       <div
         role="status"
         className="pointer-events-auto flex items-center gap-3 border-2 border-retro-p2 bg-retro-tint-p2
@@ -89,4 +96,5 @@ export default function ConnectionBanner() {
       </div>
     </div>
   )
+  return slot ? createPortal(banner, slot) : banner
 }

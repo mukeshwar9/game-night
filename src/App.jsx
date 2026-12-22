@@ -16,6 +16,7 @@ import { ViewAsPlayerBadge } from './components/premium/ViewAsPlayer';
 import PaddleCheckoutHost from './components/premium/PaddleCheckoutHost';
 import BottomTabBar from './components/BottomTabBar';
 import ThemeBackdrop from './components/ThemeBackdrop';
+import SafeTopStrip from './components/SafeTopStrip';
 import NavBar, { HomeInterceptProvider, TAB_BAR_ROUTES } from './components/NavBar';
 import { AuthProvider } from './lib/AuthContext';
 import { authReady } from './lib/auth';
@@ -149,6 +150,7 @@ function AppRoutes() {
           every page except the full-screen playground world. */}
       <ThemeBackdrop active={!pathname.startsWith('/playground')} />
       <NavBar />
+      <SafeTopStrip />
       {/* Suspense sits outside the keyed page, so a lazy route keeps the old
           page up while its code loads (navigations are transitions) and the
           fade plays on the real page, not on the loading dots. */}

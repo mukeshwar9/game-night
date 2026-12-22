@@ -204,7 +204,7 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
       // header; once the header slides away the line must keep that gap too, or
       // the section a chip just jumped to rests below the line.
       const headerGap = document.documentElement.classList.contains('header-hidden')
-        ? (document.querySelector('header')?.offsetHeight ?? 0) : 0
+        ? Math.max(0, (document.querySelector('header')?.offsetHeight ?? 0) - (parseFloat(getComputedStyle(stickyRef.current ?? document.body).top) || 0)) : 0
       const line = (stickyRef.current?.getBoundingClientRect().bottom ?? 0) + 8 + headerGap
       let current = 'all'
       for (const [id, el] of Object.entries(sectionRefs.current)) {

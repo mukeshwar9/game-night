@@ -16,11 +16,11 @@ export function ChatLockNote({ children, className }) {
   )
 }
 
-/** One scrolling row of quick phrases; each is sent as a chat line. */
+/** The quick phrases, wrapped so none is cut off; each is sent as a chat line. */
 export function ChatQuickChips({ onSendText, textCooldown, className }) {
   return (
-    <div className={cn('shrink-0 overflow-x-auto no-scrollbar', className)}>
-      <div className="flex w-max gap-1.5">
+    <div className={cn('shrink-0', className)}>
+      <div className="flex flex-wrap gap-1.5" data-testid="chat-quick-chips">
         {QUICK_CHAT.map(t => (
           <button
             key={t}
@@ -39,7 +39,7 @@ export function ChatQuickChips({ onSendText, textCooldown, className }) {
 }
 
 /** The chat input and SEND button. */
-export function ChatComposer({ onSendText, textCooldown, className, compact = false }) {
+export function ChatComposer({ onSendText, textCooldown, className, compact = false, inputRef }) {
   const [text, setText] = useState('')
   const submit = async (e) => {
     e.preventDefault()
@@ -49,6 +49,7 @@ export function ChatComposer({ onSendText, textCooldown, className, compact = fa
   return (
     <form onSubmit={submit} className={cn('shrink-0 flex gap-2 w-full', compact && 'gap-1.5', className)}>
       <input
+        ref={inputRef}
         type="text"
         value={text}
         onChange={e => setText(e.target.value)}

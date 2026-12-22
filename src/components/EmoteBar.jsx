@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { motion } from 'framer-motion'
 import BottomSheet from './BottomSheet'
 import ChatSheet, { ChatComposer, ChatLockNote, ChatQuickChips } from './ChatSheet'
@@ -211,6 +212,9 @@ export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, q
   const footer = variant === 'footer'
   const drawerOn = footer && chatEnabled && !!onDrawer
   const drawerUp = drawerOn && drawer !== 'closed'
+  // The footer row is the text box's alone while the drawer is up, unless chat
+  // is locked (no box then, so reactions and the mic stay where they were).
+  const typingRow = drawerUp && !chatLock
   // Lines on screen in the drawer are read; lowering it leaves nothing unread.
   if (drawerUp && lastSeenTs < latest) setLastSeenTs(latest)
   const unread = chatEnabled && !showChat && !drawerUp ? unreadCount(entries, { lastSeenTs, myUid, muted }) : 0
@@ -228,7 +232,14 @@ export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, q
   }
 
   const ticker = footer ? tickerLine(chatLog, { muted }) : null
-  const openChat = () => (drawerOn ? onDrawer(chatDrawerOpenFromTicker(drawerOpts)) : setShowChat(true))
+  const composerRef = useRef(null)
+  // One tap to type: the drawer's input is rendered at once and focused inside
+  // the same gesture, or the phone would not open its keyboard.
+  const openChat = () => {
+    if (!drawerOn) { setShowChat(true); return }
+    flushSync(() => onDrawer(chatDrawerOpenFromTicker(drawerOpts)))
+    composerRef.current?.focus({ preventScroll: true })
+  }
 
   // MotionPrefProvider renders no DOM; it points framer-motion's own
   // reduced-motion handling at the Settings choice for the bar and picker.
@@ -246,7 +257,9 @@ export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, q
             aria-label="Chat"
           >
             <div className="shrink-0 flex items-center justify-between">
-              <p className="font-pixel text-[9px] text-retro-dim tracking-widest">CHAT</p>
+              <p className="flex-1 font-pixel text-[9px] text-retro-dim tracking-widest">CHAT</p>
+              {/* mic and camera move up here: the row below is the text box's */}
+              {typingRow && trailing && <div className="flex items-center gap-1.5 mr-2">{trailing}</div>}
               <button
                 type="button"
                 onClick={() => onDrawer('closed')}
@@ -264,7 +277,7 @@ export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, q
           {drawerUp ? (
             chatLock
               ? <ChatLockNote className="flex-1 min-w-0 p-2 text-[7px]">{chatLock}</ChatLockNote>
-              : <ChatComposer onSendText={onSendText} textCooldown={textCooldown} compact className="flex-1 min-w-0" />
+              : <ChatComposer inputRef={composerRef} onSendText={onSendText} textCooldown={textCooldown} compact className="flex-1 min-w-0" />
           ) : chatEnabled ? (
             <button
               type="button"
@@ -288,7 +301,7 @@ export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, q
               )}
             </button>
           ) : <span className="flex-1" />}
-          {EMOTES_DOCK.slice(0, 2).map(g => (
+          {!typingRow && EMOTES_DOCK.slice(0, 2).map(g => (
             <AnimatedEmoteButton
               key={g}
               type="button"
@@ -300,14 +313,18 @@ export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, q
               {g}
             </AnimatedEmoteButton>
           ))}
-          <button type="button" onClick={() => setShowPicker(true)} aria-label="More reactions" className={cn(EMOTE_BTN_CLASS, 'text-retro-dim text-lg')}>
-            +
-          </button>
-          {trailing}
+          {!typingRow && (
+            <>
+              <button type="button" onClick={() => setShowPicker(true)} aria-label="More reactions" className={cn(EMOTE_BTN_CLASS, 'text-retro-dim text-lg')}>
+                +
+              </button>
+              {trailing}
+            </>
+          )}
         </div>
         </div>
       ) : (
-      <div className="w-full max-w-sm mx-auto pt-1" data-testid="reaction-dock">
+      <div className="w-full max-w-sm mx-auto pt-1" data-testid="reaction-dock" data-typing-hide="">
         {/* the room dock: a glass pill on the GLASS themes */}
         <div data-lens className="glass glass-tx glass-dock flex items-center justify-center gap-1.5 px-1">
           {EMOTES_DOCK.map(g => (

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { deriveChip, getOpponent, isRoomOver } from './continueRooms'
+import { deriveChip, getOpponent, isRoomOver, partyFriendsHere } from './continueRooms'
 
 const twoPlayerGame = (overrides = {}) => ({
   gameType: 'tictactoe',
@@ -130,5 +130,23 @@ describe('isRoomOver', () => {
   it('keeps an unwaited-on party lobby for the day, and rooms with no timestamp', () => {
     expect(isRoomOver(partyGame({ status: 'waiting' }), now - 8 * H, now)).toBe(false)
     expect(isRoomOver(twoPlayerGame({ status: 'finished' }), undefined, now)).toBe(false)
+  })
+})
+
+describe('partyFriendsHere', () => {
+  const party = (players, extra = {}) => ({ partyRoom: true, status: 'waiting', players, ...extra })
+  const me = { playerId: 'me', name: 'Me' }
+  const ben = { playerId: 'ben', name: 'Ben' }
+
+  it('names the friends still in my party, and labels the row PARTY OPEN', () => {
+    const game = party({ me, ben })
+    expect(partyFriendsHere(game, 'me')).toEqual(['Ben'])
+    expect(deriveChip(game, 'me')).toEqual({ text: 'PARTY OPEN', tone: 'action' })
+  })
+
+  it('is empty when they have gone, or the room is not a party or not mine', () => {
+    expect(partyFriendsHere(party({ me, ben: { ...ben, online: false } }), 'me')).toEqual([])
+    expect(partyFriendsHere({ status: 'waiting', players: { me, ben } }, 'me')).toEqual([])
+    expect(partyFriendsHere(party({ ben }), 'me')).toEqual([])
   })
 })

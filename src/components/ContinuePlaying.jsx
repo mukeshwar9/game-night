@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { fetchContinueRooms, dismissContinueRoom } from '../lib/continueRooms'
 import { getGameConfig } from '../lib/games'
@@ -8,6 +8,8 @@ import Skeleton from './loading/Skeleton'
 import { cn } from '@/lib/utils'
 import { GameArt } from './GameArt'
 import { toast } from 'sonner'
+
+/* eslint-disable react-refresh/only-export-components */
 
 const TONE_CLASSES = {
   action: 'text-retro-cta text-glow-cta arcade-blink',
@@ -77,7 +79,8 @@ function ContinueRow({ room: r, onDismissed }) {
   )
 }
 
-export default function ContinuePlaying() {
+// The rooms to resume, loaded once per visit; `null` while loading.
+export function useContinueRooms() {
   const [rooms, setRooms] = useState(null)
 
   useEffect(() => {
@@ -86,8 +89,31 @@ export default function ContinuePlaying() {
     return () => { cancelled = true }
   }, [])
 
-  const handleDismissed = (id) => setRooms(list => list.filter(r => r.id !== id))
+  const dismissed = useCallback((id) => setRooms(list => list.filter(r => r.id !== id)), [])
+  return [rooms, dismissed]
+}
 
+// A party with friends still in it: the first thing on Home, so a player who
+// stepped out has one obvious way back.
+export function BackToParty({ room }) {
+  const navigate = useNavigate()
+  if (!room) return null
+  const [first, ...more] = room.partyFriends
+  const who = more.length ? `${first} +${more.length}` : first
+  return (
+    <button
+      type="button"
+      onClick={() => navigate(`/game/${room.id}`)}
+      data-testid="back-to-your-party"
+      className="max-w-md mx-auto w-full min-h-14 flex flex-col items-center justify-center gap-1 py-2 px-3 border-2 border-retro-cta bg-retro-tint-cta rounded shadow-neon-cta transition press-card"
+    >
+      <span className="font-pixel text-[10px] tracking-widest text-retro-text">BACK TO YOUR PARTY</span>
+      <span className="max-w-full truncate font-mono text-[11px] text-retro-dim">{who} {more.length ? 'are' : 'is'} still there</span>
+    </button>
+  )
+}
+
+export default function ContinuePlaying({ rooms, onDismissed }) {
   if (rooms === null) {
     return (
       <div className="space-y-1.5">
@@ -115,7 +141,7 @@ export default function ContinuePlaying() {
       <label className="font-pixel text-[10px] text-retro-dim tracking-wider">CONTINUE PLAYING</label>
       <div className="space-y-1.5">
         {rooms.map(r => (
-          <ContinueRow key={r.id} room={r} onDismissed={handleDismissed} />
+          <ContinueRow key={r.id} room={r} onDismissed={onDismissed} />
         ))}
       </div>
     </div>
