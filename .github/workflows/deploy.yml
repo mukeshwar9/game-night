@@ -8,7 +8,8 @@ name: Deploy (Firebase Hosting)
 #
 # Needs the repository secret FIREBASE_SERVICE_ACCOUNT_GAME_NIGHT_91464 (create
 # it with `firebase init hosting:github`, or a service-account JSON key with the
-# Firebase Hosting Admin role, plus the roles to deploy that function) plus the VITE_FIREBASE_* web-app config secrets.
+# Firebase Hosting Admin role, plus the roles to deploy that function) plus the
+# VITE_FIREBASE_* web-app config secrets.
 # Without the service-account secret every deploy job is skipped, not failed —
 # forks and fresh clones stay green.
 #
