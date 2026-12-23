@@ -8,7 +8,6 @@ import { partyMembers, roomHostUid } from './nightLogic'
 import { displayNameFor } from './moderationLogic'
 import { isValidGameId } from './pushRouteLogic'
 
-export const PREVIEW_SIZE = { width: 1200, height: 630 }
 export const previewImagePath = (type) => `/og/${type}.jpg`
 
 /** The room id of a `/game/:id` path, or null. @param {string} path */

@@ -1,4 +1,4 @@
-// GAP intent: a shared /solo/ or /game/ link shows its game's picture and name,
+// Intent (the request for link previews): a shared /solo/ or /game/ link shows its game's picture and name,
 // and a room also its host's name and the seats left, and nothing else.
 import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
