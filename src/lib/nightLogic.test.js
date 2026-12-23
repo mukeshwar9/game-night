@@ -359,6 +359,30 @@ describe('queue + seating', () => {
     expect(Object.keys(out.queue)).toEqual(['b', 'c'])
     expect(out.status).toBe('waiting')
   })
+
+  // Asked for: six people who meet in a party game's own room, switch to a
+  // two-player game and press BACK TO PARTY all stay in.
+  const roomOf = (count, over = {}) => party({
+    status: 'waiting',
+    players: Object.fromEntries(Array.from({ length: count }, (_, i) => [
+      `u${i}`, { name: `P${i}`, playerId: `u${i}`, joinedAt: i + 1, online: true },
+    ])),
+    ...over,
+  })
+  const toTwoPlayer = (game) => nightSwitchSeating(game, {}, { fromParty: true, toParty: false, now: 1 })
+
+  it.each([[2, 4], [4, 4], [6, 6], [8, 8]])('a room of %i becomes a party that holds %i', (count, cap) => {
+    expect(toTwoPlayer(roomOf(count)).partyCap).toBe(cap)
+  })
+
+  it('a party keeps the size it already has', () => {
+    expect(toTwoPlayer(roomOf(3, { partyRoom: true, partyCap: 6 })).partyCap).toBe(6)
+  })
+
+  it('BACK TO PARTY sizes a room that switched without one', () => {
+    const inTwoPlayer = twoP({ partyRoom: true, queue: Object.fromEntries(['c', 'd', 'e', 'f'].map((uid, i) => [uid, { name: uid, playerId: uid, joinedAt: 3 + i, at: i }])) })
+    expect(nightSwitchSeating(inTwoPlayer, {}, { fromParty: false, toParty: true, now: 1 }).partyCap).toBe(6)
+  })
 })
 
 describe('host', () => {

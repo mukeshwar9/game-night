@@ -89,6 +89,8 @@ export function turnUid(game) {
 
 /**
  * The seat tiles, in stable join order (P1 = first to join), capped at four.
+ * A viewer who joined later than that takes the last tile, under their own seat
+ * number, so their face is always there.
  * Empty seats of a not-yet-full lobby become invite tiles; in play the empty
  * seats are left out (a three-person party shows three faces).
  *
@@ -99,14 +101,17 @@ export function turnUid(game) {
  * `symbol` ('X' / 'O') and match `score`, so the fitted room can drop the
  * page's own player cards; everyone else (and every party game) has null.
  * @param {any} game
- * @param {{ inLobby?: boolean, cap?: number, hostUid?: string | null }} [opts]
+ * @param {{ inLobby?: boolean, cap?: number, hostUid?: string | null, myUid?: string | null }} [opts]
  * @returns {{ key: string, uid: string | null, name: string, avatar: any, seat: number, online: boolean,
  *   isHost: boolean, turn: boolean, seatState: 'playing' | 'watching' | 'empty', invite: boolean,
  *   symbol: 'X' | 'O' | null, score: number | null }[]}
  */
-export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostUid = null } = {}) {
+export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostUid = null, myUid = null } = {}) {
   const family = isPartyFamily(game)
-  const members = partyMembers(game, family).slice(0, SHELL_MAX_SEATS)
+  const everyone = partyMembers(game, family)
+  const members = everyone.slice(0, SHELL_MAX_SEATS)
+  const mine = everyone.find((m, i) => i >= SHELL_MAX_SEATS && m.uid === myUid)
+  if (mine) members[SHELL_MAX_SEATS - 1] = mine
   const seated = new Set(
     family
       ? Object.values(game?.players || {}).map((p) => /** @type {any} */ (p)?.playerId).filter(Boolean)
@@ -115,14 +120,14 @@ export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostU
   const turn = turnUid(game)
   /** @param {string} uid */
   const symbolOf = (uid) => (family ? null : /** @type {const} */ (['X', 'O']).find((s) => game?.players?.[s]?.playerId === uid) ?? null)
-  const tiles = members.map((m, i) => {
+  const tiles = members.map((m) => {
     const symbol = symbolOf(m.uid)
     return {
     key: m.uid,
     uid: m.uid,
     name: m.name,
     avatar: m.avatar,
-    seat: i + 1,
+    seat: everyone.indexOf(m) + 1,
     online: memberPresent(game, m.uid, family),
     isHost: !!hostUid && m.uid === hostUid,
     turn: !!turn && m.uid === turn,

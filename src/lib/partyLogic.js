@@ -7,16 +7,13 @@
 // Pure — no DOM/Firebase/React.
 // @ts-check
 
-import { memberPresent, partyMembers, partyHostUid } from './nightLogic'
+import { memberPresent, partyMembers, partyHostUid, PARTY_CAP } from './nightLogic'
 import { searchGames } from './gameSearch'
 
-export { partyMembers, partyHostUid }
+export { partyMembers, partyHostUid, PARTY_CAP }
 
 /** The party lobby's pseudo game type (not a catalogue game). */
 export const PARTY_TYPE = 'party'
-
-/** Most people a party holds (captain call D4). */
-export const PARTY_CAP = 4
 
 /**
  * How a game fits a party of `n` people.
@@ -92,13 +89,15 @@ export function partyPresentMembers(game, nPlayer) {
 /**
  * The room's effective cap: the game's own maximum, and in a party room never
  * more than its `partyCap`. Counted over seats AND queue (partyMembers).
+ * The party lobby is not a game with its own maximum: `partyCap` alone decides,
+ * so a party that came in with more than four keeps them all.
  * @param {any} game
- * @param {{ nPlayer?: boolean, maxPlayers?: number } | null | undefined} cfg
+ * @param {{ type?: string, nPlayer?: boolean, maxPlayers?: number } | null | undefined} cfg
  */
 export function effectiveCap(game, cfg) {
   const own = cfg?.nPlayer ? cfg.maxPlayers || 8 : Infinity
   const cap = game?.partyRoom && typeof game.partyCap === 'number' && game.partyCap > 0 ? game.partyCap : Infinity
-  const out = Math.min(own, cap)
+  const out = cfg?.type === PARTY_TYPE && Number.isFinite(cap) ? cap : Math.min(own, cap)
   return Number.isFinite(out) ? out : 8
 }
 

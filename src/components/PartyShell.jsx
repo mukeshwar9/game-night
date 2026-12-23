@@ -266,7 +266,7 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
     try { localStorage.setItem(CHAT_DRAWER_KEY, pickedDrawer) } catch { /* private mode */ }
   }, [pickedDrawer])
 
-  const tiles = useMemo(() => shellTiles(game, { inLobby, hostUid }), [game, inLobby, hostUid])
+  const tiles = useMemo(() => shellTiles(game, { inLobby, hostUid, myUid }), [game, inLobby, hostUid, myUid])
   const family = isPartyFamily(game)
   // COSY JUMPER hangs a stocking per seat in the wide margins (ChristmasScene).
   useEffect(() => { setFestiveSeats(seatsFromTiles(tiles)) }, [tiles])

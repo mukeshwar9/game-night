@@ -4,7 +4,7 @@ import Avatar from '../components/Avatar'
 import { GameArt } from '../components/GameArt'
 import VoicePanel from '../components/voice/VoicePanel'
 import useBusy from '../hooks/useBusy'
-import { GAME_TYPES, getPlayerTag } from '../lib/games'
+import { GAME_TYPES, PARTY_LOBBY, getPlayerTag } from '../lib/games'
 import GameSearchInput from '../components/GameSearchInput'
 import SearchEmpty from '../components/SearchEmpty'
 import { suggestedSearchTerms } from '../lib/gameSearch'
@@ -38,7 +38,7 @@ import { cn } from '@/lib/utils'
 // which seats a 2-player game's two and lines up the rest (winner stays).
 export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame, onInvite }) {
   const members = partyMembers(game, true)
-  const cap = effectiveCap(game, { nPlayer: true, maxPlayers: 4 })
+  const cap = effectiveCap(game, PARTY_LOBBY)
   const present = partyPresentMembers(game, true)
   const n = Math.max(1, present.length)
   const hostUid = hostUidOf(game)
