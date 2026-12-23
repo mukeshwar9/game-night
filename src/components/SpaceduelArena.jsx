@@ -190,63 +190,65 @@ const SpaceduelArena = forwardRef(function SpaceduelArena(
       {/* Arena — width is capped by both the container AND the viewport height
           (min() against a 100dvh-derived budget) so short/landscape phones
           still see the whole square court instead of it overflowing. */}
-      <div
-        ref={ref}
-        className={cn(
-          'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
-          dim && 'opacity-60',
-        )}
-        style={{ aspectRatio: '1 / 1', width: 'min(100%, calc(100dvh - 260px))' }}
-      >
-        {/* Starfield */}
-        {STARS.map(([sx, sy], i) => (
-          <div
-            key={i}
-            className="absolute rounded-full bg-retro-dim/30"
-            style={{ left: pct(sx), top: pct(sy), width: '0.5%', height: '0.5%' }}
-          />
-        ))}
-
-        {/* Round-time countdown (top-left) */}
-        <div className="absolute top-1.5 left-2 font-pixel text-xs tabular-nums text-retro-win text-glow-win">
-          {timeLeft}
-        </div>
-
-        {/* Fire-lock indicator during the grace period (top-right) */}
-        {fireLocked && (
-          <div className="absolute top-1.5 right-2 font-pixel text-[8px] text-retro-p2/70 arcade-blink">
-            NO FIRE
-          </div>
-        )}
-
-        {/* Ships */}
-        {ships?.X && <Ship ship={ships.X} side="X" thrusting={!!ships.X.thrust} />}
-        {ships?.O && <Ship ship={ships.O} side="O" thrusting={!!ships.O.thrust} />}
-
-        {/* Bullets — rendered with a fixed pixel floor + halo so they stay
-            legible at phone widths (M-75); the sim's BULLET_R still drives
-            the actual hit geometry, this is visual-only. */}
-        {(bullets || []).map((b, i) => (
-          <div key={i} className="absolute inset-0 pointer-events-none" style={layer(b.x, b.y)}>
+      {/* The prompt sits outside the arena so a court shrunk by a landscape phone cannot clip it. */}
+      <div className="relative">
+        <div
+          ref={ref}
+          className={cn(
+            'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
+            dim && 'opacity-60',
+          )}
+          style={{ aspectRatio: '1 / 1', width: 'min(100%, calc(100dvh - 260px))' }}
+        >
+          {/* Starfield */}
+          {STARS.map(([sx, sy], i) => (
             <div
-              className="absolute left-0 top-0 rounded-full bg-retro-cta"
-              style={{
-                width: `max(10px, ${pct(BULLET_R * 2)})`,
-                height: `max(10px, ${pct(BULLET_R * 2)})`,
-                transform: 'translate(-50%, -50%)',
-                boxShadow: '0 0 6px 2px rgb(var(--c-cta)), 0 0 12px 4px rgb(var(--c-cta) / 0.45)',
-              }}
+              key={i}
+              className="absolute rounded-full bg-retro-dim/30"
+              style={{ left: pct(sx), top: pct(sy), width: '0.5%', height: '0.5%' }}
             />
-          </div>
-        ))}
+          ))}
 
-        {prompt}
-
-        {overlay && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
-            {overlay}
+          {/* Round-time countdown (top-left) */}
+          <div className="absolute top-1.5 left-2 font-pixel text-xs tabular-nums text-retro-win text-glow-win">
+            {timeLeft}
           </div>
-        )}
+
+          {/* Fire-lock indicator during the grace period (top-right) */}
+          {fireLocked && (
+            <div className="absolute top-1.5 right-2 font-pixel text-[8px] text-retro-p2/70 arcade-blink">
+              NO FIRE
+            </div>
+          )}
+
+          {/* Ships */}
+          {ships?.X && <Ship ship={ships.X} side="X" thrusting={!!ships.X.thrust} />}
+          {ships?.O && <Ship ship={ships.O} side="O" thrusting={!!ships.O.thrust} />}
+
+          {/* Bullets — rendered with a fixed pixel floor + halo so they stay
+              legible at phone widths (M-75); the sim's BULLET_R still drives
+              the actual hit geometry, this is visual-only. */}
+          {(bullets || []).map((b, i) => (
+            <div key={i} className="absolute inset-0 pointer-events-none" style={layer(b.x, b.y)}>
+              <div
+                className="absolute left-0 top-0 rounded-full bg-retro-cta"
+                style={{
+                  width: `max(10px, ${pct(BULLET_R * 2)})`,
+                  height: `max(10px, ${pct(BULLET_R * 2)})`,
+                  transform: 'translate(-50%, -50%)',
+                  boxShadow: '0 0 6px 2px rgb(var(--c-cta)), 0 0 12px 4px rgb(var(--c-cta) / 0.45)',
+                }}
+              />
+            </div>
+          ))}
+
+          {overlay && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
+              {overlay}
+            </div>
+          )}
+        </div>
+        {!overlay && prompt}
       </div>
 
       {/* Twin-stick touch controls — BELOW the arena (never overlaying live
