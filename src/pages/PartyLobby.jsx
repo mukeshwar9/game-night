@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import Avatar from '../components/Avatar'
 import { GameArt } from '../components/GameArt'
 import VoicePanel from '../components/voice/VoicePanel'
+import PartyVote from '../components/PartyVote'
 import useBusy from '../hooks/useBusy'
 import { GAME_TYPES, getPlayerTag } from '../lib/games'
 import GameSearchInput from '../components/GameSearchInput'
@@ -33,7 +34,8 @@ import { cn } from '@/lib/utils'
 
 // The party lobby (party-first rooms): the game list filtered by how many are
 // present, and one way to invite more. Who is here is the shell's header (tiles
-// or strip) and nothing in this body repeats it. The host picks; a pick
+// or strip) and the body repeats a face only as that person's vote. Everyone
+// votes (PartyVote); the host starts a game; a pick
 // switches the room through the shell's normal switch path (onSwitchGame),
 // which seats a 2-player game's two and lines up the rest (winner stays).
 export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame, onInvite }) {
@@ -50,6 +52,8 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
   groups.rotate = [...HEADLINE_2P.map(t => groups.rotate.find(g => g.type === t)).filter(Boolean), ...groups.rotate.filter(g => !HEADLINE_2P.includes(g.type))]
   const [picking, setPicking] = useState(null)
   const [query, setQuery] = useState('')
+  const [suggesting, setSuggesting] = useState(false)
+  const [suggestQuery, setSuggestQuery] = useState('')
   const [warmUp, setWarmUp] = useState(false)
   const [arrived, setArrived] = useState(null)
   const { now: clockNow } = useServerClock({ tickMs: 30_000 })
@@ -98,32 +102,34 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
     toast.success('LINK COPIED!')
   }, () => toast.error("COULDN'T SHARE — COPY THE LINK FROM THE ADDRESS BAR"))
 
-  const searching = !!query.trim()
   const groupCount = (g) => g.all.length + g.rotate.length + g.short.length
-  const shownGroups = filterPartyGroups(groups, query)
-  const total = groupCount(groups)
-  const noMatches = searching && groupCount(shownGroups) === 0
-
-  const pickerGroups = (
+  // The host's full list and SUGGEST A GAME's sheet are the same picker; the
+  // sheet leaves out games this many people cannot start.
+  const picker = ({ groups, query, setQuery, onPick, verb, testId }) => {
+    const searching = !!query.trim()
+    const shownGroups = filterPartyGroups(groups, query)
+    const total = groupCount(groups)
+    const noMatches = searching && groupCount(shownGroups) === 0
+    return (
     <>
-      <GameSearchInput value={query} onChange={setQuery} placeholder={`Search ${total} games…`} testId="party-search" />
+      <GameSearchInput value={query} onChange={setQuery} placeholder={`Search ${total} games…`} testId={`${testId}-search`} />
       {noMatches && (
-        <SearchEmpty testId="party-search-empty" query={query} terms={suggestedSearchTerms(t => groupCount(filterPartyGroups(groups, t)) > 0)} onClear={() => setQuery('')} onSuggest={setQuery} />
+        <SearchEmpty testId={`${testId}-search-empty`} query={query} terms={suggestedSearchTerms(t => groupCount(filterPartyGroups(groups, t)) > 0)} onClear={() => setQuery('')} onSuggest={setQuery} />
       )}
       {(!searching || shownGroups.all.length > 0) && <PickerGroup
-        testId="party-group-all" title={`EVERYONE PLAYS · ${shownGroups.all.length}`} tone="text-retro-win"
+        testId={`${testId}-group-all`} title={`EVERYONE PLAYS · ${shownGroups.all.length}`} tone="text-retro-win"
         games={shownGroups.all}
-        onPick={canPick ? pick : null} picking={picking} showAll={searching}
+        onPick={onPick} verb={verb} picking={picking} showAll={searching}
       />}
       {shownGroups.rotate.length > 0 && (
         <PickerGroup
-          testId="party-group-rotate" title={`TAKE TURNS · 2 PLAY, WINNER STAYS · ${shownGroups.rotate.length}`} tone="text-retro-p4"
+          testId={`${testId}-group-rotate`} title={`TAKE TURNS · 2 PLAY, WINNER STAYS · ${shownGroups.rotate.length}`} tone="text-retro-p4"
           games={shownGroups.rotate}
-          onPick={canPick ? pick : null} picking={picking} showAll={searching}
+          onPick={onPick} verb={verb} picking={picking} showAll={searching}
         />
       )}
       {shownGroups.short.length > 0 && (
-        <details className="rounded border border-dashed border-retro-border px-3 py-2" data-testid="party-group-short">
+        <details className="rounded border border-dashed border-retro-border px-3 py-2" data-testid={`${testId}-group-short`}>
           <summary className="cursor-pointer font-pixel text-[8px] tracking-wider text-retro-dim min-h-9 flex items-center">
             NEEDS MORE PLAYERS · {shownGroups.short.length}
           </summary>
@@ -137,7 +143,10 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
         </details>
       )}
     </>
-  )
+    )
+  }
+  const pickerGroups = canPick && picker({ groups, query, setQuery, onPick: pick, verb: 'Play', testId: 'party' })
+  const voting = amMember && !alone
 
   return (
     <div className="relative space-y-4" data-testid="party-lobby">
@@ -206,9 +215,27 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
         </BottomSheet>
       )}
 
-      {alone ? null : canPick ? (
-        <p className="text-center font-pixel text-[10px] text-retro-text">PICK A GAME FOR {n}</p>
-      ) : (
+      {voting && (
+        <PartyVote
+          gameId={gameId} game={game} myUid={mySeat} present={present} hostName={host?.name}
+          canStart={canPick} onStart={pick} starting={picking}
+          onSuggest={() => { setSuggestQuery(''); setSuggesting(true) }}
+          suggesting={suggesting}
+          suggestSheet={(suggest) => (
+            <BottomSheet onClose={() => setSuggesting(false)} ariaLabel="Suggest a game" className="space-y-4">
+              <p className="font-pixel text-[10px] text-retro-text tracking-wider">SUGGEST A GAME</p>
+              {picker({
+                groups: { ...groups, short: [] }, query: suggestQuery, setQuery: setSuggestQuery, verb: 'Suggest', testId: 'suggest',
+                onPick: (type) => { setSuggesting(false); suggest(type) },
+              })}
+            </BottomSheet>
+          )}
+        />
+      )}
+
+      {canPick && !alone && <p className="text-center font-pixel text-[10px] text-retro-text">PICK A GAME FOR {n}</p>}
+
+      {!amMember && (
         <div className="rounded border border-retro-cta/40 bg-retro-tint-cta p-3 flex items-center gap-3" data-testid="party-picking">
           {host && <Avatar id={host.avatar} size={24} />}
           <span className="flex-1 font-mono text-[11px] text-retro-text">
@@ -246,7 +273,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
 // SHOW ALL toggle, so the lobby stays a lobby rather than a catalogue.
 const GROUP_PREVIEW = 6
 
-function PickerGroup({ testId, title, tone, games, onPick, picking, showAll = false }) {
+function PickerGroup({ testId, title, tone, games, onPick, verb, picking, showAll = false }) {
   const [expanded, setExpanded] = useState(false)
   const shown = expanded || showAll ? games : games.slice(0, GROUP_PREVIEW)
   return (
@@ -260,14 +287,13 @@ function PickerGroup({ testId, title, tone, games, onPick, picking, showAll = fa
               key={g.type}
               type="button"
               data-game={g.type}
-              onClick={onPick ? () => onPick(g.type) : undefined}
-              disabled={!onPick || !!picking}
-              aria-label={onPick ? `Play ${g.label}` : g.label}
+              onClick={() => onPick(g.type)}
+              disabled={!!picking}
+              aria-label={`${verb} ${g.label}`}
               className={cn(
                 'w-full min-h-14 flex items-center gap-2.5 px-2.5 py-2 text-left border rounded transition',
                 picking === g.type ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : 'border-retro-border bg-retro-card',
-                onPick && 'hover:border-retro-cta/50 press-card',
-                !onPick && 'cursor-default',
+                'hover:border-retro-cta/50 press-card',
                 picking && picking !== g.type && 'opacity-40',
               )}
             >

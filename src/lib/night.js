@@ -4,13 +4,14 @@
 
 import { get, ref, runTransaction, update } from 'firebase/database'
 import { db } from './firebase'
-import { freshGameState, getGameConfig, firstMoverUpdates } from './games'
+import { GAME_TYPES, freshGameState, getGameConfig, firstMoverUpdates } from './games'
 import { getPlayerId } from './playerId'
 import {
   pendingNightResult, addToNight, freshNight, nightSwitchSeating, roomHostUid, kickPatch, canTakeSeat, nightRecap,
 } from './nightLogic'
 import { normalizeTimerScale } from './timerScale'
-import { effectiveCap, partyFullFor } from './partyLogic'
+import { PARTY_TYPE, effectiveCap, partyFullFor } from './partyLogic'
+import { closeVote } from './partyVoteLogic'
 import { isMatchOver as isRaceMatchOver } from './raceLogic'
 import { shareRecap } from './shareCard'
 import { shareUrl } from './platform'
@@ -60,12 +61,15 @@ export function startNewNight(gameId) {
 export function nightSwitchUpdates(game, newType, baseUpdates) {
   const fromParty = !!getGameConfig(game.gameType)?.nPlayer
   const toParty = !!getGameConfig(newType)?.nPlayer
-  return nightSwitchSeating(game, baseUpdates, {
+  const updates = nightSwitchSeating(game, baseUpdates, {
     fromParty,
     toParty,
     now: Date.now(),
     hostUid: roomHostUid(game, fromParty),
   })
+  // Every start in a party room counts as recently played, however it was picked.
+  if (!game.partyRoom || newType === PARTY_TYPE) return updates
+  return { ...updates, vote: closeVote(game.vote, GAME_TYPES, newType) }
 }
 
 /** The host's uid for this room (explicit override, else coordinator / X seat). */

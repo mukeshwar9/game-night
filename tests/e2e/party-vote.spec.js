@@ -1,0 +1,128 @@
+// Intent (party vote): "Between party games the lobby deals three covers that
+// fit the people present and avoid the last few played. Everyone taps one and
+// their face lands on the card; the host starts the winner or breaks a tie.
+// SUGGEST A GAME adds a card and DEAL 3 MORE swaps them. The host keeps the
+// full list below."
+import { test, expect } from '@playwright/test'
+import { completeOnboarding, expectNoPageErrors, newPlayer, onboard, ROOM_URL } from './helpers.js'
+import { DB_ORIGIN } from './emulator.js'
+
+const NS = 'demo-game-night-default-rtdb'
+
+async function readRoom(request, gameId) {
+  const res = await request.get(`${DB_ORIGIN}/games/${gameId}.json?ns=${NS}`, { headers: { Authorization: 'Bearer owner' } })
+  expect(res.ok()).toBe(true)
+  return res.json()
+}
+
+async function joinParty(page, url, name) {
+  await onboard(page, name)
+  await page.goto(url)
+  const invited = page.getByRole('heading', { name: /YOU.RE INVITED/ })
+  const lobby = page.getByTestId('party-lobby')
+  await expect(invited.or(lobby)).toBeVisible()
+  if (await invited.isVisible()) await completeOnboarding(page, name, 'JOIN GAME')
+  await expect(lobby).toBeVisible()
+}
+
+const cards = (page) => page.locator('[data-card]')
+const card = (page, type) => page.locator(`[data-card="${type}"]`)
+const types = (page) => cards(page).evaluateAll(els => els.map(el => el.dataset.card))
+const faces = (page, type) => card(page, type).locator('[data-voter]').evaluateAll(els => els.map(el => el.dataset.voter).sort())
+
+test('three players vote on the next game', async ({ browser, request }) => {
+  test.setTimeout(240_000)
+  const alice = await newPlayer(browser)
+  const bob = await newPlayer(browser)
+  const carol = await newPlayer(browser)
+  const all = [alice, bob, carol]
+  let gameId, dealt
+
+  await test.step('a party of three is dealt the same three cards; only the host has the list', async () => {
+    await onboard(alice.page, 'Alice')
+    await alice.page.getByTestId('start-party').click()
+    await alice.page.waitForURL(ROOM_URL)
+    const url = alice.page.url()
+    gameId = url.split('/').pop()
+    await joinParty(bob.page, url, 'Bob')
+    await joinParty(carol.page, url, 'Carol')
+    for (const p of all) {
+      await expect(cards(p.page)).toHaveCount(3)
+      for (let i = 0; i < 3; i++) await expect(cards(p.page).nth(i)).toContainText('all 3 play')
+    }
+    dealt = await types(alice.page)
+    for (const p of [bob, carol]) {
+      expect(await types(p.page)).toEqual(dealt)
+      await expect(p.page.getByTestId('party-search')).toHaveCount(0)
+      await expect(p.page.getByTestId('party-group-all')).toHaveCount(0)
+    }
+    await expect(alice.page.getByTestId('party-group-all')).toBeVisible()
+    await expect(alice.page.getByTestId('party-vote-start')).toHaveCount(0)
+  })
+
+  await test.step('faces land on the tapped cards, and three different votes tie', async () => {
+    for (const [i, p] of all.entries()) await card(p.page, dealt[i]).click()
+    for (const p of all) {
+      await expect.poll(() => faces(p.page, dealt[1])).toEqual(['Bob'])
+      await expect(p.page.getByTestId('party-vote-count')).toHaveText('everyone voted')
+    }
+    await expect(alice.page.getByText("IT'S A TIE · PICK ONE")).toBeVisible()
+    await expect(alice.page.getByTestId('party-vote-start')).toHaveCount(3)
+    await expect(bob.page.getByTestId('party-vote-start')).toHaveCount(0)
+  })
+
+  await test.step('a changed vote moves the face and makes a winner', async () => {
+    await card(carol.page, dealt[1]).click()
+    await expect.poll(() => faces(alice.page, dealt[1])).toEqual(['Bob', 'Carol'])
+    await expect.poll(() => faces(alice.page, dealt[2])).toEqual([])
+    await expect(alice.page.getByTestId('party-vote-start')).toHaveCount(1)
+  })
+
+  await test.step('a guest deals three more: new cards, no votes', async () => {
+    await bob.page.getByRole('button', { name: 'DEAL 3 MORE' }).click()
+    await expect.poll(async () => (await types(alice.page)).filter(t => dealt.includes(t))).toEqual([])
+    await expect(cards(alice.page)).toHaveCount(3)
+    await expect(alice.page.getByTestId('party-vote-count')).toHaveText('tap one to vote')
+  })
+
+  await test.step('a guest suggests a two-player game and everyone votes for it', async () => {
+    await carol.page.getByRole('button', { name: 'SUGGEST A GAME' }).click()
+    const sheet = carol.page.getByRole('dialog', { name: 'Suggest a game' })
+    await sheet.getByTestId('suggest-search').fill('connect four')
+    await sheet.getByRole('button', { name: 'Suggest CONNECT FOUR', exact: true }).click()
+    await expect(sheet).toBeHidden()
+    await expect(card(alice.page, 'connectfour')).toContainText('Carol suggested this')
+    await expect(card(alice.page, 'connectfour')).toContainText('2 play · winner stays')
+    for (const p of all) await card(p.page, 'connectfour').click()
+    await expect.poll(() => faces(alice.page, 'connectfour')).toEqual(['Alice', 'Bob', 'Carol'])
+  })
+
+  await test.step('the host starts the winner', async () => {
+    await alice.page.getByRole('button', { name: 'START CONNECT FOUR' }).click()
+    await expect.poll(async () => (await readRoom(request, gameId)).gameType).toBe('connectfour')
+    const room = await readRoom(request, gameId)
+    expect(room.vote.recent).toEqual(['connectfour'])
+    expect(room.vote.picks).toBeUndefined()
+    expect(room.vote.extra).toBeUndefined()
+  })
+
+  await test.step('back at the party: a fresh table, and a dealt winner is remembered too', async () => {
+    await alice.page.getByTestId('back-to-party').click()
+    for (const p of all) {
+      await expect(cards(p.page)).toHaveCount(3)
+      await expect(p.page.getByTestId('party-vote-count')).toHaveText('tap one to vote')
+      expect(await types(p.page)).not.toContain('connectfour')
+    }
+    const [first] = await types(alice.page)
+    await card(bob.page, first).click()
+    await alice.page.getByTestId('party-vote-start').click()
+    await expect.poll(async () => (await readRoom(request, gameId)).gameType).toBe(first)
+    expect((await readRoom(request, gameId)).vote.recent).toEqual([first, 'connectfour'])
+    await alice.page.getByTestId('back-to-party').click()
+    await expect(cards(carol.page)).toHaveCount(3)
+    expect(await types(carol.page)).not.toContain(first)
+  })
+
+  expectNoPageErrors(...all)
+  for (const p of all) await p.context.close()
+})
