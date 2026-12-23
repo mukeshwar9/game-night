@@ -3,7 +3,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const { createHandler, createShellLoader, shellOrigin } = require('../linkPreview')
+const { createHandler, createRoomReader, createShellLoader, shellOrigin } = require('../linkPreview')
 
 const indexHtml = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8')
 const room = { gameType: 'connectfour', status: 'waiting', players: { X: { name: 'Asha', joinedAt: 1000, playerId: 'uid-asha' } } }
@@ -25,6 +25,23 @@ test('a room link is the page with the host and game in its card', async () => {
   assert.equal(out.status, 200)
   assert.match(out.body, /og:title" content="Asha invited you to CONNECT FOUR"/)
   assert.equal(out.headers['Cache-Control'], 'no-cache')
+})
+
+// Intent (review finding): a public link must not make the function download a room's chat and round data.
+test('only the fields the card needs are read, and they are enough for it', async () => {
+  const stored = { ...room, chatLog: { m1: { text: 'hi' } }, round: { secret: 'giraffe' } }
+  const read = []
+  const readRoom = createRoomReader(at => ({
+    get: async () => {
+      read.push(at)
+      const value = at.split('/').slice(2).reduce((node, key) => node?.[key], stored)
+      return { val: () => value ?? null }
+    },
+  }))
+  const out = await get({ readRoom })
+  assert.match(out.body, /og:title" content="Asha invited you to CONNECT FOUR"/)
+  assert.match(out.body, /content="1 seat left/)
+  for (const at of read) assert.match(at, /^games\/ABC123\/(gameType|status|locked|partyRoom|partyCap|hostUid|players|queue|presence|spectators)$/)
 })
 
 test('a room that cannot be read in time still opens the page', async () => {

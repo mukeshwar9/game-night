@@ -37,7 +37,11 @@ function coverOf(game) {
     const file = `${root}public/game-art/cutpaper/${type}.webp`
     if (type && existsSync(file)) return `<img class="art" src="${dataUrl(file, 'image/webp')}">`
   }
-  return `<div class="art icon">${renderToStaticMarkup(createElement(game.Icon))}</div>`
+  const svg = renderToStaticMarkup(createElement(game.Icon))
+  // This page has no Tailwind, and an undefined paint class leaves its shape invisible.
+  const paint = [...svg.matchAll(/(fill|stroke)-retro-([\w-]+)/g)]
+    .map(([name, property, colour]) => `.${name}{${property}:${token(colour)}}`)
+  return `<div class="art icon"><style>${paint.join('')}</style>${svg}</div>`
 }
 
 const page = (game) => `<!doctype html><html><head><meta charset="utf-8"><style>

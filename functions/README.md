@@ -31,13 +31,13 @@ Chat moderation and report triage stay off until a TypeSafe key exists: `TYPESAF
 Chat apps build a link's card from the page's tags without running it.
 
 - `/solo/<type>`: the build writes one `dist/solo/<type>/index.html` per game. These are plain Hosting files; no function runs.
-- `/game/<id>`: Hosting rewrites to `linkPreview`, which fetches the live `index.html` (revalidated on every request, so a deploy never leaves it pointing at old assets), reads `games/<id>` and rewrites the tags. A room that is missing, unreadable or slower than 1.5 s gets the page with the general card.
+- `/game/<id>`: Hosting rewrites to `linkPreview`, which fetches the live `index.html` (revalidated on every request, so a deploy never leaves it pointing at old assets), reads the few fields of `games/<id>` the card needs and rewrites the tags. A room that is missing, unreadable or slower than 1.5 s gets the page with the general card.
 - The card holds the host's display name, the game and the seats left. The function needs no sign-in, so anyone with a room link can read those three.
 - Pictures and names come from `public/og/` and `src/lib/previewGames.json`; `npm run art:og` writes both, and a unit test fails when a game is missing.
 
 **Deploy.** The rewrite has `pinTag`, so `firebase deploy --only hosting` (and `npm run deploy`) deploys `linkPreview` with it. Run `npm --prefix functions ci` first, and deploy with an account allowed to deploy functions. Hosting deployed without the function would answer every `/game/` link with an error.
 
-**Expected monthly cost: $0.** At 100,000 room-link opens a month and half a second each, the function uses about 50,000 of the 180,000 free vCPU-seconds and 100,000 of the 2 million free requests (request-based billing, us-central1; the free tier is shared with every function on the billing account). Its stored container image may add a few cents. It keeps no minimum instance, so the first open after a quiet spell waits for a cold start, usually the chat app's own fetch. `minInstances: 1` would remove that wait for about $8 a month.
+**Expected monthly cost: $0.** At 100,000 room-link opens a month and half a second each, the function uses about 50,000 of the 180,000 free vCPU-seconds and 100,000 of the 2 million free requests (request-based billing, us-central1; the free tier is shared with every function on the billing account). Each open reads a few kilobytes of the room at most, so those opens download well under 1 GB of the database's 10 GB a month at no cost. Its stored container image may add a few cents. It keeps no minimum instance, so the first open after a quiet spell waits for a cold start, usually the chat app's own fetch. A minimum instance would remove that wait, but the Firebase CLI refuses one behind a `pinTag` rewrite, so it would mean dropping `pinTag` and deploying the function apart from Hosting.
 
 ## How a result is credited
 

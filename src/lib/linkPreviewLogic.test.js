@@ -73,10 +73,22 @@ describe('roomPreview', () => {
     expect(roomPreview(room, games).description).toMatch(/^1 seat left ·/)
   })
 
-  it('has no seats in a locked party or a party game already running', () => {
+  it('has no seats in a locked party', () => {
     const locked = { ...buildPartyRoom(asha), locked: true }
-    const running = { ...buildPartyRoom(asha), gameType: 'trivia', status: 'playing' }
-    for (const room of [locked, running]) expect(roomPreview(room, games).description).toMatch(/^No seats left ·/)
+    expect(roomPreview(locked, games).description).toMatch(/^No seats left ·/)
+  })
+
+  // The invite screen says such a friend joins next round.
+  it('keeps the free seats of a party in the middle of a game', () => {
+    const room = { ...buildPartyRoom(asha), gameType: 'trivia', status: 'playing' }
+    room.players['uid-ben'] = ben
+    expect(roomPreview(room, games).description).toMatch(/^2 seats left ·/)
+  })
+
+  it('frees the seat of a player gone past the grace window', () => {
+    const room = buildPartyRoom(asha)
+    room.players['uid-ben'] = { ...ben, online: false, offlineAt: 2_000 }
+    expect(roomPreview(room, games).description).toMatch(/^3 seats left ·/)
   })
 
   it('carries nothing else from the room', () => {

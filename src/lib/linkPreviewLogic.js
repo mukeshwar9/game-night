@@ -3,7 +3,7 @@
 // it goes into the built index.html. Pure; the Vite build writes the solo pages
 // with it and the linkPreview function (functions/linkPreview.js) the room ones.
 
-import { effectiveCap } from './roomLogic'
+import { activePartySeats, effectiveCap } from './roomLogic'
 import { partyMembers, roomHostUid } from './nightLogic'
 import { displayNameFor } from './moderationLogic'
 import { isValidGameId } from './pushRouteLogic'
@@ -17,9 +17,15 @@ export function roomIdOfPath(path) {
 }
 
 /**
- * @typedef {{ label: string, desc: string, nPlayer?: boolean, maxPlayers?: number, midJoin?: boolean }} PreviewGame
+ * @typedef {{ label: string, desc: string, nPlayer?: boolean, maxPlayers?: number }} PreviewGame
  * @typedef {{ title: string, description: string, image: string, imageAlt: string }} Preview
  */
+
+/**
+ * The parts of `games/{id}` a room card is made from. The function reads only
+ * these: a room also holds chat and round data, and anyone can request the link.
+ */
+export const PREVIEW_ROOM_PATHS = ['gameType', 'status', 'locked', 'partyRoom', 'partyCap', 'hostUid', 'players', 'queue', 'presence', 'spectators']
 
 /** @param {PreviewGame} game */
 const artAlt = (game) => `${game.label} on Game Night`
@@ -39,17 +45,14 @@ export function soloPreview(type, game) {
 }
 
 /**
- * How many more people can sit down and play right now.
+ * How many more people can sit down and play, as the invite screen counts them.
  * @param {any} room
  * @param {PreviewGame} game
  */
 export function seatsLeft(room, game) {
   if (room.locked) return 0
-  if (game.nPlayer) {
-    if (room.status !== 'waiting' && !(game.midJoin && room.status === 'playing')) return 0
-    const seated = Object.values(room.players || {}).filter(p => p?.playerId).length
-    return Math.max(0, effectiveCap(room, game) - seated)
-  }
+  // A party seats latecomers at its next lobby, so a running round leaves its free seats free.
+  if (game.nPlayer) return Math.max(0, effectiveCap(room, game) - activePartySeats(room.players).length)
   // A party playing a two-player game: latecomers queue, up to the party's cap.
   if (room.partyRoom) return Math.max(0, effectiveCap(room, null) - partyMembers(room, false).length)
   return ['X', 'O'].filter(seat => !room.players?.[seat]?.playerId).length

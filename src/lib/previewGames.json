@@ -481,8 +481,7 @@
   "label": "SKETCH",
   "desc": "draw & guess the word",
   "nPlayer": true,
-  "maxPlayers": 8,
-  "midJoin": true
+  "maxPlayers": 8
  },
  "codewords": {
   "label": "CODE WORDS",

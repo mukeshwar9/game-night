@@ -5,7 +5,7 @@
 const { onRequest } = require('firebase-functions/v2/https')
 const logger = require('firebase-functions/logger')
 const { getDatabase } = require('firebase-admin/database')
-const { applyPreview, roomIdOfPath, roomPreview, previewGames } = require('./lib/preview.cjs')
+const { PREVIEW_ROOM_PATHS, applyPreview, roomIdOfPath, roomPreview, previewGames } = require('./lib/preview.cjs')
 
 // How long the page waits for the room before going out without its card.
 const ROOM_TIMEOUT_MS = 1500
@@ -51,6 +51,12 @@ function within(ms, promise) {
   return Promise.race([promise, late]).finally(() => clearTimeout(timer))
 }
 
+/** @param ref a database's `ref(path)` */
+function createRoomReader(ref) {
+  return async id => Object.fromEntries(await Promise.all(
+    PREVIEW_ROOM_PATHS.map(async path => [path, (await ref(`games/${id}/${path}`).get()).val()])))
+}
+
 function createHandler({ loadShell, readRoom, project, emulator = false, timeoutMs = ROOM_TIMEOUT_MS }) {
   return async function handle(req, res) {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -92,12 +98,13 @@ let handler
 exports.linkPreview = onRequest({ region: 'us-central1', memory: '256MiB', maxInstances: 5, invoker: 'public' }, (req, res) => {
   handler ??= createHandler({
     loadShell: createShellLoader(),
-    readRoom: async id => (await getDatabase().ref(`games/${id}`).get()).val(),
+    readRoom: createRoomReader(path => getDatabase().ref(path)),
     project: process.env.GCLOUD_PROJECT,
     emulator: process.env.FUNCTIONS_EMULATOR === 'true',
   })
   return handler(req, res)
 })
 exports.createHandler = createHandler
+exports.createRoomReader = createRoomReader
 exports.createShellLoader = createShellLoader
 exports.shellOrigin = shellOrigin

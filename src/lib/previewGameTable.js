@@ -6,6 +6,5 @@ export function previewGameOf(game) {
     label: game.label,
     desc: game.desc,
     ...(game.nPlayer && { nPlayer: true, maxPlayers: game.maxPlayers }),
-    ...(game.midJoin && { midJoin: true }),
   }
 }
