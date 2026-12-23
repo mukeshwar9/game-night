@@ -119,10 +119,10 @@ export default function ConnectFourBoard({ board, onMove, disabled, winningLine 
                     className={cn(
                       'w-full h-full rounded-full flex items-center justify-center',
                       cell === 'X' ? 'bg-retro-p1' : 'bg-retro-p2',
-                      winningLine.includes(i) && 'scale-110',
-                      winningLine.includes(i) && (cell === 'X' ? 'shadow-neon-p1' : 'shadow-neon-p2'),
+                      isWinning && 'win-ring',
+                      !isWinning && winningLine.length > 0 && 'win-faded',
                       // M-47: persistent ring on the just-landed disc
-                      !winningLine.includes(i) && i === lastMove && 'ring-2 ring-inset ring-retro-cta/70',
+                      !isWinning && i === lastMove && 'ring-2 ring-inset ring-retro-cta/70',
                     )}
                     style={{ animation: 'disc-drop 0.3s cubic-bezier(0.34,1.15,0.64,1)' }}
                   >

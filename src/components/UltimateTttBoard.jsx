@@ -40,8 +40,9 @@ export default function UltimateTttBoard({
               key={m}
               className={cn(
                 'relative rounded-sm p-0.5 border-2 transition',
+                !metaWin && winningLine.length > 0 && 'win-faded',
                 metaWin
-                  ? 'border-retro-win shadow-neon-win bg-retro-win/10'
+                  ? 'border-retro-text border-4 bg-retro-win/20'
                   : active
                     ? (targeted
                       ? cn('bg-retro-card', activeRing, 'animate-pulse')

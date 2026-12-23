@@ -47,20 +47,27 @@ export default function SimBoard({ board, onMove, disabled, winningLine = [], la
             if (!board[i]) return null
             const isWinning = winningLine.includes(i)
             const colorVar = board[i] === 'X' ? '--c-p1' : '--c-p2'
+            const ends = {
+              x1: SIM_DOT_POS[a].x, y1: SIM_DOT_POS[a].y,
+              x2: SIM_DOT_POS[b].x, y2: SIM_DOT_POS[b].y,
+              strokeLinecap: 'round',
+            }
+            if (!isWinning) {
+              return (
+                <line
+                  key={`claim-${i}`} {...ends}
+                  className={cn(winningLine.length > 0 && 'win-faded')}
+                  style={{ stroke: `rgb(var(${colorVar}))` }}
+                  strokeWidth="2.5"
+                />
+              )
+            }
             return (
-              <line
-                key={`claim-${i}`}
-                x1={SIM_DOT_POS[a].x} y1={SIM_DOT_POS[a].y}
-                x2={SIM_DOT_POS[b].x} y2={SIM_DOT_POS[b].y}
-                style={{
-                  stroke: `rgb(var(${colorVar}))`,
-                  filter: isWinning
-                    ? `drop-shadow(0 0 3px rgb(var(${colorVar})))`
-                    : undefined,
-                }}
-                strokeWidth={isWinning ? 3.5 : 2.5}
-                strokeLinecap="round"
-              />
+              <g key={`claim-${i}`} data-win-line="">
+                <line {...ends} style={{ stroke: 'rgb(var(--c-text))' }} strokeWidth="7" />
+                <line {...ends} style={{ stroke: 'rgb(var(--c-bg))' }} strokeWidth="5" />
+                <line {...ends} style={{ stroke: `rgb(var(${colorVar}))` }} strokeWidth="3" />
+              </g>
             )
           })}
           {/* Dots */}

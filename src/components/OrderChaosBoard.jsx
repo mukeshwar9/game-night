@@ -30,7 +30,7 @@ export default function OrderChaosBoard({ board, onMove, disabled, winningLine =
           'border border-retro-border/60 rounded-sm',
           'transition duration-100',
           isOccupied && 'bg-retro-structure/10',
-          isWin && 'bg-retro-win/20 shadow-neon-win',
+          isWin && 'bg-retro-text',
           // M-47: persistent marker on the most recently placed letter
           !isWin && i === lastMove && 'ring-2 ring-inset ring-retro-cta/70',
           isClickable
@@ -43,8 +43,9 @@ export default function OrderChaosBoard({ board, onMove, disabled, winningLine =
         {isOccupied && (
           <span
             className={cn(
-              'font-pixel text-[11px] leading-none text-retro-text',
-              isWin && 'text-retro-win text-glow-win',
+              'font-pixel text-[11px] leading-none',
+              isWin ? 'text-retro-bg' : 'text-retro-text',
+              !isWin && winningLine.length > 0 && 'win-faded',
             )}
           >
             {letter}
