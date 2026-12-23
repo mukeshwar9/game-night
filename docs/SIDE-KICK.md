@@ -23,12 +23,12 @@ DUST KICK, the Wild West version, runs on this same engine with a `dust` rules o
 | The play surface; full screen is the shared `FocusFrame` (registry `focusPage: true`: room header button and the `/solo` corner button) | `src/components/SideKickPlay.jsx` |
 | Frame loop: fixed 60 Hz step, renderer, sounds, HUD snapshot | `src/hooks/useSideKickRun.js` |
 | Tilt, touch and keyboard controls | `src/hooks/useSideKickControls.js`; tilt maths `src/lib/tiltLogic.js`, sensor + iOS permission `src/lib/tiltSensor.js` |
-| Camera and steering choice (saved on the device) | `src/lib/sideKickPrefs.js`, `src/hooks/useSideKickPrefs.js`, panel `src/components/SideKickPrefs.jsx` (solo setup sheet and online lobby via the shell's `Prefs` hook) |
+| Camera and steering choice (saved on the device) | `src/lib/sideKickPrefs.js`, `src/hooks/useSideKickPrefs.js`, panel `src/components/SideKickPrefs.jsx` (solo CHANGE sheet and online lobby via the shell's `Prefs` hook) |
 | Sounds | `src/lib/sideKickSound.js`, `sideKick*` in `src/lib/sounds.js` |
 | Avatar from behind | `back` view in `src/lib/avatarKit/character.js` |
 | Online room (a race inside `RaceShell`) | `src/pages/SideKickGame.jsx` |
 | Cup support in the shared race code | `raceChampions`, `CUP_RACES_BY_GAME`, `decorate`, `maxRacers` in `src/lib/raceLogic.js`; `cup`-aware headings in `src/components/RaceShell.jsx` |
-| Solo against three bots (`/solo/sidekick`) | `src/pages/SideKickDemo.jsx` |
+| Solo against three bots (`/solo/sidekick`) | `src/pages/SideKickDemo.jsx` (opens on the road with RACE, the last setup, and CHANGE for road, bots, art and controls) |
 | Rules for the new keys | `database.rules.json` (`round/stats/*/*` for `sidekick`, `cupRaces`, `raceResult.grid`), `tests/rules/sidekick.test.js` |
 | Two-client flow | `tests/e2e/sidekick.spec.js` |
 
@@ -91,7 +91,7 @@ the lobby, READY, the countdown and the results.
   ahead is learned during the 3.2 s countdown (neutral follows the phone, steer is zero) and is fixed at GO;
   tapping the TILT gauge re-centres. Dead zone 2.5 degrees, full lock at 18, smoothing 60 ms. A pressed steer
   button or key always overrides the tilt.
-- iOS gives readings only after a tap: the TILT chip on the setup sheet (solo) and in the lobby (online) is that
+- iOS gives readings only after a tap: the TILT chip on the CHANGE sheet (solo) and in the lobby (online) is that
   ask (it reads TILT · TAP TO ALLOW), so tilt is asked once. The play surface shows a small ENABLE TILT STEERING
   strip only if the ask was skipped. If the sensor is missing, no reading arrives within 2.5 s, or the player
   says no, steering falls back to the buttons, with a note. The STEER setting (TILT / BUTTONS) is saved on the

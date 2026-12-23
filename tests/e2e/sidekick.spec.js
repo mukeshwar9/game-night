@@ -26,9 +26,21 @@ test('Side Kick solo: a cup starts, the countdown runs, the bike answers and foc
   await expect(page.getByTestId('sidekick-start')).toBeVisible()
   await expect(page.getByTestId('sidekick-arena')).toBeVisible()
 
-  await test.step('settings stick and START CUP begins the countdown', async () => {
+  await test.step('it opens with one RACE button and the last setup; CHANGE holds the settings', async () => {
+    const summary = page.getByTestId('sidekick-setup-summary')
+    await expect(page.getByTestId('sidekick-go')).toHaveText('RACE')
+    await expect(summary).toHaveText('CUP TOUR · NORMAL BOTS · SMOOTH ART')
+    await expect(page.getByRole('button', { name: 'HARD', exact: true })).toHaveCount(0)
+    await page.getByTestId('sidekick-change').click()
     await page.getByRole('button', { name: 'HARD', exact: true }).click()
     await expect(page.getByRole('button', { name: 'HARD', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await page.getByTestId('sidekick-done').click()
+    await expect(summary).toHaveText('CUP TOUR · HARD BOTS · SMOOTH ART')
+    await page.reload()
+    await expect(summary).toHaveText('CUP TOUR · HARD BOTS · SMOOTH ART')
+  })
+
+  await test.step('RACE begins the countdown', async () => {
     await page.getByTestId('sidekick-go').click()
     await expect(page.getByTestId('sidekick-start')).toHaveCount(0)
     await expect(page.getByTestId('sidekick-count')).toBeVisible()
@@ -61,7 +73,7 @@ test('Side Kick solo: a cup starts, the countdown runs, the bike answers and foc
 test.describe('Side Kick thumb cockpit on a phone', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true })
 
-  test('START CUP is on screen without scrolling, one KICK aims itself, and the setting brings KICK L / KICK R back', async ({ page }) => {
+  test('RACE is on screen without scrolling, one KICK aims itself, and the setting brings KICK L / KICK R back', async ({ page }) => {
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
     const prefs = () => page.evaluate(() => JSON.parse(localStorage.getItem('sidekick-prefs') || 'null'))
@@ -70,9 +82,12 @@ test.describe('Side Kick thumb cockpit on a phone', () => {
     await page.goto('/solo/sidekick')
     await expect(page.getByTestId('sidekick-start')).toBeVisible()
 
-    await test.step('START CUP is inside the viewport on a 375x667 phone', async () => {
+    await test.step('RACE and CHANGE are inside the viewport on a 375x667 phone', async () => {
       await expect(page.getByTestId('sidekick-go')).toBeInViewport({ ratio: 1 })
+      await expect(page.getByTestId('sidekick-change')).toBeInViewport({ ratio: 1 })
+      await page.getByTestId('sidekick-change').click()
       await expect(page.getByTestId('sidekick-pref-kick-auto')).toHaveAttribute('aria-pressed', 'true')
+      await page.getByTestId('sidekick-done').click()
     })
 
     await test.step('in play: one big KICK, BOOST and the steer halves, all above the 44 px touch minimum', async () => {
@@ -97,9 +112,11 @@ test.describe('Side Kick thumb cockpit on a phone', () => {
 
     await test.step('KICK L / R is a setting: choose it on the setup sheet and the pair replaces the one button', async () => {
       await page.reload()
+      await page.getByTestId('sidekick-change').click()
       await page.getByTestId('sidekick-pref-kick-two').click()
       await expect(page.getByTestId('sidekick-pref-kick-two')).toHaveAttribute('aria-pressed', 'true')
       expect((await prefs()).kick).toBe('two')
+      await page.getByTestId('sidekick-done').click()
       await page.getByTestId('sidekick-go').click()
       await expect(page.getByRole('button', { name: 'KICK L', exact: true })).toBeVisible()
       await expect(page.getByRole('button', { name: 'KICK R', exact: true })).toBeVisible()
@@ -116,6 +133,7 @@ test('Side Kick camera: the HUD switch and the settings flip between chase and f
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('sidekick-prefs') || 'null'))
   await page.goto('/solo/sidekick')
   await expect(page.getByTestId('sidekick-start')).toBeVisible()
+  await page.getByTestId('sidekick-change').click()
   const chase = page.getByTestId('sidekick-pref-cam-chase')
   const first = page.getByTestId('sidekick-pref-cam-first')
 
@@ -128,6 +146,7 @@ test('Side Kick camera: the HUD switch and the settings flip between chase and f
   })
 
   await test.step('the meter starts empty at GO and a tap on it says so (only near misses and wakes fill it)', async () => {
+    await page.getByTestId('sidekick-done').click()
     await page.getByTestId('sidekick-go').click()
     await expect(page.getByTestId('sidekick-time')).not.toHaveText('0:00.00', { timeout: 15_000 })
     const meter = page.getByTestId('sidekick-boost')
@@ -156,6 +175,7 @@ test('Side Kick camera: the HUD switch and the settings flip between chase and f
 
   await test.step('the choice survives a reload', async () => {
     await page.reload()
+    await page.getByTestId('sidekick-change').click()
     await expect(page.getByTestId('sidekick-pref-cam-first')).toHaveAttribute('aria-pressed', 'true')
   })
 
