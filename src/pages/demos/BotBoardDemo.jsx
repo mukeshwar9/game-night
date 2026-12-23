@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import GameStatus from '../../components/GameStatus'
 import PlayerCard from '../../components/PlayerCard'
 import { sounds } from '../../lib/sounds'
+import { playLanded } from '../../lib/moveFeedback'
 import { normalizeBoard } from '../../lib/gameLogic'
 import { getGameConfig, freshGameState } from '../../lib/games'
 import { pickBotMove, botDifficulties, observeDemoMove, DEFAULT_BOT_DIFFICULTY } from '../../lib/demoBots'
@@ -39,6 +40,9 @@ function localName() {
 // Boards plus their controls that run taller than a phone screen once the app
 // header is counted: bring them to the top of the screen on mount.
 const TALL_BOARDS = new Set(['onitama', 'blockade'])
+
+// Games whose every move is heard here, as it is in a room.
+const MOVE_SOUND = new Set(['tictactoe', 'tictactoe4', 'connectfour', 'connectfour5', 'connectfourpop', 'reversi', 'hex'])
 
 // Pass-and-play for games that reveal something to the player whose turn it is
 // (registry `handoffGate`: Simon's flash, Visual Memory's lit tiles). Without a gate
@@ -113,7 +117,7 @@ export default function BotBoardDemo({ type, mode = 'bot' }) {
     // render the same lasting last-move ring in the demo as in the live game.
     // A hook that already set its own lastMove wins.
     if (cfg.boardSize > 0 && updates.lastMove === undefined) updates.lastMove = index
-    const next = { ...g, ...updates }
+    const next = { ...g, ...updates, moveSeq: (g.moveSeq || 0) + 1, movedBy: symbol }
     // Bots that learn from what is turned up (Pairs) note this move. Local only.
     if (!isLocal) Object.assign(next, observeDemoMove(type, g, cfg.boardSize ? index : null, difficulty))
     if (result) {
@@ -133,6 +137,12 @@ export default function BotBoardDemo({ type, mode = 'bot' }) {
       return applyOne(g, payload, symbol) || g
     })
   }
+
+  // applyOne runs inside state updaters, so the move is sounded from here.
+  useEffect(() => {
+    if (!game.moveSeq || !MOVE_SOUND.has(type)) return
+    playLanded(cfg, game.movedBy, { touch: isLocal || game.movedBy === 'X' })
+  }, [game.moveSeq]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const prevPig = useRef({ idx: 0, turnScore: 0, rolls: 0 })
   const prevStatus = useRef(game.status)

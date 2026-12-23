@@ -67,7 +67,7 @@ export default function CheckersDemo() {
       }
       if (applied.promoted) sounds.bell();
       else if (move.captures.length > 0) sounds.bust();
-      else sounds.move();
+      else sounds.move("O");
       if (move.captures.length > 1) setBanner(`BOT MULTI-JUMPS ${move.captures.length}!`);
       else if (move.captures.length > 0) setBanner("BOT TAKES A MAN");
       setLastMove({ from: move.from, to: move.to });
@@ -110,7 +110,7 @@ export default function CheckersDemo() {
     setSelected(null);
     if (!applied) return;
     if (target.captures.length > 0) sounds.bust();
-    else sounds.move();
+    else sounds.move("X");
     if (target.captures.length > 1) setBanner(`MULTI-JUMP! ${target.captures.length} TAKEN`);
     else if (target.captures.length > 0) setBanner("MAN TAKEN!");
     setLastMove({ from: selected, to: target.to });
