@@ -1,6 +1,6 @@
 # Cloud Functions
 
-Fourteen functions, exported from `index.js`. Cloud Functions need the **Blaze (pay-as-you-go) plan**. Every function has a `maxInstances` cap (`setGlobalOptions` in `index.js`, plus one per function), so a burst of room or invite writes cannot run up the bill.
+Fifteen functions, exported from `index.js`. Cloud Functions need the **Blaze (pay-as-you-go) plan**. Every function has a `maxInstances` cap (`setGlobalOptions` in `index.js`, plus one per function), so a burst of room or invite writes cannot run up the bill.
 
 | Function | Trigger | What it does |
 |---|---|---|
@@ -9,6 +9,7 @@ Fourteen functions, exported from `index.js`. Cloud Functions need the **Blaze (
 | `sendInvitePush` (`push.js`) | Create of `invites/{uid}/{inviteId}` | Sends the invite to the recipient's `users/{uid}/fcmTokens`, one message per token chosen by the record's `platform`. **Web** tokens (and records with no `platform`) get a **data-only** message (the service worker draws the notification, so there is no duplicate). **iOS and Android** tokens get a `notification` block plus `apns` / `android` settings, because a data-only push is silent on iOS; the data carries `gameId` and `url` for tap routing in the app. The link is `/game/{gameId}`. Dead tokens are removed. The client does not call anything: writing the invite is enough. |
 | `sendFriendRequestPush` (`push.js`) | Create of `friendRequests/{uid}/{fromUid}` | "Alice wants to be friends on Game Night" to the recipient, same per-platform payloads as the invite push; a tap opens `/friends`. Skipped when the recipient blocked the sender. |
 | `sendJoinedPush` (`push.js`) | Create of `games/{gameId}/players/O` | "Bob joined your room. Jump back in!" to the host (seat X) when the host has no live connection (shared the link and left the app). 2P rooms only; skipped for a finished room, the host's own second seat, or a blocked joiner. |
+| `linkPreview` (`linkPreview.js`) | HTTPS, through the Hosting rewrite of `/game/**` | Serves the deployed `index.html` with its preview tags naming the room's host, game and seats left. See *Link previews*. |
 | `errorDigest` (`errorDigest.js`) | Every day 07:00 UTC | Summarises yesterday's `errors/{day}` bucket into `errorDigests/{day}` (total, accounts, top messages, per game and per build, and which messages are new versus the previous digest; admin-readable, kept 60 days). On an alert it writes a `logger.error` entry with `alert: true` and, if `ERROR_DIGEST_WEBHOOK_URL` is set, posts the summary there. |
 | `cleanupDeletedAccount` (`deleteAccount.js`) | Firebase Auth user deleted | Removes what an account owned: the server-only `leaderboard/{uid}` and `entitlements/{uid}` rows and anything the app's "Delete my data" did not get to. It first cancels the account's Game Night Pass subscription. |
 | `createCheckout`, `createPortalSession` (`billing.js`) | Callable | A Paddle checkout URL for a product (Google account and 13+ age answer required) and a link to Paddle's customer portal. |
@@ -24,6 +25,19 @@ Fourteen functions, exported from `index.js`. Cloud Functions need the **Blaze (
 Payments run against Paddle's sandbox unless `PADDLE_ENV=production`. Configuration (`PADDLE_PRICES`, `ADMIN_EMAILS`, `RAZORPAY_KEY_ID`) is in `.env` (see `.env.example`); `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` are secrets, bound only when `PAYMENTS_SECRETS=1` (without it the functions deploy with no Secret Manager and refuse payments as not configured: Paddle with `payments-not-configured`, Razorpay with 503 `razorpay-not-configured`). Razorpay live keys are refused unless `RAZORPAY_ENV=production`. Full notes: `docs/MONETIZATION.md`.
 
 Chat moderation and report triage stay off until a TypeSafe key exists: `TYPESAFE_API_KEY` is a secret bound only when `TYPESAFE_SECRETS=1` (or a plain value in `.env` for the emulator). The thresholds in `src/lib/chatModerationLogic.js` are starting points to tune on real chat.
+
+## Link previews
+
+Chat apps build a link's card from the page's tags without running it.
+
+- `/solo/<type>`: the build writes one `dist/solo/<type>/index.html` per game. These are plain Hosting files; no function runs.
+- `/game/<id>`: Hosting rewrites to `linkPreview`, which fetches the live `index.html` (revalidated on every request, so a deploy never leaves it pointing at old assets), reads `games/<id>` and rewrites the tags. A room that is missing, unreadable or slower than 1.5 s gets the page with the general card.
+- The card holds the host's display name, the game and the seats left. The function needs no sign-in, so anyone with a room link can read those three.
+- Pictures and names come from `public/og/` and `src/lib/previewGames.json`; `npm run art:og` writes both, and a unit test fails when a game is missing.
+
+**Deploy.** The rewrite has `pinTag`, so `firebase deploy --only hosting` (and `npm run deploy`) deploys `linkPreview` with it. Run `npm --prefix functions ci` first, and deploy with an account allowed to deploy functions. Hosting deployed without the function would answer every `/game/` link with an error.
+
+**Expected monthly cost: $0.** At 100,000 room-link opens a month and half a second each, the function uses about 50,000 of the 180,000 free vCPU-seconds and 100,000 of the 2 million free requests (request-based billing, us-central1; the free tier is shared with every function on the billing account). Its stored container image may add a few cents. It keeps no minimum instance, so the first open after a quiet spell waits for a cold start, usually the chat app's own fetch. `minInstances: 1` would remove that wait for about $8 a month.
 
 ## How a result is credited
 
@@ -60,7 +74,7 @@ The trigger reads the room each time its `status` changes, and all the decisions
 
 ## Building (esbuild bundle)
 
-The core imports app code from `../src/lib`, but `firebase deploy` uploads only `functions/`. So `build.js` bundles `src/core.mjs` and the logic modules it imports into `lib/core.cjs`, which is what `results.js` requires.
+The core and the link preview import app code from `../src/lib`, but `firebase deploy` uploads only `functions/`. So `build.js` bundles `src/core.mjs` and the logic modules it imports into `lib/core.cjs` (for `results.js`) and `lib/preview.cjs` (for `linkPreview.js`).
 
 - `npm --prefix functions run build` builds the bundle. `firebase.json` runs it as the functions `predeploy` step, so every deploy ships fresh logic.
 - `lib/` is git-ignored. We commit the bundler config, not the bundle.

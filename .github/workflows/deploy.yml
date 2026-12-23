@@ -1,13 +1,14 @@
 name: Deploy (Firebase Hosting)
 
 # PRs get a preview channel (URL posted as a PR comment, expires after 7 days);
-# pushes to main deploy the live site. Hosting only: database rules and
-# functions are still deployed by hand (`firebase deploy --only database` /
-# `--only functions`).
+# pushes to main deploy the live site. Hosting, plus the linkPreview function
+# its /game/ rewrite pins (functions/README.md, *Link previews*): database rules
+# and the other functions are still deployed by hand (`firebase deploy --only
+# database` / `--only functions`).
 #
 # Needs the repository secret FIREBASE_SERVICE_ACCOUNT_GAME_NIGHT_91464 (create
 # it with `firebase init hosting:github`, or a service-account JSON key with the
-# Firebase Hosting Admin role) plus the VITE_FIREBASE_* web-app config secrets.
+# Firebase Hosting Admin role, plus the roles to deploy that function) plus the VITE_FIREBASE_* web-app config secrets.
 # Without the service-account secret every deploy job is skipped, not failed —
 # forks and fresh clones stay green.
 #
@@ -82,6 +83,9 @@ jobs:
 
       - run: npm ci
 
+      # The pinned function is built from here during the Hosting deploy.
+      - run: npm --prefix functions ci
+
       - name: Build
         run: npm run build
 
@@ -128,6 +132,9 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # The pinned function is built from here during the Hosting deploy.
+      - run: npm --prefix functions ci
 
       # CI runs in a separate workflow; re-run the fast gates so a red main
       # never reaches players.
