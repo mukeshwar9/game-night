@@ -35,8 +35,7 @@ import { cn } from '@/lib/utils'
 // The party lobby (party-first rooms): the game list filtered by how many are
 // present, and one way to invite more. Who is here is the shell's header (tiles
 // or strip) and the body repeats a face only as that person's vote. Everyone
-// votes (PartyVote); the host starts a game; a pick
-// switches the room through the shell's normal switch path (onSwitchGame),
+// votes (PartyVote); the host starts a game; a pick switches the room through the shell's normal switch path (onSwitchGame),
 // which seats a 2-player game's two and lines up the rest (winner stays).
 export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame, onInvite }) {
   const members = partyMembers(game, true)
@@ -287,13 +286,14 @@ function PickerGroup({ testId, title, tone, games, onPick, verb, picking, showAl
               key={g.type}
               type="button"
               data-game={g.type}
-              onClick={() => onPick(g.type)}
-              disabled={!!picking}
-              aria-label={`${verb} ${g.label}`}
+              onClick={onPick ? () => onPick(g.type) : undefined}
+              disabled={!onPick || !!picking}
+              aria-label={onPick ? `${verb} ${g.label}` : g.label}
               className={cn(
                 'w-full min-h-14 flex items-center gap-2.5 px-2.5 py-2 text-left border rounded transition',
                 picking === g.type ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : 'border-retro-border bg-retro-card',
-                'hover:border-retro-cta/50 press-card',
+                onPick && 'hover:border-retro-cta/50 press-card',
+                !onPick && 'cursor-default',
                 picking && picking !== g.type && 'opacity-40',
               )}
             >
