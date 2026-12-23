@@ -128,7 +128,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
         />
       )}
       {shownGroups.short.length > 0 && (
-        <details className="rounded border border-dashed border-retro-border px-3 py-2" data-testid={`${testId}-group-short`}>
+        <details className="rounded border border-dashed border-retro-border px-3 py-2" data-testid="party-group-short">
           <summary className="cursor-pointer font-pixel text-[8px] tracking-wider text-retro-dim min-h-9 flex items-center">
             NEEDS MORE PLAYERS · {shownGroups.short.length}
           </summary>
