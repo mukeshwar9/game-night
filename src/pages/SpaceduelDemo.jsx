@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import SpaceduelArena from '../components/SpaceduelArena'
+import StartPrompt from '../components/StartPrompt'
+import useFirstTouch from '../hooks/useFirstTouch'
 import { useSpaceduelControls } from '../hooks/useSpaceduelControls'
 import {
   createState, step, getWinner, computeAI, AI_LEVELS, ROUND_CAP_S, SHIP_MAX_HP,
@@ -33,9 +35,10 @@ export default function SpaceduelDemo() {
   const levelRef = useRef(level)
   useEffect(() => { levelRef.current = level }, [level])
   const { getInput, touch } = useSpaceduelControls(arenaRef, !winner)
+  const { touched, startProps } = useFirstTouch({ enabled: !winner })
 
   useEffect(() => {
-    if (winner) return
+    if (winner || !touched) return
     let raf, last = performance.now(), acc = 0, ai = { turn: 0, thrust: 0, fire: 0 }, aiAt = -Infinity
     const loop = (now) => {
       raf = requestAnimationFrame(loop)
@@ -80,7 +83,7 @@ export default function SpaceduelDemo() {
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [winner, round]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [winner, touched, round]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const reset = () => {
     simRef.current = createState()
@@ -98,6 +101,7 @@ export default function SpaceduelDemo() {
   return (
     <div className="space-y-3">
       <DifficultySlider levels={BOT_LEVEL_IDS} value={level} onChange={setLevel} />
+      <div {...startProps}>
       <SpaceduelArena
         ref={arenaRef}
         ships={view.ships}
@@ -111,6 +115,7 @@ export default function SpaceduelDemo() {
         namesX="YOU"
         namesO="BOT"
         dim={false}
+        prompt={!touched && !winner ? <StartPrompt /> : null}
         overlay={winner ? (
           <div className="text-center space-y-3">
             <p className={cn('font-pixel text-base text-retro-win text-glow-win')}>{resultMsg}</p>
@@ -140,6 +145,7 @@ export default function SpaceduelDemo() {
         ) : null}
         touch={touch}
       />
+      </div>
 
       <p className="text-center font-pixel text-[8px] text-retro-dim">
         {timeLeft}s LEFT<span className="kbd-hint"> · A/D ROTATE · W THRUST · SPACE FIRE</span>

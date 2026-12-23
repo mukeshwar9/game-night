@@ -31,7 +31,7 @@ const FoodGrid = memo(function FoodGrid({ foodX, foodY }) {
 })
 
 const SnakeArena = forwardRef(function SnakeArena(
-  { snakes, food, eatenX, eatenO, mySide, namesX = 'X', namesO = 'O', overlay, dim = false },
+  { snakes, food, eatenX, eatenO, mySide, namesX = 'X', namesO = 'O', overlay, prompt, dim = false },
   ref,
 ) {
   const cellSize = 100 / GRID
@@ -84,6 +84,8 @@ const SnakeArena = forwardRef(function SnakeArena(
             )
           })
         })}
+
+        {prompt}
 
         {overlay && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">

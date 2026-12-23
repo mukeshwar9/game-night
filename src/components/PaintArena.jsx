@@ -21,7 +21,7 @@ function applyCellClass(el, value, fresh) {
 }
 
 const PaintArena = forwardRef(function PaintArena(
-  { grid, players, timeLeft, mySide, namesX = 'X', namesO = 'O', overlay, dim = false },
+  { grid, players, timeLeft, mySide, namesX = 'X', namesO = 'O', overlay, prompt, dim = false },
   ref,
 ) {
   const cellRefs = useRef(Array(CELL_COUNT).fill(null))
@@ -157,6 +157,8 @@ const PaintArena = forwardRef(function PaintArena(
             className={cn('absolute rounded-sm bg-retro-p2 shadow-neon-p2', slowedO && 'opacity-60 animate-pulse')}
           />
         )}
+
+        {prompt}
 
         {overlay && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">

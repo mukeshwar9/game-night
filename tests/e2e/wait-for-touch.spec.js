@@ -1,0 +1,70 @@
+// Intent: TRON, SNAKE, SPACE DUEL and PAINT TURF wait on a still first frame
+// until the player touches, solo and in rooms (TRON used to end untouched in
+// 3 to 5 seconds).
+import { test, expect } from '@playwright/test'
+import { newPlayer, createRoom, joinViaInvite, completeOnboarding, expectNoPageErrors } from './helpers'
+
+// Longer than an unsteered TRON round took to end.
+const UNTOUCHED_MS = 8000
+
+// What moves first in each game once the round runs.
+const texts = (locator) => locator.allTextContents()
+const SOLO = {
+  tron: (page) => texts(page.getByText(/^(YOU CRASHED|OPPONENT CRASHED|DRAW)$/)),
+  // SNAKE wraps and can run for minutes, so read where the segments are drawn.
+  snake: (page) => page.locator('[style*="translate("]').evaluateAll((els) => els.map((el) => el.style.transform)),
+  spaceduel: (page) => texts(page.getByText(/^\d+s LEFT/)),
+  paint: (page) => texts(page.getByText('SEC LEFT').locator('..')),
+}
+
+for (const [type, moving] of Object.entries(SOLO)) {
+  test(`/solo/${type} holds its first frame until a key or a touch`, async ({ page }) => {
+    await page.clock.install()
+    await page.goto(`/solo/${type}`)
+    const prompt = page.getByTestId('start-prompt')
+    await expect(prompt).toBeVisible()
+    const before = await moving(page)
+
+    await page.clock.runFor(UNTOUCHED_MS)
+    await expect(prompt).toBeVisible()
+    expect(await moving(page)).toEqual(before)
+
+    await page.keyboard.press('ArrowUp')
+    await expect(prompt).toBeHidden()
+    await page.clock.runFor(UNTOUCHED_MS)
+    await expect.poll(() => moving(page)).not.toEqual(before)
+  })
+}
+
+// The prompt ignores the pointer, so this press lands on the arena under it.
+async function touchArena(page) {
+  const box = await page.getByTestId('start-prompt').boundingBox()
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+}
+
+// One per loop: the shared tick driver, the shared frame driver and SNAKE's own.
+for (const label of ['TRON', 'SPACE DUEL', 'PAINT TURF', 'SNAKE']) {
+  test(`${label} room waits for both players to touch`, async ({ browser }) => {
+    const alice = await newPlayer(browser)
+    const bob = await newPlayer(browser)
+    await alice.page.goto('/')
+    await completeOnboarding(alice.page, 'ALICE', "LET'S PLAY")
+    const url = await createRoom(alice.page, label)
+    await joinViaInvite(bob.page, url, 'BOB')
+    const prompts = [alice, bob].map((p) => p.page.getByTestId('start-prompt'))
+    for (const prompt of prompts) await expect(prompt).toContainText('TO START', { timeout: 30_000 })
+
+    await touchArena(alice.page)
+    await expect(prompts[0]).toContainText('WAITING FOR BOB')
+    // The observation window: a round that started on one touch would be running by now.
+    await alice.page.waitForTimeout(4000)
+    await expect(prompts[0]).toContainText('WAITING FOR BOB')
+    await expect(prompts[1]).toContainText('TO START')
+
+    await touchArena(bob.page)
+    for (const prompt of prompts) await expect(prompt).toBeHidden()
+    expectNoPageErrors(alice, bob)
+    await alice.context.close()
+    await bob.context.close()
+  })
+}

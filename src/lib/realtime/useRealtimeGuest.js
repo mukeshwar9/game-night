@@ -61,10 +61,17 @@ import { createNetNotes, observeLongTasks, reportRoundNet } from './netTelemetry
 // At the end of a round the hook sends one `realtime_net` lag report
 // (netTelemetry.js) tagged with `gameType`.
 //
+// Touch to start (opt-in, `waitForTouch: true`, see useRealtimeHost): `ready`
+// says this player touched; the hook repeats `{t:'r'}` until the host's snapshot
+// shows it, and puts `waiting` / `countdown` from the snapshot on the view. While
+// the host holds the round, `tick` gets dt and age 0 so nothing is predicted.
+//
 // `sfxMap` is `{ [kind]: (by?) => void }` — applied to incoming `{t:'e', k, by?}`
 // frames; `by` (the event's originating side, 'X'|'O') is passed through when
 // the host included one, `undefined` otherwise — existing sfxMap callbacks
 // that ignore their argument are unaffected.
+
+const READY_REPEAT_MS = 200
 
 export function useRealtimeGuest(opts) {
   const {
@@ -78,6 +85,8 @@ export function useRealtimeGuest(opts) {
     lerpSnapshot,                                // (a, b, t) => snap; opts in to interpolation
     interpMs = INTERP_DELAY_MS,                  // how far behind the host's stream to draw when interpolating
     gameType,                                    // registry id, for the round-end lag report
+    waitForTouch = false,
+    ready = false,                               // waitForTouch: the guest player has touched
   } = opts
 
   const snapRef = useRef(null)
@@ -95,7 +104,7 @@ export function useRealtimeGuest(opts) {
   // loop run once per connection lifecycle while still calling the latest tick.
   const cbRef = useRef(null)
   useLayoutEffect(() => {
-    cbRef.current = { tick, setRender, initialRender, sfxMap, mergeInput, lerpSnapshot }
+    cbRef.current = { tick, setRender, initialRender, sfxMap, mergeInput, lerpSnapshot, ready }
   })
 
   const onMessage = useCallback((msg) => {
@@ -130,7 +139,7 @@ export function useRealtimeGuest(opts) {
     const stopLongTasks = observeLongTasks(() => meter.longTask())
     const net = createNetNotes({ getRtt, getNetInfo })
     let frames = 0
-    let raf, last = performance.now(), lastInput = 0
+    let raf, last = performance.now(), lastInput = 0, readySentAt = 0
     // Pending outgoing payload, accumulated via mergeInput() across every
     // tick() call since the last send — reset per connection lifecycle, same
     // scope as `lastInput`/`last` above.
@@ -139,8 +148,13 @@ export function useRealtimeGuest(opts) {
       raf = requestAnimationFrame(loop)
       const c = cbRef.current
       const interval = now - last
-      const dt = Math.min(interval / 1000, 0.1); last = now
+      let dt = Math.min(interval / 1000, 0.1); last = now
       let snap = snapRef.current
+      if (waitForTouch && c.ready && peer.statusRef.current === 'connected'
+        && (!snap || (snap.w && !snap.w[1])) && now - readySentAt >= READY_REPEAT_MS) {
+        readySentAt = now
+        peerSend({ t: 'r' })
+      }
       if (!snap) { c.setRender(c.initialRender); return }
       if (peer.statusRef.current !== 'connected') { pending = null; meter.pause(); buffer?.reset(); return }
       meter.frame(interval)
@@ -151,9 +165,13 @@ export function useRealtimeGuest(opts) {
         snap = at.t > 0 && at.a !== at.b ? c.lerpSnapshot(at.a, at.b, at.t) : at.a
         age = at.ageMs / 1000
       }
+      const held = waitForTouch && (snap.w || snap.c > 0)
+      if (held) { age = 0; dt = 0 }
       const res = c.tick(snap, age, dt)
       if (!res) { c.setRender(c.initialRender); return }
-      c.setRender(res.view)
+      c.setRender(waitForTouch
+        ? { ...res.view, countdown: snap.c || 0, waiting: snap.w ? { X: !!snap.w[0], O: !!snap.w[1] } : null }
+        : res.view)
       if (res.input != null) {
         const merge = c.mergeInput || ((_pending, next) => next)
         pending = merge(pending, res.input)
@@ -172,7 +190,7 @@ export function useRealtimeGuest(opts) {
       meterRef.current = null
       reportRoundNet({ game: gameType, side: 'guest', meter, net: net.get(), longTasks: !!stopLongTasks })
     }
-  }, [gameId, mySymbol, enabled, peer.statusRef, INPUT_MS, interpolate, interpMs, gameType, getRtt, getNetInfo])
+  }, [gameId, mySymbol, enabled, peer.statusRef, INPUT_MS, interpolate, interpMs, gameType, getRtt, getNetInfo, waitForTouch])
 
   return { status: peer.status, statusRef: peer.statusRef, retry: peer.retry, retryKey: peer.retryKey, isHost: false }
 }

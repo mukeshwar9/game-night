@@ -4,6 +4,7 @@ import {
   createDelayLine, createNetMeter, createSendClock, delaySteps, hostInputDelayMs, isInputStale, latestInput, mergeTapInput,
   snapshotEverySteps, STALE_INPUT_MS,
 } from './netLogic'
+import { createStartGate, isTouchInput } from './startGate'
 import { createNetNotes, observeLongTasks, reportRoundNet } from './netTelemetry'
 
 // useRealtimeHost — host-authoritative simulation loop for a 2-player real-time
@@ -65,11 +66,18 @@ import { createNetNotes, observeLongTasks, reportRoundNet } from './netTelemetry
 // measurement and the rationale. Tick-driven games skip it (tick quantisation
 // dwarfs one network hop). Off by default so existing pages are unchanged.
 //
+// Touch to start (opt-in, `waitForTouch: true`): the round holds its first
+// frame until `hostReady` and the guest's `{t:'r'}` (or a touch input) have both
+// arrived, then counts down (startGate.js). Meanwhile the host keeps sending that
+// frame with `w: [X ready, O ready]` or `c: countdown`, which the guest hook
+// turns into `waiting` / `countdown` on the view.
+//
 // Returns `{ status, statusRef, retry, retryKey, isHost: true }` so the page can render
 // the connecting / countdown / reconnecting / failed overlay via
 // `RealtimeOverlay` and switch to its spectator + finished views.
 
 const DEFAULT_COUNTDOWN = 2000
+const HELD_SNAPSHOT_MS = 100
 
 // Guest input is expired after STALE_INPUT_MS (netLogic.js) with no `{t:'i'}`
 // message — only when consumeGuestInput is false (a latched, non-tap payload
@@ -103,12 +111,15 @@ export function useRealtimeHost(opts) {
     setRender,                                  // (view) => void
     initialRender,                              // view pushed while idle / waiting for connection
     gameType,                                   // registry id, for the round-end lag report
+    waitForTouch = false,
+    hostReady = false,                          // waitForTouch: the host player has touched
   } = opts
 
   const simRef = useRef(null)
   const finishedRef = useRef(false)
   const guestInputRef = useRef(null)
   const guestInputAtRef = useRef(0)   // performance.now() of the last received {t:'i'} message
+  const guestReadyRef = useRef(false)
 
   // Page-supplied callbacks live in a ref that is refreshed on every commit
   // (in a layout effect, so it lands before the loop effect below can re-run).
@@ -124,14 +135,16 @@ export function useRealtimeHost(opts) {
     cbRef.current = {
       createState, stepSim, tickSim, readHostInput, onEvent,
       buildView, buildSnapshot, getWinner, finishRound, setRender, initialRender,
-      mergeHostInput, holdHostInput,
+      mergeHostInput, holdHostInput, hostReady,
     }
   })
 
   // `onMessage` is stable (owns no game-specific deps) so the peer connection
   // effect inside useRealtimePeer won't tear down on every re-render.
   const onMessage = useCallback((msg) => {
+    if (msg.t === 'r') guestReadyRef.current = true
     if (msg.t === 'i') {
+      if (isTouchInput(msg.d)) guestReadyRef.current = true
       guestInputAtRef.current = performance.now()
       // Additive accumulation for tap-count inputs (Sumo's { press: N }):
       // two guest taps can land between host substeps, and a plain
@@ -162,6 +175,7 @@ export function useRealtimeHost(opts) {
       finishedRef.current = false
       guestInputRef.current = null
       guestInputAtRef.current = 0
+      guestReadyRef.current = false
     }
   }, [enabled])
 
@@ -206,6 +220,38 @@ export function useRealtimeHost(opts) {
       return view
     }
 
+    const gate = waitForTouch ? createStartGate(COUNTDOWN_MS) : null
+    let heldKey = null
+    let heldSentAt = 0
+    // True while the gate holds the sim: paint the frozen frame, tell the guest why.
+    const holdAtGate = (c, now) => {
+      const connected = peer.statusRef.current === 'connected'
+      const hostIn = !!c.hostReady
+      const g = gate.next(now, { connected, hostReady: hostIn, guestReady: guestReadyRef.current })
+      if (g.run) return false
+      if (!connected && !gate.started) guestReadyRef.current = false
+      const guestIn = guestReadyRef.current
+      const key = `${g.waiting}${hostIn}${guestIn}${g.countdown}`
+      const changed = key !== heldKey
+      if (changed) {
+        heldKey = key
+        c.setRender({
+          ...c.buildView(simRef.current),
+          countdown: g.countdown,
+          waiting: g.waiting ? { X: hostIn, O: guestIn } : null,
+        })
+      }
+      if (connected && (changed || now - heldSentAt >= HELD_SNAPSHOT_MS)) {
+        heldSentAt = now
+        peerSend({
+          ...c.buildSnapshot(simRef.current), q: seq++, st: Math.round(simMs),
+          w: g.waiting ? [hostIn ? 1 : 0, guestIn ? 1 : 0] : null,
+          c: g.countdown,
+        })
+      }
+      return true
+    }
+
     if (driver === 'rAF') {
       const DT = 1 / 120
       let raf, last = performance.now(), acc = 0, startAt = 0
@@ -226,10 +272,14 @@ export function useRealtimeHost(opts) {
           meter.pause()
           hostDelay.reset()
           guestInputRef.current = null
-          c.setRender(pausedView(c, 0))
+          if (gate) holdAtGate(c, now)
+          else c.setRender(pausedView(c, 0))
           return
         }
-        if (now < startAt) {
+        if (gate) {
+          if (holdAtGate(c, now)) { last = now; return }
+          heldKey = null
+        } else if (now < startAt) {
           last = now
           c.setRender(pausedView(c, Math.ceil((startAt - now) / 1000)))
           return
@@ -289,10 +339,14 @@ export function useRealtimeHost(opts) {
         if (peer.statusRef.current !== 'connected') {
           startAt = Date.now() + COUNTDOWN_MS
           guestInputRef.current = null
-          c.setRender(pausedView(c, 0))
+          if (gate) holdAtGate(c, Date.now())
+          else c.setRender(pausedView(c, 0))
           return
         }
-        if (Date.now() < startAt) {
+        if (gate) {
+          if (holdAtGate(c, Date.now())) return
+          heldKey = null
+        } else if (Date.now() < startAt) {
           c.setRender(pausedView(c, Math.ceil((startAt - Date.now()) / 1000)))
           return
         }
@@ -332,7 +386,7 @@ export function useRealtimeHost(opts) {
     stopLongTasks?.()
     throw new Error(`useRealtimeHost: unknown driver "${driver}"`)
   }, [gameId, mySymbol, enabled, peer.statusRef, getRtt, getNetInfo, driver, tickMs,
-      COUNTDOWN_MS, consumeGuestInput, snapshotMs, equalizeHostInput, gameType])
+      COUNTDOWN_MS, consumeGuestInput, snapshotMs, equalizeHostInput, gameType, waitForTouch])
 
   return { status: peer.status, statusRef: peer.statusRef, retry: peer.retry, retryKey: peer.retryKey, isHost: true }
 }

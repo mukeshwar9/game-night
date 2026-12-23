@@ -15,6 +15,8 @@ import {
   createState, step, getWinner,
   ROT_SPEED, THRUST, FRICTION, MAX_SPEED, SHIP_R, SHIP_MAX_HP,
 } from '../lib/spaceduelLogic'
+import StartPrompt from '../components/StartPrompt'
+import useFirstTouch from '../hooks/useFirstTouch'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -36,14 +38,6 @@ const initialShips = {
   O: { x: 0.75, y: 0.5, ang: Math.PI, alive: true, thrust: false },
 }
 const initialRender = { ships: initialShips, bullets: [], t: 0, hitsX: 0, hitsO: 0, hpX: SHIP_MAX_HP, hpO: SHIP_MAX_HP, countdown: 0 }
-
-// The guest's WebRTC peer connection reaches 'connected' independently of
-// (and slightly before) the host's own COUNTDOWN_MS gate, so render.countdown
-// (which guestTick always reports as 0) can't drive the guest's overlay — it
-// would show no countdown at all. Run an equivalent local timer keyed off the
-// guest's own peer connection, same pattern as SumoGame. Keep in sync with
-// useRealtimeHost's DEFAULT_COUNTDOWN.
-const GUEST_COUNTDOWN_MS = 2000
 
 function SpaceduelResult({ winner, mySymbol, players, hitsX = 0, hitsO = 0 }) {
   return (
@@ -77,6 +71,7 @@ export default function SpaceduelGame({
   // Public-lobby rooms go relay-only when TURN is configured (rtc.js).
   const isPublic = game.visibility === 'public'
   const arenaRef = useRef(null)
+  const { touched, startProps } = useFirstTouch({ enabled: !isSpectator && game.status === 'playing' })
   const { getInput, touch } = useSpaceduelControls(arenaRef, !isSpectator && game.status === 'playing')
   // M-49: independent pre-round display window for the coachmark, driven off
   // the game-status transition rather than render.countdown (which the guest
@@ -219,6 +214,8 @@ export default function SpaceduelGame({
     getWinner,
     finishRound,
     setRender, initialRender,
+    waitForTouch: true,
+    hostReady: touched,
   })
 
   const guestTick = useCallback((snap, age, dt) => {
@@ -307,6 +304,8 @@ export default function SpaceduelGame({
     setRender, initialRender,
     sfxMap: { fire: () => sounds.hit(), hit: () => sounds.hit(), kill: () => sounds.miss() },
     INPUT_MS: 33,
+    waitForTouch: true,
+    ready: touched,
     // Sends are throttled to ~30 Hz but tick() runs every rAF (~60 Hz); `fire`
     // is edge-triggered and cleared the moment useSpaceduelControls' getInput()
     // reads it, so a tap landing between two sends would otherwise be lost.
@@ -324,25 +323,6 @@ export default function SpaceduelGame({
   })
 
   const conn = isHost ? hostConn : guestConn
-
-  // Guest-only local countdown (see GUEST_COUNTDOWN_MS above).
-  const [guestCountdown, setGuestCountdown] = useState(0)
-  const guestStartAtRef = useRef(0)
-  useEffect(() => {
-    if (isHost || isSpectator || game.status !== 'playing' || guestConn.status !== 'connected') {
-      guestStartAtRef.current = 0
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-way reset driven by the external peer/game-status transition, mirrors coachActive above
-      setGuestCountdown(0)
-      return
-    }
-    guestStartAtRef.current = Date.now() + GUEST_COUNTDOWN_MS
-    const iv = setInterval(() => {
-      const remain = Math.ceil((guestStartAtRef.current - Date.now()) / 1000)
-      setGuestCountdown(remain > 0 ? remain : 0)
-      if (remain <= 0) clearInterval(iv)
-    }, 200)
-    return () => clearInterval(iv)
-  }, [isHost, isSpectator, game.status, guestConn.status])
 
   // Single round decides the match → match target is 1.
   const matchWinner = (game.scores?.X || 0) >= 1 ? 'X' : (game.scores?.O || 0) >= 1 ? 'O' : null
@@ -385,13 +365,17 @@ export default function SpaceduelGame({
 
   // --- Playing --- (SWITCH GAME is hidden while live — M-76 — replaced by a
   // dedicated FORFEIT ROUND action below, which only concedes this round.)
-  const overlayCountdown = isHost ? render.countdown : guestCountdown
+  const prompt = render.waiting && conn.status === 'connected'
+    ? <StartPrompt waitingFor={touched ? game.players?.[mySymbol === 'X' ? 'O' : 'X']?.name || 'OPPONENT' : null} />
+    : null
+  const overlayCountdown = render.countdown
   const overlay = showRealtimeOverlay(conn.status, overlayCountdown)
     ? <RealtimeOverlay conn={conn.status} countdown={overlayCountdown} retry={conn.retry} gameId={gameId} mySymbol={mySymbol} opponentOnline={opponentOnline} />
     : null
 
   return (
     <div className="space-y-3 [@media(max-height:420px)]:space-y-1.5">
+      <div {...startProps}>
       <SpaceduelArena
         ref={arenaRef}
         ships={render.ships}
@@ -405,9 +389,11 @@ export default function SpaceduelGame({
         namesX={game.players?.X?.name}
         namesO={game.players?.O?.name}
         dim={conn.status !== 'connected'}
+        prompt={prompt}
         overlay={overlay}
         touch={touch}
       />
+      </div>
       <TouchCoachmark
         gameKey="spaceduel"
         gesture="buttons"

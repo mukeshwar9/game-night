@@ -171,7 +171,7 @@ function HealthBar({ hp, maxHp, side }) {
 }
 
 const SpaceduelArena = forwardRef(function SpaceduelArena(
-  { ships, bullets, t, hpX = 0, hpO = 0, mySide, namesX = 'X', namesO = 'O', dim = false, overlay, touch },
+  { ships, bullets, t, hpX = 0, hpO = 0, mySide, namesX = 'X', namesO = 'O', dim = false, overlay, prompt, touch },
   ref,
 ) {
   const timeLeft = Math.max(0, Math.ceil(ROUND_CAP_S - (t ?? 0)))
@@ -239,6 +239,8 @@ const SpaceduelArena = forwardRef(function SpaceduelArena(
             />
           </div>
         ))}
+
+        {prompt}
 
         {overlay && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">

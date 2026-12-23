@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import TronArena from '../components/TronArena'
+import StartPrompt from '../components/StartPrompt'
+import useFirstTouch from '../hooks/useFirstTouch'
 import { useTronControls } from '../hooks/useTronControls'
 import { createState, tick, computeAI, getWinner, TICK_MS } from '../lib/tronLogic'
 import { sounds } from '../lib/sounds'
@@ -10,16 +12,17 @@ import { BOT_LEVEL_IDS } from '../lib/botLevels'
 
 export default function TronDemo() {
   const arenaRef = useRef(null)
-  const simRef = useRef(null)
-  if (simRef.current == null) { simRef.current = createState() }
-  const [view, setView] = useState({ cycles: null })
+  const [firstFrame] = useState(createState)
+  const simRef = useRef(firstFrame)
+  const [view, setView] = useState({ cycles: firstFrame.cycles })
   const [winner, setWinner] = useState(null)
   const [round, setRound] = useState(0)
   const [level, setLevel] = useBotDifficulty('tron', BOT_LEVEL_IDS)
   const { getDir } = useTronControls(arenaRef, !winner)
+  const { touched, startProps } = useFirstTouch({ enabled: !winner })
 
   useEffect(() => {
-    if (winner) return
+    if (winner || !touched) return
     let timer, aiDir = 'left'
     const loop = () => {
       timer = setTimeout(loop, TICK_MS)
@@ -40,11 +43,11 @@ export default function TronDemo() {
     }
     timer = setTimeout(loop, TICK_MS)
     return () => clearTimeout(timer)
-  }, [winner, round, level]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [winner, touched, round, level]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const reset = () => {
     simRef.current = createState()
-    setView({ cycles: null })
+    setView({ cycles: simRef.current.cycles })
     setWinner(null)
     setRound(n => n + 1)
   }
@@ -56,12 +59,14 @@ export default function TronDemo() {
   return (
     <div className="space-y-3">
       <DifficultySlider levels={BOT_LEVEL_IDS} value={level} onChange={setLevel} />
+      <div {...startProps}>
       <TronArena
         ref={arenaRef}
         cycles={view.cycles}
         mySide="X"
         namesX="YOU"
         namesO="BOT"
+        prompt={!touched && !winner ? <StartPrompt /> : null}
         overlay={winner ? (
           <div className="text-center space-y-2">
             <p className={cn('font-pixel text-base text-retro-win text-glow-win')}>
@@ -76,6 +81,7 @@ export default function TronDemo() {
           </div>
         ) : null}
       />
+      </div>
       <p className="text-center font-pixel text-[8px] text-retro-dim">VS COMPUTER<span className="kbd-hint"> · ↑↓←→ · WASD</span></p>
     </div>
   )

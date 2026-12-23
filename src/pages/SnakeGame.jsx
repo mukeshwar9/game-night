@@ -11,6 +11,9 @@ import TouchCoachmark from '../components/TouchCoachmark'
 import { useSnakeControls } from '../hooks/useSnakeControls'
 import { useRealtimePeer } from '../lib/realtime/useRealtimePeer'
 import { createState, tick, getWinner, WIN_SCORE, TICK_MS } from '../lib/snakeLogic'
+import StartPrompt from '../components/StartPrompt'
+import useFirstTouch from '../hooks/useFirstTouch'
+import { createStartGate } from '../lib/realtime/startGate'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -18,6 +21,24 @@ import useBusy from '@/hooks/useBusy'
 
 const COUNTDOWN_MS = 3000  // a full 3-2-1 before the first tick, on both seats
 const RENDER_DELAY_MS = 100  // guest: render slightly behind realtime so there are always two snapshots to interpolate between
+const READY_REPEAT_MS = 200  // guest: the channel is unreliable, so "I touched" repeats until the host shows it
+
+// { t:'s', X:[[x,y],...], O:[[x,y],...], f:[x,y]|null, x:eatenX, o:eatenO, d:dirX, e:dirO }
+// `d`/`e` are each side's real direction — without them the guest's 180°-reversal
+// guard would reject legitimate turns. While the round waits or counts down the
+// host adds w:[X touched, O touched] or c:seconds.
+const encodeSnapshot = (sim) => ({
+  t: 's',
+  X: sim.snakes.X.body.map(c => [c.x, c.y]),
+  O: sim.snakes.O.body.map(c => [c.x, c.y]),
+  xa: sim.snakes.X.alive ? 1 : 0,
+  oa: sim.snakes.O.alive ? 1 : 0,
+  f: sim.food ? [sim.food.x, sim.food.y] : null,
+  x: sim.snakes.X.eaten,
+  o: sim.snakes.O.eaten,
+  d: sim.snakes.X.dir,
+  e: sim.snakes.O.dir,
+})
 
 const playSfx = (kind) => {
   if (kind === 'eat') sounds.hit()
@@ -56,6 +77,9 @@ export default function SnakeGame({
   // Public-lobby rooms go relay-only when TURN is configured (rtc.js).
   const isPublic = game.visibility === 'public'
   const arenaRef = useRef(null)
+  const { touched, startProps } = useFirstTouch({ enabled: !isSpectator && game.status === 'playing' })
+  const touchedRef = useRef(false)
+  useEffect(() => { touchedRef.current = touched }, [touched])
   const { getDir } = useSnakeControls(arenaRef, !isSpectator && game.status === 'playing')
   // M-49: independent pre-round display window for the coachmark, driven off
   // the game-status transition rather than render.countdown (which the guest
@@ -99,19 +123,21 @@ export default function SnakeGame({
   const snapAtRef = useRef(0)             // guest: perf time the latest snapshot arrived
   const prevSnapRef = useRef(null)        // guest: previous snapshot, for interpolation
   const prevSnapAtRef = useRef(0)         // guest: perf time the previous snapshot arrived
-  const connectedAtRef = useRef(0)        // guest: perf time we first saw 'connected', for a local GET READY countdown
+  const guestReadyRef = useRef(false)     // host: the guest has touched this round
   const simRef = useRef(null)             // host: authoritative simulation state
   const finishedRef = useRef(false)
   const hostDirRef = useRef(null)         // host: latest local direction (X)
 
   const onMessage = useCallback((msg) => {
-    if (msg.t === 's') {
-      // Snapshot: { t:'s', X:[[x,y],...], O:[[x,y],...], f:[x,y]|null, x:eatenX, o:eatenO, d:dirX, e:dirO }
+    if (msg.t === 'r') {
+      guestReadyRef.current = true
+    } else if (msg.t === 's') {
       prevSnapRef.current = snapRef.current
       prevSnapAtRef.current = snapAtRef.current
       snapRef.current = msg
       snapAtRef.current = performance.now()
     } else if (msg.t === 'i') {
+      guestReadyRef.current = true
       // M-XX: queue guest turns (cap 2 pending distinct changes) instead of
       // last-write-wins — two quick sequential turns sent one rAF frame
       // apart must both register across consecutive host ticks, not
@@ -166,9 +192,11 @@ export default function SnakeGame({
     finishedRef.current = false
     hostDirRef.current = null
     guestQueueRef.current = []
-    let timer, lastSnap = 0, startAt = 0
+    guestReadyRef.current = false
+    const gate = createStartGate(COUNTDOWN_MS)
+    let timer, lastSnap = 0
 
-    const renderSim = (countdown = 0) => {
+    const renderSim = (countdown = 0, waiting = null) => {
       const s = simRef.current
       setRender({
         snakes: s.snakes,
@@ -176,21 +204,31 @@ export default function SnakeGame({
         eatenX: s.snakes.X.eaten,
         eatenO: s.snakes.O.eaten,
         countdown,
+        waiting,
       })
     }
 
     const loop = () => {
       timer = setTimeout(loop, TICK_MS)
-      // Link down (F-47): the sim is frozen here — no ticks, no scoring —
-      // and queued guest turns are dropped so none land stale on resume.
-      if (connRef.current !== 'connected') {
-        startAt = Date.now() + COUNTDOWN_MS
-        guestQueueRef.current = []
-        renderSim(0)
-        return
-      }
-      if (Date.now() < startAt) {
-        renderSim(Math.ceil((startAt - Date.now()) / 1000))
+      const connected = connRef.current === 'connected'
+      const hostIn = touchedRef.current
+      const g = gate.next(Date.now(), { connected, hostReady: hostIn, guestReady: guestReadyRef.current })
+      if (!g.run) {
+        // Link down (F-47): the sim is frozen here — no ticks, no scoring —
+        // and queued guest turns are dropped so none land stale on resume.
+        if (!connected) {
+          guestQueueRef.current = []
+          if (!gate.started) guestReadyRef.current = false
+        }
+        const waiting = g.waiting ? { X: hostIn, O: guestReadyRef.current } : null
+        renderSim(g.countdown, waiting)
+        if (connected) {
+          peerSend({
+            ...encodeSnapshot(simRef.current),
+            w: waiting ? [waiting.X ? 1 : 0, waiting.O ? 1 : 0] : null,
+            c: g.countdown,
+          })
+        }
         return
       }
 
@@ -222,21 +260,7 @@ export default function SnakeGame({
       const now = performance.now()
       if (now - lastSnap >= TICK_MS) {
         lastSnap = now
-        peerSend({
-          t: 's',
-          X: next.snakes.X.body.map(c => [c.x, c.y]),
-          O: next.snakes.O.body.map(c => [c.x, c.y]),
-          xa: next.snakes.X.alive ? 1 : 0,
-          oa: next.snakes.O.alive ? 1 : 0,
-          f: next.food ? [next.food.x, next.food.y] : null,
-          x: next.snakes.X.eaten,
-          o: next.snakes.O.eaten,
-          // Real current direction per side — the guest decode used to
-          // default to 'left' when this was missing, and the 180°-reversal
-          // guard then rejected legitimate 'right' turns from the guest.
-          d: next.snakes.X.dir,
-          e: next.snakes.O.dir,
-        })
+        peerSend(encodeSnapshot(next))
       }
 
       const w = getWinner(next)
@@ -253,8 +277,7 @@ export default function SnakeGame({
   // --- Guest: render from snapshots, send direction inputs ---
   useEffect(() => {
     if (isSpectator || isHost || game.status !== 'playing') return
-    connectedAtRef.current = 0
-    let raf
+    let raf, readySentAt = 0
 
     // Render a blend of the last two snapshots, ~RENDER_DELAY_MS behind
     // realtime, so playback timing isn't at the mercy of irregular ~8Hz
@@ -307,20 +330,18 @@ export default function SnakeGame({
       raf = requestAnimationFrame(loop)
       const now = performance.now()
 
-      // Local "GET READY" countdown mirroring the host's own COUNTDOWN_MS
-      // window. The snapshot carries no countdown info, so this is derived
-      // purely from when we locally observed the connection go 'connected'.
-      if (connRef.current !== 'connected') {
-        connectedAtRef.current = 0
-      } else if (!connectedAtRef.current) {
-        connectedAtRef.current = now
+      const snap = snapRef.current
+      if (touchedRef.current && connRef.current === 'connected'
+        && (!snap || (snap.w && !snap.w[1])) && now - readySentAt >= READY_REPEAT_MS) {
+        readySentAt = now
+        peerSend({ t: 'r' })
       }
-      const elapsed = connectedAtRef.current ? now - connectedAtRef.current : 0
-      const countdown = connectedAtRef.current && elapsed < COUNTDOWN_MS
-        ? Math.ceil((COUNTDOWN_MS - elapsed) / 1000) : 0
 
       const view = fromSnap()
-      if (view) setRender({ ...view, countdown })
+      if (view) {
+        const { w, c } = snapRef.current
+        setRender({ ...view, countdown: c || 0, waiting: w ? { X: !!w[0], O: !!w[1] } : null })
+      }
 
       // Send direction input (throttled — only when there's a new one).
       const dir = getDir(view?.snakes.O?.dir ?? 'left')
@@ -372,6 +393,9 @@ export default function SnakeGame({
 
   // --- Playing --- (SWITCH GAME is hidden while live — M-76 — replaced by a
   // dedicated FORFEIT ROUND action below, which only concedes this round.)
+  const prompt = render.waiting && conn === 'connected'
+    ? <StartPrompt waitingFor={touched ? game.players?.[mySymbol === 'X' ? 'O' : 'X']?.name || 'OPPONENT' : null} />
+    : null
   const overlayCountdown = render.countdown
   const overlay = showRealtimeOverlay(conn, overlayCountdown)
     ? <RealtimeOverlay conn={conn} countdown={overlayCountdown} retry={retry} gameId={gameId} mySymbol={mySymbol} opponentOnline={opponentOnline} />
@@ -379,6 +403,7 @@ export default function SnakeGame({
 
   return (
     <div className="space-y-3 [@media(max-height:420px)]:space-y-1.5">
+      <div {...startProps}>
       <SnakeArena
         ref={arenaRef}
         snakes={render.snakes}
@@ -389,8 +414,10 @@ export default function SnakeGame({
         namesX={game.players?.X?.name}
         namesO={game.players?.O?.name}
         dim={conn !== 'connected'}
+        prompt={prompt}
         overlay={overlay}
       />
+      </div>
       <TouchCoachmark
         gameKey="snake"
         gesture="swipe"
