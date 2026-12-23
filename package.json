@@ -9,6 +9,7 @@
     "art:pixel": "node scripts/pixel-art/build.mjs",
     "art:cutpaper": "node scripts/cut-paper-art/build.mjs",
     "art:sheet": "node scripts/game-art-sheet.mjs",
+    "art:og": "node scripts/make-game-og-images.mjs",
     "build": "vite build",
     "native:bump": "node scripts/bump-native-version.mjs",
     "rules:media": "node scripts/rule-media.mjs",

@@ -35,6 +35,19 @@ export function activePartySeats(players, now = Date.now()) {
     .map(([id]) => id)
 }
 
+/**
+ * The room's effective cap: the game's own maximum, and in a party room never
+ * more than its `partyCap`. Counted over seats AND queue (partyMembers).
+ * @param {any} game
+ * @param {{ nPlayer?: boolean, maxPlayers?: number } | null | undefined} cfg
+ */
+export function effectiveCap(game, cfg) {
+  const own = cfg?.nPlayer ? cfg.maxPlayers || 8 : Infinity
+  const cap = game?.partyRoom && typeof game.partyCap === 'number' && game.partyCap > 0 ? game.partyCap : Infinity
+  const out = Math.min(own, cap)
+  return Number.isFinite(out) ? out : 8
+}
+
 // Can `myId` take a party seat? Only while the room is in its lobby
 // (`waiting`) — or, for a game that takes players mid-match (registry
 // `midJoin`), while it is `playing` — and below `maxPlayers`; a returning
