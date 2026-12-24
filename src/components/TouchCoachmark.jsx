@@ -6,10 +6,10 @@ import { cn } from '@/lib/utils'
 // pre-round display-window state, not the sim's `render.countdown`: the Pong
 // and Sumo guest ticks always report that as 0, so gating on it would mean the
 // coachmark never reaches the joining player, and the touch-to-start pages
-// count down only after both players have touched. It teaches the gesture scheme (swipe / drag / tap /
-// buttons) in a single line + glyph, then never shows again for that game on
-// this device. Renders nothing on non-touch (mouse/keyboard) input so
-// desktop players never see it.
+// count down only after both players have touched. It teaches the gesture
+// scheme (swipe / drag / tap / buttons) in a single line + glyph, then never
+// shows again for that game on this device. Renders nothing on non-touch
+// (mouse/keyboard) input so desktop players never see it.
 const GLYPHS = {
   swipe: '↗︎',
   drag: '✋',
