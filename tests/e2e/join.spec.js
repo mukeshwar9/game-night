@@ -67,9 +67,14 @@ test('a guest who keeps the look they arrived with can dismiss the offer', async
   const roomUrl = await createRoom(alice.page, 'CONNECT FOUR')
   const gameId = roomUrl.split('/').pop()
   await openInvite(bob, roomUrl, 'Bobby')
+  // A refused one-step write falls back to two steps and still seats the guest;
+  // the database client's warning is the only sign.
+  const refused = []
+  bob.page.on('console', msg => { if (msg.text().includes(`update at /games/${gameId} failed`)) refused.push(msg.text()) })
   await join(bob)
 
   await expect(bob.page.getByTestId('look-offer')).toBeVisible()
+  expect(refused).toEqual([])
   const before = await readNode(request, `games/${gameId}/players/O/avatar`)
   await bob.page.getByRole('button', { name: 'Keep this look' }).click()
   await expect(bob.page.getByTestId('look-offer')).toHaveCount(0)

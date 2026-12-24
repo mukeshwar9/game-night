@@ -66,12 +66,11 @@ export default function Onboarding({ onDone, invite = null }) {
   const check = validateName(name)
   const selectedAvatar = canonicalAvatar(avatar || profile?.avatar || defaultAvatarForId(uid || getPlayerId()))
 
-  // Move focus to the new step's heading so screen readers announce it. The
-  // invite is a single screen: nothing changes under the reader.
+  // Move focus to the new step's heading so screen readers announce it.
   useEffect(() => {
     window.scrollTo(0, 0)
-    if (!invite) headingRef.current?.focus({ preventScroll: true })
-  }, [step, invite])
+    headingRef.current?.focus({ preventScroll: true })
+  }, [step])
 
   const canOfferGoogle = !invite && isAnonymous && !configError
   // Google refuses OAuth inside Instagram/TikTok/Facebook webviews: hint instead.
@@ -179,7 +178,7 @@ export default function Onboarding({ onDone, invite = null }) {
           <section key="name" aria-labelledby={`${ids}-h-name`} className="flex flex-col gap-6 mt-5" style={{ animation: 'place-pop 0.25s ease-out' }}>
             <AuthErrorBanner />
             {invite ? (
-              <InviteCard invite={invite} cfg={inviteCfg} headingId={`${ids}-h-name`} />
+              <InviteCard invite={invite} cfg={inviteCfg} headingId={`${ids}-h-name`} headingRef={headingRef} />
             ) : (
               <p className="font-pixel text-[9px] text-retro-cta tracking-widest leading-relaxed">
                 WELCOME! {gameCount} GAMES · SHARE A LINK · NO ACCOUNT
@@ -357,14 +356,14 @@ function StepDots({ step }) {
   )
 }
 
-function InviteCard({ invite, cfg, headingId }) {
+function InviteCard({ invite, cfg, headingId, headingRef }) {
   const Icon = cfg?.Icon
   const seats = inviteSeatsLine(invite)
   // The host is already there: say so before the guest has committed.
   const waiting = invite.party || !invite.hostName ? null : hostWaitingLine({ hostName: displayNameFor(invite.hostName), gameLabel: cfg?.label })
   return (
     <div className="bg-retro-card border-2 border-retro-cta/60 rounded p-4 space-y-3 text-center">
-      <h1 id={headingId} className="font-pixel text-sm text-retro-cta text-glow-cta tracking-wider">YOU&apos;RE INVITED!</h1>
+      <h1 id={headingId} ref={headingRef} tabIndex={-1} className="font-pixel text-sm text-retro-cta text-glow-cta tracking-wider outline-none">YOU&apos;RE INVITED!</h1>
       {cfg && (
         <div className="flex items-center justify-center gap-2 text-retro-p1">
           {Icon && <span className="w-6 h-6 flex items-center justify-center shrink-0" aria-hidden="true"><Icon /></span>}

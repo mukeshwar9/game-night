@@ -28,6 +28,8 @@ test('an invitee names themselves once and the name sticks', async ({ browser, r
   await test.step('the invite screen says which game, who hosts and what is left', async () => {
     await bob.page.goto(roomUrl)
     await expect(bob.page.getByRole('heading', { name: /YOU.RE INVITED/ })).toBeVisible()
+    // A screen reader is told where it is: the loading screen gave way to this one.
+    await expect(bob.page.getByRole('heading', { name: /YOU.RE INVITED/ })).toBeFocused()
     await expect(bob.page.getByText('TIC TAC TOE', { exact: true })).toBeVisible()
     await expect(bob.page.getByText(/HOSTED BY\s*Alice/)).toBeVisible()
     await expect(bob.page.getByText('1 SEAT LEFT')).toBeVisible()

@@ -82,10 +82,10 @@ export default function useRoomSession(gameId) {
   const [lookOffer, setLookOffer] = useState(false)
   // Seats this visitor from the invite screen, with the room as it is now.
   const enterFromInvite = useRef(null)
-  // Every seat write goes through assignSeat() to keep the ref and the state
-  // in lockstep. All writes happen synchronously within the init() async flow
-  // in the effect below, before that same flow's first setGame — so a render
-  // can never observe `game` populated while `mySeat` is still stale.
+  // Every change of seat goes through assignSeat() to keep the ref and the
+  // state in lockstep. Entering a room (enter() in the effect below) assigns it
+  // before that flow's listen() first sets `game` — so a render can never
+  // observe `game` populated while `mySeat` is still stale.
   const mySymbol = useRef(null)
   const [mySeat, setMySeat] = useState(null)
   const assignSeat = (s) => { mySymbol.current = s; setMySeat(s) }
@@ -113,7 +113,7 @@ export default function useRoomSession(gameId) {
     // The first read comes from a listener rather than get(), and that
     // listener stays attached until the long-lived one below takes over: the
     // room stays synced, so that one fires from the local cache instead of
-    // downloading the whole room a second time, and the seat transactions
+    // downloading the whole room a second time, and the seat claims
     // start from the real room instead of an empty guess.
     let unsubWarm = null
     // What that listener last delivered: the invite screen can stay open for a
@@ -472,7 +472,7 @@ export default function useRoomSession(gameId) {
   })
 
   // "YOU'RE UP NEXT" — a 2P spectator takes a seat that freed up while the
-  // room is in its lobby. Same transaction as a first-time O claim. Not while
+  // room is in its lobby, by a transaction on the seat alone. Not while
   // game night's queue has people lined up (their order wins), the room is
   // locked, or this player was kicked.
   // With a queue (a party-origin 2P game), only its head may take the seat.
