@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 
 // SIDE KICK on one phone: you against three bots, three races to a cup (3 / 2 / 1 / 0
 // points a race). The same sim the online room runs, with no network. Behind the
-// start card and the the four bots race each other, so the road is never empty. DUST KICK
+// start card the four bots race each other, so the road is never empty. DUST KICK
 // is this page with `dust` on: the Western rules, roads and wording.
 
 const VARIANT = {
