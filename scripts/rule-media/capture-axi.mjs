@@ -171,12 +171,13 @@ for (const [type, scene] of Object.entries(SCENES)) {
           const right = Math.min(innerWidth, Math.ceil(Math.max(...boxes.map(b => b.right)) + 4))
           const bottom = Math.ceil(Math.max(...boxes.map(b => b.bottom + scrollY)) + 4)
           const rect = active && active !== root ? active.getBoundingClientRect() : null
-          return { x, y, w: right - x, h: bottom - y,
+          return { x, y, w: right - x, h: bottom - y, tall: scrollY > 0 || bottom > innerHeight,
             box: rect ? { x: 100 * (rect.x - x) / (right - x), y: 100 * (rect.y + scrollY - y) / (bottom - y), w: 100 * rect.width / (right - x), h: 100 * rect.height / (bottom - y) } : { x: 1, y: 1, w: 98, h: 98 } }
         }, scene.crop)
         const raw = `${dir}/raw.png`, file = `${dir}/step${i + 1}.png`
         rmSync(raw, { force: true })
-        try { axi('screenshot', path.resolve(raw), '--full-page') } catch (error) {
+        // A full-page shot resizes the window, and a board sized by its height (Hex) is then caught before it refits.
+        try { axi('screenshot', path.resolve(raw), ...(crop.tall ? ['--full-page'] : [])) } catch (error) {
           // Some AXI versions save the screenshot but fail to parse the server's
           // success message. Accept only a newly written, valid PNG.
           const signature = readFileSync(raw).subarray(0, 8).toString('hex')

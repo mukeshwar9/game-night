@@ -3738,8 +3738,8 @@
         }
       ],
       "bytes": {
-        "light": 63038,
-        "dark": 48595
+        "light": 58365,
+        "dark": 49143
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3860,7 +3860,7 @@
         "src/pages/demos/BotBoardDemo.jsx"
       ],
       "sourceHash": "ba83e79b9e27",
-      "assetHash": "8a6742bf6e1a"
+      "assetHash": "09d1a5dbd7c7"
     },
     "kamisado": {
       "w": 168,
@@ -7520,7 +7520,7 @@
       "assetHash": "7df1ef14cc94"
     }
   },
-  "commit": "b9b6a05a",
+  "commit": "f69908dc",
   "skipped": {
     "mancala": "No enabled control for cell: [data-testid^=\"pit \"]",
     "snake": "error: \"Error: Cannot read properties of null (reading 'children')\"\ncode: UNKNOWN",
