@@ -221,7 +221,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
           onSuggest={() => { setSuggestQuery(''); setSuggesting(true) }}
           suggesting={suggesting}
           suggestSheet={(suggest) => (
-            <BottomSheet onClose={() => setSuggesting(false)} ariaLabel="Suggest a game" className="space-y-4">
+            <BottomSheet keyboardSafe onClose={() => setSuggesting(false)} ariaLabel="Suggest a game" className="space-y-4">
               <p className="font-pixel text-[10px] text-retro-text tracking-wider">SUGGEST A GAME</p>
               {picker({
                 groups: { ...groups, short: [] }, query: suggestQuery, setQuery: setSuggestQuery, verb: 'Suggest', testId: 'suggest',
