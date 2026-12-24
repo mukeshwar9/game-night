@@ -437,15 +437,23 @@ describe('createSendClock', () => {
 describe('the lag report of a round that waits for a touch', () => {
   it('leaves the wait and the countdown out of the snapshot gaps', () => {
     const meter = createNetMeter()
-    meterSnapshot(meter, { q: 0, w: [0, 0], c: 0 }, 0)
-    meterSnapshot(meter, { q: 1, w: [1, 0], c: 0 }, 100)
-    meterSnapshot(meter, { q: 2, w: null, c: 2 }, 200)
-    meterSnapshot(meter, { q: 3, w: null, c: 1 }, 1200)
+    meterSnapshot(meter, { q: 0, w: [0, 0], c: 0 }, 0, true)
+    meterSnapshot(meter, { q: 1, w: [1, 0], c: 0 }, 100, true)
+    meterSnapshot(meter, { q: 2, w: null, c: 2 }, 200, true)
+    meterSnapshot(meter, { q: 3, w: null, c: 1 }, 1200, true)
     expect(meter.summary().snaps).toBe(0)
-    meterSnapshot(meter, { q: 4 }, 2200)
-    meterSnapshot(meter, { q: 5 }, 2233)
+    meterSnapshot(meter, { q: 4 }, 2200, true)
+    meterSnapshot(meter, { q: 5 }, 2233, true)
     // Only the 33 ms between the two played snapshots counts.
     expect(meter.summary().snaps).toBe(1)
     expect(meter.summary().gap_p95_ms).toBeLessThan(50)
+  })
+  it('keeps every gap of a game that never waits, whatever its w and c mean', () => {
+    const meter = createNetMeter()
+    // Bonk Buggies and Sticky Fingers send w: -1 until someone wins; Quiver numbers its wheel in w.
+    meterSnapshot(meter, { q: 0, w: -1 }, 0, false)
+    meterSnapshot(meter, { q: 1, w: -1 }, 33, false)
+    meterSnapshot(meter, { q: 2, w: 2, c: 7 }, 66, false)
+    expect(meter.summary().snaps).toBe(2)
   })
 })

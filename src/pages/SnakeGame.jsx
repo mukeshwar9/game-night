@@ -126,6 +126,7 @@ export default function SnakeGame({
   const simRef = useRef(null)             // host: authoritative simulation state
   const finishedRef = useRef(false)
   const hostDirRef = useRef(null)         // host: latest local direction (X)
+  const heldRef = useRef(true)            // host: the round is waiting or counting down
 
   const onMessage = useCallback((msg) => {
     if (msg.t === 'r') {
@@ -142,6 +143,8 @@ export default function SnakeGame({
       // apart must both register across consecutive host ticks, not
       // collapse into whichever arrived last before a given tick.
       const q = guestQueueRef.current
+      // Before the snakes move, only the latest turn counts, as for the host.
+      if (heldRef.current) q.length = 0
       if (q[q.length - 1] !== msg.d) {
         q.push(msg.d)
         if (q.length > 2) q.shift()
@@ -192,6 +195,7 @@ export default function SnakeGame({
     hostDirRef.current = null
     guestQueueRef.current = []
     guestReadyRef.current = false
+    heldRef.current = true
     const gate = createStartGate(COUNTDOWN_MS)
     let timer, lastSnap = 0
 
@@ -212,6 +216,7 @@ export default function SnakeGame({
       const connected = connRef.current === 'connected'
       const hostIn = touchedRef.current
       const g = gate.next(Date.now(), { connected, hostReady: hostIn, guestReady: guestReadyRef.current })
+      heldRef.current = !g.run
       if (!g.run) {
         // Link down (F-47): the sim is frozen here — no ticks, no scoring —
         // and queued guest turns are dropped so none land stale on resume.
@@ -343,8 +348,10 @@ export default function SnakeGame({
       }
 
       // Send direction input (throttled — only when there's a new one).
-      const held = snapRef.current && isHeldSnapshot(snapRef.current)
-      const dir = held ? null : getDir(view?.snakes.O?.dir ?? 'left')
+      // Turns pressed while the round is held go out too, so the latest is
+      // already with the host for the first step.
+      const moving = !!snapRef.current && !isHeldSnapshot(snapRef.current)
+      const dir = getDir(view?.snakes.O?.dir ?? 'left', moving)
       if (dir) peerSend({ t: 'i', d: dir })
     }
     raf = requestAnimationFrame(loop)

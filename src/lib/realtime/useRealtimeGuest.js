@@ -68,9 +68,10 @@ import { createNetNotes, observeLongTasks, reportRoundNet } from './netTelemetry
 // says this player touched; the hook repeats `{t:'r'}` until the host's snapshot
 // shows it, and puts `waiting` / `countdown` from the snapshot on the view. While
 // the host holds the round, `tick` gets dt and age 0 so nothing is predicted,
-// and `held` true: a page must not read its controls then. The host reads its
-// own only from the first step, so a press made while waiting stays replaceable
-// for both players. The hold is also left out of the lag report.
+// and `held` true. The host reads its own controls only from the first step, so a
+// press made while waiting stays replaceable; a page must give its guest the
+// same: controls that remember a heading or clear a one-off press when read are
+// not read while held. The hold is also left out of the lag report.
 //
 // `sfxMap` is `{ [kind]: (by?) => void }` — applied to incoming `{t:'e', k, by?}`
 // frames; `by` (the event's originating side, 'X'|'O') is passed through when
@@ -120,11 +121,11 @@ export function useRealtimeGuest(opts) {
       const at = performance.now()
       snapRef.current = msg
       snapAtRef.current = at
-      if (meterRef.current) meterSnapshot(meterRef.current, msg, at)
+      if (meterRef.current) meterSnapshot(meterRef.current, msg, at, waitForTouch)
       if (typeof msg.st === 'number') bufferRef.current?.push(msg, msg.st, at)
     }
     else if (msg.t === 'e') cbRef.current.sfxMap[msg.k]?.(msg.by)
-  }, [])
+  }, [waitForTouch])
 
   // A host that reloaded numbers its snapshots from 0 again, so forget the old
   // numbers as soon as the link drops (not in the rAF loop: a hidden tab has none).

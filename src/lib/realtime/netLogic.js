@@ -134,9 +134,12 @@ export function isHeldSnapshot(snap) {
   return !!snap.w || snap.c > 0
 }
 
-/** Count a guest's snapshot, leaving a held round out of the gap and play figures. */
-export function meterSnapshot(meter, snap, at) {
-  if (isHeldSnapshot(snap)) meter.pause()
+/**
+ * Count a guest's snapshot, leaving a held round out of the gap figures. Only a
+ * game that waits for a touch holds: others use `w` and `c` for their own state.
+ */
+export function meterSnapshot(meter, snap, at, waitForTouch) {
+  if (waitForTouch && isHeldSnapshot(snap)) meter.pause()
   else meter.snapshot(at)
 }
 

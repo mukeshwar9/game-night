@@ -115,3 +115,32 @@ test("a TRON guest's last turn before the start is the one taken", async ({ brow
   expect(await guestRow(alice.page)).toBeGreaterThan(startRow)
   await closeRoom(alice, bob)
 })
+
+test("a SNAKE guest's last turn before the start is taken on the first step", async ({ browser }) => {
+  const { alice, bob, prompts } = await openRoom(browser, 'SNAKE')
+
+  // The guest's snake heads left: up, then a change of mind.
+  await bob.page.keyboard.press('ArrowUp')
+  await expect(prompts[1]).toContainText('WAITING FOR ALICE')
+  await bob.page.waitForTimeout(500)
+  await bob.page.keyboard.press('ArrowDown')
+  await bob.page.waitForTimeout(500)
+
+  // Both snakes are the same length, X's segments first. Keep where the second
+  // head stood, and where its first move put it, on the host's own screen.
+  await alice.page.evaluate(() => {
+    const segments = document.querySelectorAll('[style*="translate("]')
+    const head = segments[segments.length / 2]
+    const cell = () => head.style.transform.match(/[\d.]+/g).map((v) => Number(v) / 100)
+    const from = cell()
+    new MutationObserver((_, observer) => {
+      const to = cell()
+      if (to[0] === from[0] && to[1] === from[1]) return
+      window.__firstStep = [to[0] - from[0], to[1] - from[1]]
+      observer.disconnect()
+    }).observe(head, { attributes: true, attributeFilter: ['style'] })
+  })
+  await touchArena(alice.page)
+  await expect.poll(() => alice.page.evaluate(() => window.__firstStep)).toEqual([0, 1])
+  await closeRoom(alice, bob)
+})
