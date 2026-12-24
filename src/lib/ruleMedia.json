@@ -532,8 +532,8 @@
         }
       ],
       "bytes": {
-        "light": 53612,
-        "dark": 40519
+        "light": 41038,
+        "dark": 34733
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -561,6 +561,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -599,6 +600,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -617,8 +620,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -630,10 +635,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -643,8 +650,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "8eb6ba7aade5",
-      "assetHash": "035b4afdb5db"
+      "sourceHash": "8dea56d7a7a8",
+      "assetHash": "005b7fbf004a"
     },
     "battleship": {
       "w": 134,
@@ -815,8 +822,8 @@
         }
       ],
       "bytes": {
-        "light": 40475,
-        "dark": 46310
+        "light": 34178,
+        "dark": 36434
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -845,6 +852,7 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/ZoomViewport.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -885,6 +893,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -902,8 +912,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -915,10 +927,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -928,8 +942,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "16990379bbeb",
-      "assetHash": "cd6f1128cb5b"
+      "sourceHash": "a04d9aa81a4c",
+      "assetHash": "f21e81b46592"
     },
     "breakthrough": {
       "w": 178,
@@ -1000,8 +1014,8 @@
         }
       ],
       "bytes": {
-        "light": 62386,
-        "dark": 50655
+        "light": 47048,
+        "dark": 43352
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1029,6 +1043,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -1067,6 +1082,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -1085,8 +1102,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -1098,10 +1117,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -1111,8 +1132,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2b2aad2c543c",
-      "assetHash": "931134a8c4e2"
+      "sourceHash": "c81b74adea2c",
+      "assetHash": "a85c4b343b72"
     },
     "chainreaction": {
       "w": 162,
@@ -1183,8 +1204,8 @@
         }
       ],
       "bytes": {
-        "light": 47051,
-        "dark": 41643
+        "light": 38156,
+        "dark": 38429
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1213,6 +1234,7 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/crColors.js",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -1251,6 +1273,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -1268,8 +1292,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -1281,10 +1307,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -1294,8 +1322,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4dd74254e0ae",
-      "assetHash": "0d6bc3b0e8bd"
+      "sourceHash": "e11a57c183ee",
+      "assetHash": "08ec4faaf226"
     },
     "chainreaction6": {
       "w": 156,
@@ -1366,8 +1394,8 @@
         }
       ],
       "bytes": {
-        "light": 36700,
-        "dark": 35933
+        "light": 26788,
+        "dark": 32122
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1396,6 +1424,7 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/crColors.js",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -1434,6 +1463,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -1451,8 +1482,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -1464,10 +1497,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -1477,8 +1512,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4dd74254e0ae",
-      "assetHash": "fa90fe2d4a52"
+      "sourceHash": "e11a57c183ee",
+      "assetHash": "16e48250988e"
     },
     "checkers": {
       "w": 194,
@@ -1549,8 +1584,8 @@
         }
       ],
       "bytes": {
-        "light": 68895,
-        "dark": 61311
+        "light": 54337,
+        "dark": 50235
       },
       "sources": [
         "src/components/CheckersBoard.jsx",
@@ -1564,14 +1599,19 @@
         "src/lib/checkersLogic.js",
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/pages/CheckersDemo.jsx"
       ],
-      "sourceHash": "a565c2b8ef4b",
-      "assetHash": "5dcdc7348af4"
+      "sourceHash": "b70e1c22069c",
+      "assetHash": "3e2cb7c690a6"
     },
     "chimp": {
       "w": 250,
@@ -1768,8 +1808,8 @@
         }
       ],
       "bytes": {
-        "light": 66663,
-        "dark": 41676
+        "light": 48132,
+        "dark": 33818
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1797,6 +1837,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -1835,6 +1876,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -1852,8 +1895,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -1865,10 +1910,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -1878,47 +1925,47 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2809481cd496",
-      "assetHash": "f3ba51abac5b"
+      "sourceHash": "3b8f2058d793",
+      "assetHash": "515ccbb1cf74"
     },
     "connectfour": {
-      "w": 304,
-      "h": 260,
+      "w": 342,
+      "h": 294,
       "steps": [
         {
           "cap": 0,
           "box": {
-            "x": 43.6,
-            "y": 1.2,
-            "w": 12.9,
-            "h": 98
+            "x": 43.5,
+            "y": 1,
+            "w": 13,
+            "h": 97.8
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 43.6,
-            "y": 1.2,
-            "w": 12.9,
-            "h": 98
+            "x": 43.5,
+            "y": 1,
+            "w": 13,
+            "h": 97.8
           }
         },
         {
           "cap": "win",
           "box": {
-            "x": 43.6,
-            "y": 34.3,
-            "w": 12.9,
-            "h": 64.8
+            "x": 43.5,
+            "y": 34.1,
+            "w": 13,
+            "h": 64.7
           }
         }
       ],
       "bytes": {
-        "light": 52729,
-        "dark": 51677
+        "light": 80802,
+        "dark": 106129
       },
-      "sourceHash": "3936e113c340",
-      "assetHash": "2bf0de076596"
+      "sourceHash": "447f584482f0",
+      "assetHash": "b57dce83c542"
     },
     "connectfour5": {
       "w": 344,
@@ -1989,8 +2036,8 @@
         }
       ],
       "bytes": {
-        "light": 67534,
-        "dark": 49803
+        "light": 61031,
+        "dark": 46248
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2018,6 +2065,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -2057,6 +2105,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -2074,8 +2124,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -2087,10 +2139,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -2100,8 +2154,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "e96c061c2c8c",
-      "assetHash": "9367ed4f3b36"
+      "sourceHash": "4030342a32e1",
+      "assetHash": "2609c50796aa"
     },
     "connectfourpop": {
       "w": 344,
@@ -2172,8 +2226,8 @@
         }
       ],
       "bytes": {
-        "light": 54422,
-        "dark": 38567
+        "light": 45283,
+        "dark": 38885
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2201,6 +2255,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -2240,6 +2295,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -2257,8 +2314,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -2270,10 +2329,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -2283,8 +2344,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "e96c061c2c8c",
-      "assetHash": "bed30742174a"
+      "sourceHash": "4030342a32e1",
+      "assetHash": "075fa40d06b7"
     },
     "dice": {
       "w": 178,
@@ -2355,8 +2416,8 @@
         }
       ],
       "bytes": {
-        "light": 45879,
-        "dark": 42628
+        "light": 35950,
+        "dark": 34366
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2384,6 +2445,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -2421,6 +2483,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -2438,8 +2502,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -2451,10 +2517,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -2464,8 +2532,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "0aaed37b243d",
-      "assetHash": "b432534253dd"
+      "sourceHash": "51af8e3dfbc6",
+      "assetHash": "dbbad6f81ecc"
     },
     "dice-big": {
       "w": 178,
@@ -2536,8 +2604,8 @@
         }
       ],
       "bytes": {
-        "light": 46233,
-        "dark": 43570
+        "light": 36715,
+        "dark": 35890
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2565,6 +2633,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -2602,6 +2671,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -2619,8 +2690,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -2632,10 +2705,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -2645,8 +2720,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "0aaed37b243d",
-      "assetHash": "17ddd605bfc0"
+      "sourceHash": "51af8e3dfbc6",
+      "assetHash": "4b4cbf15e5e9"
     },
     "dotsandboxes": {
       "w": 178,
@@ -2717,8 +2792,8 @@
         }
       ],
       "bytes": {
-        "light": 52723,
-        "dark": 41823
+        "light": 39247,
+        "dark": 33563
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2746,6 +2821,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -2785,6 +2861,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -2802,8 +2880,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -2815,10 +2895,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -2828,8 +2910,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "da0756754ee2",
-      "assetHash": "60365c70eb2e"
+      "sourceHash": "9282ba3d2a47",
+      "assetHash": "0a328836f076"
     },
     "dotsandboxes4": {
       "w": 182,
@@ -2900,8 +2982,8 @@
         }
       ],
       "bytes": {
-        "light": 29306,
-        "dark": 37303
+        "light": 23057,
+        "dark": 30382
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2929,6 +3011,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -2968,6 +3051,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -2985,8 +3070,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -2998,10 +3085,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -3011,8 +3100,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "da0756754ee2",
-      "assetHash": "9127ac5682af"
+      "sourceHash": "9282ba3d2a47",
+      "assetHash": "c10be99198ed"
     },
     "fibbage": {
       "w": 364,
@@ -3138,43 +3227,43 @@
       "assetHash": "6b6c6c493d15"
     },
     "gomoku": {
-      "w": 314,
-      "h": 314,
+      "w": 352,
+      "h": 352,
       "steps": [
         {
           "cap": 0,
           "box": {
             "x": 46.9,
             "y": 53.4,
-            "w": 6.1,
-            "h": 6.1
+            "w": 6.2,
+            "h": 6.2
           }
         },
         {
           "cap": "objective",
           "box": {
             "x": 46.9,
-            "y": 34.1,
-            "w": 6.1,
-            "h": 25.4
+            "y": 34,
+            "w": 6.2,
+            "h": 25.6
           }
         },
         {
           "cap": "win",
           "box": {
             "x": 46.9,
-            "y": 34.1,
-            "w": 6.1,
-            "h": 31.9
+            "y": 34,
+            "w": 6.2,
+            "h": 32
           }
         }
       ],
       "bytes": {
-        "light": 21792,
-        "dark": 24701
+        "light": 26200,
+        "dark": 58963
       },
-      "sourceHash": "dbcd8b5ee111",
-      "assetHash": "2b96a7237958"
+      "sourceHash": "079a4d234223",
+      "assetHash": "070eed208a3c"
     },
     "gomokuswap": {
       "w": 172,
@@ -3245,8 +3334,8 @@
         }
       ],
       "bytes": {
-        "light": 60262,
-        "dark": 45544
+        "light": 40536,
+        "dark": 37984
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3275,6 +3364,7 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/ZoomViewport.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -3315,6 +3405,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -3332,8 +3424,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -3345,10 +3439,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -3358,8 +3454,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "e19ca1c58471",
-      "assetHash": "aa3a760fe599"
+      "sourceHash": "dbd3a413f847",
+      "assetHash": "1a319f757b48"
     },
     "hangwoman": {
       "w": 192,
@@ -3642,8 +3738,8 @@
         }
       ],
       "bytes": {
-        "light": 77089,
-        "dark": 58791
+        "light": 63038,
+        "dark": 48595
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3672,6 +3768,7 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/ZoomViewport.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -3713,6 +3810,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -3730,8 +3829,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -3743,10 +3844,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -3756,8 +3859,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "47de1901476c",
-      "assetHash": "43c9b91a9254"
+      "sourceHash": "ba83e79b9e27",
+      "assetHash": "8a6742bf6e1a"
     },
     "kamisado": {
       "w": 168,
@@ -3828,8 +3931,8 @@
         }
       ],
       "bytes": {
-        "light": 41503,
-        "dark": 41865
+        "light": 33752,
+        "dark": 34468
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3857,6 +3960,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -3895,6 +3999,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -3913,8 +4019,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -3926,10 +4034,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -3939,8 +4049,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "31c6ab2c225c",
-      "assetHash": "e23ebeeb4220"
+      "sourceHash": "edb6cde5b6d7",
+      "assetHash": "42a861ac9d6f"
     },
     "loa": {
       "w": 178,
@@ -4011,8 +4121,8 @@
         }
       ],
       "bytes": {
-        "light": 64416,
-        "dark": 50504
+        "light": 48055,
+        "dark": 41955
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4040,6 +4150,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -4078,6 +4189,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -4096,8 +4209,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -4109,10 +4224,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -4122,8 +4239,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "87517fb53950",
-      "assetHash": "751a5e881dd4"
+      "sourceHash": "c74ddade354e",
+      "assetHash": "b9a9353385ee"
     },
     "numbermemory": {
       "w": 364,
@@ -4319,8 +4436,8 @@
         }
       ],
       "bytes": {
-        "light": 37491,
-        "dark": 44776
+        "light": 32302,
+        "dark": 38884
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4348,6 +4465,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -4386,6 +4504,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -4403,8 +4523,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -4416,10 +4538,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -4429,8 +4553,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2479189b6284",
-      "assetHash": "48e497060156"
+      "sourceHash": "7bfdd041b9e7",
+      "assetHash": "bf4edf8f8d71"
     },
     "orderchaos": {
       "w": 170,
@@ -4501,8 +4625,8 @@
         }
       ],
       "bytes": {
-        "light": 39406,
-        "dark": 41909
+        "light": 33004,
+        "dark": 34041
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4530,6 +4654,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -4568,6 +4693,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -4585,8 +4712,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -4598,10 +4727,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -4611,8 +4742,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "62902cbff6b9",
-      "assetHash": "be8b6f8713a2"
+      "sourceHash": "5297ca68dfd2",
+      "assetHash": "be6be0bd6493"
     },
     "pacmac": {
       "w": 152,
@@ -4778,28 +4909,37 @@
         }
       ],
       "bytes": {
-        "light": 51278,
-        "dark": 40402
+        "light": 34806,
+        "dark": 31404
       },
       "sources": [
         "src/components/DifficultySlider.jsx",
         "src/components/PaintArena.jsx",
+        "src/components/StartPrompt.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useFirstTouch.js",
+        "src/hooks/useGameKeys.js",
         "src/hooks/usePaintControls.js",
         "src/index.css",
         "src/lib/audioContext.js",
         "src/lib/botLevels.js",
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
+        "src/lib/keyGuard.js",
         "src/lib/paintLogic.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/pages/PaintDemo.jsx"
       ],
-      "sourceHash": "0a2ef4b095af",
-      "assetHash": "134c943eff84"
+      "sourceHash": "b72060dfd670",
+      "assetHash": "0c9ad5ea5a12"
     },
     "pairs": {
       "w": 178,
@@ -4870,8 +5010,8 @@
         }
       ],
       "bytes": {
-        "light": 83961,
-        "dark": 76376
+        "light": 63584,
+        "dark": 60280
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4900,6 +5040,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -4939,6 +5080,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -4956,8 +5099,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsFaces.js",
@@ -4971,11 +5116,13 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/serverClock.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -4985,8 +5132,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "249d74de08b5",
-      "assetHash": "aa481100e150"
+      "sourceHash": "cf8d6341ffd4",
+      "assetHash": "f7e2348fa828"
     },
     "pairs4": {
       "w": 178,
@@ -5037,10 +5184,10 @@
         {
           "cap": 0,
           "box": {
-            "x": 27.60989010989011,
-            "y": 36.36363636363637,
-            "w": 21.565934065934066,
-            "h": 11.327561327561327
+            "x": 27.010651473160628,
+            "y": 36.04888255461986,
+            "w": 22.76441133939303,
+            "h": 11.957064541903408
           },
           "w": 178,
           "h": 340,
@@ -5057,8 +5204,8 @@
         }
       ],
       "bytes": {
-        "light": 74234,
-        "dark": 70444
+        "light": 59375,
+        "dark": 55776
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5087,6 +5234,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -5126,6 +5274,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -5143,8 +5293,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsFaces.js",
@@ -5158,11 +5310,13 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/serverClock.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -5172,8 +5326,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "249d74de08b5",
-      "assetHash": "d3827871e017"
+      "sourceHash": "cf8d6341ffd4",
+      "assetHash": "f7b844e135bc"
     },
     "quarto": {
       "w": 144,
@@ -5244,8 +5398,8 @@
         }
       ],
       "bytes": {
-        "light": 25694,
-        "dark": 32106
+        "light": 22750,
+        "dark": 27521
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5273,6 +5427,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -5311,6 +5466,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -5328,8 +5485,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -5341,10 +5500,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -5354,8 +5515,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "42eaa82884f1",
-      "assetHash": "3b3321dd9afa"
+      "sourceHash": "727472d78ab8",
+      "assetHash": "795ab7359373"
     },
     "reaction": {
       "w": 334,
@@ -5550,8 +5711,8 @@
         }
       ],
       "bytes": {
-        "light": 50242,
-        "dark": 40570
+        "light": 40929,
+        "dark": 34279
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5579,6 +5740,7 @@
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -5617,6 +5779,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -5634,8 +5798,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -5647,10 +5813,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -5660,8 +5828,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "28488adaf4c3",
-      "assetHash": "e4312eca918a"
+      "sourceHash": "9dc1e337c4a5",
+      "assetHash": "66d95e99e506"
     },
     "sim": {
       "w": 194,
@@ -5732,8 +5900,8 @@
         }
       ],
       "bytes": {
-        "light": 65802,
-        "dark": 53613
+        "light": 49688,
+        "dark": 42713
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5761,6 +5929,7 @@
         "src/components/SimBoard.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -5799,6 +5968,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -5816,8 +5987,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -5829,10 +6002,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -5842,8 +6017,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b940b800ceb2",
-      "assetHash": "e772d39b1569"
+      "sourceHash": "69ddb299a168",
+      "assetHash": "644e4d9f3feb"
     },
     "simon": {
       "w": 212,
@@ -6039,8 +6214,8 @@
         }
       ],
       "bytes": {
-        "light": 43248,
-        "dark": 41669
+        "light": 34336,
+        "dark": 35091
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6068,6 +6243,7 @@
         "src/components/SosBoard.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -6106,6 +6282,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -6123,8 +6301,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -6136,10 +6316,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -6149,8 +6331,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "90e8b613f4b6",
-      "assetHash": "eb6e07324938"
+      "sourceHash": "a90c3ccf7a1f",
+      "assetHash": "e5262143a077"
     },
     "spaceduel": {
       "w": 176,
@@ -6221,28 +6403,37 @@
         }
       ],
       "bytes": {
-        "light": 46446,
-        "dark": 39864
+        "light": 36333,
+        "dark": 32447
       },
       "sources": [
         "src/components/DifficultySlider.jsx",
         "src/components/SpaceduelArena.jsx",
+        "src/components/StartPrompt.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useFirstTouch.js",
+        "src/hooks/useGameKeys.js",
         "src/hooks/useSpaceduelControls.js",
         "src/index.css",
         "src/lib/audioContext.js",
         "src/lib/botLevels.js",
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
+        "src/lib/keyGuard.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spaceduelLogic.js",
         "src/pages/SpaceduelDemo.jsx"
       ],
-      "sourceHash": "f92d2c712579",
-      "assetHash": "d60fe07117f1"
+      "sourceHash": "540a6791dd9a",
+      "assetHash": "0a19d58765fe"
     },
     "spyfair": {
       "w": 364,
@@ -6493,11 +6684,11 @@
         }
       ],
       "bytes": {
-        "light": 54304,
-        "dark": 57728
+        "light": 17803,
+        "dark": 46573
       },
-      "sourceHash": "128bcca1f7ec",
-      "assetHash": "3676784f25d5"
+      "sourceHash": "72efbd61b7e0",
+      "assetHash": "f9f0b62be4e3"
     },
     "tictactoe4": {
       "w": 316,
@@ -6524,19 +6715,19 @@
         {
           "cap": "win",
           "box": {
-            "x": 2,
-            "y": 2,
+            "x": 2.6,
+            "y": 2.6,
             "w": 96,
             "h": 22.9
           }
         }
       ],
       "bytes": {
-        "light": 46253,
-        "dark": 61896
+        "light": 17713,
+        "dark": 45099
       },
-      "sourceHash": "b2d58e33ef01",
-      "assetHash": "daec1215bfc4"
+      "sourceHash": "afd96141eeb8",
+      "assetHash": "651086e3d804"
     },
     "trivia": {
       "w": 364,
@@ -6705,28 +6896,37 @@
         }
       ],
       "bytes": {
-        "light": 48054,
-        "dark": 32127
+        "light": 37978,
+        "dark": 30366
       },
       "sources": [
         "src/components/DifficultySlider.jsx",
+        "src/components/StartPrompt.jsx",
         "src/components/TronArena.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useFirstTouch.js",
+        "src/hooks/useGameKeys.js",
         "src/hooks/useTronControls.js",
         "src/index.css",
         "src/lib/audioContext.js",
         "src/lib/botLevels.js",
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
+        "src/lib/keyGuard.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/tronLogic.js",
         "src/pages/TronDemo.jsx"
       ],
-      "sourceHash": "5d6c478d9926",
-      "assetHash": "956d74d031aa"
+      "sourceHash": "68a8d99b3f42",
+      "assetHash": "aa05a1f3cd40"
     },
     "typing": {
       "w": 328,
@@ -6886,8 +7086,8 @@
         }
       ],
       "bytes": {
-        "light": 52674,
-        "dark": 38644
+        "light": 36137,
+        "dark": 31799
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6915,6 +7115,7 @@
         "src/components/SwitchRow.jsx",
         "src/components/UltimateTttBoard.jsx",
         "src/components/VariantChooser.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -6953,6 +7154,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -6970,8 +7173,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -6983,10 +7188,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -6996,8 +7203,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2c23b2e2cbbe",
-      "assetHash": "16d1cae1a9e1"
+      "sourceHash": "02aca10f2f2b",
+      "assetHash": "7488e0fcb244"
     },
     "wavelength": {
       "w": 192,
@@ -7191,8 +7398,8 @@
         }
       ],
       "bytes": {
-        "light": 82579,
-        "dark": 59657
+        "light": 63196,
+        "dark": 46538
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7220,6 +7427,7 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/YavalathBoard.jsx",
+        "src/components/focusFrameContext.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -7259,6 +7467,8 @@
         "src/lib/dotsAndBoxesLogic.js",
         "src/lib/favorites.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/focusLogic.js",
         "src/lib/gameArtLogic.js",
@@ -7276,8 +7486,10 @@
         "src/lib/loaLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
+        "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
         "src/lib/pairsLogic.js",
@@ -7289,10 +7501,12 @@
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/spring.js",
         "src/lib/telemetry.js",
         "src/lib/tictactoe4Logic.js",
@@ -7302,11 +7516,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ebe22997387d",
-      "assetHash": "307b6904ceab"
+      "sourceHash": "15364b7ef660",
+      "assetHash": "7df1ef14cc94"
     }
   },
-  "commit": "28874e5",
+  "commit": "e53094cd",
   "skipped": {
     "mancala": "No enabled control for cell: [data-testid^=\"pit \"]",
     "snake": "error: \"Error: Cannot read properties of null (reading 'children')\"\ncode: UNKNOWN",

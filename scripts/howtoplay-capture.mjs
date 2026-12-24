@@ -36,14 +36,13 @@ for (const [type, scene] of Object.entries(SCENES)) {
       try {
         // the stills must be the board only; hide the game picker below it
         const crop = await scene.crop(page)
-        // the crop is in viewport pixels, and a win can scroll the page under it
-        const scrolled = await page.evaluate(() => window.scrollY)
         const steps = []
         const snap = async ({ cap, target }) => {
           const file = `step${steps.length + 1}.png`
-          await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), scrolled)
-          const box = target ? await highlight(target, crop).catch(() => null) : null
-          await page.screenshot({ path: path.join(outDir, file), clip: crop })
+          // a win banner or auto-scroll moves the board, so find it again but keep the still's size
+          const clip = { ...await scene.crop(page), width: crop.width, height: crop.height }
+          const box = target ? await highlight(target, clip).catch(() => null) : null
+          await page.screenshot({ path: path.join(outDir, file), clip })
           quantize(path.join(outDir, file))
           steps.push({ cap, box, bytes: (await stat(path.join(outDir, file))).size })
         }

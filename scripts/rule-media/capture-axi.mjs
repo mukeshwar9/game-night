@@ -136,7 +136,8 @@ for (const [type, scene] of Object.entries(SCENES)) {
   const entries = {}
   try {
     for (const [look, theme] of Object.entries({ light: 'matcha', dark: 'midnight' })) {
-      evaluate(theme => { localStorage.setItem('retro-theme', theme); localStorage.setItem('music', 'off'); return true }, theme)
+      // a signed-in browser otherwise shows its random Guest-XXXX name on the seat card
+      evaluate(theme => { localStorage.setItem('playerName', 'YOU'); localStorage.setItem('retro-theme', theme); localStorage.setItem('music', 'off'); return true }, theme)
       axi('open', `${base}${scene.route || `/solo/${type}`}`)
       await wait(300)
       evaluate(() => {
