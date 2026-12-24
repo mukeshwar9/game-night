@@ -95,6 +95,7 @@ test('three players vote on the next game', async ({ browser, request }) => {
     await expect(cards(alice.page)).toHaveCount(3)
     expect(await types(alice.page)).toEqual(table)
     await expect.poll(() => faces(alice.page, table[1])).toEqual(['Bob', 'Carol'])
+    dealt = table
   })
 
   await test.step('a guest deals three more: new cards, no votes', async () => {
