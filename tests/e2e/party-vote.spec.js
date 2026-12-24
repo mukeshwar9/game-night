@@ -82,8 +82,9 @@ test('three players vote on the next game', async ({ browser, request }) => {
     const asOwner = { headers: { Authorization: 'Bearer owner' } }
     const at = (path) => `${DB_ORIGIN}/games/${gameId}/${path}.json?ns=${NS}`
     // HERD MIND needs three, so a re-deal for two would have to drop it.
-    // A string body is sent as written, so it has to be JSON already.
-    expect((await request.put(at('vote/cards/0'), { ...asOwner, data: '"herd"' })).ok()).toBe(true)
+    // The card nobody voted for, so no vote is left on a card that is gone. A
+    // string body is sent as written, so it has to be JSON already.
+    if (!dealt.includes('herd')) expect((await request.put(at('vote/cards/2'), { ...asOwner, data: '"herd"' })).ok()).toBe(true)
     await expect(card(alice.page, 'herd')).toBeVisible()
     const table = await types(alice.page)
     const players = (await readRoom(request, gameId)).players
