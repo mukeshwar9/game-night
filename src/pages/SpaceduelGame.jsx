@@ -73,10 +73,8 @@ export default function SpaceduelGame({
   const arenaRef = useRef(null)
   const { touched, startProps } = useFirstTouch({ enabled: !isSpectator && game.status === 'playing' })
   const { getInput, touch } = useSpaceduelControls(arenaRef, !isSpectator && game.status === 'playing')
-  // M-49: independent pre-round display window for the coachmark, driven off
-  // the game-status transition rather than render.countdown (which the guest
-  // tick always reports as 0 — see TouchCoachmark) — so the coachmark reaches
-  // both the host AND the joining/guest seat.
+  // M-49: the coachmark's display window follows the game-status transition,
+  // not the round's countdown, which here starts only once both players touch.
   const [coachActive, setCoachActive] = useState(false)
   useEffect(() => {
     const active = !isSpectator && game.status === 'playing'
@@ -218,7 +216,7 @@ export default function SpaceduelGame({
     hostReady: touched,
   })
 
-  const guestTick = useCallback((snap, age, dt) => {
+  const guestTick = useCallback((snap, age, dt, held) => {
     // (re)seed local prediction whenever a fresh snapshot arrives — SMOOTH
     // correction rather than a hard reset: the local sim has usually run a
     // bit ahead of what the (network-delayed) snapshot reports, so snapping
@@ -244,7 +242,8 @@ export default function SpaceduelGame({
         }
       }
     }
-    const inp = getInput()
+    // A shot pressed while the round is held waits for the first step, as the host's does.
+    const inp = held ? { turn: 0, thrust: 0, fire: 0 } : getInput()
 
     // Locally predict own ship (zero-input-lag rotate + thrust + friction).
     let p = predRef.current

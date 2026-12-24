@@ -3,7 +3,7 @@ import {
   createRttEstimator, hostInputDelayMs, delaySteps, createDelayLine,
   latestInput, mergeTapInput, isInputStale, HOST_DELAY_CAP_MS, STALE_INPUT_MS,
   isFreshSnapshot, snapshotEverySteps, createSendClock, createSnapshotBuffer, createInputGate, histPercentile,
-  createNetMeter, selectedPairTypes, deviceFamily, SEQ_RESET_GAP, MAX_EXTRAPOLATE_MS,
+  createNetMeter, meterSnapshot, selectedPairTypes, deviceFamily, SEQ_RESET_GAP, MAX_EXTRAPOLATE_MS,
 } from './netLogic'
 
 describe('createRttEstimator', () => {
@@ -431,5 +431,21 @@ describe('createSendClock', () => {
     for (let i = 0; i < 40; i++) c.step()          // a long stall
     expect(c.take()).toBe(true)
     expect(c.take()).toBe(false)                   // only one owed after it
+  })
+})
+
+describe('the lag report of a round that waits for a touch', () => {
+  it('leaves the wait and the countdown out of the snapshot gaps', () => {
+    const meter = createNetMeter()
+    meterSnapshot(meter, { q: 0, w: [0, 0], c: 0 }, 0)
+    meterSnapshot(meter, { q: 1, w: [1, 0], c: 0 }, 100)
+    meterSnapshot(meter, { q: 2, w: null, c: 2 }, 200)
+    meterSnapshot(meter, { q: 3, w: null, c: 1 }, 1200)
+    expect(meter.summary().snaps).toBe(0)
+    meterSnapshot(meter, { q: 4 }, 2200)
+    meterSnapshot(meter, { q: 5 }, 2233)
+    // Only the 33 ms between the two played snapshots counts.
+    expect(meter.summary().snaps).toBe(1)
+    expect(meter.summary().gap_p95_ms).toBeLessThan(50)
   })
 })

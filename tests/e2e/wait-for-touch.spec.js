@@ -42,17 +42,28 @@ async function touchArena(page) {
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
 }
 
+async function openRoom(browser, label) {
+  const alice = await newPlayer(browser)
+  const bob = await newPlayer(browser)
+  await alice.page.goto('/')
+  await completeOnboarding(alice.page, 'ALICE', "LET'S PLAY")
+  const url = await createRoom(alice.page, label)
+  await joinViaInvite(bob.page, url, 'BOB')
+  const prompts = [alice, bob].map((p) => p.page.getByTestId('start-prompt'))
+  for (const prompt of prompts) await expect(prompt).toContainText('TO START', { timeout: 30_000 })
+  return { alice, bob, prompts }
+}
+
+async function closeRoom(alice, bob) {
+  expectNoPageErrors(alice, bob)
+  await alice.context.close()
+  await bob.context.close()
+}
+
 // One per loop: the shared tick driver, the shared frame driver and SNAKE's own.
 for (const label of ['TRON', 'SPACE DUEL', 'PAINT TURF', 'SNAKE']) {
   test(`${label} room waits for both players to touch`, async ({ browser }) => {
-    const alice = await newPlayer(browser)
-    const bob = await newPlayer(browser)
-    await alice.page.goto('/')
-    await completeOnboarding(alice.page, 'ALICE', "LET'S PLAY")
-    const url = await createRoom(alice.page, label)
-    await joinViaInvite(bob.page, url, 'BOB')
-    const prompts = [alice, bob].map((p) => p.page.getByTestId('start-prompt'))
-    for (const prompt of prompts) await expect(prompt).toContainText('TO START', { timeout: 30_000 })
+    const { alice, bob, prompts } = await openRoom(browser, label)
 
     await touchArena(alice.page)
     await expect(prompts[0]).toContainText('WAITING FOR BOB')
@@ -63,8 +74,44 @@ for (const label of ['TRON', 'SPACE DUEL', 'PAINT TURF', 'SNAKE']) {
 
     await touchArena(bob.page)
     for (const prompt of prompts) await expect(prompt).toBeHidden()
-    expectNoPageErrors(alice, bob)
-    await alice.context.close()
-    await bob.context.close()
+    await closeRoom(alice, bob)
   })
 }
+
+// Long enough that the reloaded host's snapshot numbers, which restart at 0,
+// would take far longer to pass the old ones than the start is given below.
+const HELD_BEFORE_RELOAD_MS = 20_000
+
+test('a room still starts after the host reloads while waiting', async ({ browser }) => {
+  const { alice, bob, prompts } = await openRoom(browser, 'TRON')
+  await touchArena(bob.page)
+  await expect(prompts[0]).toContainText('TO START')
+  await expect(prompts[1]).toContainText('WAITING FOR ALICE')
+  await bob.page.waitForTimeout(HELD_BEFORE_RELOAD_MS)
+
+  await alice.page.reload()
+  await expect(prompts[0]).toContainText('TO START', { timeout: 30_000 })
+  await touchArena(alice.page)
+  for (const prompt of prompts) await expect(prompt).toBeHidden({ timeout: 10_000 })
+  await closeRoom(alice, bob)
+})
+
+// The second cycle's head, in cells down the grid.
+const guestRow = (page) => page.locator('[style*="translate("]').nth(1)
+  .evaluate((el) => parseFloat(el.style.transform.split(',')[1]) / 100)
+
+test("a TRON guest's last turn before the start is the one taken", async ({ browser }) => {
+  const { alice, bob, prompts } = await openRoom(browser, 'TRON')
+  const startRow = await guestRow(alice.page)
+
+  // The guest's cycle heads left: up, then a change of mind.
+  await bob.page.keyboard.press('ArrowUp')
+  await expect(prompts[1]).toContainText('WAITING FOR ALICE')
+  await bob.page.waitForTimeout(500)
+  await bob.page.keyboard.press('ArrowDown')
+
+  await touchArena(alice.page)
+  await expect.poll(() => guestRow(alice.page), { intervals: [50] }).not.toBe(startRow)
+  expect(await guestRow(alice.page)).toBeGreaterThan(startRow)
+  await closeRoom(alice, bob)
+})

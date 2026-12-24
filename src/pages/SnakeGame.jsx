@@ -14,6 +14,7 @@ import { createState, tick, getWinner, WIN_SCORE, TICK_MS } from '../lib/snakeLo
 import StartPrompt from '../components/StartPrompt'
 import useFirstTouch from '../hooks/useFirstTouch'
 import { createStartGate } from '../lib/realtime/startGate'
+import { isHeldSnapshot } from '../lib/realtime/netLogic'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -81,10 +82,8 @@ export default function SnakeGame({
   const touchedRef = useRef(false)
   useEffect(() => { touchedRef.current = touched }, [touched])
   const { getDir } = useSnakeControls(arenaRef, !isSpectator && game.status === 'playing')
-  // M-49: independent pre-round display window for the coachmark, driven off
-  // the game-status transition rather than render.countdown (which the guest
-  // tick always reports as 0 — see TouchCoachmark) — so the coachmark reaches
-  // both the host AND the joining/guest seat.
+  // M-49: the coachmark's display window follows the game-status transition,
+  // not the round's countdown, which here starts only once both players touch.
   const [coachActive, setCoachActive] = useState(false)
   useEffect(() => {
     const active = !isSpectator && game.status === 'playing'
@@ -344,7 +343,8 @@ export default function SnakeGame({
       }
 
       // Send direction input (throttled — only when there's a new one).
-      const dir = getDir(view?.snakes.O?.dir ?? 'left')
+      const held = snapRef.current && isHeldSnapshot(snapRef.current)
+      const dir = held ? null : getDir(view?.snakes.O?.dir ?? 'left')
       if (dir) peerSend({ t: 'i', d: dir })
     }
     raf = requestAnimationFrame(loop)

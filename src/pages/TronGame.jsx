@@ -56,10 +56,8 @@ export default function TronGame({
   const arenaRef = useRef(null)
   const { touched, startProps } = useFirstTouch({ enabled: !isSpectator && game.status === 'playing' })
   const { getDir } = useTronControls(arenaRef, !isSpectator && game.status === 'playing')
-  // M-49: independent pre-round display window for the coachmark, driven off
-  // the game-status transition rather than render.countdown (which the guest
-  // tick always reports as 0 — see TouchCoachmark) — so the coachmark reaches
-  // both the host AND the joining/guest seat.
+  // M-49: the coachmark's display window follows the game-status transition,
+  // not the round's countdown, which here starts only once both players touch.
   const [coachActive, setCoachActive] = useState(false)
   useEffect(() => {
     const active = !isSpectator && game.status === 'playing'
@@ -161,7 +159,7 @@ export default function TronGame({
     curSnapRef.current = null
   }, [gameId, mySymbol, game.status])
 
-  const guestTick = useCallback((snap, ageSec) => {
+  const guestTick = useCallback((snap, ageSec, _dt, held) => {
     const now = performance.now()
     const arrival = now - ageSec * 1000 // exact arrival time of `snap`
 
@@ -202,7 +200,7 @@ export default function TronGame({
         O: toCycle(snap.O, prev?.O, snap.oa, snap.dy),
       },
     }
-    const dir = getDir(view.cycles.O.dir ?? 'left')
+    const dir = held ? null : getDir(view.cycles.O.dir ?? 'left')
     return { view, input: dir ? { t: 'i', d: dir } : null }
   }, [getDir])
 

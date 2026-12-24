@@ -47,3 +47,36 @@ test('/solo/checkers sounds a plain move by side', async ({ page }) => {
   await expect.poll(() => heard(page, X_MOVE)).toBe(true)
   await expect.poll(() => heard(page, O_MOVE)).toBe(true)
 })
+
+const CAPTURE = 200 // sounds.bust
+
+test('/solo/checkers sounds a capture differently, for you and for the CPU', async ({ page }) => {
+  // A fixed bot and a fixed choice of moves reach a capture by both sides.
+  await page.addInitScript(() => { Math.random = () => 0 })
+  await recordTones(page)
+  await page.goto('/solo/checkers')
+
+  const mine = page.locator('[data-testid^="checkers-cell-"]:enabled')
+  const target = page.locator('button[aria-label*="move here"]')
+  const men = async (side) => Number((await page.getByText(new RegExp(`^${side} · \\d+ MEN$`)).innerText()).match(/\d+/)[0])
+  const clearTones = () => page.evaluate(() => { window.__tones.length = 0 })
+  const sounded = new Set()
+  for (let turn = 0; turn < 40 && sounded.size < 2; turn++) {
+    await expect(page.getByText('YOUR MOVE')).toBeVisible()
+    const [botMen, myMen] = [await men('BOT'), await men('YOU')]
+    await mine.first().click()
+    await clearTones()
+    await target.first().click()
+    if (await men('BOT') < botMen) {
+      expect(await heard(page, CAPTURE), 'your capture').toBe(true)
+      sounded.add('yours')
+    }
+    await clearTones()
+    await expect(page.getByText('YOUR MOVE')).toBeVisible()
+    if (await men('YOU') < myMen) {
+      expect(await heard(page, CAPTURE), "the CPU's capture").toBe(true)
+      sounded.add('cpu')
+    }
+  }
+  expect([...sounded].sort()).toEqual(['cpu', 'yours'])
+})
