@@ -88,9 +88,10 @@ test('three players vote on the next game', async ({ browser, request }) => {
     const table = await types(alice.page)
     const players = (await readRoom(request, gameId)).players
     const carolId = Object.keys(players).find(uid => players[uid].name === 'Carol')
-    expect((await request.delete(at(`players/${carolId}/conns`), asOwner)).ok()).toBe(true)
+    // What a dropped connection leaves behind: no live connection, marked offline.
+    expect((await request.patch(at(`players/${carolId}`), { ...asOwner, data: { conns: null, online: false } })).ok()).toBe(true)
     await expect(card(alice.page, 'herd')).toHaveCount(0)
-    expect((await request.put(at(`players/${carolId}/conns`), { ...asOwner, data: players[carolId].conns })).ok()).toBe(true)
+    expect((await request.put(at(`players/${carolId}`), { ...asOwner, data: players[carolId] })).ok()).toBe(true)
     await expect(cards(alice.page)).toHaveCount(3)
     expect(await types(alice.page)).toEqual(table)
     await expect.poll(() => faces(alice.page, table[1])).toEqual(['Bob', 'Carol'])
