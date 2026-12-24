@@ -50,8 +50,8 @@ export async function openDemo(browser, route, theme, seed) {
   await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(1500)
   // a bot that blocks every line never loses; the stills need a win
-  const easy = page.getByRole('button', { name: 'easy', exact: true })
-  if (await easy.count()) await easy.click()
+  const level = page.getByRole('slider', { name: 'CPU difficulty' })
+  if (await level.count()) await level.press('Home')
   const toasts = page.getByRole('button', { name: 'Close toast' })
   for (let i = 0; i < await toasts.count(); i++) await toasts.nth(i).click({ force: true }).catch(() => {})
   return { ctx, page }
