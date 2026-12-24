@@ -21,23 +21,40 @@ async function openInvite(player, roomUrl, name) {
 
 const join = (player) => player.page.getByRole('button', { name: 'JOIN GAME', exact: true }).click()
 
-test('two guests press JOIN GAME for one seat: one plays, one watches', async ({ browser, request }) => {
+// Holds back what the database sends a page, so the page acts on a room whose
+// latest change it has not heard. Call before the page navigates.
+async function holdable(page) {
+  let held = null
+  await page.routeWebSocket(/\/\.ws\?/, (socket) => {
+    const server = socket.connectToServer()
+    server.onMessage(message => held ? held.push(() => socket.send(message)) : socket.send(message))
+  })
+  return {
+    hold: () => { held = [] },
+    release: () => { const queued = held; held = null; queued.forEach(send => send()) },
+  }
+}
+
+test('a guest who presses JOIN GAME for a seat just taken watches instead', async ({ browser, request }) => {
   const [alice, bob, carol] = [await newPlayer(browser), await newPlayer(browser), await newPlayer(browser)]
   await onboard(alice.page, 'Alice')
   const roomUrl = await createRoom(alice.page, 'TIC TAC TOE')
   const gameId = roomUrl.split('/').pop()
   await openInvite(bob, roomUrl, 'Bobby')
+  const network = await holdable(carol.page)
   await openInvite(carol, roomUrl, 'Carol')
 
-  await Promise.all([join(bob), join(carol)])
+  // Carol's screen still shows a free seat when she presses.
+  network.hold()
+  await join(bob)
+  await expect.poll(async () => (await readNode(request, `games/${gameId}/players/O`))?.name).toBe('Bobby')
+  await join(carol)
+  network.release()
 
-  for (const { page } of [bob, carol]) await expect(page.getByRole('heading', { name: /YOU.RE INVITED/ })).toBeHidden()
-  await expect.poll(async () => (await readNode(request, `games/${gameId}/players/O`))?.name).toMatch(/^(Bobby|Carol)$/)
-  const winner = (await readNode(request, `games/${gameId}/players/O`)).name
-  const loser = winner === 'Bobby' ? carol : bob
-  // The panel, not the toast: the toast is gone after a few seconds.
-  await expect(loser.page.getByText('SPECTATING', { exact: true })).toBeVisible()
-  await expect(alice.page.getByText(winner, { exact: true })).toBeVisible()
+  await expect(carol.page.getByText("SEAT TAKEN — YOU'RE SPECTATING")).toBeVisible()
+  await expect(carol.page.getByText('SPECTATING', { exact: true })).toBeVisible()
+  await expect(alice.page.getByText('Bobby', { exact: true })).toBeVisible()
+  expect((await readNode(request, `games/${gameId}/players/O`)).name).toBe('Bobby')
   expect(await readNode(request, `games/${gameId}/status`)).toBe('playing')
 
   expectNoPageErrors(alice, bob, carol)
