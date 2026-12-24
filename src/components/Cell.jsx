@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import { cellLabel } from '../lib/a11yLabels'
+import './winMark.css'
 
 export default function Cell({ value, index, onClick, isWinning, isFaded, disabled, isLastMove, row, col }) {
   const isEmpty = !value

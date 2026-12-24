@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 import { GOMOKU_SIZE, SWAP_ACTION, canGomokuSwap } from '../lib/gomokuLogic'
 import { cellLabel, columnLetter } from '../lib/a11yLabels'
 import ZoomViewport from './ZoomViewport'
+import './winMark.css'
 
 // Fit-to-width: the whole 15×15 board is always visible (five-in-a-row is
 // about reading long lines — a horizontally scrolling board hid half of it).

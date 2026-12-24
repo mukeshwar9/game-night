@@ -2987,16 +2987,6 @@ html[data-theme-vt="reveal"]::view-transition-new(root) { animation: vt-theme-re
    soften the board a touch. The turn pill carries "whose turn" instead. */
 .board-idle { opacity: .92; }
 
-/* A finished line. It is drawn from the text and background tokens, never the
-   theme glow (several themes set --glow: 0), and inset so a clipping cell can't
-   cut it off. Everything outside the line steps back. */
-.win-ring {
-  box-shadow:
-    inset 0 0 0 var(--win-edge, 3px) rgb(var(--c-text)),
-    inset 0 0 0 var(--win-band, 6px) rgb(var(--c-bg));
-}
-.win-faded { opacity: .3; }
-
 /* Input hints follow the input device: keyboard legends on fine pointers,
    touch instructions on phones — never both stacked on one line. */
 .touch-hint { display: none; }

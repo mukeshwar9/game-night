@@ -1,6 +1,7 @@
 import { SIM_DOT_POS, SIM_EDGES, SIM_EDGE_COUNT } from '../lib/simLogic'
 import { cn } from '@/lib/utils'
 import { joinLabel } from '../lib/a11yLabels'
+import './winMark.css'
 
 const dotName = (d) => String.fromCharCode(65 + d)
 

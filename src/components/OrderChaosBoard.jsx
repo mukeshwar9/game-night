@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { OC_SIZE } from '../lib/orderChaosLogic'
 import { cellLabel } from '../lib/a11yLabels'
+import './winMark.css'
 
 export default function OrderChaosBoard({ board, onMove, disabled, winningLine = [], currentTurn, lastMove = null }) {
   const [selectedLetter, setSelectedLetter] = useState('X')

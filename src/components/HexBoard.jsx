@@ -4,6 +4,7 @@ import { HEX_SIZE, SWAP_ACTION, canHexSwap } from '../lib/hexLogic'
 import { cellLabel, columnLetter } from '../lib/a11yLabels'
 import useTapConfirm from '../hooks/useTapConfirm'
 import ZoomViewport from './ZoomViewport'
+import './winMark.css'
 
 const HEX_CLIP = 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)'
 const CELL_W = 26

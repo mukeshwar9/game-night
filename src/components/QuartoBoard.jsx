@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { QRT_SIZE, giveOptions } from '../lib/quartoLogic'
 import { cn } from '@/lib/utils'
 import { cellLabel, quartoPieceLabel } from '../lib/a11yLabels'
+import './winMark.css'
 
 // Attribute glyph for a piece id: bit0 tall/short, bit1 round/square,
 // bit2 hollow/solid, bit3 light/dark. Declared outside render (React

@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import { joinLabel } from '../lib/a11yLabels'
+import './winMark.css'
 
 // Ultimate Tic-Tac-Toe board: a 3×3 grid of nine 3×3 miniboards.
 // `winningLine` holds META miniboard indices (0..8) once the game is won.

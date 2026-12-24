@@ -3,6 +3,7 @@ import { YV_ROW_LENGTHS, YV_CELLS, yvIndexOf, normalizeYvBoard } from '../lib/ya
 import { cn } from '@/lib/utils'
 import { cellLabel } from '../lib/a11yLabels'
 import useTapConfirm from '../hooks/useTapConfirm'
+import './winMark.css'
 
 const HEX_CLIP = 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)'
 

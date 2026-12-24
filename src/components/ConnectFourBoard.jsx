@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { cellLabel, countLabel, joinLabel } from '../lib/a11yLabels'
 import useTapConfirm from '../hooks/useTapConfirm'
+import './winMark.css'
 
 export default function ConnectFourBoard({ board, onMove, disabled, winningLine = [], currentTurn, popMode = false, lastMove = null, cols = 7, rows = 6 }) {
   const [hoveredCol, setHoveredCol] = useState(null)
