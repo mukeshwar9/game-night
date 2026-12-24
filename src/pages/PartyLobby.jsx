@@ -216,7 +216,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
 
       {voting && (
         <PartyVote
-          gameId={gameId} game={game} myUid={mySeat} present={present} hostName={host?.name}
+          gameId={gameId} game={game} myUid={mySeat} present={present} hostName={host?.name} everyoneHere={present.length >= members.length}
           canStart={canPick} onStart={pick} starting={picking}
           onSuggest={() => { setSuggestQuery(''); setSuggesting(true) }}
           suggesting={suggesting}

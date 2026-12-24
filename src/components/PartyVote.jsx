@@ -11,10 +11,13 @@ import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 
 const FAILED = "COULDN'T REACH THE PARTY — TRY AGAIN"
+// Presence drops for a moment when a phone locks or the room remounts after a
+// game. Dealing for that smaller party would swap cards, and lose their votes.
+const AWAY_SETTLE_MS = 3000
 
 // The vote on the next game: everyone present taps a card and their face lands
 // on it; the host starts the leader, or picks among tied ones.
-export default function PartyVote({ gameId, game, myUid, present, hostName, canStart, onStart, starting, onSuggest, suggesting, suggestSheet }) {
+export default function PartyVote({ gameId, game, myUid, present, hostName, everyoneHere, canStart, onStart, starting, onSuggest, suggesting, suggestSheet }) {
   const n = present.length
   const vote = normalizeVote(game.vote)
   const cards = tableCards(game.vote, GAME_TYPES, n)
@@ -30,9 +33,12 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, canS
   const needsDeal = canStart && !!refreshDeal(game.vote, GAME_TYPES, n)
   useEffect(() => {
     if (!needsDeal) return
-    runTransaction(ref(db, `games/${gameId}/vote`), cur => refreshDeal(cur, GAME_TYPES, n) ?? undefined)
+    const deal = () => runTransaction(ref(db, `games/${gameId}/vote`), cur => refreshDeal(cur, GAME_TYPES, n) ?? undefined)
       .catch(() => toast.error(FAILED))
-  }, [needsDeal, gameId, n])
+    if (everyoneHere) { deal(); return }
+    const timer = setTimeout(deal, AWAY_SETTLE_MS)
+    return () => clearTimeout(timer)
+  }, [needsDeal, everyoneHere, gameId, n])
 
   const castVote = (type) => {
     if (type === mine) return
