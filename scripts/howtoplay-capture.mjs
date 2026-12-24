@@ -36,9 +36,12 @@ for (const [type, scene] of Object.entries(SCENES)) {
       try {
         // the stills must be the board only; hide the game picker below it
         const crop = await scene.crop(page)
+        // the crop is in viewport pixels, and a win can scroll the page under it
+        const scrolled = await page.evaluate(() => window.scrollY)
         const steps = []
         const snap = async ({ cap, target }) => {
           const file = `step${steps.length + 1}.png`
+          await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), scrolled)
           const box = target ? await highlight(target, crop).catch(() => null) : null
           await page.screenshot({ path: path.join(outDir, file), clip: crop })
           quantize(path.join(outDir, file))
