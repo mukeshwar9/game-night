@@ -38,3 +38,9 @@ html:has([data-focus-stage]) [data-connection-slot] > * {
   .result-card { display: flex; align-items: center; gap: 0.75rem; max-width: 44rem; padding: 0.5rem 0.75rem; }
   .result-card > * { flex: 1 1 0; min-width: 0; margin-top: 0; }
 }
+
+/* Shoreline prints a header in white over the sea. A cream chip in that header
+   (the CPU level) keeps the theme's own dark ink: --shore-ink resolves on the
+   themed root, above the header's white. */
+[data-theme='shoreline'] { --shore-ink: var(--c-text); }
+[data-theme='shoreline'] .game-header .bg-retro-card { --c-text: var(--shore-ink); text-shadow: none; }

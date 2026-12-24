@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { ResultRoomContext } from '@/lib/resultRoomContext'
 import { setResultCardHeight } from '@/lib/shellBridge'
 
 const SEEN_KEY = 'gn.result-seen'
@@ -14,7 +15,7 @@ function firstSight(id) {
 // (above the party footer): who won, one score from the reader's side, the next
 // round, then everything else in one quiet row. It is always in reach without
 // scrolling, whatever the game's page looks like. Presentation only; GameStatus
-// decides the copy and the actions.
+// decides the copy and the actions, and the room supplies the line in waiting.
 //
 // Motion: the card rises, then the score lands. The winner's burst is
 // WinEffect's, once, over the top. `finishId` marks a finish as seen.
@@ -23,6 +24,8 @@ export default function ResultCard({ tone, title, subtitle, score, note, extra, 
   const spacerRef = useRef(null)
   const [height, setHeight] = useState(0)
   const [enter] = useState(() => firstSight(finishId))
+  // The card docks over the winner-stays line under the game, so it names it.
+  const upNext = useContext(ResultRoomContext)?.upNext
 
   useEffect(() => {
     if (!finishId) return
@@ -31,7 +34,8 @@ export default function ResultCard({ tone, title, subtitle, score, note, extra, 
 
   // The card is fixed, so it covers the bottom of the page. The in-flow spacer
   // takes its height, and Game.jsx and NightPanel read the published value.
-  useEffect(() => {
+  // Published before paint, so the lines NightPanel hands to the card never show twice.
+  useLayoutEffect(() => {
     const card = cardRef.current
     if (!card) return undefined
     const measure = () => {
@@ -79,6 +83,12 @@ export default function ResultCard({ tone, title, subtitle, score, note, extra, 
               </p>
             )}
             {note && <p data-testid="result-positive" className="font-mono text-xs text-retro-dim">{note}</p>}
+            {upNext && (
+              <p data-testid="up-next" className="font-mono text-xs text-retro-text">
+                <span className="block font-pixel text-[9px] text-retro-dim tracking-wider">WINNER STAYS · UP NEXT</span>
+                {upNext}
+              </p>
+            )}
             {extra}
           </div>
           <div className="result-card-actions mt-3 space-y-2">

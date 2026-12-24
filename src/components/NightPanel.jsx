@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import useBusy from '../hooks/useBusy'
 import { getPlayerId } from '../lib/playerId'
-import { normalizeQueue, canTakeSeat, roomMembers } from '../lib/nightLogic'
+import { normalizeQueue, canTakeSeat, queueLine, roomMembers } from '../lib/nightLogic'
 import { useResultCardHeight } from '../lib/shellBridge'
 import { hostUidOf, joinQueue, leaveQueue } from '../lib/night'
 import NightScoreboard from './NightScoreboard'
@@ -40,8 +40,11 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
     if (!ok) toast.error(game?.locked ? 'ROOM IS LOCKED' : "COULDN'T JOIN THE LINE")
   }, () => toast.error("COULDN'T JOIN THE LINE — TRY AGAIN"))
 
-  // The docked result card has its own BACK TO PARTY (or whose pick is next).
+  // The docked result card has its own BACK TO PARTY (or whose pick is next)
+  // and names the line, so only the reader's own line buttons stay here.
   const cardUp = useResultCardHeight() > 0
+  const canLeaveLine = !seated && myPlace >= 0
+  const canJoinLine = !seated && myPlace < 0 && canTakeSeat(game, myUid)
 
   const [partyBusy, runParty] = useBusy()
   const onToParty = () => runParty(() => onBackToParty(), () => toast.error("COULDN'T GO BACK TO THE PARTY — TRY AGAIN"))
@@ -84,13 +87,17 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
         <p className="text-center font-pixel text-[8px] text-retro-dim tracking-wider">ROOM LOCKED · NO NEW SEATS</p>
       )}
 
-      {showQueue && (
+      {showQueue && (!cardUp || canLeaveLine || canJoinLine) && (
         <div className="w-full bg-retro-card border border-retro-border rounded p-3 space-y-2 text-center" data-testid="night-queue">
-          <p className="font-pixel text-[9px] text-retro-dim tracking-wider">WINNER STAYS · UP NEXT</p>
-          <p className="font-mono text-xs text-retro-text">
-            {queue.length ? queue.map(q => (q.uid === myUid ? `${q.name} (YOU)` : q.name)).join(' → ') : 'NOBODY WAITING'}
-          </p>
-          {!seated && myPlace >= 0 && (
+          {!cardUp && (
+            <>
+              <p className="font-pixel text-[9px] text-retro-dim tracking-wider">WINNER STAYS · UP NEXT</p>
+              <p className="font-mono text-xs text-retro-text">
+                {queue.length ? queueLine(queue, myUid) : 'NOBODY WAITING'}
+              </p>
+            </>
+          )}
+          {canLeaveLine && (
             <button
               onClick={onLeaveQueue}
               disabled={queueBusy}
@@ -99,7 +106,7 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
               {queueBusy ? 'LEAVING…' : `YOU'RE #${myPlace + 1} · LEAVE LINE`}
             </button>
           )}
-          {!seated && myPlace < 0 && canTakeSeat(game, myUid) && (
+          {canJoinLine && (
             <button
               onClick={onJoinQueue}
               disabled={queueBusy}

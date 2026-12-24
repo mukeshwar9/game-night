@@ -66,7 +66,7 @@ import { ResultRoomContext } from '../lib/resultRoomContext'
 import { useResultCardHeight } from '../lib/shellBridge'
 import { recordNightMatch, nightSwitchUpdates, hostUidOf } from '../lib/night'
 import { effectiveCap, partyMembers } from '../lib/partyLogic'
-import { rotateWinnerStays } from '../lib/nightLogic'
+import { normalizeQueue, queueLine, rotateWinnerStays } from '../lib/nightLogic'
 import { getArrowsMatchEnd } from '../lib/arrowsLogic'
 // Match-end rule, shared with the results Cloud Function (functions/).
 import { matchTargetFor, isMatchFinish, isCoopGame } from '../lib/matchRules'
@@ -1014,6 +1014,13 @@ export default function Game() {
   const doPlayAgain = partyMode ? () => applyPlayAgain() : () => propose('playAgain')
   const doNewMatch = partyMode ? () => applyNewMatch() : () => propose('newMatch')
 
+  const line = normalizeQueue(game.queue)
+  const resultRoom = partyMode || line.length ? {
+    onBackToParty: amPartyHost ? () => applySwitchGame(PARTY_LOBBY.type) : null,
+    note: partyMode ? `${(partyMembers(game, false).find(m => m.uid === hostUidOf(game))?.name || 'THE HOST').toUpperCase()} PICKS NEXT` : null,
+    upNext: queueLine(line, getPlayerId()) || null,
+  } : null
+
   const focusable = canFocus(cfg, { custom: isCustom, status: game.status })
   const focusOn = focusMode.on && focusable
   // A custom page (arena, table) goes full screen in place, via FocusFrame.
@@ -1126,11 +1133,8 @@ export default function Game() {
   return withVoice(
     // Game night: a 2P game a party room switched into may switch back to party games.
     <RoomSwitchContext.Provider value={!!game.partyRoom}>
-    <ResultRoomContext.Provider value={partyMode ? {
-      onBackToParty: amPartyHost ? () => applySwitchGame(PARTY_LOBBY.type) : null,
-      note: `${(partyMembers(game, false).find(m => m.uid === hostUidOf(game))?.name || 'THE HOST').toUpperCase()} PICKS NEXT`,
-    } : null}>
     {withShell(
+    <ResultRoomContext.Provider value={resultRoom}>
     <VideoCallShell><div className={cn(
       roomFrameClass(shellOn),
       // M-05: on short/landscape viewports, real-time arenas need every
@@ -1354,8 +1358,8 @@ export default function Game() {
       {showInvite && (
         <InviteFriendModal gameId={gameId} gameType={game.gameType} excludeUids={partyMode ? partyMembers(game, false).map(m => m.uid) : seatedIds(game.players)} party={partyInviteInfo(game, cfg)} onClose={() => setShowInvite(false)} />
       )}
-    </div></VideoCallShell>)}
-    </ResultRoomContext.Provider>
+    </div></VideoCallShell>
+    </ResultRoomContext.Provider>)}
     </RoomSwitchContext.Provider>
   )
 }

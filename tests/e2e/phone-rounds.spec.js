@@ -145,3 +145,55 @@ test.describe('one phone', () => {
     expect((await box(page.getByTestId('start-party'))).top).toBeLessThan(870 / 2)
   })
 })
+
+// True when the middle of the element is what a tap there would hit, that is,
+// nothing is drawn over it and it is on screen without scrolling.
+const uncovered = (locator) => locator.evaluate(el => {
+  const r = el.getBoundingClientRect()
+  return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+})
+
+// The result card must not hide who plays next from the person waiting.
+test('a person waiting in line reads UP NEXT while the result card is up', async ({ browser }) => {
+  test.setTimeout(180_000)
+  const { host, guest } = await openParty(browser)
+  const waiting = await newPlayer(browser, { ...PHONE, viewport: { width: 393, height: 760 } })
+  await onboard(waiting.page, 'Cara')
+  await waiting.page.goto(host.page.url())
+  const invited = waiting.page.getByRole('heading', { name: /YOU.RE INVITED/ })
+  const lobby = waiting.page.getByTestId('party-lobby')
+  await expect(invited.or(lobby)).toBeVisible()
+  if (await invited.isVisible()) await completeOnboarding(waiting.page, 'Cara', 'JOIN GAME')
+  await expect(host.page.getByTestId('party-count')).toHaveText('3 / 4')
+
+  await pick(host.page, 'TIC TAC TOE')
+  await expect(host.page.getByText('YOUR TURN')).toBeVisible()
+  const cell = (page, n) => page.getByRole('button', { name: new RegExp(`^Row ${Math.floor(n / 3) + 1}, column ${(n % 3) + 1}`) })
+  for (const [page, n] of [[host.page, 0], [guest.page, 3], [host.page, 1], [guest.page, 4], [host.page, 2]]) await cell(page, n).click()
+
+  await expect(waiting.page.getByTestId('result-card')).toBeVisible()
+  for (const text of ['WINNER STAYS · UP NEXT', 'Cara (YOU)']) {
+    await expect.poll(() => uncovered(waiting.page.getByText(text)), { message: `${text} is uncovered` }).toBe(true)
+  }
+  await close(host, guest, waiting)
+})
+
+// Shoreline prints the header in white over the sea; the CPU level chip in that
+// header is a cream card, so its words need dark ink. 4.5:1 is WCAG AA.
+test('the CPU level chip is readable in Shoreline', async ({ browser }) => {
+  const player = await newPlayer(browser, PHONE)
+  await player.context.addInitScript(() => localStorage.setItem('retro-theme', 'shoreline'))
+  await onboard(player.page, 'Asha')
+  await player.page.goto('/solo/tictactoe')
+  const ratio = await player.page.getByTestId('level-chip').evaluate((el) => {
+    const luminance = (css) => css.match(/[\d.]+/g).slice(0, 3)
+      .map(v => Number(v) / 255)
+      .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+    const style = getComputedStyle(el)
+    const [low, high] = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => a - b)
+    return (high + 0.05) / (low + 0.05)
+  })
+  expect(ratio).toBeGreaterThanOrEqual(4.5)
+  await close(player)
+})
