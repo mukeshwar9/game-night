@@ -2,7 +2,7 @@
 // present taps one of, plus at most one suggested card per person.
 //
 // Room key `vote` (survives switches, so it is not in FIELD_NULLS):
-//   { n, cards: [type, type, type], recent: [type, …newest first],
+//   { cards: [type, type, type], recent: [type, …newest first],
 //     picks: { [uid]: type }, extra: { [uid]: type } }
 //
 // Pure — no DOM/Firebase/React.
@@ -21,7 +21,6 @@ const map = (raw) => Object.fromEntries(Object.entries(raw && typeof raw === 'ob
 
 export function normalizeVote(raw) {
   return {
-    n: typeof raw?.n === 'number' ? raw.n : 0,
     cards: list(raw?.cards),
     recent: list(raw?.recent),
     picks: map(raw?.picks),
@@ -63,7 +62,6 @@ const onlyPicksFor = (picks, types) => {
 }
 
 const stored = (vote, cards) => ({
-  n: vote.n + 1,
   cards,
   recent: vote.recent.length ? vote.recent : null,
   picks: onlyPicksFor(vote.picks, [...cards, ...Object.values(vote.extra)]),
@@ -144,5 +142,5 @@ export function tally(raw, cards, presentUids) {
 export function closeVote(raw, types, gameType) {
   const vote = normalizeVote(raw)
   const base = types.find(c => c.type === gameType)?.variantOf || gameType
-  return { n: vote.n, recent: [base, ...vote.recent.filter(t => t !== base)].slice(0, RECENT_KEPT) }
+  return { recent: [base, ...vote.recent.filter(t => t !== base)].slice(0, RECENT_KEPT) }
 }

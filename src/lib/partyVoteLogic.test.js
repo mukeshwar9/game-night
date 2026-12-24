@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest'
 import { GAME_TYPES } from './games'
 import { playableAt } from './partyLogic'
-import { RECENT_KEPT, closeVote, redeal, refreshDeal, tableCards, tally } from './partyVoteLogic'
+import { closeVote, redeal, refreshDeal, tableCards, tally } from './partyVoteLogic'
 
 const cfg = (type) => GAME_TYPES.find(g => g.type === type)
 // Deterministic draws that still walk the whole pool.
@@ -36,17 +36,16 @@ describe('dealing', () => {
   })
 
   it('leaves a deal alone while it fits, and replaces only the cards that stop fitting', () => {
-    const vote = { n: 1, cards: ['trivia', 'sketch', 'connectfour'], picks: { a: 'sketch', b: 'connectfour' } }
+    const vote = { cards: ['trivia', 'sketch', 'connectfour'], picks: { a: 'sketch', b: 'connectfour' } }
     expect(refreshDeal(vote, GAME_TYPES, 2, rolls())).toBeNull()
     const next = refreshDeal(vote, GAME_TYPES, 3, rolls())
     expect(next.cards.slice(0, 2)).toEqual(['trivia', 'sketch'])
     expect(next.cards).not.toContain('connectfour')
     expect(next.picks).toEqual({ a: 'sketch' })
-    expect(next.n).toBe(2)
   })
 
   it('DEAL 3 MORE keeps a suggested card and its votes, and clears the other votes', () => {
-    const vote = { n: 1, cards: ['trivia', 'sketch', 'herd'], extra: { b: 'fibbage' }, picks: { a: 'sketch', b: 'fibbage' } }
+    const vote = { cards: ['trivia', 'sketch', 'herd'], extra: { b: 'fibbage' }, picks: { a: 'sketch', b: 'fibbage' } }
     const next = redeal(vote, GAME_TYPES, 3, rolls())
     expect(next.extra).toEqual({ b: 'fibbage' })
     expect(next.picks).toEqual({ b: 'fibbage' })
@@ -77,9 +76,9 @@ describe('the table', () => {
 
 it('a started game clears the table and joins the recently played, newest first', () => {
   const played = ['herd', 'trivia', 'fibbage', 'sketch']
-  const vote = { n: 3, cards: ['herd'], picks: { a: 'herd' }, extra: { a: 'sim' }, recent: played }
+  const vote = { cards: ['herd'], picks: { a: 'herd' }, extra: { a: 'sim' }, recent: played }
   expect(closeVote(vote, GAME_TYPES, 'connectfour5')).toEqual({
-    n: 3, recent: ['connectfour', ...played].slice(0, RECENT_KEPT),
+    recent: ['connectfour', 'herd', 'trivia', 'fibbage'],
   })
   expect(closeVote(vote, GAME_TYPES, 'sketch').recent).toEqual(['sketch', 'herd', 'trivia', 'fibbage'])
 })

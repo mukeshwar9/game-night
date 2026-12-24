@@ -6,7 +6,7 @@ import { assertFails, assertSucceeds, dbAs, partyNode, rulesEnvFor, seed } from 
 
 const holder = rulesEnvFor({ beforeAll, afterEach, afterAll })
 const room = (extra = {}) => partyNode({ uids: ['alice', 'bob'], gameType: 'party', extra: { partyRoom: true, ...extra } })
-const deal = { n: 1, cards: ['trivia', 'sketch', 'herd'] }
+const deal = { cards: ['trivia', 'sketch', 'herd'] }
 const at = (uid, path) => dbAs(holder.env, uid).ref(`games/ROOM01/${path}`)
 
 describe('the party vote', () => {
@@ -25,8 +25,12 @@ describe('the party vote', () => {
   })
 
   it('refuses people who are not in the party', async () => {
-    await seed(holder.env, 'games/ROOM01', room({ vote: deal }))
-    await assertFails(at('mallory', 'vote/picks/mallory').set('herd'))
+    // Someone waiting in the queue may write the room, so only the vote's own
+    // check keeps their vote out; a stranger is refused the room altogether.
+    const queue = { quinn: { name: 'Quinn', playerId: 'quinn', joinedAt: 3, at: 3 } }
+    await seed(holder.env, 'games/ROOM01', room({ vote: deal, queue }))
+    await assertFails(at('quinn', 'vote/picks/quinn').set('herd'))
+    await assertFails(at('quinn', 'vote/extra/quinn').set('herd'))
     await assertFails(at('mallory', 'vote').set(deal))
   })
 
@@ -37,7 +41,6 @@ describe('the party vote', () => {
     await assertFails(at('alice', 'vote/winner').set('alice'))
     await assertFails(at('alice', 'vote/cards/3').set('sim'))
     await assertFails(at('alice', 'vote/picks/alice').set('x'.repeat(41)))
-    await assertFails(at('alice', 'vote/n').set('many'))
   })
 
   it('keeps others’ votes valid when one member rewrites the whole room', async () => {
