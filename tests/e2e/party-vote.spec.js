@@ -82,14 +82,15 @@ test('three players vote on the next game', async ({ browser, request }) => {
     const asOwner = { headers: { Authorization: 'Bearer owner' } }
     const at = (path) => `${DB_ORIGIN}/games/${gameId}/${path}.json?ns=${NS}`
     // HERD MIND needs three, so a re-deal for two would have to drop it.
-    await request.put(at('vote/cards/0'), { ...asOwner, data: 'herd' })
+    // A string body is sent as written, so it has to be JSON already.
+    expect((await request.put(at('vote/cards/0'), { ...asOwner, data: '"herd"' })).ok()).toBe(true)
     await expect(card(alice.page, 'herd')).toBeVisible()
     const table = await types(alice.page)
     const players = (await readRoom(request, gameId)).players
     const carolId = Object.keys(players).find(uid => players[uid].name === 'Carol')
-    await request.delete(at(`players/${carolId}/conns`), asOwner)
+    expect((await request.delete(at(`players/${carolId}/conns`), asOwner)).ok()).toBe(true)
     await expect(card(alice.page, 'herd')).toHaveCount(0)
-    await request.put(at(`players/${carolId}/conns`), { ...asOwner, data: players[carolId].conns })
+    expect((await request.put(at(`players/${carolId}/conns`), { ...asOwner, data: players[carolId].conns })).ok()).toBe(true)
     await expect(cards(alice.page)).toHaveCount(3)
     expect(await types(alice.page)).toEqual(table)
     await expect.poll(() => faces(alice.page, table[1])).toEqual(['Bob', 'Carol'])
