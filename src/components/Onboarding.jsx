@@ -29,13 +29,14 @@ import LegalLinks from './LegalLinks'
 // First-run flow, two steps: NAME, then LOOK. Shown to a brand-new visitor
 // on Home/Games/Online, and to someone opening an invite link (`invite` set:
 // { gameId, gameType?, hostName?, hostAvatar?, ...inviteSummary() } — see
-// useRoomSession, which decides when), where it ends in JOIN GAME.
+// useRoomSession, which decides when) gets one screen instead: the room, the
+// name and JOIN GAME. The look is offered in the room (LookOffer.jsx).
 // Names go through validateName, which applies the shared moderation.
 // Loaded lazily by every caller so it stays out of the first-load chunk.
 //
 // The name field starts filled with a real profile/Google name or a friendly
-// suggestion, so NEXT → LET'S PLAY is two taps; nothing is saved until the
-// last step. Choices go to the profile (users/{uid}) and are mirrored to
+// suggestion, so NEXT → LET'S PLAY is two taps (an invite's JOIN GAME is one);
+// nothing is saved until the last step. Choices go to the profile (users/{uid}) and are mirrored to
 // localStorage for the synchronous reads in Home/Game.
 export default function Onboarding({ onDone, invite = null }) {
   const { uid, user, profile, isAnonymous, upgrade } = useAuth()
@@ -65,11 +66,12 @@ export default function Onboarding({ onDone, invite = null }) {
   const check = validateName(name)
   const selectedAvatar = canonicalAvatar(avatar || profile?.avatar || defaultAvatarForId(uid || getPlayerId()))
 
-  // Move focus to the new step's heading so screen readers announce it.
+  // Move focus to the new step's heading so screen readers announce it. The
+  // invite is a single screen: nothing changes under the reader.
   useEffect(() => {
     window.scrollTo(0, 0)
-    headingRef.current?.focus({ preventScroll: true })
-  }, [step])
+    if (!invite) headingRef.current?.focus({ preventScroll: true })
+  }, [step, invite])
 
   const canOfferGoogle = !invite && isAnonymous && !configError
   // Google refuses OAuth inside Instagram/TikTok/Facebook webviews: hint instead.
@@ -89,12 +91,15 @@ export default function Onboarding({ onDone, invite = null }) {
     setChips(rest)
   }
 
+  const nameOk = () => {
+    if (check.ok) return true
+    setShowError(true)
+    inputRef.current?.focus()
+    return false
+  }
+
   const next = () => {
-    if (!check.ok) {
-      setShowError(true)
-      inputRef.current?.focus()
-      return
-    }
+    if (!nameOk()) return
     setNameInput(check.name)
     sounds.go()
     setStep('look')
@@ -115,23 +120,44 @@ export default function Onboarding({ onDone, invite = null }) {
   const handleGoogle = () => signIn('google', runGoogle)
   const handleApple = () => signIn('apple', runApple)
 
-  const finish = () => runSave(async () => {
-    const finalName = check.ok ? check.name : suggestion
-    const finalAvatar = selectedAvatar
-    // localStorage first — onboarding is committed even if the DB write fails.
+  // localStorage first — onboarding is committed even if the DB write fails,
+  // and the room join reads the name and look from there.
+  const keepLocally = (finalName) => {
     try {
       localStorage.setItem('playerName', finalName)
-      localStorage.setItem('playerAvatar', finalAvatar)
+      localStorage.setItem('playerAvatar', selectedAvatar)
     } catch { /* quota */ }
     markOnboarded()
     recordFunnel('named')
-    try {
-      await setProfile({ displayName: finalName, avatar: finalAvatar })
-    } catch (e) {
-      // Offline or rules not deployed: the local copy is enough to play, and
-      // ensureProfile() adopts it the next time the profile is created.
-      console.warn('Profile save failed (proceeding):', e?.message)
-    }
+  }
+
+  // Offline or rules not deployed: the local copy is enough to play, and
+  // ensureProfile() adopts it the next time the profile is created.
+  const saveProfile = (finalName) => setProfile({ displayName: finalName, avatar: selectedAvatar })
+    .catch(e => console.warn('Profile save failed (proceeding):', e?.message))
+
+  // JOIN GAME: the seat is asked for first and the profile saved behind it, so
+  // the guest does not wait for the save to get into the room.
+  const join = () => {
+    if (!nameOk()) return
+    runSave(async () => {
+      sounds.go()
+      keepLocally(check.name)
+      const seated = onDone?.()
+      saveProfile(check.name)
+      await seated
+      window.scrollTo(0, 0)
+    }, (e) => {
+      console.error('Join failed:', e)
+      toast.error("COULDN'T JOIN — TRY AGAIN")
+    })
+  }
+
+  const finish = () => runSave(async () => {
+    const finalName = check.ok ? check.name : suggestion
+    const finalAvatar = selectedAvatar
+    keepLocally(finalName)
+    await saveProfile(finalName)
     sounds.win()
     window.scrollTo(0, 0)
     onDone?.({ name: finalName, avatar: finalAvatar })
@@ -147,13 +173,13 @@ export default function Onboarding({ onDone, invite = null }) {
   return (
     <main className="min-h-screen bg-retro-bg flex flex-col items-center px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <div className="w-full max-w-sm flex flex-col">
-        <StepDots step={step} />
+        {!invite && <StepDots step={step} />}
 
         {step === 'name' && (
           <section key="name" aria-labelledby={`${ids}-h-name`} className="flex flex-col gap-6 mt-5" style={{ animation: 'place-pop 0.25s ease-out' }}>
             <AuthErrorBanner />
             {invite ? (
-              <InviteCard invite={invite} cfg={inviteCfg} />
+              <InviteCard invite={invite} cfg={inviteCfg} headingId={`${ids}-h-name`} />
             ) : (
               <p className="font-pixel text-[9px] text-retro-cta tracking-widest leading-relaxed">
                 WELCOME! {gameCount} GAMES · SHARE A LINK · NO ACCOUNT
@@ -161,19 +187,23 @@ export default function Onboarding({ onDone, invite = null }) {
             )}
 
             <div className="space-y-4">
-              <h1
-                id={`${ids}-h-name`}
-                ref={headingRef}
-                tabIndex={-1}
-                className="font-pixel text-base text-retro-text leading-relaxed outline-none"
-              >
-                WHAT SHOULD WE CALL YOU?
-              </h1>
+              {!invite && (
+                <h1
+                  id={`${ids}-h-name`}
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="font-pixel text-base text-retro-text leading-relaxed outline-none"
+                >
+                  WHAT SHOULD WE CALL YOU?
+                </h1>
+              )}
 
               {/* No player-card preview here: it repeated the name being typed
                   one line below, and the look is the whole of the next step. */}
               <div className="space-y-1.5">
-                <label htmlFor={`${ids}-name`} className="sr-only">Your name</label>
+                <label htmlFor={`${ids}-name`} className={invite ? 'block font-pixel text-[9px] text-retro-text tracking-widest' : 'sr-only'}>
+                  {invite ? 'YOUR NAME' : 'Your name'}
+                </label>
                 <div className="flex gap-2">
                   <input
                     ref={inputRef}
@@ -184,11 +214,11 @@ export default function Onboarding({ onDone, invite = null }) {
                     onChange={e => setName(e.target.value)}
                     // Select the suggested name while it's untouched, so typing replaces it.
                     onFocus={e => { if (firstFocus.current || nameInput === null) { firstFocus.current = false; e.target.select() } }}
-                    onKeyDown={e => e.key === 'Enter' && next()}
+                    onKeyDown={e => e.key === 'Enter' && (invite ? join() : next())}
                     maxLength={NAME_MAX + 8}
                     autoComplete="nickname"
                     autoCapitalize="words"
-                    enterKeyHint="next"
+                    enterKeyHint={invite ? 'go' : 'next'}
                     aria-invalid={showError && !check.ok}
                     aria-describedby={showError && !check.ok ? errorId : hintId}
                     className={cn(
@@ -217,7 +247,7 @@ export default function Onboarding({ onDone, invite = null }) {
                 </div>
               </div>
 
-              {chips.length > 0 && (
+              {!invite && chips.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Name ideas">
                   <span className="font-pixel text-[8px] text-retro-dim tracking-widest">OR TRY</span>
                   {chips.map(c => (
@@ -237,10 +267,11 @@ export default function Onboarding({ onDone, invite = null }) {
             <div className="space-y-3">
               <button
                 type="button"
-                onClick={next}
-                className="w-full min-h-12 bg-retro-cta text-retro-bg font-pixel text-sm tracking-widest rounded hover:shadow-neon-cta transition press"
+                onClick={invite ? join : next}
+                disabled={saving}
+                className="w-full min-h-12 bg-retro-cta text-retro-bg font-pixel text-sm tracking-widest rounded hover:shadow-neon-cta transition press disabled:opacity-60"
               >
-                NEXT: PICK A LOOK →
+                {!invite ? 'NEXT: PICK A LOOK →' : saving ? 'JOINING…' : 'JOIN GAME'}
               </button>
               <LegalLinks lead="By playing you agree to the" contact={false} />
               {canOfferGoogle && inApp && <OpenInBrowserHint />}
@@ -302,7 +333,7 @@ export default function Onboarding({ onDone, invite = null }) {
                 disabled={saving}
                 className="flex-1 min-h-12 bg-retro-cta text-retro-bg font-pixel text-sm tracking-widest rounded hover:shadow-neon-cta transition press disabled:opacity-60"
               >
-                {saving ? 'SAVING…' : invite ? 'JOIN GAME' : "LET'S PLAY"}
+                {saving ? 'SAVING…' : "LET'S PLAY"}
               </button>
             </div>
           </section>
@@ -326,14 +357,14 @@ function StepDots({ step }) {
   )
 }
 
-function InviteCard({ invite, cfg }) {
+function InviteCard({ invite, cfg, headingId }) {
   const Icon = cfg?.Icon
   const seats = inviteSeatsLine(invite)
   // The host is already there: say so before the guest has committed.
   const waiting = invite.party || !invite.hostName ? null : hostWaitingLine({ hostName: displayNameFor(invite.hostName), gameLabel: cfg?.label })
   return (
     <div className="bg-retro-card border-2 border-retro-cta/60 rounded p-4 space-y-3 text-center">
-      <h2 className="font-pixel text-sm text-retro-cta text-glow-cta tracking-wider">YOU&apos;RE INVITED!</h2>
+      <h1 id={headingId} className="font-pixel text-sm text-retro-cta text-glow-cta tracking-wider">YOU&apos;RE INVITED!</h1>
       {cfg && (
         <div className="flex items-center justify-center gap-2 text-retro-p1">
           {Icon && <span className="w-6 h-6 flex items-center justify-center shrink-0" aria-hidden="true"><Icon /></span>}

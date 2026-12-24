@@ -40,6 +40,7 @@ import RulesModal, { RulesButton } from '../components/RulesModal'
 import LiveAnnouncer from '../components/LiveAnnouncer'
 import Onboarding from '../components/LazyOnboarding'
 import WatchingChip from '../components/WatchingChip'
+import LookOffer from '../components/LookOffer'
 import SeatOffer from '../components/SeatOffer'
 import { isMyTurn, roomAnnouncement, seatedIds, spectatorCount } from '../lib/roomLogic'
 import useRoomSession, { UPDATE_NEEDED_ERROR } from '../hooks/room/useRoomSession'
@@ -223,8 +224,8 @@ export default function Game() {
   const { gameId } = useParams()
   const navigate = useNavigate()
   const {
-    game, loading, error, errorGameType, needName, invite, joinWithName, opponentOnline, opponentLeft, opponentAway,
-    mySeat, mySymbol, connected, seatOffer, takeSeat, midJoin,
+    game, loading, error, errorGameType, needName, invite, joinRoom, opponentOnline, opponentLeft, opponentAway,
+    mySeat, mySymbol, connected, seatOffer, takeSeat, midJoin, lookOffer,
   } = useRoomSession(gameId)
   useRoomFeedWatchdog(gameId, game?.gameType)
   const [creatingRoom, setCreatingRoom] = useState(false)
@@ -817,17 +818,9 @@ export default function Game() {
   }
 
   // Invite screen — useRoomSession decides when (an unseated visitor still
-  // on a placeholder name). The full first-run flow (name, then look) shows
-  // the game, host and places left, saves both to the profile, and then
-  // re-runs the join; the name is already in localStorage/profile by then,
-  // so joinWithName('') just keeps it instead of writing it twice.
+  // on a placeholder name): the game, host, places left, a name and JOIN GAME.
   if (needName) {
-    return (
-      <Onboarding
-        invite={{ gameId, ...invite }}
-        onDone={() => joinWithName('')}
-      />
-    )
+    return <Onboarding invite={{ gameId, ...invite }} onDone={joinRoom} />
   }
 
   if (loading) return <LoadingScreen />
@@ -986,6 +979,8 @@ export default function Game() {
               <cfg.Page {...nProps} />
             </Suspense>
           </FocusFrame>
+
+          {lookOffer && <LookOffer onPick={lookOffer.pick} onDismiss={lookOffer.dismiss} />}
 
           {!shellOn && game.partyRoom && !inLobby && amSeated && <VoicePanel game={game} gameId={gameId} compact />}
 
@@ -1390,6 +1385,8 @@ export default function Game() {
         ) : (
           !focusOn && boardArea
         )}
+
+        {lookOffer && <LookOffer onPick={lookOffer.pick} onDismiss={lookOffer.dismiss} />}
 
         {!shellOn && partyMode && (!isSpectator || !!game.queue?.[getPlayerId()]) && <VoicePanel game={game} gameId={gameId} compact />}
 

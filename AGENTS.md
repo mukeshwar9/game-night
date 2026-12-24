@@ -89,7 +89,7 @@ Identity is the **Firebase Auth uid**. Every visitor is signed in **anonymously*
 - `game-{gameId}` — `{ symbol: "X"|"O"|null }` for the current game slot (sessionStorage)
 - `hangwoman-word-{gameId}` — `{ word, salt }`, the setter's secret; tab-local, so a setter who reloads in a new tab loses the word and must concede the round
 
-The creator is always X; the first person to join an open O slot becomes O; everyone else is a spectator (`symbol: null`). Slot claiming uses a Firebase `runTransaction` to prevent races. Player slots also store `avatar`. Reopening the invite link reclaims your seat via the uid. Only room members may write a room; see `database.rules.json` for what non-members (joiners, spectators) may write.
+The creator is always X; the first person to join an open O slot becomes O; everyone else is a spectator (`symbol: null`). A guest takes the second seat and starts the room in one write that the rules refuse once the seat is taken; other seat claims use a Firebase `runTransaction`. Player slots also store `avatar`. Reopening the invite link reclaims your seat via the uid. Only room members may write a room; see `database.rules.json` for what non-members (joiners, spectators) may write.
 
 ### Profiles, friends & invites (social layer)
 

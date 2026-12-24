@@ -33,9 +33,10 @@ test('an invitee names themselves once and the name sticks', async ({ browser, r
     await expect(bob.page.getByText('1 SEAT LEFT')).toBeVisible()
   })
 
-  await test.step('name, then look, then join', async () => {
+  await test.step('one screen: a name and JOIN GAME, no look step', async () => {
+    await expect(bob.page.getByRole('button', { name: 'JOIN GAME', exact: true })).toBeVisible()
+    await expect(bob.page.getByRole('button', { name: /PICK A LOOK/ })).toHaveCount(0)
     await completeOnboarding(bob.page, 'Bobby', 'JOIN GAME')
-    await expect(bob.page.getByRole('heading', { name: /YOU.RE INVITED/ })).toBeHidden()
     await expect(alice.page.getByText('Bobby', { exact: true })).toBeVisible()
   })
 

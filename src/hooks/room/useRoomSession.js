@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ref, onValue, update, runTransaction, remove, serverTimestamp } from 'firebase/database'
+import { ref, child, onValue, update, runTransaction, remove, serverTimestamp } from 'firebase/database'
 import { toast } from 'sonner'
 import { db, configError } from '../../lib/firebase'
 import { getGameConfig, isKnownGameType } from '../../lib/games'
@@ -8,12 +8,13 @@ import { effectiveCap, overCapMembers, partyFullFor } from '../../lib/partyLogic
 import { getPlayerId } from '../../lib/playerId'
 import { defaultAvatarForId } from '../../lib/avatarKit'
 import { recordRoom } from '../../lib/profile'
-import { guestName, isGuestStyleName, saveDisplayName } from '../../lib/social'
+import { guestName, isGuestStyleName } from '../../lib/social'
 import { isListableRoom, listingHost, removePublicListing, republishPublicRoom } from '../../lib/matchmaking'
 import { isGhost, isSeatOnline, seatAway, seatLeft } from '../../lib/presenceLogic'
 import { ghostsToSweep, inviteSummary, midJoinOffer, midJoinSeatTime, openSeat, partyJoinPlan, pickRoomHost, seatedIds, spectatorCount } from '../../lib/roomLogic'
 import { canTakeSeat, normalizeQueue } from '../../lib/nightLogic'
 import { hostUidOf, joinQueue } from '../../lib/night'
+import { openAvatarStudio } from '../../lib/avatarStudioUi'
 import useDbConnected from '../useDbConnected'
 import useRoomPresence from './useRoomPresence'
 import useArrivingSignal from './useArrivingSignal'
@@ -68,7 +69,9 @@ function secondSeatUpdates(data) {
 // A visitor who isn't seated yet and still has a placeholder name gets the
 // invite screen first (`needName` + `invite`, a summary of the room). Party
 // latecomers are seated whenever the room is back in its lobby; 2P spectators
-// get `takeSeat` when a seat frees up there.
+// get `takeSeat` when a seat frees up there. `joinRoom` answers the invite
+// screen; `lookOffer` is then non-null ({ pick, dismiss }) until the guest saves
+// a look or says no.
 export default function useRoomSession(gameId) {
   const [game, setGame] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -76,10 +79,9 @@ export default function useRoomSession(gameId) {
   const [errorGameType, setErrorGameType] = useState(null)
   const [needName, setNeedName] = useState(false)
   const [invite, setInvite] = useState(null)
-  const [nameVersion, setNameVersion] = useState(0)
-  // Set once the visitor answers the invite screen, so a kept placeholder
-  // name doesn't bring the prompt back on the re-run.
-  const nameChosen = useRef(false)
+  const [lookOffer, setLookOffer] = useState(false)
+  // Seats this visitor from the invite screen, with the room as it is now.
+  const enterFromInvite = useRef(null)
   // Every seat write goes through assignSeat() to keep the ref and the state
   // in lockstep. All writes happen synchronously within the init() async flow
   // in the effect below, before that same flow's first setGame — so a render
@@ -114,6 +116,9 @@ export default function useRoomSession(gameId) {
     // downloading the whole room a second time, and the seat transactions
     // start from the real room instead of an empty guess.
     let unsubWarm = null
+    // What that listener last delivered: the invite screen can stay open for a
+    // while, and its JOIN acts on this rather than reading the room again.
+    let latest = null
     const dropWarm = () => { if (unsubWarm) { unsubWarm(); unsubWarm = null } }
     const listen = () => {
       unsubGame = onValue(gameRef, snap => { if (!cancelled && snap.exists()) setGame(moderateRoomNames(snap.val())) })
@@ -121,10 +126,9 @@ export default function useRoomSession(gameId) {
     }
 
     const init = async () => {
-      let snap
       try {
-        snap = await new Promise((resolve, reject) => {
-          unsubWarm = onValue(gameRef, resolve, reject)
+        await new Promise((resolve, reject) => {
+          unsubWarm = onValue(gameRef, snap => { latest = snap; resolve() }, reject)
         })
       } catch {
         unsubWarm = null
@@ -132,24 +136,28 @@ export default function useRoomSession(gameId) {
         return
       }
 
-      if (cancelled) return
+      if (!cancelled) await enter(false)
+    }
 
-      if (!snap.exists()) {
+    // Opens the room in `latest`: the invite screen first when this visitor
+    // needs one (`invited` once they have answered it), else a seat.
+    const enter = async (invited) => {
+      const snap = latest
+      // Also leaves the invite screen: the room can go while it is open.
+      const fail = (message) => {
         dropWarm()
-        setError('GAME NOT FOUND — CODE MAY BE WRONG OR GAME HAS EXPIRED.')
+        setError(message)
+        setNeedName(false)
         setLoading(false)
-        return
       }
+      if (!snap.exists()) return fail('GAME NOT FOUND — CODE MAY BE WRONG OR GAME HAS EXPIRED.')
 
       let data = snap.val()
       // A game this build doesn't have (the room was switched by a newer
       // build): never claim a seat or write anything; Game.jsx asks for an
       // update. getGameConfig would otherwise read it as tic-tac-toe.
       if (!isKnownGameType(data.gameType)) {
-        dropWarm()
-        setError(UPDATE_NEEDED_ERROR)
-        setLoading(false)
-        return
+        return fail(UPDATE_NEEDED_ERROR)
       }
       // Start the game's page/board download now, alongside the seat claim,
       // instead of after it when the room first renders.
@@ -161,11 +169,8 @@ export default function useRoomSession(gameId) {
 
       const lastActive = data.lastActivityAt ?? data.createdAt
       if (lastActive && Date.now() - lastActive > GAME_TTL_MS) {
-        dropWarm()
         setErrorGameType(data.gameType || null)
-        setError('THIS GAME HAS EXPIRED. CREATE A NEW ONE!')
-        setLoading(false)
-        return
+        return fail('THIS GAME HAS EXPIRED. CREATE A NEW ONE!')
       }
 
       const myId = getPlayerId()
@@ -178,8 +183,8 @@ export default function useRoomSession(gameId) {
       // Invite screen — anyone about to take a seat or watch under a
       // placeholder (or no) name. Checked against the room, not just an empty
       // localStorage: ensureProfile may already have mirrored Guest-XXXX there.
-      if (!alreadySeated && !nameChosen.current && isGuestStyleName(storedName)) {
-        dropWarm()
+      if (!alreadySeated && !invited && isGuestStyleName(storedName)) {
+        enterFromInvite.current = () => enter(true)
         setInvite({ gameType: data.gameType, ...inviteSummary(data, cfgData) })
         setNeedName(true)
         setLoading(false)
@@ -217,6 +222,7 @@ export default function useRoomSession(gameId) {
         setLoading(false)
         if (amPlayer) recordRoom({ id: gameId, gameType: data.gameType })
         listen()
+        closeInvite(invited)
         return
       }
 
@@ -236,19 +242,12 @@ export default function useRoomSession(gameId) {
           sessionStorage.setItem(`game-${gameId}`, JSON.stringify({ symbol: 'O', name: playerName }))
           try { await update(ref(db, `games/${gameId}/players/O`), { name: playerName, avatar: playerAvatar }) } catch { /* ignore */ }
         } else if (!data.players?.O) {
-          // 3. Claim O slot via transaction
+          // 3. Claim the O slot
           try {
-            const { committed } = await runTransaction(
-              ref(db, `games/${gameId}/players/O`),
-              current => {
-                if (current !== null) return
-                return { name: playerName, joinedAt: Date.now(), playerId: getPlayerId(), avatar: playerAvatar }
-              }
-            )
-            if (committed) {
+            const seat = { name: playerName, joinedAt: Date.now(), playerId: getPlayerId(), avatar: playerAvatar }
+            if (await claimSecondSeat(gameRef, data, seat)) {
               assignSeat('O')
               sessionStorage.setItem(`game-${gameId}`, JSON.stringify({ symbol: 'O', name: playerName }))
-              await update(gameRef, secondSeatUpdates(data))
               trackRoomJoined(data.gameType, data.visibility === 'public' ? 'public' : 'link')
               if (data.visibility === 'public') remove(publicListingRef).catch(() => {})
             } else {
@@ -272,16 +271,26 @@ export default function useRoomSession(gameId) {
       if (mySymbol.current) recordRoom({ id: gameId, gameType: data.gameType })
 
       listen()
+      closeInvite(invited)
+    }
+
+    // After listen(), so the screen goes straight from the invite to the room.
+    const closeInvite = (invited) => {
+      if (!invited) return
+      setNeedName(false)
+      setInvite(null)
+      setLookOffer(true)
     }
 
     init()
 
     return () => {
       cancelled = true
+      enterFromInvite.current = null
       dropWarm()
       if (unsubGame) unsubGame()
     }
-  }, [gameId, nameVersion])
+  }, [gameId])
 
   const latestGame = useRef(null)
   useEffect(() => { latestGame.current = game }, [game])
@@ -447,17 +456,20 @@ export default function useRoomSession(gameId) {
     if (shouldDelist) removePublicListing(gameId).catch(() => {})
   }, [shouldDelist, gameId])
 
-  // The invite screen's JOIN: persist the chosen name (profile + localStorage)
-  // and re-run init. An empty field keeps the current placeholder name.
-  const joinWithName = (name) => {
-    nameChosen.current = true
-    const trimmed = String(name || '').trim()
-    if (trimmed) saveDisplayName(trimmed).catch(() => {})
-    setNeedName(false)
-    setInvite(null)
-    setLoading(true)
-    setNameVersion(v => v + 1)
-  }
+  // The invite screen's JOIN. The name is already in localStorage (the screen
+  // saves it and the profile); this only takes the seat.
+  const joinRoom = async () => { await enterFromInvite.current?.() }
+
+  // The look picker the invite screen left out. The editor saves the profile;
+  // a seat keeps its own copy, which the other players read.
+  const pickLook = () => openAvatarStudio((avatar) => {
+    setLookOffer(false)
+    const players = latestGame.current?.players
+    const key = players?.[myId] ? myId : mySymbol.current
+    if (!players?.[key]) return
+    update(ref(db, `games/${gameId}/players/${key}`), { avatar })
+      .catch(() => toast.error("COULDN'T SHOW YOUR NEW LOOK IN THIS ROOM"))
+  })
 
   // "YOU'RE UP NEXT" — a 2P spectator takes a seat that freed up while the
   // room is in its lobby. Same transaction as a first-time O claim. Not while
@@ -516,9 +528,26 @@ export default function useRoomSession(gameId) {
   const opponentAway = mySeat ? seatAway(opPresence) : false
 
   return {
-    game, loading, error, errorGameType, needName, invite, joinWithName, opponentOnline, opponentLeft, opponentAway,
+    game, loading, error, errorGameType, needName, invite, joinRoom, opponentOnline, opponentLeft, opponentAway,
     mySeat, mySymbol, connected, seatOffer, takeSeat, midJoin,
+    lookOffer: lookOffer ? { pick: pickLook, dismiss: () => setLookOffer(false) } : null,
   }
+}
+
+// The second 2P seat and the room's start in one write: the rules take it whole
+// or not at all, and refuse it once someone else holds the seat, so two guests
+// cannot both get in. A refusal falls back to claiming the seat alone, then
+// starting: that tells a lost race apart from rules that predate the one-step
+// write (hosting can deploy before them). Returns whether this player is seated.
+async function claimSecondSeat(gameRef, data, seat) {
+  const start = secondSeatUpdates(data)
+  try {
+    await update(gameRef, { 'players/O': seat, ...start })
+    return true
+  } catch { /* refused */ }
+  const { committed } = await runTransaction(child(gameRef, 'players/O'), current => (current === null ? seat : undefined))
+  if (committed) await update(gameRef, start)
+  return committed
 }
 
 // Party seat claim. Capacity, lock and kick are checked against `room` (the
