@@ -17,7 +17,8 @@ import path from 'node:path'
 
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:5173'
-const VIEW = { width: 390, height: 844 }
+// 360 wide keeps the biggest board crop (Gomoku) inside the sheet's 340px height cap
+const VIEW = { width: 360, height: 844 }
 export const LOOKS = { light: 'matcha', dark: 'midnight' }
 export const MAX_ATTEMPTS = 8
 

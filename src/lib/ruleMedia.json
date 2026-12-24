@@ -1929,43 +1929,43 @@
       "assetHash": "515ccbb1cf74"
     },
     "connectfour": {
-      "w": 342,
-      "h": 294,
+      "w": 312,
+      "h": 268,
       "steps": [
         {
           "cap": 0,
           "box": {
             "x": 43.5,
-            "y": 1,
-            "w": 13,
-            "h": 97.8
+            "y": 1.1,
+            "w": 12.9,
+            "h": 97.7
           }
         },
         {
           "cap": 1,
           "box": {
             "x": 43.5,
-            "y": 1,
-            "w": 13,
-            "h": 97.8
+            "y": 1.1,
+            "w": 12.9,
+            "h": 97.7
           }
         },
         {
           "cap": "win",
           "box": {
             "x": 43.5,
-            "y": 34.1,
-            "w": 13,
-            "h": 64.7
+            "y": 34.2,
+            "w": 12.9,
+            "h": 64.6
           }
         }
       ],
       "bytes": {
-        "light": 80802,
-        "dark": 106129
+        "light": 69894,
+        "dark": 88401
       },
       "sourceHash": "447f584482f0",
-      "assetHash": "b57dce83c542"
+      "assetHash": "9af0f30517bf"
     },
     "connectfour5": {
       "w": 344,
@@ -3227,43 +3227,43 @@
       "assetHash": "6b6c6c493d15"
     },
     "gomoku": {
-      "w": 352,
-      "h": 352,
+      "w": 322,
+      "h": 322,
       "steps": [
         {
           "cap": 0,
           "box": {
             "x": 46.9,
             "y": 53.4,
-            "w": 6.2,
-            "h": 6.2
+            "w": 6.1,
+            "h": 6.1
           }
         },
         {
           "cap": "objective",
           "box": {
             "x": 46.9,
-            "y": 34,
-            "w": 6.2,
-            "h": 25.6
+            "y": 34.1,
+            "w": 6.1,
+            "h": 25.4
           }
         },
         {
           "cap": "win",
           "box": {
             "x": 46.9,
-            "y": 34,
-            "w": 6.2,
-            "h": 32
+            "y": 34.1,
+            "w": 6.1,
+            "h": 31.9
           }
         }
       ],
       "bytes": {
-        "light": 26200,
-        "dark": 58963
+        "light": 21399,
+        "dark": 46900
       },
       "sourceHash": "079a4d234223",
-      "assetHash": "070eed208a3c"
+      "assetHash": "12944c67bc2b"
     },
     "gomokuswap": {
       "w": 172,
@@ -6684,11 +6684,11 @@
         }
       ],
       "bytes": {
-        "light": 17803,
-        "dark": 46573
+        "light": 17811,
+        "dark": 49381
       },
       "sourceHash": "72efbd61b7e0",
-      "assetHash": "f9f0b62be4e3"
+      "assetHash": "c430e7e2f790"
     },
     "tictactoe4": {
       "w": 316,
@@ -6715,19 +6715,19 @@
         {
           "cap": "win",
           "box": {
-            "x": 2.6,
-            "y": 2.6,
-            "w": 96,
-            "h": 22.9
+            "x": 26.4,
+            "y": 2,
+            "w": 22.9,
+            "h": 96
           }
         }
       ],
       "bytes": {
-        "light": 17713,
-        "dark": 45099
+        "light": 19404,
+        "dark": 52464
       },
       "sourceHash": "afd96141eeb8",
-      "assetHash": "651086e3d804"
+      "assetHash": "f8004dcf56cb"
     },
     "trivia": {
       "w": 364,
@@ -7520,7 +7520,7 @@
       "assetHash": "7df1ef14cc94"
     }
   },
-  "commit": "e53094cd",
+  "commit": "b9b6a05a",
   "skipped": {
     "mancala": "No enabled control for cell: [data-testid^=\"pit \"]",
     "snake": "error: \"Error: Cannot read properties of null (reading 'children')\"\ncode: UNKNOWN",
