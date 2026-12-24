@@ -89,8 +89,9 @@ test('three players vote on the next game', async ({ browser, request }) => {
     const table = await types(alice.page)
     const players = (await readRoom(request, gameId)).players
     const carolId = Object.keys(players).find(uid => players[uid].name === 'Carol')
-    // What a dropped connection leaves behind: no live connection, marked offline.
-    expect((await request.patch(at(`players/${carolId}`), { ...asOwner, data: { conns: null, online: false } })).ok()).toBe(true)
+    // Marked as having left, or Carol's own app would put the connection
+    // straight back, sometimes before the host had seen it go.
+    expect((await request.patch(at(`players/${carolId}`), { ...asOwner, data: { conns: null, online: false, leftAt: Date.now() } })).ok()).toBe(true)
     await expect(card(alice.page, 'herd')).toHaveCount(0)
     expect((await request.put(at(`players/${carolId}`), { ...asOwner, data: players[carolId] })).ok()).toBe(true)
     await expect(cards(alice.page)).toHaveCount(3)
