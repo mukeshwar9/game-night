@@ -128,6 +128,8 @@ test('Visual Memory duel: both see the same pattern, and a slip waits for the ot
   await expect(alice.page.getByText('YOU WIN!')).toBeVisible()
   await expect(bob.page.getByText('ALICE WINS!')).toBeVisible()
   expectNoPageErrors(alice, bob)
+  await alice.context.close()
+  await bob.context.close()
 })
 
 test('Chimp duel: a slip only loses once the opponent clears the level', async ({ browser }) => {
@@ -147,6 +149,8 @@ test('Chimp duel: a slip only loses once the opponent clears the level', async (
   await expect(alice.page.getByText('YOU WIN!')).toBeVisible()
   await expect(bob.page.getByText('ALICE WINS!')).toBeVisible()
   expectNoPageErrors(alice, bob)
+  await alice.context.close()
+  await bob.context.close()
 })
 
 test('Number Memory solo: GOT IT ends the reveal and the answer is marked digit by digit', async ({ page }) => {
@@ -174,6 +178,8 @@ test('Number Memory duel: a shared 3-2-1, then GOT IT from both players skips to
   await expect(alice.page.getByRole('textbox', { name: /answer/i })).toBeVisible()
   await expect(bob.page.getByRole('textbox', { name: /answer/i })).toBeVisible()
   expectNoPageErrors(alice, bob)
+  await alice.context.close()
+  await bob.context.close()
 })
 
 test('Pairs vs CPU offers three levels, and PAIRS 4×4 deals 16 cards', async ({ page }) => {
@@ -241,6 +247,8 @@ test('Cup Shuffle duel: the same shuffle on both screens; a wrong cup waits on t
   await expect(alice.page.getByText('YOU WIN!')).toBeVisible()
   await expect(bob.page.getByText('ALICE WINS!')).toBeVisible()
   expectNoPageErrors(alice, bob)
+  await alice.context.close()
+  await bob.context.close()
 })
 
 test('Verbal Memory duel: the same words for both, and the higher score wins once both are out', async ({ browser }) => {
@@ -269,6 +277,8 @@ test('Verbal Memory duel: the same words for both, and the higher score wins onc
   await expect(alice.page.getByText('YOU WIN!')).toBeVisible()
   await expect(bob.page.getByText('ALICE WINS!')).toBeVisible()
   expectNoPageErrors(alice, bob)
+  await alice.context.close()
+  await bob.context.close()
 })
 
 test('Split Signal: each player sees only their half; clearing together scores for both', async ({ browser }) => {
@@ -284,6 +294,8 @@ test('Split Signal: each player sees only their half; clearing together scores f
   await expect(alice.page.getByText('LEVEL 2', { exact: true })).toBeVisible()
   await expect(bob.page.getByText('LEVEL 2', { exact: true })).toBeVisible()
   expectNoPageErrors(alice, bob)
+  await alice.context.close()
+  await bob.context.close()
 })
 
 test('Lost & Found solo: a wrong pick shows what was missing and waits on TRY AGAIN', async ({ page }) => {
