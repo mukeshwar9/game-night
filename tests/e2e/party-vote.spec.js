@@ -119,6 +119,17 @@ test('three players vote on the next game', async ({ browser, request }) => {
     await expect.poll(() => faces(alice.page, 'connectfour')).toEqual(['Alice', 'Bob', 'Carol'])
   })
 
+  // A party duel starts playing at once, which hides BACK TO PARTY until the
+  // match is over. A dealt game that opens in a lobby already shows it.
+  const backToParty = async () => {
+    if ((await readRoom(request, gameId)).status === 'playing') {
+      const over = { status: 'finished', winner: 'X', scores: { X: 3, O: 0 } }
+      const res = await request.patch(`${DB_ORIGIN}/games/${gameId}.json?ns=${NS}`, { headers: { Authorization: 'Bearer owner' }, data: over })
+      expect(res.ok()).toBe(true)
+    }
+    await alice.page.getByTestId('back-to-party').click()
+  }
+
   await test.step('the host starts the winner', async () => {
     await alice.page.getByRole('button', { name: 'START CONNECT FOUR' }).click()
     await expect.poll(async () => (await readRoom(request, gameId)).gameType).toBe('connectfour')
@@ -129,7 +140,7 @@ test('three players vote on the next game', async ({ browser, request }) => {
   })
 
   await test.step('back at the party: a fresh table, and a dealt winner is remembered too', async () => {
-    await alice.page.getByTestId('back-to-party').click()
+    await backToParty()
     for (const p of all) {
       await expect(cards(p.page)).toHaveCount(3)
       await expect(p.page.getByTestId('party-vote-count')).toHaveText('tap one to vote')
@@ -140,7 +151,7 @@ test('three players vote on the next game', async ({ browser, request }) => {
     await alice.page.getByTestId('party-vote-start').click()
     await expect.poll(async () => (await readRoom(request, gameId)).gameType).toBe(first)
     expect((await readRoom(request, gameId)).vote.recent).toEqual([first, 'connectfour'])
-    await alice.page.getByTestId('back-to-party').click()
+    await backToParty()
     await expect(cards(carol.page)).toHaveCount(3)
     expect(await types(carol.page)).not.toContain(first)
   })
