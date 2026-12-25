@@ -384,7 +384,7 @@ function DemoHub() {
         <SoloHeader
           gameType={selected}
           title={active.heading ?? getGameConfig(selected).label}
-          sub={active.subheading ?? (active.solo ? 'SOLO · BEAT YOUR BEST' : 'SOLO · VS CPU')}
+          sub={active.subheading ?? (active.solo ? 'SOLO · BEAT YOUR BEST' : 'VS CPU')}
           onSwitch={() => setPickerOpen(true)}
         >
         {beat && (

@@ -39,8 +39,9 @@ export default function SoloHeader({ gameType, title, sub, onSwitch = null, chil
           <BackChevron />
         </button>
         <div className="game-room-meta flex-1 min-w-0">
-          <h1 className="font-pixel text-[11px] leading-tight tracking-wider text-retro-text truncate">{title}</h1>
-          <p className="mt-1 font-pixel text-[8px] leading-tight tracking-wider text-retro-dim truncate">{sub}</p>
+          {/* No letter-spacing: with it, BREAKTHROUGH is wider than the room beside the level menu at 390 px. */}
+          <h1 className="font-pixel text-[11px] leading-tight text-retro-text break-words">{title}</h1>
+          <p className="mt-1 font-pixel text-[8px] leading-tight tracking-wider text-retro-dim">{sub}</p>
         </div>
         <span ref={setLevel} className="shrink-0 empty:hidden" />
         <span ref={setFocus} className="shrink-0 empty:hidden" />
