@@ -235,6 +235,20 @@ describe('camera: camOn, camOff and friends-first video pulls', () => {
     assert.equal((await call(db, cf, 'a', { op: 'pull', uids: [], videoUids: ['b'], attempt: 'att1' })).tracks.length, 0)
   })
 
+  // voice.js promises that the server enforces blocks both ways, so the shape
+  // of a request must not decide whether a block is seen.
+  test('a block in either direction holds for voice and camera however many ids a pull names', async () => {
+    const strangers = Array.from({ length: 40 }, (_, i) => `stranger${i}`)
+    for (const blocks of [{ a: { b: { at: 1 } } }, { b: { a: { at: 1 } } }]) {
+      const everyone = { on: true, cam: true, camAll: true, at: 1 }
+      const { db, cf } = await party3({ blocks, voice: { ROOM01: { b: everyone, c: everyone } } })
+      await call(db, cf, 'b', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att2' })
+      await call(db, cf, 'c', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att3' })
+      const res = await call(db, cf, 'a', { op: 'pull', uids: [...strangers, 'b', 'c'], videoUids: ['b', 'c'], attempt: 'att1' })
+      assert.deepEqual(res.tracks.map(t => `${t.uid}:${t.kind}`), ['c:audio', 'c:video'], JSON.stringify(blocks))
+    }
+  })
+
   test('camOff closes the camera track and forgets it; closing a viewer’s video pull works even when the track is gone', async () => {
     const { db, cf } = await party3({ friends: { b: { a: { since: 1 } } } })
     await call(db, cf, 'b', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att2' })
