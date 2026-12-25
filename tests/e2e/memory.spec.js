@@ -92,6 +92,11 @@ const numberedTiles = page => page.locator('button[aria-label^="row "]').evaluat
   els.map((e, i) => { const m = e.getAttribute('aria-label').match(/tile (\d+)$/); return m ? [Number(m[1]), i] : null })
     .filter(Boolean).sort((a, b) => a[0] - b[0]).map(([, i]) => i))
 
+// For reading a pattern off both phones. Each phone draws on its own timer, so
+// the second can show it after the first, and some patterns go dark within two
+// seconds: poll each phone, often.
+const PATTERN_POLL = { timeout: 10_000, intervals: [100] }
+
 async function duel(browser, label) {
   const alice = await newPlayer(browser)
   const bob = await newPlayer(browser)
@@ -106,9 +111,8 @@ test('Visual Memory duel: both see the same pattern, and a slip waits for the ot
   // A shared 3-2-1, then the same lit tiles on both screens.
   await expect(alice.page.getByText('GET READY')).toBeVisible()
   let litA = []
-  await expect.poll(async () => (litA = await litTiles(alice.page)).length, { timeout: 10_000 }).toBeGreaterThan(0)
-  const litB = await litTiles(bob.page)
-  expect(litB).toEqual(litA)
+  await expect.poll(async () => (litA = await litTiles(alice.page)).length, PATTERN_POLL).toBeGreaterThan(0)
+  await expect.poll(() => litTiles(bob.page), PATTERN_POLL).toEqual(litA)
   await expect(alice.page.getByText(/TAP THE TILES YOU SAW/)).toBeVisible()
 
   // Bob slips: the round is NOT over yet.
@@ -130,8 +134,8 @@ test('Chimp duel: a slip only loses once the opponent clears the level', async (
   const { alice, bob } = await duel(browser, 'CHIMP TEST')
   await expect(alice.page.getByText('GET READY')).toBeVisible()
   let order = []
-  await expect.poll(async () => (order = await numberedTiles(alice.page)).length, { timeout: 10_000 }).toBe(4)
-  expect(await numberedTiles(bob.page)).toEqual(order)
+  await expect.poll(async () => (order = await numberedTiles(alice.page)).length, PATTERN_POLL).toBe(4)
+  await expect.poll(() => numberedTiles(bob.page), PATTERN_POLL).toEqual(order)
 
   // Bob taps the wrong tile first.
   await bob.page.locator('button[aria-label^="row "]').nth(order[1]).click()
@@ -226,10 +230,10 @@ test('DAILY MEMORY: one try, saved to today\'s board, and a reload cannot replay
 test('Cup Shuffle duel: the same shuffle on both screens; a wrong cup waits on the other player', async ({ browser }) => {
   const { alice, bob } = await duel(browser, 'CUP SHUFFLE')
   const cups = page => page.locator('button[aria-label^="cup "]')
+  const ballAt = page => cups(page).evaluateAll(els => els.findIndex(e => /ball here/.test(e.getAttribute('aria-label'))))
   let ballA = -1
-  await expect.poll(async () => (ballA = await cups(alice.page).evaluateAll(els => els.findIndex(e => /ball here/.test(e.getAttribute('aria-label'))))), { timeout: 10_000 }).toBeGreaterThan(-1)
-  const ballB = await cups(bob.page).evaluateAll(els => els.findIndex(e => /ball here/.test(e.getAttribute('aria-label'))))
-  expect(ballB).toBe(ballA)
+  await expect.poll(async () => (ballA = await ballAt(alice.page)), PATTERN_POLL).toBeGreaterThan(-1)
+  await expect.poll(() => ballAt(bob.page), PATTERN_POLL).toBe(ballA)
   await expect(alice.page.getByText('TAP THE CUP WITH THE BALL')).toBeVisible({ timeout: 15_000 })
   await cups(bob.page).nth((ballA + 1) % 3).click()
   await expect(bob.page.getByText(/YOU SLIPPED — ALICE MUST CLEAR LEVEL 1 TO WIN/)).toBeVisible()
@@ -271,10 +275,9 @@ test('Split Signal: each player sees only their half; clearing together scores f
   const { alice, bob } = await duel(browser, 'SPLIT SIGNAL')
   const lit = page => page.locator('button[aria-label^="row "]').evaluateAll(els => els.map((e, i) => (e.getAttribute('aria-label').endsWith(', lit') ? i : -1)).filter(i => i >= 0))
   let a = [], b = []
-  await expect.poll(async () => (a = await lit(alice.page)).length, { timeout: 10_000 }).toBeGreaterThan(0)
-  b = await lit(bob.page)
+  await expect.poll(async () => (a = await lit(alice.page)).length, PATTERN_POLL).toBeGreaterThan(0)
+  await expect.poll(async () => a.length + (b = await lit(bob.page)).length, PATTERN_POLL).toBe(4)
   expect(a.filter(i => b.includes(i))).toEqual([])
-  expect(a.length + b.length).toBe(4)
   await expect(alice.page.getByText(/TAP THE TILES YOU SAW/)).toBeVisible({ timeout: 10_000 })
   for (const i of a) await alice.page.locator('button[aria-label^="row "]').nth(i).click()
   for (const i of b) await bob.page.locator('button[aria-label^="row "]').nth(i).click()

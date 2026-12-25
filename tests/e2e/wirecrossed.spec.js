@@ -9,7 +9,8 @@
 import { test, expect } from '@playwright/test'
 import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } from './helpers.js'
 import {
-  COLOR_LETTERS, DIRS, MODIFIERS, MODULES, MODULE_NAMES, TAP_MAX_MS, generateBomb, isOpen, solveWires,
+  COLOR_LETTERS, DIRS, MODIFIERS, MODULES, MODULE_NAMES, TAP_MAX_MS, applyWireAction, armWire, generateBomb,
+  patchRouting, solveLever, solveWires,
 } from '../../src/lib/wireLogic.js'
 import { DB_PORT } from './emulator.js'
 
@@ -141,10 +142,42 @@ async function solveBomb(page, bomb) {
   }
 }
 
+// One move per module type that the bomb's manual forbids. PIPES has none here:
+// a maze can start on a cell with no wall to walk into. The other four cover
+// every EASY bomb, because a bomb never deals the same module twice. LEVER is
+// last because its wrong move can take a ten-second hold.
+const WRONG_MOVES = {
+  keypad: (m) => ({ kind: 'press', glyph: m.solution[1] }),
+  wires: (m, bomb) => ({ kind: 'cut', wire: solveWires(m, bomb).index === 0 ? 1 : 0 }),
+  patch: (m, bomb) => ({ kind: 'patch', plug: 0, socket: patchRouting(m, bomb)[0] === 0 ? 1 : 0 }),
+  lever: (m, bomb) => (solveLever(m, bomb).tap ? { kind: 'release', clock: '0:00' } : { kind: 'tap' }),
+}
+
+function wrongMove(bomb) {
+  const type = Object.keys(WRONG_MOVES).find(t => bomb.modules.some(m => m.type === t))
+  const mod = bomb.modules.findIndex(m => m.type === type)
+  return { mod, ...WRONG_MOVES[type](bomb.modules[mod], bomb) }
+}
+
 const liveBomb = async (page) => {
   const { wire } = await readRoom(page)
   return generateBomb(wire.seed, wire.level, wire.mode)
 }
+
+// The next test is dealt a random bomb, so a bomb without a wrong move would fail
+// it only now and then. Seed 3457 deals LEVER and PIPES with no wall at the start.
+test('every EASY level 1 bomb has a wrong move that costs a strike', () => {
+  const pairs = new Set()
+  const noStrike = []
+  for (let seed = 0; seed < 5000; seed++) {
+    const bomb = generateBomb(seed, 1, 'easy')
+    pairs.add(bomb.modules.map(m => m.type).sort().join('+'))
+    const armed = armWire({ mode: 'easy', phase: 'ready' }, 0, bomb.durationMs)
+    if (applyWireAction(armed, bomb, wrongMove(bomb), 1)?.wire.strikes !== 1) noStrike.push(seed)
+  }
+  expect(noStrike).toEqual([])
+  expect(pairs.size).toBe(10)
+})
 
 test('two players pick EASY together and clear both levels to MODE CLEARED', async ({ browser }) => {
   test.setTimeout(240_000)
@@ -192,27 +225,9 @@ test('two players pick EASY together and clear both levels to MODE CLEARED', asy
   const bomb1 = await liveBomb(alice.page)
 
   await test.step('a wrong move is a strike on both screens', async () => {
-    const keypad = bomb1.modules.findIndex(m => m.type === 'keypad')
-    if (keypad >= 0) {
-      await openModule(alice.page, keypad)
-      const m = bomb1.modules[keypad]
-      const k = m.device.keys.indexOf(m.solution[1]) + 1
-      await alice.page.getByRole('button', { name: new RegExp(`^Glyph key ${k}`) }).click()
-    } else if (bomb1.modules.some(m => m.type === 'wires')) {
-      const i = bomb1.modules.findIndex(m => m.type === 'wires')
-      await openModule(alice.page, i)
-      const right = solveWires(bomb1.modules[i], bomb1).index
-      const wrong = right === 0 ? 2 : 1
-      await alice.page.getByRole('button', { name: new RegExp(`^Wire ${wrong}, `) }).click()
-      await alice.page.getByRole('button', { name: `CUT WIRE ${wrong}` }).click()
-    } else {
-      // Lever + Pipes: walk into a pipe wall.
-      const i = bomb1.modules.findIndex(m => m.type === 'maze')
-      const m = bomb1.modules[i]
-      await openModule(alice.page, i)
-      const wall = ['N', 'E', 'S', 'W'].find(d => !isOpen(m.manual.open, m.device.start, d))
-      await alice.page.getByRole('button', { name: `Move ${DIRS[wall].word.toLowerCase()}` }).click()
-    }
+    const wrong = wrongMove(bomb1)
+    await openModule(alice.page, wrong.mod)
+    await perform(alice.page, bomb1.modules[wrong.mod], wrong)
     await strikes(alice.page, 1)
     await strikes(bob.page, 1)
     await expect(bob.page.getByText(/STRIKE −15s/)).toBeVisible()

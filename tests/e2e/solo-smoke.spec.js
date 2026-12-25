@@ -11,12 +11,6 @@ const SOLO_TYPES = soloGameTypes()
 // Each page load is independent, so spread them across workers.
 test.describe.configure({ mode: 'parallel' })
 
-// BUG (found by this suite): these are `solo: true` in games.js, so the Games
-// page offers VS CPU, but Demo.jsx's DEMOS list has no entry for
-// them and /solo/<type> dead-ends on "NO SOLO DEMO". Remove a type from this
-// set once it gets a demo (or loses the flag).
-const MISSING_SOLO_DEMO = new Set(['wordrace', 'password', 'anagrams'])
-
 test('the registry scan found the solo games', () => {
   // Guards against the text scan in registry.js silently matching nothing.
   expect(SOLO_TYPES.length).toBeGreaterThan(40)
@@ -33,17 +27,7 @@ for (const type of SOLO_TYPES) {
     await expect(page.getByRole('heading', { level: 1 }).or(page.getByText('NO SOLO DEMO')).or(page.getByText(ERROR_BOUNDARY_TEXT)).first()).toBeVisible()
 
     await expect(page.getByText(ERROR_BOUNDARY_TEXT)).toHaveCount(0)
-    if (!MISSING_SOLO_DEMO.has(type)) {
-      await expect(page.getByText('NO SOLO DEMO')).toHaveCount(0)
-    }
-    expect(errors).toEqual([])
-  })
-}
-
-for (const type of MISSING_SOLO_DEMO) {
-  test.fixme(`/solo/${type} offers a solo demo — registry has solo: true but Demo.jsx DEMOS has no entry, so VS CPU lands on NO SOLO DEMO`, async ({ page }) => {
-    await page.goto(`/solo/${type}`)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.getByText('NO SOLO DEMO')).toHaveCount(0)
+    expect(errors).toEqual([])
   })
 }
