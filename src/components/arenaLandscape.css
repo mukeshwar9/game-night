@@ -1,8 +1,11 @@
-/* The square arenas: TRON, SNAKE, SPACE DUEL and PAINT TURF. Upright and on a
-   computer the scores, court, names and controls stack. A phone held sideways
-   is too short for a stack, so there they stand either side of the court. The
-   query is SHORT_LANDSCAPE_QUERY in lib/partyShellLogic.js. */
-.arena-court { width: min(100%, calc(100dvh - 260px)); }
+/* The square arenas (TRON, SNAKE, SPACE DUEL, PAINT TURF, SUMO) and the tall
+   tables (AIR HOCKEY, PUCK RUSH). Upright and on a computer the scores, court,
+   names and controls stack. A phone held sideways is too short for a stack, so
+   there they stand either side of the court, and a tall table lies on its side.
+   The query is SHORT_LANDSCAPE_QUERY in lib/partyShellLogic.js. */
+.arena-court, .arena-as-court { width: min(100%, calc(100dvh - var(--arena-rest, 260px))); }
+.arena-table { width: var(--table-w); }
+.arena-sideways { display: none; }
 
 /* The stage carries the swipe listeners. Only the court in it takes a press,
    except sideways, where thumbs rest beside the court and not on it. */
@@ -12,12 +15,13 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .arena-page {
     /* 4rem: the header row above and its gaps. */
-    --arena-court: calc(100dvh - 4rem
+    --arena-h: calc(100dvh - 4rem
       - max(var(--shell-top, 0px), env(safe-area-inset-top, 0px))
       - max(var(--shell-bottom, 0px), env(safe-area-inset-bottom, 0px), 0.5rem));
+    --arena-court: var(--arena-h);
     --arena-w: min(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px), 48rem);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--arena-court) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) calc(var(--arena-court) * var(--arena-ratio, 1)) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr auto auto auto;
     gap: 0.25rem 0.75rem;
     /* Wider than the page's column, and still centred on it. */
@@ -30,8 +34,9 @@
   /* The upright stack's space-y utilities are more specific than a class. */
   .arena-page > *, .arena-start > *, .arena-frame > * { margin-top: 0 !important; }
 
-  .arena-stage { grid-area: 1 / 1 / -1 / -1; }
+  .arena-stage, .arena-frame > .arena-court, .arena-table { grid-area: 1 / 1 / -1 / -1; }
   .arena-court { width: var(--arena-court); }
+  .arena-frame > .arena-court { place-self: start center; }
   /* The start prompt keeps to the court: in a party room the lines beside it
      stand taller than the court, and the stage grows with them. */
   .arena-stage > .arena-court + * {
@@ -62,5 +67,38 @@
   .arena-x.arena-thumb { justify-self: start; }
   .arena-o.arena-thumb { justify-self: end; }
 
+  /* A meter takes the width of its name, which can be three letters. */
+  .arena-bar { width: min(100%, 9rem); }
+  .arena-x.arena-chips { flex-wrap: wrap; justify-content: flex-end; }
+
   .arena-upright { display: none; }
+  .arena-sideways { display: inline; }
+
+  /* A tall table lies on its side, as PONG's court does: a quarter turn
+     clockwise, so its bottom end is at the left. lib/turnedCourtLogic.js reads
+     the finger back. The lines beside it keep 6rem each on a short phone. */
+  .arena-lengthways {
+    --arena-court: min(var(--arena-h), (var(--arena-w) - 1.5rem - 12rem) / var(--arena-ratio));
+  }
+  .arena-lengthways > .arena-table {
+    place-self: start center;
+    width: var(--arena-court);
+    /* The turn is drawn, not laid out: these leave the box the height it is drawn at. */
+    margin-block: calc(var(--arena-court) * (1 - var(--arena-ratio)) / 2) !important;
+    transform: rotate(90deg);
+  }
+  /* What is read, and what casts a shadow down the screen, turns back. */
+  .arena-level-overlay {
+    /* 4px: the border is not in the percentages, and the table clips the rest. */
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: calc(100% * var(--arena-ratio) + 4px);
+    height: calc(100% / var(--arena-ratio) + 4px);
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+  .arena-label-near, .arena-label-far { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .arena-label-far { top: auto !important; bottom: 54%; }
+  .arena-puck { --tw-rotate: -90deg; }
+  .arena-lip { box-shadow: 4px 0 0 rgb(var(--c-structure)); }
 }

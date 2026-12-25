@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import PuckRushTable, { PuckRushHud } from '../components/PuckRushTable'
 import { usePuckrushControls } from '../hooks/usePuckrushControls'
-import { BOT_LEVELS, PUCKS_EACH, createState, step, computeAI, getWinner, countSides } from '../lib/puckrushLogic'
+import { BOT_LEVELS, COURT_H, PUCKS_EACH, createState, step, computeAI, getWinner, countSides } from '../lib/puckrushLogic'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 import { readBotRecord, recordBotResult, formatLevelRecord, describeLevelRecord } from '../lib/botRecordLogic'
@@ -97,7 +97,7 @@ export default function PuckRushDemo() {
   )
 
   return (
-    <div className="space-y-3">
+    <div className="arena-page arena-lengthways space-y-3" style={{ '--arena-ratio': COURT_H }}>
       <PuckRushHud left={left} names={names} />
       <PuckRushTable
         tableRef={tableRef}
@@ -109,7 +109,7 @@ export default function PuckRushDemo() {
       />
 
       {winner ? (
-        <div className="text-center space-y-2">
+        <div className="arena-o arena-r6 text-center space-y-2">
           <p className={cn('font-pixel text-sm', two || winner === 'X' ? 'text-retro-win text-glow-win' : 'text-retro-danger')}>
             {two ? `${names[winner]} CLEARED THEIR HALF!` : winner === 'X' ? 'YOUR HALF IS CLEAR!' : 'CPU CLEARED FIRST'}
           </p>
@@ -122,7 +122,7 @@ export default function PuckRushDemo() {
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap justify-center gap-1.5">
+          <div className="arena-x arena-r6 arena-chips flex flex-wrap justify-center gap-1.5">
             {DIFFICULTIES.map((d) => (
               <button
                 key={d}
@@ -140,7 +140,7 @@ export default function PuckRushDemo() {
               <span className="text-[7px] text-retro-dim">ONE PHONE</span>
             </button>
           </div>
-          <p className="font-mono text-[10px] text-retro-dim text-center leading-relaxed">
+          <p className="arena-o arena-r6 font-mono text-[10px] text-retro-dim text-center leading-relaxed">
             PULL A PUCK BACK AND LET GO · ONLY THE GAP LETS IT THROUGH<br />
             {two ? 'ONE PLAYER AT EACH END · ' : ''}EMPTY YOUR HALF OF ALL {PUCKS_EACH * 2} PUCKS FIRST
           </p>

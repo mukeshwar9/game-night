@@ -9,6 +9,7 @@ import {
   computeAI,
   getWinner,
 } from '../lib/airhockeyLogic'
+import { isTurned, pointOnCourt, stepOnCourt } from '../lib/turnedCourtLogic'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 import useBotDifficulty from '../hooks/useBotDifficulty'
@@ -37,6 +38,7 @@ export default function AirHockeyDemo() {
   const stateRef = useRef(state)
   const inputRef = useRef({ x: COURT_W / 2, y: COURT_H - 0.25 })
   const keysRef = useRef(new Set())
+  const turnedRef = useRef(false)
   const draggingRef = useRef(false)
   const rafRef = useRef(null)
   const lastTsRef = useRef(0)
@@ -52,13 +54,7 @@ export default function AirHockeyDemo() {
   useEffect(() => {
     const el = tableRef.current
     if (!el) return
-    const toCourt = (e) => {
-      const rect = el.getBoundingClientRect()
-      return {
-        x: ((e.clientX - rect.left) / rect.width) * COURT_W,
-        y: ((e.clientY - rect.top) / rect.height) * COURT_H,
-      }
-    }
+    const toCourt = (e) => pointOnCourt(el.getBoundingClientRect(), e.clientX, e.clientY, COURT_W, COURT_H)
     const down = e => { draggingRef.current = true; Object.assign(inputRef.current, toCourt(e)) }
     const move = e => { if (draggingRef.current) Object.assign(inputRef.current, toCourt(e)) }
     const up = () => { draggingRef.current = false }
@@ -74,7 +70,10 @@ export default function AirHockeyDemo() {
 
   // Keyboard fallback.
   useEffect(() => {
-    const kd = e => keysRef.current.add(e.key.toLowerCase())
+    const kd = e => {
+      keysRef.current.add(e.key.toLowerCase())
+      turnedRef.current = isTurned(tableRef.current.getBoundingClientRect())
+    }
     const ku = e => keysRef.current.delete(e.key.toLowerCase())
     window.addEventListener('keydown', kd)
     window.addEventListener('keyup', ku)
@@ -96,10 +95,14 @@ export default function AirHockeyDemo() {
       // Keyboard nudges the input target directly.
       const k = keysRef.current
       if (k.size) {
-        if (k.has('arrowup') || k.has('w')) inputRef.current.y -= KEY_SPEED
-        if (k.has('arrowdown') || k.has('s')) inputRef.current.y += KEY_SPEED
-        if (k.has('arrowleft') || k.has('a')) inputRef.current.x -= KEY_SPEED
-        if (k.has('arrowright') || k.has('d')) inputRef.current.x += KEY_SPEED
+        let right = 0, down = 0
+        if (k.has('arrowup') || k.has('w')) down -= KEY_SPEED
+        if (k.has('arrowdown') || k.has('s')) down += KEY_SPEED
+        if (k.has('arrowleft') || k.has('a')) right -= KEY_SPEED
+        if (k.has('arrowright') || k.has('d')) right += KEY_SPEED
+        const by = stepOnCourt(turnedRef.current, right, down)
+        inputRef.current.x += by.x
+        inputRef.current.y += by.y
       }
 
       const DT = 1 / 120
@@ -157,9 +160,9 @@ export default function AirHockeyDemo() {
   void MALLET_R
 
   return (
-    <div className="space-y-3">
+    <div className="arena-page arena-lengthways space-y-3" style={{ '--arena-ratio': COURT_H }}>
       {/* CPU row: own chips with your record per level (the board-game demos use DifficultySlider) */}
-      <div role="group" aria-label="CPU difficulty" className="flex items-center justify-center gap-1.5">
+      <div role="group" aria-label="CPU difficulty" className="arena-x arena-r6 arena-chips flex items-center justify-center gap-1.5">
         <span className="font-pixel text-[8px] text-retro-dim tracking-widest mr-1">CPU</span>
         {DIFFICULTIES.map(d => (
           <button
@@ -182,16 +185,16 @@ export default function AirHockeyDemo() {
       </div>
 
       {/* Score strip */}
-      <div className="flex items-center justify-between font-pixel text-[10px]">
-        <span className="text-retro-p1">YOU {state.score.X}</span>
-        <span className="text-retro-dim">FIRST TO 7</span>
-        <span className="text-retro-p2">CPU {state.score.O}</span>
+      <div className="arena-line flex items-center justify-between font-pixel text-[10px]">
+        <span className="arena-x arena-r1 text-retro-p1">YOU {state.score.X}</span>
+        <span className="arena-x arena-r2 text-retro-dim">FIRST TO 7</span>
+        <span className="arena-o arena-r1 text-retro-p2">CPU {state.score.O}</span>
       </div>
 
       <AirHockeyTable puck={state.puck} mallets={state.mallets} flash={flash} tableRef={tableRef} />
 
       {winner ? (
-        <div className="text-center space-y-2">
+        <div className="arena-o arena-r6 text-center space-y-2">
           <p className={cn(
             'font-pixel text-sm',
             winner === 'X' ? 'text-retro-win text-glow-win' : 'text-retro-danger',
@@ -207,8 +210,8 @@ export default function AirHockeyDemo() {
         </div>
       ) : (
         <>
-          <p className="font-mono text-[10px] text-retro-dim text-center leading-relaxed">
-            DRAG YOUR MALLET · DEFEND THE BOTTOM GOAL<br />
+          <p className="arena-o arena-r6 font-mono text-[10px] text-retro-dim text-center leading-relaxed">
+            DRAG YOUR MALLET · DEFEND THE <span className="arena-upright">BOTTOM</span><span className="arena-sideways">LEFT</span> GOAL<br />
             <span className="kbd-hint">ARROWS / WASD ALSO WORK</span>
           </p>
         </>
