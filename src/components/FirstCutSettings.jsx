@@ -19,7 +19,7 @@ export default function FirstCutSettings({ config, disabled = false, busy = fals
     'min-h-11 flex-1 rounded border px-3 py-2 font-pixel text-[9px] transition-colors motion-reduce:transition-none',
     selected
       ? 'border-retro-cta bg-retro-tint-cta text-retro-cta'
-      : 'border-retro-border bg-retro-card text-retro-dim hover:border-retro-p1/60 hover:text-retro-text',
+      : 'border-retro-edge bg-retro-card text-retro-dim hover:border-retro-p1 hover:text-retro-text',
     blocked && 'cursor-not-allowed opacity-60',
   )
   return (
@@ -57,7 +57,7 @@ export default function FirstCutSettings({ config, disabled = false, busy = fals
             onClick={() => onChange?.({ [key]: !value[key] })}
             className={cn(
               'min-h-11 rounded border px-2 py-2 text-left transition-colors motion-reduce:transition-none',
-              value[key] ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-border bg-retro-surface',
+              value[key] ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-edge bg-retro-surface',
               blocked && 'cursor-not-allowed opacity-60',
             )}
           >

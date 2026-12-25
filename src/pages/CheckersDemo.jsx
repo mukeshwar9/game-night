@@ -189,7 +189,7 @@ export default function CheckersDemo() {
       {!done && (
         <button
           onClick={reset}
-          className="w-full min-h-11 py-2 font-pixel text-[9px] border border-retro-border text-retro-dim rounded hover:border-retro-p1/50 press"
+          className="w-full min-h-11 py-2 font-pixel text-[9px] border border-retro-edge text-retro-dim rounded hover:border-retro-p1 press"
         >
           ↺ NEW GAME
         </button>

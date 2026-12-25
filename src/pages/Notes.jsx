@@ -102,7 +102,7 @@ export default function Notes() {
                     'flex-1 min-h-10 rounded border font-pixel text-[9px] transition press',
                     type === option.id
                       ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-                      : 'border-retro-border bg-retro-bg text-retro-dim hover:text-retro-text hover:border-retro-p1',
+                      : 'border-retro-edge bg-retro-bg text-retro-dim hover:text-retro-text hover:border-retro-p1',
                   )}
                 >
                   {option.label}
@@ -118,7 +118,7 @@ export default function Notes() {
                 maxLength={FEEDBACK_MAX_LENGTH}
                 rows={7}
                 placeholder="what happened, or what should exist?"
-                className="w-full resize-none bg-retro-bg border border-retro-border rounded px-3 py-2 font-mono text-sm
+                className="w-full resize-none bg-retro-bg border border-retro-edge rounded px-3 py-2 font-mono text-sm
                   text-retro-text placeholder:text-retro-dim focus:outline-none focus:border-retro-p1"
               />
             </label>
@@ -165,7 +165,7 @@ function AdminView() {
                 'min-h-9 px-3 rounded border font-pixel text-[8px] transition press',
                 tab === t.id
                   ? 'border-retro-cta bg-retro-tint-cta text-retro-cta'
-                  : 'border-retro-border bg-retro-bg text-retro-dim hover:text-retro-text',
+                  : 'border-retro-edge bg-retro-bg text-retro-dim hover:text-retro-text',
               )}
             >
               {t.label}
@@ -229,7 +229,7 @@ function FeedbackAdmin() {
               'min-h-9 px-3 rounded border font-pixel text-[8px] transition press',
               filter === f.id
                 ? 'border-retro-cta bg-retro-tint-cta text-retro-cta'
-                : 'border-retro-border bg-retro-bg text-retro-dim hover:text-retro-text',
+                : 'border-retro-edge bg-retro-bg text-retro-dim hover:text-retro-text',
             )}
           >
             {f.label} {counts[f.id] ?? 0}
@@ -281,7 +281,7 @@ function RefreshBar({ label, refreshing, onRefresh }) {
         type="button"
         onClick={onRefresh}
         disabled={refreshing}
-        className="min-h-9 px-3 rounded border border-retro-border bg-retro-bg font-pixel text-[8px] text-retro-dim
+        className="min-h-9 px-3 rounded border border-retro-edge bg-retro-bg font-pixel text-[8px] text-retro-dim
           hover:text-retro-text hover:border-retro-p1 transition press disabled:opacity-40 disabled:cursor-not-allowed"
       >
         {refreshing ? 'REFRESHING…' : 'REFRESH'}
@@ -481,7 +481,7 @@ function FeedbackCard({ item, updatingStatus, onStatus }) {
               'min-h-9 px-3 rounded border font-pixel text-[8px] transition press disabled:cursor-not-allowed',
               item.status === status
                 ? 'border-retro-cta bg-retro-tint-cta text-retro-cta'
-                : 'border-retro-border bg-retro-bg text-retro-dim hover:text-retro-text hover:border-retro-p1 disabled:opacity-40',
+                : 'border-retro-edge bg-retro-bg text-retro-dim hover:text-retro-text hover:border-retro-p1 disabled:opacity-40',
             )}
           >
             {updatingStatus === status ? 'SAVING…' : STATUS_LABELS[status]}

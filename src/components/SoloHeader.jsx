@@ -11,7 +11,7 @@ import RulesModal from './LazyRulesModal'
 const loadSettings = () => import('./SettingsPanel')
 const SettingsPanel = lazyWithRetry(loadSettings)
 
-const ROW = 'w-full min-h-12 px-3 rounded border border-retro-border bg-retro-card text-left font-pixel text-[10px] tracking-wider text-retro-text press-card'
+const ROW = 'w-full min-h-12 px-3 rounded border border-retro-edge bg-retro-card text-left font-pixel text-[10px] tracking-wider text-retro-text press-card'
 
 // The one row above a solo or one-phone game: back, the game's name, and a menu
 // that names the rest in words. It replaces the app header, a page heading and

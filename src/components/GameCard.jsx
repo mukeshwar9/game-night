@@ -45,7 +45,7 @@ export default function GameCard({ game, onTap, onModes, loadingType, disabled, 
             'glass glass-tx relative w-full text-left border rounded-2xl overflow-hidden bg-retro-card transition press-card p-2',
             isLoading
               ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta'
-              : 'border-retro-border hover:border-retro-cta/50',
+              : 'border-retro-edge hover:border-retro-cta',
             loadingType && !isLoading && 'opacity-40',
           )}
         >
@@ -105,7 +105,7 @@ export default function GameCard({ game, onTap, onModes, loadingType, disabled, 
             onToggleFav ? 'pr-11' : 'pr-3',
             isLoading
               ? 'border-retro-cta bg-retro-tint-cta'
-              : 'border-retro-border bg-retro-card hover:border-retro-cta/50',
+              : 'border-retro-edge bg-retro-card hover:border-retro-cta',
             loadingType && !isLoading && 'opacity-40',
           )}
         >
@@ -157,7 +157,7 @@ export default function GameCard({ game, onTap, onModes, loadingType, disabled, 
           onToggleFav ? 'pr-11' : showModes ? 'pr-14' : 'pr-2.5',
           isLoading
             ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta'
-            : 'border-retro-border bg-retro-card hover:border-retro-cta/50',
+            : 'border-retro-edge bg-retro-card hover:border-retro-cta',
           loadingType && !isLoading && 'opacity-40',
         )}
       >

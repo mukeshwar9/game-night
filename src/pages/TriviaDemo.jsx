@@ -258,7 +258,7 @@ export default function TriviaDemo() {
                           'flex flex-col items-center justify-center gap-1',
                           picked
                             ? 'border-retro-cta text-retro-cta shadow-neon-cta'
-                            : 'border-retro-border text-retro-text hover:border-retro-p1/50',
+                            : 'border-retro-edge text-retro-text hover:border-retro-p1',
                           iAnswered && !picked && 'opacity-40',
                         )}
                       >

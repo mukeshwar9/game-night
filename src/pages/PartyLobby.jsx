@@ -199,7 +199,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
       )}
 
       {alone && (
-        <button type="button" onClick={() => setWarmUp(true)} className="w-full min-h-11 border border-dashed border-retro-border text-retro-dim font-pixel text-[8px] tracking-wider rounded hover:border-retro-cta/60 hover:text-retro-text transition press-card">
+        <button type="button" onClick={() => setWarmUp(true)} className="w-full min-h-11 border border-dashed border-retro-edge text-retro-dim font-pixel text-[8px] tracking-wider rounded hover:border-retro-cta hover:text-retro-text transition press-card">
           WARM UP SOLO · 30 SEC
         </button>
       )}
@@ -257,7 +257,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
           seats open the same sheet). */}
       {amMember && !alone && members.length < cap && (
         <div className="flex items-center gap-2" data-testid="party-invite-row">
-          <button type="button" onClick={onInvite || share} disabled={!onInvite && shareBusy} className="flex-1 min-h-11 border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] tracking-wider rounded hover:border-retro-cta/60 transition press-card disabled:opacity-50">
+          <button type="button" onClick={onInvite || share} disabled={!onInvite && shareBusy} className="flex-1 min-h-11 border border-retro-edge bg-retro-card text-retro-text font-pixel text-[9px] tracking-wider rounded hover:border-retro-cta transition press-card disabled:opacity-50">
             INVITE FRIENDS
           </button>
           <span className="min-h-11 px-3 flex items-center border border-retro-border bg-retro-surface text-retro-text font-mono text-sm tracking-[0.2em] rounded" aria-label={`Room code ${gameId}`}>
@@ -292,8 +292,8 @@ function PickerGroup({ testId, title, tone, games, onPick, verb, picking, showAl
               aria-label={onPick ? `${verb} ${g.label}` : g.label}
               className={cn(
                 'w-full min-h-14 flex items-center gap-2.5 px-2.5 py-2 text-left border rounded transition',
-                picking === g.type ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : 'border-retro-border bg-retro-card',
-                onPick && 'hover:border-retro-cta/50 press-card',
+                picking === g.type ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : 'border-retro-edge bg-retro-card',
+                onPick && 'hover:border-retro-cta press-card',
                 !onPick && 'cursor-default',
                 picking && picking !== g.type && 'opacity-40',
               )}
@@ -318,7 +318,7 @@ function PickerGroup({ testId, title, tone, games, onPick, verb, picking, showAl
           type="button"
           onClick={() => setExpanded(v => !v)}
           aria-expanded={expanded}
-          className="w-full min-h-11 border border-retro-border rounded font-pixel text-[8px] tracking-wider text-retro-dim hover:text-retro-text hover:border-retro-cta/50 transition"
+          className="w-full min-h-11 border border-retro-edge rounded font-pixel text-[8px] tracking-wider text-retro-dim hover:text-retro-text hover:border-retro-cta transition"
         >
           {expanded ? 'SHOW FEWER' : `SHOW ALL ${games.length}`}
         </button>

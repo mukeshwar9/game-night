@@ -32,7 +32,7 @@ describe('rowRowPalette', () => {
     expect(p.water).toEqual([215, 232, 242])
     expect(p.land).toEqual([220, 238, 205])
     expect(p.isDark).toBe(false)
-    expect(p.stripe).toEqual([190, 30, 50]) // today's red-and-white hazard stripes
+    expect(p.stripe).toEqual(tokensOf('matcha').danger) // red-and-white hazard stripes, in the theme's danger red
   })
 
   for (const id of themeIds) {

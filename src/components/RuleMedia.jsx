@@ -116,7 +116,7 @@ export default function RuleMedia({ gameType, rules }) {
             <button
               onClick={() => setAutoplay(a => !a)}
               aria-pressed={autoplay}
-              className="ml-2 font-pixel text-[8px] tracking-widest text-retro-dim hover:text-retro-text border-2 border-retro-border rounded px-2 py-1.5 transition-colors"
+              className="ml-2 font-pixel text-[8px] tracking-widest text-retro-dim hover:text-retro-text border-2 border-retro-edge rounded px-2 py-1.5 transition-colors"
             >
               {autoplay ? '❚❚ STOP AUTOPLAY' : '▶ AUTOPLAY'}
             </button>

@@ -5,7 +5,7 @@ import { CHAT_MAX_LENGTH } from '../lib/chat'
 import { QUICK_CHAT } from '../lib/emotes'
 import { cn } from '@/lib/utils'
 
-const CHIP_BTN_CLASS = 'shrink-0 px-2.5 min-h-11 flex items-center justify-center font-pixel text-[8px] tracking-widest rounded border border-retro-border bg-retro-bg hover:border-retro-cta/50 press transition disabled:opacity-50'
+const CHIP_BTN_CLASS = 'shrink-0 px-2.5 min-h-11 flex items-center justify-center font-pixel text-[8px] tracking-widest rounded border border-retro-edge bg-retro-bg hover:border-retro-cta press transition disabled:opacity-50'
 
 /** The reason chat is closed for this player (the Sketch artist mid-round), in place of the input. */
 export function ChatLockNote({ children, className }) {
@@ -61,7 +61,7 @@ export function ChatComposer({ onSendText, textCooldown, className, compact = fa
         spellCheck={false}
         placeholder="Say something…"
         aria-label="Chat message"
-        className="flex-1 min-w-0 min-h-11 bg-retro-bg border-2 border-retro-border text-retro-text
+        className="flex-1 min-w-0 min-h-11 bg-retro-bg border-2 border-retro-edge text-retro-text
           font-mono text-sm placeholder-retro-dim rounded px-3 py-2
           focus:outline-none focus:border-retro-p1 transition-colors"
       />

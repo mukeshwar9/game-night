@@ -35,7 +35,7 @@ export default function ConfirmDialog({ title, message, confirmLabel, busyLabel,
         <button
           onClick={onClose}
           disabled={busy}
-          className="flex-1 px-4 py-2.5 border border-retro-border text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1/50 transition press disabled:opacity-50"
+          className="flex-1 px-4 py-2.5 border border-retro-edge text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 transition press disabled:opacity-50"
         >
           CANCEL
         </button>

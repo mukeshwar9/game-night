@@ -253,7 +253,7 @@ export default function WaitingRoom({ gameId, gameType, game, mySymbol, onSwitch
                   'min-h-11 px-3 font-pixel text-[9px] rounded border-2 transition press max-w-[9rem] truncate',
                   goesFirst === opt.id
                     ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-                    : 'border-retro-border bg-retro-surface text-retro-dim hover:border-retro-cta/40',
+                    : 'border-retro-edge bg-retro-surface text-retro-dim hover:border-retro-cta',
                   (!seated || matchLengthBusy || startBusy) && 'opacity-60 cursor-not-allowed',
                 )}
               >
@@ -284,7 +284,7 @@ export default function WaitingRoom({ gameId, gameType, game, mySymbol, onSwitch
               <button key={id} type="button" disabled={mySymbol !== 'X' || archeryFormatBusy || startBusy}
                 onClick={() => setArcheryFormat(id)}
                 className={cn('min-h-11 rounded border-2 px-1 font-pixel text-[8px] transition',
-                  archeryFormat(game?.archeryFormat) === id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta' : 'border-retro-border bg-retro-surface text-retro-dim',
+                  archeryFormat(game?.archeryFormat) === id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta' : 'border-retro-edge bg-retro-surface text-retro-dim',
                   (mySymbol !== 'X' || archeryFormatBusy) && 'opacity-60')}
               >{format.label}<span className="mt-1 block text-[7px] opacity-80">{format.ends} × 3</span></button>
             ))}
@@ -328,7 +328,7 @@ export default function WaitingRoom({ gameId, gameType, game, mySymbol, onSwitch
                   'min-h-11 px-2 py-1.5 font-pixel rounded border-2 transition press',
                   pongMode === id
                     ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-                    : 'border-retro-border bg-retro-surface text-retro-dim hover:border-retro-cta/40',
+                    : 'border-retro-edge bg-retro-surface text-retro-dim hover:border-retro-cta',
                   (!isPongHost || pongModeBusy) && 'opacity-60 cursor-not-allowed',
                 )}
               >
@@ -358,7 +358,7 @@ export default function WaitingRoom({ gameId, gameType, game, mySymbol, onSwitch
                   'min-h-11 px-2 py-1.5 font-pixel rounded border-2 transition press',
                   updraftMode === id
                     ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-                    : 'border-retro-border bg-retro-surface text-retro-dim hover:border-retro-cta/40',
+                    : 'border-retro-edge bg-retro-surface text-retro-dim hover:border-retro-cta',
                   (!isUpdraftHost || updraftModeBusy) && 'opacity-60 cursor-not-allowed',
                 )}
               >
@@ -392,7 +392,7 @@ export default function WaitingRoom({ gameId, gameType, game, mySymbol, onSwitch
                   'min-h-11 min-w-11 px-4 py-1.5 font-pixel text-[10px] rounded border-2 transition press',
                   matchLength === n
                     ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-                    : 'border-retro-border bg-retro-surface text-retro-dim hover:border-retro-cta/40',
+                    : 'border-retro-edge bg-retro-surface text-retro-dim hover:border-retro-cta',
                   (!isPongHost || matchLengthBusy) && 'opacity-60 cursor-not-allowed',
                 )}
               >
@@ -434,13 +434,13 @@ export default function WaitingRoom({ gameId, gameType, game, mySymbol, onSwitch
           <button
             onClick={() => setShowQr(v => !v)}
             aria-expanded={showQr}
-            className="shrink-0 min-h-11 px-3 border border-retro-border rounded font-pixel text-[9px] tracking-wider text-retro-dim hover:text-retro-text"
+            className="shrink-0 min-h-11 px-3 border border-retro-edge rounded font-pixel text-[9px] tracking-wider text-retro-dim hover:text-retro-text"
           >
             {showQr ? 'HIDE QR' : 'QR'}
           </button>
           <button
             onClick={() => setShowInvite(true)}
-            className="shrink-0 min-h-11 px-3 flex items-center justify-center gap-2 border border-retro-border text-retro-text
+            className="shrink-0 min-h-11 px-3 flex items-center justify-center gap-2 border border-retro-edge text-retro-text
               font-pixel text-[9px] tracking-wider rounded hover:border-retro-p1 transition press"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -41,7 +41,7 @@ export default function ModePicker({
                 type="button"
                 onClick={onCancel}
                 disabled={busy}
-                className="flex-1 min-h-11 rounded border-2 border-retro-border text-retro-text font-pixel text-[10px] tracking-wider hover:border-retro-p1/60 disabled:opacity-50"
+                className="flex-1 min-h-11 rounded border-2 border-retro-edge text-retro-text font-pixel text-[10px] tracking-wider hover:border-retro-p1 disabled:opacity-50"
               >{cancelling ? 'CANCELLING…' : 'CANCEL'}</button>
             </div>
           ) : (
@@ -56,7 +56,7 @@ export default function ModePicker({
                 type="button"
                 onClick={onCancel}
                 disabled={busy}
-                className="flex-1 min-h-11 rounded border-2 border-retro-border text-retro-text font-pixel text-[10px] tracking-wider hover:border-retro-p1/60 disabled:opacity-50"
+                className="flex-1 min-h-11 rounded border-2 border-retro-edge text-retro-text font-pixel text-[10px] tracking-wider hover:border-retro-p1 disabled:opacity-50"
               >{cancelling ? 'DECLINING…' : 'DECLINE'}</button>
             </div>
           ))}
@@ -78,7 +78,7 @@ export default function ModePicker({
               aria-pressed={proposed}
               className={cn(
                 'w-full min-h-11 rounded border-2 px-3 py-2 text-left disabled:opacity-60',
-                proposed ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-border bg-retro-deep hover:border-retro-cta',
+                proposed ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-edge bg-retro-deep hover:border-retro-cta',
               )}
             >
               <span className="flex items-center justify-between gap-2">

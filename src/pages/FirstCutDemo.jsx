@@ -38,7 +38,7 @@ const Seg = ({ label, options, value, onChange, disabled }) => (
             'min-h-11 flex-1 rounded border px-2 py-1 font-pixel text-[9px] transition-colors motion-reduce:transition-none flex flex-col items-center justify-center gap-0.5 disabled:opacity-60',
             value === v
               ? 'border-retro-cta bg-retro-tint-cta text-retro-cta'
-              : 'border-retro-border bg-retro-card text-retro-dim hover:border-retro-p1/60 hover:text-retro-text',
+              : 'border-retro-edge bg-retro-card text-retro-dim hover:border-retro-p1 hover:text-retro-text',
           )}
         >
           <span>{text}</span>
@@ -236,7 +236,7 @@ function FirstCutPlay({ local }) {
                 <button
                   type="button"
                   onClick={() => setPhase('setup')}
-                  className="min-h-11 px-4 py-2.5 border border-retro-border text-retro-text font-pixel text-[10px] rounded hover:border-retro-cta transition press"
+                  className="min-h-11 px-4 py-2.5 border border-retro-edge text-retro-text font-pixel text-[10px] rounded hover:border-retro-cta transition press"
                 >
                   CHANGE SETUP
                 </button>
@@ -286,7 +286,7 @@ function FirstCutPlay({ local }) {
                       'min-h-11 flex-1 rounded border px-2 py-1 font-pixel text-[9px] uppercase transition-colors motion-reduce:transition-none flex flex-col items-center justify-center gap-0.5 disabled:opacity-60',
                       level === d
                         ? 'border-retro-cta bg-retro-tint-cta text-retro-cta'
-                        : 'border-retro-border bg-retro-card text-retro-dim hover:border-retro-p1/60 hover:text-retro-text',
+                        : 'border-retro-edge bg-retro-card text-retro-dim hover:border-retro-p1 hover:text-retro-text',
                     )}
                   >
                     <span>{d}</span>

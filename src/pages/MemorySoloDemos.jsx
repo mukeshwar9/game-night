@@ -244,7 +244,7 @@ export function NumberMemorySolo({ rand = Math.random, single = false, onFinish 
           <button
             type="button"
             onClick={() => setRun(r => (r.phase === 'showing' ? { ...r, phase: 'recall' } : r))}
-            className="w-full py-2.5 min-h-11 bg-retro-surface border-2 border-retro-border text-retro-cta font-pixel text-[9px] rounded hover:border-retro-cta/60 press"
+            className="w-full py-2.5 min-h-11 bg-retro-surface border-2 border-retro-edge text-retro-cta font-pixel text-[9px] rounded hover:border-retro-cta press"
           >
             GOT IT
           </button>
@@ -266,7 +266,7 @@ export function NumberMemorySolo({ rand = Math.random, single = false, onFinish 
             maxLength={run.level + 2}
             value={input}
             onChange={e => setInput(e.target.value.replace(/\D/g, ''))}
-            className="w-full bg-retro-card border-2 border-retro-border text-retro-text font-pixel text-base tracking-[0.2em] text-center rounded px-3 py-2 focus:outline-none focus:border-retro-p1"
+            className="w-full bg-retro-card border-2 border-retro-edge text-retro-text font-pixel text-base tracking-[0.2em] text-center rounded px-3 py-2 focus:outline-none focus:border-retro-p1"
             placeholder={'?'.repeat(Math.min(run.level, 12))}
           />
           <button

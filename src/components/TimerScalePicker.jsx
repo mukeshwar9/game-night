@@ -43,7 +43,7 @@ export default function TimerScalePicker({ gameId, game, canEdit }) {
               'min-h-11 px-2.5 font-pixel text-[8px] rounded border transition press',
               current === opt.value
                 ? 'border-retro-cta bg-retro-tint-cta text-retro-cta'
-                : 'border-retro-border text-retro-dim hover:border-retro-cta/40',
+                : 'border-retro-edge text-retro-dim hover:border-retro-cta',
               (!canEdit || busy) && 'opacity-60 cursor-not-allowed',
             )}
           >

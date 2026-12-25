@@ -75,7 +75,7 @@ export function RoundEndActions({ gameType, isSpectator, proposal, onPlayAgain, 
         type="button"
         onClick={newMatch}
         disabled={newMatchBusy || !onNewMatch}
-        className="min-h-11 px-4 py-2.5 rounded border-2 border-retro-border text-retro-text font-pixel text-[10px] hover:border-retro-p1/60 disabled:opacity-50"
+        className="min-h-11 px-4 py-2.5 rounded border-2 border-retro-edge text-retro-text font-pixel text-[10px] hover:border-retro-p1 disabled:opacity-50"
       >{newMatchBusy ? 'RESETTING…' : 'NEW MATCH'}</button>
       {onSwitchGame && <GameSwitcher currentType={gameType} onSwitch={onSwitchGame} />}
     </div>

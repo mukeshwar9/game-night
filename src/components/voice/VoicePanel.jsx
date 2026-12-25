@@ -111,7 +111,7 @@ export default function VoicePanel({ game, gameId, compact = false }) {
             onClick={() => actions.leave()}
             aria-label="Leave voice"
             data-testid="voice-leave"
-            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-retro-danger/60 bg-retro-tint-danger text-retro-danger"
+            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-retro-danger bg-retro-tint-danger text-retro-danger"
           >
             <Icon size={18}>{HANGUP}</Icon>
           </button>
@@ -233,7 +233,7 @@ export function IntroSheet({ onClose, onJoin }) {
         </div>
       )}
       <button type="button" onClick={() => choose(false)} disabled={!ready || busy} className="w-full min-h-11 bg-retro-cta text-retro-bg font-pixel text-[9px] tracking-wider rounded disabled:opacity-50">{busy ? 'SAVING…' : 'JOIN WITH MIC'}</button>
-      <button type="button" onClick={() => choose(true)} disabled={!ready || busy} className="w-full min-h-11 border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] tracking-wider rounded disabled:opacity-50">LISTEN ONLY</button>
+      <button type="button" onClick={() => choose(true)} disabled={!ready || busy} className="w-full min-h-11 border border-retro-edge bg-retro-card text-retro-text font-pixel text-[9px] tracking-wider rounded disabled:opacity-50">LISTEN ONLY</button>
       <button type="button" onClick={onClose} className="w-full min-h-11 font-pixel text-[8px] text-retro-dim">NOT NOW</button>
     </BottomSheet>
   )
@@ -311,13 +311,13 @@ export function PersonSheet({ person, gameId, voice, isHost, onClose }) {
               onClick={() => actions.toggleHideVideo(person.uid)}
               aria-pressed={!!state.hiddenVideo?.[person.uid]}
               data-testid="hide-their-video"
-              className="w-full min-h-11 border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] rounded"
+              className="w-full min-h-11 border border-retro-edge bg-retro-card text-retro-text font-pixel text-[9px] rounded"
             >
               {state.hiddenVideo?.[person.uid] ? 'SHOW THEIR VIDEO' : 'HIDE THEIR VIDEO'}
             </button>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => actions.toggleLocalMute(person.uid)} aria-pressed={localMuted} className="min-h-11 border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] rounded">
+            <button type="button" onClick={() => actions.toggleLocalMute(person.uid)} aria-pressed={localMuted} className="min-h-11 border border-retro-edge bg-retro-card text-retro-text font-pixel text-[9px] rounded">
               {localMuted ? 'UNMUTE' : 'MUTE'}
             </button>
             {isHost ? (
@@ -333,10 +333,10 @@ export function PersonSheet({ person, gameId, voice, isHost, onClose }) {
           </div>
           {isHost && <p className="font-mono text-[10px] text-retro-dim">MUTE ALL asks them to stay quiet until they unmute themselves. REMOVE and BLOCK are enforced.</p>}
           <div className="grid grid-cols-2 gap-2 pt-1 border-t border-retro-border/60">
-            <button type="button" onClick={block} disabled={blockBusy} className="min-h-11 border border-retro-danger/60 bg-retro-tint-danger text-retro-danger font-pixel text-[9px] rounded disabled:opacity-50">
+            <button type="button" onClick={block} disabled={blockBusy} className="min-h-11 border border-retro-danger bg-retro-tint-danger text-retro-danger font-pixel text-[9px] rounded disabled:opacity-50">
               {blockBusy ? 'BLOCKING…' : 'BLOCK'}
             </button>
-            <button type="button" onClick={() => setReporting(true)} className="min-h-11 border border-retro-danger/60 bg-retro-tint-danger text-retro-danger font-pixel text-[9px] rounded">
+            <button type="button" onClick={() => setReporting(true)} className="min-h-11 border border-retro-danger bg-retro-tint-danger text-retro-danger font-pixel text-[9px] rounded">
               REPORT
             </button>
           </div>
@@ -346,7 +346,7 @@ export function PersonSheet({ person, gameId, voice, isHost, onClose }) {
         <fieldset className="space-y-2">
           <legend className="font-mono text-[11px] text-retro-dim mb-1">What happened?</legend>
           {REASONS.map(r => (
-            <label key={r} className={cn('flex items-center gap-3 rounded border px-3 min-h-11', reason === r ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-border bg-retro-bg')}>
+            <label key={r} className={cn('flex items-center gap-3 rounded border px-3 min-h-11', reason === r ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-edge bg-retro-bg')}>
               <input type="radio" name="voice-report" value={r} checked={reason === r} onChange={() => setReason(r)} className="accent-current text-retro-cta" />
               <span className="font-mono text-[12px] text-retro-text">{r}</span>
             </label>

@@ -497,12 +497,12 @@ export default function BluffBattleGame({
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => setBidQty(q => Math.max(1, q - 1))}
-                      className="w-11 h-11 font-pixel text-xs border border-retro-border rounded text-retro-text hover:border-retro-p1/50 press"
+                      className="w-11 h-11 font-pixel text-xs border border-retro-edge rounded text-retro-text hover:border-retro-p1 press"
                     >−</button>
                     <span className="font-pixel text-base text-retro-cta text-glow-cta w-6 text-center">{bidQty}</span>
                     <button
                       onClick={() => setBidQty(q => Math.min(myDiceCount + opDiceCount, q + 1))}
-                      className="w-11 h-11 font-pixel text-xs border border-retro-border rounded text-retro-text hover:border-retro-p1/50 press"
+                      className="w-11 h-11 font-pixel text-xs border border-retro-edge rounded text-retro-text hover:border-retro-p1 press"
                     >+</button>
                   </div>
                 </div>
@@ -511,12 +511,12 @@ export default function BluffBattleGame({
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => setBidFace(f => Math.max(1, f - 1))}
-                      className="w-11 h-11 font-pixel text-xs border border-retro-border rounded text-retro-text hover:border-retro-p1/50 press"
+                      className="w-11 h-11 font-pixel text-xs border border-retro-edge rounded text-retro-text hover:border-retro-p1 press"
                     >−</button>
                     <span className="text-2xl leading-none text-retro-cta text-glow-cta w-7 text-center">{DIE_GLYPH[bidFace]}</span>
                     <button
                       onClick={() => setBidFace(f => Math.min(FACES, f + 1))}
-                      className="w-11 h-11 font-pixel text-xs border border-retro-border rounded text-retro-text hover:border-retro-p1/50 press"
+                      className="w-11 h-11 font-pixel text-xs border border-retro-edge rounded text-retro-text hover:border-retro-p1 press"
                     >+</button>
                   </div>
                 </div>
@@ -567,7 +567,7 @@ export default function BluffBattleGame({
           <button
             onClick={handleConcedeLostSecret}
             disabled={conceding}
-            className="min-h-11 px-6 py-2.5 border-2 border-retro-border text-retro-text font-pixel text-xs rounded hover:border-retro-p1/50 hover:text-retro-p1 transition press disabled:opacity-50"
+            className="min-h-11 px-6 py-2.5 border-2 border-retro-edge text-retro-text font-pixel text-xs rounded hover:border-retro-p1 hover:text-retro-p1 transition press disabled:opacity-50"
           >
             {conceding ? 'CONCEDING…' : 'CONCEDE ROUND'}
           </button>

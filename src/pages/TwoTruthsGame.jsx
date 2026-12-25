@@ -156,7 +156,7 @@ function StatementWriter({ onLock, busy, topic }) {
                   'w-full bg-retro-card border-2 rounded px-3 py-2 resize-none',
                   'font-mono text-xs text-retro-text leading-relaxed',
                   'placeholder-retro-dim focus:outline-none transition-colors',
-                  isLie ? 'border-retro-p2 focus:border-retro-p2' : 'border-retro-border focus:border-retro-p1',
+                  isLie ? 'border-retro-p2 focus:border-retro-p2' : 'border-retro-edge focus:border-retro-p1',
                 )}
               />
               <button
@@ -167,7 +167,7 @@ function StatementWriter({ onLock, busy, topic }) {
                   'w-full min-h-11 py-1.5 font-pixel text-[9px] rounded border transition press',
                   isLie
                     ? 'border-retro-p2 text-retro-p2 bg-retro-tint-p2 shadow-neon-p2'
-                    : 'border-retro-border text-retro-dim hover:border-retro-p2/50 hover:text-retro-p2',
+                    : 'border-retro-edge text-retro-dim hover:border-retro-p2 hover:text-retro-p2',
                 )}
               >
                 {isLie ? '✗ THIS IS THE LIE' : 'MARK AS LIE'}
@@ -187,7 +187,7 @@ function StatementWriter({ onLock, busy, topic }) {
         className={cn(
           'w-full py-3 font-pixel text-[10px] rounded border-2 transition press',
           busy
-            ? 'border-retro-border text-retro-border cursor-not-allowed'
+            ? 'border-retro-edge text-retro-border cursor-not-allowed'
             : 'border-retro-p1 text-retro-p1 hover:shadow-neon-p1 hover:bg-retro-tint-p1',
         )}
       >
@@ -220,10 +220,10 @@ function StatementList({ statements, lieIndex = null, picked = null, pickedLabel
               isTheLie
                 ? 'border-retro-p2 bg-retro-tint-p2 text-retro-p2'
                 : isTruth
-                  ? 'border-retro-win/50 text-retro-dim'
+                  ? 'border-retro-win text-retro-dim'
                   : isPicked
                     ? 'border-retro-cta text-retro-text shadow-neon-cta'
-                    : 'border-retro-border text-retro-text',
+                    : 'border-retro-edge text-retro-text',
               isTheLie && revealed && 'shadow-neon-p2',
             )}
           >
@@ -268,7 +268,7 @@ function GuessPicker({ statements, oppName, onLock, busy }) {
         className={cn(
           'w-full py-3 font-pixel text-[10px] rounded border-2 transition press',
           selected == null || busy
-            ? 'border-retro-border text-retro-border cursor-not-allowed'
+            ? 'border-retro-edge text-retro-border cursor-not-allowed'
             : 'border-retro-cta text-retro-cta hover:shadow-neon-cta hover:bg-retro-tint-cta',
         )}
       >
@@ -593,7 +593,7 @@ export default function TwoTruthsGame({ gameId, game, mySymbol, opponentOnline, 
                 if (!ok) toast.error("COULDN'T BUILD SHARE CARD — TRY AGAIN")
               }, () => toast.error("COULDN'T SHARE — TRY AGAIN"))}
               disabled={sharing}
-              className="px-6 py-2.5 min-w-[6.5rem] font-pixel text-xs border-2 border-retro-border text-retro-dim rounded hover:border-retro-cta hover:text-retro-cta transition press disabled:opacity-50"
+              className="px-6 py-2.5 min-w-[6.5rem] font-pixel text-xs border-2 border-retro-edge text-retro-dim rounded hover:border-retro-cta hover:text-retro-cta transition press disabled:opacity-50"
             >
               {sharing ? 'BUILDING…' : 'SHARE'}
             </button>

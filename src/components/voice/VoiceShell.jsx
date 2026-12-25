@@ -81,7 +81,7 @@ export default function VoiceShell({ gameId, ...shellProps }) {
       aria-pressed={state.cam === 'on'}
       aria-label={camerasOff ? 'Cameras are off in this party' : state.cam === 'on' ? 'Turn camera off' : 'Turn camera on'}
       data-testid="camera-toggle"
-      className={cn(BTN, state.cam === 'on' ? 'border-retro-win bg-retro-win text-retro-bg' : 'border-retro-border bg-retro-card text-retro-dim', 'disabled:opacity-50')}
+      className={cn(BTN, state.cam === 'on' ? 'border-retro-win bg-retro-win text-retro-bg' : 'border-retro-edge bg-retro-card text-retro-dim', 'disabled:opacity-50')}
     >
       <VoiceIcon name={state.cam === 'on' ? 'camera' : 'cameraOff'} size={18} />
     </button>
@@ -106,7 +106,7 @@ export default function VoiceShell({ gameId, ...shellProps }) {
           onClick={enableMic}
           aria-label="Listening only. Turn on microphone"
           data-testid="voice-listen-only"
-          className={cn(BTN, 'border-retro-border bg-retro-card text-retro-dim')}
+          className={cn(BTN, 'border-retro-edge bg-retro-card text-retro-dim')}
         >
           <VoiceIcon name="speaker" size={18} />
         </button>
@@ -271,7 +271,7 @@ function CameraSheet({ initialEveryone, joinsVoice, onClose, onStart }) {
       {joinsVoice && (
         <p className="font-mono text-[11px] text-retro-text" data-testid="cam-joins-voice">This also joins voice to listen, with your mic off. Tap the speaker any time to turn your mic on.</p>
       )}
-      <label className="flex items-center gap-3 rounded border border-retro-border bg-retro-bg px-3 min-h-11">
+      <label className="flex items-center gap-3 rounded border border-retro-edge bg-retro-bg px-3 min-h-11">
         <input type="checkbox" checked={!everyone} onChange={(e) => setEveryone(!e.target.checked)} data-testid="cam-everyone" className="accent-current text-retro-cta" />
         <span className="font-pixel text-[8px] tracking-wider text-retro-text">ONLY FRIENDS CAN SEE ME</span>
       </label>
@@ -289,7 +289,7 @@ function SelfSheet({ gameId, game, voice, live, isHost, onEnableMic, onClose }) 
     () => set(ref(db, `games/${gameId}/camerasOff`), !camerasOff),
     () => toast.error("COULDN'T CHANGE THAT — TRY AGAIN"),
   )
-  const row = 'w-full min-h-11 border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] rounded px-2'
+  const row = 'w-full min-h-11 border border-retro-edge bg-retro-card text-retro-text font-pixel text-[9px] rounded px-2'
   return (
     <BottomSheet onClose={onClose} ariaLabel="Your voice and video" className="bg-retro-card space-y-3">
       <h2 className="font-pixel text-xs text-retro-cta">YOU</h2>
@@ -316,7 +316,7 @@ function SelfSheet({ gameId, game, voice, live, isHost, onEnableMic, onClose }) 
           type="button"
           onClick={() => { onClose(); actions.leave() }}
           data-testid="voice-leave"
-          className="w-full min-h-11 border border-retro-danger/60 bg-retro-tint-danger text-retro-danger font-pixel text-[9px] rounded"
+          className="w-full min-h-11 border border-retro-danger bg-retro-tint-danger text-retro-danger font-pixel text-[9px] rounded"
         >
           LEAVE VOICE
         </button>

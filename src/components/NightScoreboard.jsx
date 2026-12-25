@@ -100,7 +100,7 @@ export default function NightScoreboard({ game, gameId, myUid, isHost }) {
         {isHost && (
           <button
             onClick={() => setConfirmNew(true)}
-            className="min-h-11 px-4 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text hover:border-retro-p1/50 transition press"
+            className="min-h-11 px-4 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text hover:border-retro-p1 transition press"
           >
             START A NEW NIGHT
           </button>

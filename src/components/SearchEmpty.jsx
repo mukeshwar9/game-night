@@ -22,7 +22,7 @@ export default function SearchEmpty({ query, terms, onClear, onSuggest, testId }
               key={term}
               type="button"
               onClick={() => onSuggest(term)}
-              className="min-h-11 px-3 border border-retro-border bg-retro-surface text-retro-text font-mono text-xs rounded hover:border-retro-cta/60 transition press"
+              className="min-h-11 px-3 border border-retro-edge bg-retro-surface text-retro-text font-mono text-xs rounded hover:border-retro-cta transition press"
             >
               {term}
             </button>

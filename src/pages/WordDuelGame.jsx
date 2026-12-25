@@ -112,8 +112,8 @@ function ShareButton({ onClick, busy }) {
     <button
       onClick={onClick}
       disabled={busy}
-      className="px-6 py-2.5 min-w-[6.5rem] border-2 border-retro-border text-retro-text font-pixel text-xs
-        rounded hover:border-retro-p1/50 hover:text-retro-p1 transition press disabled:opacity-50"
+      className="px-6 py-2.5 min-w-[6.5rem] border-2 border-retro-edge text-retro-text font-pixel text-xs
+        rounded hover:border-retro-p1 hover:text-retro-p1 transition press disabled:opacity-50"
     >
       {busy ? 'BUILDING…' : 'SHARE'}
     </button>
@@ -720,7 +720,7 @@ export default function WordDuelGame({
               {/* SUGGEST deals an everyday word from the answer list. */}
               <button
                 type="button"
-                className="min-h-11 px-4 py-2.5 rounded border-2 border-retro-border font-pixel text-[10px] text-retro-text hover:border-retro-cta press transition disabled:opacity-50"
+                className="min-h-11 px-4 py-2.5 rounded border-2 border-retro-edge font-pixel text-[10px] text-retro-text hover:border-retro-cta press transition disabled:opacity-50"
                 onClick={() => {
                   setSettingWord(pickCpuSecret(getAnswerList(), { used: [settingWord] }).toUpperCase())
                   setSettingFeedback(null)
@@ -956,7 +956,7 @@ export default function WordDuelGame({
               'px-6 py-2.5 font-pixel text-xs rounded transition press disabled:opacity-50',
               matchWinner
                 ? 'bg-retro-cta text-retro-bg hover:shadow-neon-cta'
-                : 'border-2 border-retro-border text-retro-text hover:border-retro-p1/50 hover:text-retro-p1',
+                : 'border-2 border-retro-edge text-retro-text hover:border-retro-p1 hover:text-retro-p1',
             )}
             onClick={handleNewMatch}
             disabled={actionBusy}

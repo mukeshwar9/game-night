@@ -18,7 +18,7 @@ export default function SwitchRow({ label, checked, onChange, ariaLabel, classNa
       />
       <span
         aria-hidden="true"
-        className="relative h-6 w-11 shrink-0 rounded-full border-2 border-retro-border bg-retro-surface transition-colors
+        className="relative h-6 w-11 shrink-0 rounded-full border-2 border-retro-edge bg-retro-surface transition-colors
           peer-checked:border-retro-cta peer-checked:bg-retro-tint-cta
           peer-focus-visible:ring-2 peer-focus-visible:ring-retro-p1
           after:absolute after:left-0.5 after:top-1/2 after:h-4 after:w-4 after:-translate-y-1/2 after:rounded-full after:bg-retro-dim after:transition-transform

@@ -37,7 +37,7 @@ export default function ArrowsDifficultyPicker({ gameId, game, isHost }) {
               'min-h-11 px-2 py-1.5 font-pixel rounded border-2 transition press',
               current === id
                 ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-                : 'border-retro-border bg-retro-surface text-retro-dim hover:border-retro-cta/40',
+                : 'border-retro-edge bg-retro-surface text-retro-dim hover:border-retro-cta',
               (!isHost || busy) && 'opacity-60 cursor-not-allowed',
             )}
           >

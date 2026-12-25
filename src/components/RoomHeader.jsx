@@ -12,7 +12,7 @@ import MoreMenuButton from './MoreMenuButton'
 const loadSettings = () => import('./SettingsPanel')
 const SettingsPanel = lazyWithRetry(loadSettings)
 
-const ROW = 'w-full min-h-12 px-3 rounded border border-retro-border bg-retro-card text-left font-pixel text-[10px] tracking-wider text-retro-text press-card'
+const ROW = 'w-full min-h-12 px-3 rounded border border-retro-edge bg-retro-card text-left font-pixel text-[10px] tracking-wider text-retro-text press-card'
 
 // The room's one header row: the way out, what is being played and in which
 // room, full screen, and a menu that names everything else in words. `onRules`,

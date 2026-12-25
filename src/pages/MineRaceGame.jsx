@@ -294,7 +294,7 @@ function MinesRacer({ gameId, round, myStats, statsPath }) {
             'px-3 py-2 min-h-11 font-pixel text-[9px] rounded border press disabled:opacity-50',
             mode === 'flag'
               ? 'bg-retro-tint-p2 border-retro-p2 text-retro-p2'
-              : 'bg-retro-card border-retro-border text-retro-text hover:border-retro-cta',
+              : 'bg-retro-card border-retro-edge text-retro-text hover:border-retro-cta',
           )}
         >
           {mode === 'flag' ? '🚩 FLAG MODE' : '⛏ REVEAL MODE'}

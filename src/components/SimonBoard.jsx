@@ -251,7 +251,7 @@ export default function SimonBoard({
         {isMyTurn && needsRecall && !watching && replayAvailable && (
           <button
             onClick={handleReplay}
-            className="w-full h-9 bg-retro-surface border-2 border-retro-border text-retro-cta font-pixel text-[8px] rounded hover:border-retro-cta/60 press tracking-widest"
+            className="w-full h-9 bg-retro-surface border-2 border-retro-edge text-retro-cta font-pixel text-[8px] rounded hover:border-retro-cta press tracking-widest"
           >
             WATCH AGAIN (1)
           </button>

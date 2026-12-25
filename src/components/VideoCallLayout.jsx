@@ -117,7 +117,7 @@ export function VideoCallSettingsPanel({ onClose, embedded = false }) {
       <div>
         <p className="font-pixel text-[9px] text-retro-text tracking-widest mb-2">RESERVED SPACE</p>
         <div className="grid grid-cols-3 gap-2">
-          {Object.entries(VIDEO_CALL_SIZES).map(([size, config]) => <button key={size} type="button" onClick={() => updateLayout({ size })} className={`border px-2 py-2 rounded font-pixel text-[9px] ${layout.size === size ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-border text-retro-dim'}`}>{config.label}</button>)}
+          {Object.entries(VIDEO_CALL_SIZES).map(([size, config]) => <button key={size} type="button" onClick={() => updateLayout({ size })} className={`border px-2 py-2 rounded font-pixel text-[9px] ${layout.size === size ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-edge text-retro-dim'}`}>{config.label}</button>)}
         </div>
       </div>
       {cramped && <p className="border border-retro-danger/60 bg-retro-tint-danger text-retro-danger p-2 font-mono text-[10px] leading-relaxed">SPACE IS TIGHT. CHOOSE A SMALLER WINDOW OR ANOTHER CORNER.</p>}

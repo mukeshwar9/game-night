@@ -43,7 +43,7 @@ export default function IdentityEditor({ name: savedName, avatar: savedAvatar, o
           aria-describedby="settings-name-note"
           className={cn(
             'w-full bg-retro-surface border-2 rounded px-3 py-2.5 font-pixel text-xs text-retro-text focus:outline-none',
-            check.ok ? 'border-retro-border focus:border-retro-p1' : 'border-retro-p2',
+            check.ok ? 'border-retro-edge focus:border-retro-p1' : 'border-retro-p2',
           )}
         />
         <p id="settings-name-note" role={check.ok ? undefined : 'alert'} className={cn('font-pixel text-[8px] leading-relaxed', check.ok ? 'text-retro-dim' : 'text-retro-p2')}>
@@ -56,7 +56,7 @@ export default function IdentityEditor({ name: savedName, avatar: savedAvatar, o
           type="button"
           onClick={onEditLook}
           aria-haspopup="dialog"
-          className="flex-1 min-h-11 px-3 border border-retro-border rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
+          className="flex-1 min-h-11 px-3 border border-retro-edge rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
         >
           EDIT AVATAR
         </button>
@@ -65,14 +65,14 @@ export default function IdentityEditor({ name: savedName, avatar: savedAvatar, o
             type="button"
             onClick={onEditPet}
             aria-haspopup="dialog"
-            className="flex-1 min-h-11 px-3 border border-retro-border rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
+            className="flex-1 min-h-11 px-3 border border-retro-edge rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
           >
             PET
           </button>
         )}
       </div>
       <div className="flex gap-2">
-        <button type="button" onClick={onDone} disabled={saving} className="min-h-11 px-4 border border-retro-border rounded font-pixel text-[10px] text-retro-dim hover:text-retro-text">
+        <button type="button" onClick={onDone} disabled={saving} className="min-h-11 px-4 border border-retro-edge rounded font-pixel text-[10px] text-retro-dim hover:text-retro-text">
           CANCEL
         </button>
         <button

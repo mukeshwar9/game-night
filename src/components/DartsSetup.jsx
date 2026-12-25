@@ -19,7 +19,7 @@ function Seg({ label, value, options, onChange, disabled }) {
             disabled={disabled}
             onClick={() => onChange(v)}
             className={cn(
-              'min-h-11 border-r border-retro-border px-1 font-pixel text-[8px] transition-colors last:border-r-0 disabled:opacity-60',
+              'min-h-11 border-r border-retro-edge px-1 font-pixel text-[8px] transition-colors last:border-r-0 disabled:opacity-60',
               value === v ? 'bg-retro-tint-cta text-retro-cta' : 'bg-retro-card text-retro-dim hover:text-retro-text',
             )}
           >

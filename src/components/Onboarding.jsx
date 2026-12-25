@@ -236,14 +236,14 @@ export default function Onboarding({ onDone, invite = null }) {
                       // Mono body text (16px, so iOS doesn't zoom) reads as a real, editable
                       // value; the pixel caps looked like a placeholder.
                       'min-w-0 flex-1 bg-retro-card border-2 text-retro-text font-mono text-base placeholder:text-retro-dim rounded px-3 py-2.5 focus:outline-none transition-colors',
-                      showError && !check.ok ? 'border-retro-p2' : 'border-retro-border focus:border-retro-p1',
+                      showError && !check.ok ? 'border-retro-p2' : 'border-retro-edge focus:border-retro-p1',
                     )}
                   />
                   <button
                     type="button"
                     onClick={rollName}
                     aria-label="Suggest a random name"
-                    className="shrink-0 min-w-12 min-h-11 flex items-center justify-center border-2 border-retro-border rounded text-retro-cta hover:border-retro-cta transition press"
+                    className="shrink-0 min-w-12 min-h-11 flex items-center justify-center border-2 border-retro-edge rounded text-retro-cta hover:border-retro-cta transition press"
                   >
                     <DieIcon size={20} />
                   </button>
@@ -266,7 +266,7 @@ export default function Onboarding({ onDone, invite = null }) {
                       key={c}
                       type="button"
                       onClick={() => { sounds.move('O'); setName(c) }}
-                      className="min-h-9 px-2.5 rounded border border-retro-border bg-retro-surface font-mono text-xs text-retro-text hover:border-retro-cta transition press"
+                      className="min-h-9 px-2.5 rounded border border-retro-edge bg-retro-surface font-mono text-xs text-retro-text hover:border-retro-cta transition press"
                     >
                       {c}
                     </button>
@@ -334,7 +334,7 @@ export default function Onboarding({ onDone, invite = null }) {
                 type="button"
                 onClick={() => setStep('name')}
                 disabled={saving}
-                className="min-h-12 px-4 border-2 border-retro-border text-retro-dim font-pixel text-[10px] rounded hover:text-retro-text transition press"
+                className="min-h-12 px-4 border-2 border-retro-edge text-retro-dim font-pixel text-[10px] rounded hover:text-retro-text transition press"
               >
                 ← BACK
               </button>

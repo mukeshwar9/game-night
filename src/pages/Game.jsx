@@ -157,7 +157,7 @@ function LeaveMatchConfirm({ party = false, onConfirm, onCancel }) {
       <div className="flex gap-2">
         <button
           onClick={onCancel}
-          className="flex-1 px-4 py-2.5 border border-retro-border text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1/50 transition press"
+          className="flex-1 px-4 py-2.5 border border-retro-edge text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 transition press"
         >
           STAY
         </button>
@@ -1038,13 +1038,13 @@ export default function Game() {
             </button>
             <button
               onClick={() => setShowInvite(true)}
-              className="border border-retro-border text-retro-text font-pixel text-[10px] px-4 py-2 rounded hover:border-retro-p1/50 transition press"
+              className="border border-retro-edge text-retro-text font-pixel text-[10px] px-4 py-2 rounded hover:border-retro-p1 transition press"
             >
               INVITE A FRIEND
             </button>
             <button
               onClick={() => navigate('/')}
-              className="border border-retro-border text-retro-dim font-pixel text-[10px] px-4 py-2 rounded hover:text-retro-text transition press"
+              className="border border-retro-edge text-retro-dim font-pixel text-[10px] px-4 py-2 rounded hover:text-retro-text transition press"
             >
               SAVE & GO HOME
             </button>
@@ -1334,7 +1334,7 @@ export default function Game() {
             <button
               onClick={() => createNewRoom(game.gameType)}
               disabled={creatingRoom}
-              className="px-4 py-2 border-2 border-retro-border text-retro-text font-pixel text-[9px] rounded hover:border-retro-p1/50 hover:text-retro-p1 transition press disabled:opacity-50"
+              className="px-4 py-2 border-2 border-retro-edge text-retro-text font-pixel text-[9px] rounded hover:border-retro-p1 hover:text-retro-p1 transition press disabled:opacity-50"
             >
               {creatingRoom ? 'CREATING…' : `START YOUR OWN ${cfg.label} ROOM`}
             </button>

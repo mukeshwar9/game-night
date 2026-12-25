@@ -26,8 +26,8 @@ export default function NewGamesRail({ games, onTap, loadingType, id = 'catalog-
                   isLoading
                     ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta'
                     : tone === 'cta'
-                      ? 'border-retro-cta/40 bg-retro-card hover:border-retro-cta'
-                      : 'border-retro-win/50 bg-retro-card hover:border-retro-win',
+                      ? 'border-retro-cta bg-retro-card hover:border-retro-cta'
+                      : 'border-retro-win bg-retro-card hover:border-retro-win',
                   loadingType && !isLoading && 'opacity-40',
                 )}
               >

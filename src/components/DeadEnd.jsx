@@ -11,7 +11,7 @@ export default function DeadEnd({ title, message, primary, secondary }) {
         <div className="flex flex-col gap-2 pt-1">
           {primary}
           {secondary ?? (
-            <Link to="/" className="min-h-11 flex items-center justify-center border border-retro-border rounded font-pixel text-[10px] tracking-widest text-retro-text hover:border-retro-p1">
+            <Link to="/" className="min-h-11 flex items-center justify-center border border-retro-edge rounded font-pixel text-[10px] tracking-widest text-retro-text hover:border-retro-p1">
               BACK TO HOME
             </Link>
           )}

@@ -305,7 +305,7 @@ function SoloNotAvailable({ routeType }) {
             </Link>
             <Link
               to="/demo"
-              className="min-h-11 flex items-center justify-center px-5 py-2.5 border border-retro-border text-retro-dim font-pixel text-xs rounded hover:border-retro-p1/50 hover:text-retro-text transition press"
+              className="min-h-11 flex items-center justify-center px-5 py-2.5 border border-retro-edge text-retro-dim font-pixel text-xs rounded hover:border-retro-p1 hover:text-retro-text transition press"
             >
               ALL DEMOS
             </Link>

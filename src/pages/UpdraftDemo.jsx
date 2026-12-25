@@ -36,7 +36,7 @@ function readBests() {
 
 const chip = (on, tone = 'cta') => cn(
   'min-h-11 px-3 font-pixel text-[10px] rounded border-2 transition press',
-  on ? (tone === 'p2' ? 'border-retro-p2 text-retro-p2 bg-retro-tint-p2' : 'border-retro-cta text-retro-cta bg-retro-tint-cta') : 'border-retro-border text-retro-dim',
+  on ? (tone === 'p2' ? 'border-retro-p2 text-retro-p2 bg-retro-tint-p2' : 'border-retro-cta text-retro-cta bg-retro-tint-cta') : 'border-retro-edge text-retro-dim',
 )
 
 function StartCard({ level, chaos, best, onLevel, onChaos, onStart }) {

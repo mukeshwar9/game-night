@@ -47,7 +47,7 @@ export default function KeypadManual({ module, bomb }) {
                 onClick={() => setPage(p)}
                 className={cn(
                   'flex-1 min-h-11 rounded border-2 font-pixel text-[9px]',
-                  page === p ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-border text-retro-dim',
+                  page === p ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-edge text-retro-dim',
                 )}
               >PAGE {label} · SERIAL {p === 0 ? 'ODD' : 'EVEN'}</button>
             ))}

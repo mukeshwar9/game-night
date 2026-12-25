@@ -34,7 +34,7 @@ export default function RecentlyPlayed({ onSelect, loadingType }) {
                   'shrink-0 snap-start w-[calc((100%-1rem)/3)] min-w-[104px] min-h-[88px] flex flex-col items-start gap-1.5 p-2.5 text-left border rounded transition press',
                   isLoading
                     ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta'
-                    : 'border-retro-border bg-retro-card hover:border-retro-cta/50',
+                    : 'border-retro-edge bg-retro-card hover:border-retro-cta',
                   loadingType && !isLoading && 'opacity-40',
                 )}
               >

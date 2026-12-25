@@ -83,7 +83,7 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
                 className={cn(
                   'w-full flex items-center gap-3 p-2.5 text-left border-2 rounded-lg transition press-card',
                   // No hover tint: it sticks after a tap on a phone and reads as a second leader.
-                  leaders.includes(card.type) ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-border bg-retro-card',
+                  leaders.includes(card.type) ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-edge bg-retro-card',
                 )}
               >
                 <span aria-hidden="true" className="relative w-20 h-20 shrink-0 rounded-lg overflow-hidden flex items-center justify-center border border-retro-border text-retro-text">
@@ -137,10 +137,10 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={onSuggest} disabled={suggestBusy} className="min-h-11 px-2 border border-retro-border bg-retro-card text-retro-text font-pixel text-[8px] tracking-wider rounded hover:border-retro-cta/60 transition press-card disabled:opacity-50">
+        <button type="button" onClick={onSuggest} disabled={suggestBusy} className="min-h-11 px-2 border border-retro-edge bg-retro-card text-retro-text font-pixel text-[8px] tracking-wider rounded hover:border-retro-cta transition press-card disabled:opacity-50">
           {suggestBusy ? 'ADDING…' : 'SUGGEST A GAME'}
         </button>
-        <button type="button" onClick={dealMore} disabled={dealBusy} className="min-h-11 px-2 border border-retro-border bg-retro-card text-retro-text font-pixel text-[8px] tracking-wider rounded hover:border-retro-cta/60 transition press-card disabled:opacity-50">
+        <button type="button" onClick={dealMore} disabled={dealBusy} className="min-h-11 px-2 border border-retro-edge bg-retro-card text-retro-text font-pixel text-[8px] tracking-wider rounded hover:border-retro-cta transition press-card disabled:opacity-50">
           {dealBusy ? 'DEALING…' : 'DEAL 3 MORE'}
         </button>
       </div>

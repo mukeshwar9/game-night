@@ -217,7 +217,7 @@ export default function SettingsPanel({ onClose }) {
             <button
               type="button"
               onClick={() => setEditingMe(true)}
-              className="w-full min-h-11 px-3 border border-retro-border rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
+              className="w-full min-h-11 px-3 border border-retro-edge rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
             >
               EDIT NAME &amp; LOOK
             </button>
@@ -260,7 +260,7 @@ export default function SettingsPanel({ onClose }) {
                   aria-pressed={theme === option.id}
                   onClick={(e) => selectTheme(option.id, e.currentTarget.getBoundingClientRect())}
                   {...peek(setHoverTheme, option.id)}
-                  className={`flex min-h-11 items-center gap-2 rounded border px-2 py-1.5 text-left font-pixel text-[9px] transition-colors ${theme === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-border text-retro-dim hover:text-retro-text'}`}
+                  className={`flex min-h-11 items-center gap-2 rounded border px-2 py-1.5 text-left font-pixel text-[9px] transition-colors ${theme === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:text-retro-text'}`}
                 >
                   <ThemeSwatches id={option.id} />
                   <span className="leading-snug">{option.label}</span>
@@ -284,7 +284,7 @@ export default function SettingsPanel({ onClose }) {
                   aria-pressed={font === option.id}
                   onClick={() => selectFont(option.id)}
                   {...peek(setHoverFont, option.id)}
-                  className={`min-h-14 rounded border px-2 py-2 text-left transition-colors ${font === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-border text-retro-dim hover:text-retro-text'}`}
+                  className={`min-h-14 rounded border px-2 py-2 text-left transition-colors ${font === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:text-retro-text'}`}
                 >
                   <span className="flex items-center justify-between gap-1">
                     <span className="block truncate text-[11px]" style={{ fontFamily: `'${option.family}'` }}>{option.label}</span>
@@ -312,7 +312,7 @@ export default function SettingsPanel({ onClose }) {
               type="button"
               onClick={() => selectArtStyle(option.id)}
               aria-pressed={artStyle === option.id}
-              className={`min-h-10 min-w-16 rounded border px-2 font-pixel text-[9px] transition-colors ${artStyle === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-border text-retro-dim hover:text-retro-text'}`}
+              className={`min-h-10 min-w-16 rounded border px-2 font-pixel text-[9px] transition-colors ${artStyle === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:text-retro-text'}`}
             >
               {option.label}
             </button>)}
@@ -326,7 +326,7 @@ export default function SettingsPanel({ onClose }) {
               type="button"
               onClick={() => selectTextSize(option.id)}
               aria-pressed={textSize === option.id}
-              className={`min-h-10 min-w-10 rounded border px-1.5 font-pixel text-[9px] transition-colors ${textSize === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-border text-retro-dim hover:text-retro-text'}`}
+              className={`min-h-10 min-w-10 rounded border px-1.5 font-pixel text-[9px] transition-colors ${textSize === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:text-retro-text'}`}
             >
               {option.label}
             </button>)}
@@ -378,7 +378,7 @@ export default function SettingsPanel({ onClose }) {
         {access.shop && <Link
           to="/shop"
           onClick={() => onClose()}
-          className="flex min-h-11 items-center justify-between rounded border border-retro-cta/50 px-3 font-pixel text-[9px] tracking-widest text-retro-cta hover:border-retro-cta transition-colors"
+          className="flex min-h-11 items-center justify-between rounded border border-retro-cta px-3 font-pixel text-[9px] tracking-widest text-retro-cta hover:border-retro-cta transition-colors"
         >
           <span>SHOP &amp; PASS</span>
           <span className="text-retro-dim" aria-hidden="true">→</span>
@@ -386,7 +386,7 @@ export default function SettingsPanel({ onClose }) {
         <Link
           to="/notes"
           onClick={() => onClose()}
-          className="flex min-h-11 items-center justify-between rounded border border-retro-border px-3 font-pixel text-[9px] tracking-widest text-retro-text hover:border-retro-p1 transition-colors"
+          className="flex min-h-11 items-center justify-between rounded border border-retro-edge px-3 font-pixel text-[9px] tracking-widest text-retro-text hover:border-retro-p1 transition-colors"
         >
           <span>SEND FEEDBACK</span>
           <span className="text-retro-dim" aria-hidden="true">→</span>
@@ -394,7 +394,7 @@ export default function SettingsPanel({ onClose }) {
         <Link
           to="/profile"
           onClick={() => onClose()}
-          className="flex min-h-11 items-center justify-between rounded border border-retro-border px-3 font-pixel text-[9px] tracking-widest text-retro-text hover:border-retro-p1 transition-colors"
+          className="flex min-h-11 items-center justify-between rounded border border-retro-edge px-3 font-pixel text-[9px] tracking-widest text-retro-text hover:border-retro-p1 transition-colors"
         >
           <span>BLOCKED PLAYERS</span>
           <span className="text-retro-dim" aria-hidden="true">→</span>
@@ -402,7 +402,7 @@ export default function SettingsPanel({ onClose }) {
         <button
           type="button"
           onClick={resetAll}
-          className={`min-h-11 w-full rounded border-2 px-3 font-pixel text-[9px] tracking-widest transition-colors press ${resetArmed ? 'border-retro-danger bg-retro-tint-danger text-retro-danger' : 'border-retro-border text-retro-dim hover:text-retro-danger hover:border-retro-danger/60'}`}
+          className={`min-h-11 w-full rounded border-2 px-3 font-pixel text-[9px] tracking-widest transition-colors press ${resetArmed ? 'border-retro-danger bg-retro-tint-danger text-retro-danger' : 'border-retro-edge text-retro-dim hover:text-retro-danger hover:border-retro-danger'}`}
         >
           {resetArmed ? 'SURE? TAP AGAIN TO RESET' : 'RESET ALL TO DEFAULTS'}
         </button>

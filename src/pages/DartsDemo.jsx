@@ -33,7 +33,7 @@ function Seg({ label, value, options, onChange }) {
             aria-checked={value === v}
             onClick={() => onChange(v)}
             className={cn(
-              'min-h-11 border-r border-retro-border px-1 font-pixel text-[8px] transition-colors last:border-r-0',
+              'min-h-11 border-r border-retro-edge px-1 font-pixel text-[8px] transition-colors last:border-r-0',
               value === v ? 'bg-retro-tint-cta text-retro-cta' : 'bg-retro-card text-retro-dim hover:text-retro-text',
             )}
           >
@@ -151,7 +151,7 @@ export default function DartsLocal({ mode = 'local' }) {
                   onClick={() => setLevel(d)}
                   className={cn(
                     'press flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded border-2 font-pixel text-[8px] uppercase transition',
-                    level === d ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-border text-retro-dim hover:border-retro-p1/50',
+                    level === d ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-edge text-retro-dim hover:border-retro-p1',
                   )}
                 >
                   <span>{d}</span>
@@ -215,7 +215,7 @@ export default function DartsLocal({ mode = 'local' }) {
             <button type="button" onClick={start} className="press min-h-11 rounded bg-retro-cta py-2.5 font-pixel text-[9px] text-retro-bg transition hover:shadow-neon-cta">
               PLAY AGAIN
             </button>
-            <button type="button" onClick={() => setRound(null)} className="press min-h-11 rounded border border-retro-border py-2.5 font-pixel text-[9px] text-retro-dim transition hover:text-retro-text">
+            <button type="button" onClick={() => setRound(null)} className="press min-h-11 rounded border border-retro-edge py-2.5 font-pixel text-[9px] text-retro-dim transition hover:text-retro-text">
               CHANGE SETUP
             </button>
           </div>

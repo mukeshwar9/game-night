@@ -15,7 +15,7 @@ import { CAMERAS, CAMERA_LABEL, KICK_MODES, KICK_LABEL } from '../lib/sideKickPr
 
 const chip = (on) => cn(
   'press min-h-9 rounded border-2 px-2 py-1.5 font-pixel text-[8px] uppercase transition disabled:opacity-60',
-  on ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-border text-retro-dim hover:border-retro-p1/50',
+  on ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-edge text-retro-dim hover:border-retro-p1',
 )
 
 /** iOS only gives tilt readings after a tap: this is that tap. Renders nothing when it is not needed. */

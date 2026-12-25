@@ -17,7 +17,7 @@ const GameSearchInput = forwardRef(function GameSearchInput({ value, onChange, p
         aria-label="Search games"
         data-testid={testId}
         className={cn(
-          'w-full min-h-11 bg-retro-card border-2 border-retro-border text-retro-text',
+          'w-full min-h-11 bg-retro-card border-2 border-retro-edge text-retro-text',
           'font-mono text-sm placeholder-retro-dim rounded pl-4 py-2.5',
           'focus:outline-none focus:border-retro-p1 transition-colors',
           trailing ? 'pr-24' : 'pr-11',

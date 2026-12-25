@@ -832,7 +832,7 @@ export default function SpyfairGame({
                       'w-full min-h-11 flex items-center justify-between px-4 py-2.5 rounded border-2 font-mono text-[11px] transition press-card',
                       picked
                         ? 'border-retro-p2 text-retro-p2 shadow-neon-p2 bg-retro-tint-p2'
-                        : 'border-retro-border text-retro-text hover:border-retro-p2/60',
+                        : 'border-retro-edge text-retro-text hover:border-retro-p2',
                       (!!myVote || isMe) && !picked ? 'opacity-50' : '',
                     )}
                   >
@@ -895,7 +895,7 @@ export default function SpyfairGame({
                           'w-full min-h-9 px-2 py-1.5 rounded border font-mono text-[9px] transition press',
                           guessPick === i
                             ? 'border-retro-p2 text-retro-p2 bg-retro-tint-p2'
-                            : 'border-retro-border text-retro-text hover:border-retro-p2/60',
+                            : 'border-retro-edge text-retro-text hover:border-retro-p2',
                         )}
                       >
                         {loc.name}

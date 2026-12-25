@@ -69,7 +69,7 @@ export default function MazePanel({ module, wire, index, onAction, disabled }) {
             disabled={disabled}
             onClick={() => move(p.dir)}
             aria-label={`Move ${DIRS[p.dir].word.toLowerCase()}`}
-            className={cn('w-14 h-12 rounded border-2 border-retro-border bg-retro-deep font-pixel text-[14px] text-retro-text hover:border-retro-cta disabled:opacity-40', p.area)}
+            className={cn('w-14 h-12 rounded border-2 border-retro-edge bg-retro-deep font-pixel text-[14px] text-retro-text hover:border-retro-cta disabled:opacity-40', p.area)}
           >{p.label}</button>
         ))}
       </div>

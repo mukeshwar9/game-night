@@ -68,7 +68,7 @@ export default function LeverPanel({ module, index, onAction, disabled, clock })
         aria-label={`Lever reading ${label}. Tap, or hold and release${strip2 ? '. The strip changes if held' : ''}`}
         className={cn(
           'w-40 h-40 rounded-full border-4 flex flex-col items-center justify-center gap-2 select-none touch-none disabled:opacity-40',
-          holding ? 'scale-95 border-retro-cta shadow-neon-cta' : 'border-retro-border',
+          holding ? 'scale-95 border-retro-cta shadow-neon-cta' : 'border-retro-edge',
         )}
         style={{ background: wireColor(color), WebkitTouchCallout: 'none' }}
       >

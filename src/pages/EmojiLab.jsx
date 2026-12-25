@@ -51,7 +51,7 @@ export default function EmojiLab() {
           onChange={event => setQuery(event.target.value)}
           placeholder="SEARCH EMOJIS…"
           aria-label="Search emojis"
-          className="w-full px-3 py-2.5 rounded border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] tracking-widest placeholder:text-retro-dim focus:outline-none focus:border-retro-cta/60"
+          className="w-full px-3 py-2.5 rounded border border-retro-edge bg-retro-card text-retro-text font-pixel text-[9px] tracking-widest placeholder:text-retro-dim focus:outline-none focus:border-retro-cta/60"
         />
 
         <section aria-label="Emoji test grid" className="grid grid-cols-7 gap-1.5">
@@ -65,7 +65,7 @@ export default function EmojiLab() {
               className={`aspect-square flex items-center justify-center rounded border text-xl transition press ${
                 selected === glyph
                   ? 'border-retro-cta bg-retro-tint-cta'
-                  : 'border-retro-border bg-retro-card hover:border-retro-p1/60'
+                  : 'border-retro-edge bg-retro-card hover:border-retro-p1'
               }`}
             >
               {glyph}

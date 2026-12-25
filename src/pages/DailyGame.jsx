@@ -297,7 +297,7 @@ export default function DailyGame() {
 
             <button
               onClick={start}
-              className="w-full py-2.5 border border-retro-border bg-retro-card text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1/50 transition-colors press"
+              className="w-full py-2.5 border border-retro-edge bg-retro-card text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 transition-colors press"
             >
               REPLAY (JUST FOR FUN)
             </button>

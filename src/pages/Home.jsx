@@ -39,8 +39,8 @@ function ActionRow({ to, title, detail, action }) {
   return (
     <Link
       to={to}
-      className="glass glass-tx group w-full min-h-14 flex items-center gap-3 bg-retro-card border border-retro-border rounded px-3 py-2.5
-        hover:border-retro-cta/50 transition-colors press-card"
+      className="glass glass-tx group w-full min-h-14 flex items-center gap-3 bg-retro-card border border-retro-edge rounded px-3 py-2.5
+        hover:border-retro-cta transition-colors press-card"
     >
       <span className="flex-1 min-w-0">
         <span className="block font-pixel text-[10px] text-retro-text tracking-wider">{title}</span>
@@ -203,7 +203,7 @@ export default function Home() {
             to="/one-phone"
             onClick={tapHaptic}
             data-testid="one-phone-door"
-            className="mt-2 min-h-12 w-full flex flex-col items-center justify-center gap-1 py-2 border border-retro-cta/50 bg-retro-tint-cta text-retro-text rounded hover:border-retro-cta transition press-card"
+            className="mt-2 min-h-12 w-full flex flex-col items-center justify-center gap-1 py-2 border border-retro-cta bg-retro-tint-cta text-retro-text rounded hover:border-retro-cta transition press-card"
           >
             <span className="font-pixel text-[10px] tracking-widest">ONE PHONE</span>
             <span className="font-mono text-[10px] text-retro-dim">everyone here, pass it around</span>
@@ -212,13 +212,13 @@ export default function Home() {
             <Link
               to="/demo"
               onClick={tapHaptic}
-              className="glass glass-tx min-h-12 flex items-center justify-center border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] tracking-wider rounded hover:border-retro-cta/60 transition press-card"
+              className="glass glass-tx min-h-12 flex items-center justify-center border border-retro-edge bg-retro-card text-retro-text font-pixel text-[9px] tracking-wider rounded hover:border-retro-cta transition press-card"
             >
               PLAY SOLO
             </Link>
             <button
               onClick={() => setJoinOpen(true)}
-              className="glass glass-tx min-h-12 flex items-center justify-center border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] tracking-wider rounded hover:border-retro-cta/60 transition press-card"
+              className="glass glass-tx min-h-12 flex items-center justify-center border border-retro-edge bg-retro-card text-retro-text font-pixel text-[9px] tracking-wider rounded hover:border-retro-cta transition press-card"
             >
               JOIN ROOM
             </button>
@@ -251,7 +251,7 @@ export default function Home() {
             href={storeBadge.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="max-w-md mx-auto w-full py-2.5 flex items-center justify-center gap-2 border border-retro-p1/30 bg-retro-card text-retro-p1 font-pixel text-[10px] rounded hover:border-retro-p1/60 hover:shadow-neon-p1 transition press"
+            className="max-w-md mx-auto w-full py-2.5 flex items-center justify-center gap-2 border border-retro-p1 bg-retro-card text-retro-p1 font-pixel text-[10px] rounded hover:border-retro-p1 hover:shadow-neon-p1 transition press"
           >
             {storeBadge.store === 'ios' ? 'GET THE APP ON THE APP STORE' : 'GET THE APP ON GOOGLE PLAY'}
           </a>
@@ -259,7 +259,7 @@ export default function Home() {
         {!storeBadge && canInstall && (
           <button
             onClick={install}
-            className="max-w-md mx-auto w-full py-2.5 flex items-center justify-center gap-2 border border-retro-p1/30 bg-retro-card text-retro-p1 font-pixel text-[10px] rounded hover:border-retro-p1/60 hover:shadow-neon-p1 transition press"
+            className="max-w-md mx-auto w-full py-2.5 flex items-center justify-center gap-2 border border-retro-p1 bg-retro-card text-retro-p1 font-pixel text-[10px] rounded hover:border-retro-p1 hover:shadow-neon-p1 transition press"
           >
             + ADD TO HOME SCREEN
           </button>

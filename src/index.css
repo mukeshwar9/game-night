@@ -106,7 +106,7 @@
   background: rgb(var(--c-deep));
   border-radius: 4px;
 }
-.video-call-corner { position: absolute; width: 24px; height: 18px; border: 1px solid rgb(var(--c-border)); background: rgb(var(--c-card)); padding: 0; }
+.video-call-corner { position: absolute; width: 24px; height: 18px; border: 1px solid rgb(var(--c-edge)); background: rgb(var(--c-card)); padding: 0; }
 .video-call-corner span { position: absolute; width: 8px; height: 6px; background: rgb(var(--c-p2)); opacity: .45; }
 .video-call-corner-top-left span { top: 3px; left: 3px; }
 .video-call-corner-top-right span { top: 3px; right: 3px; }
@@ -369,6 +369,7 @@
     --c-surface:  15 15 26;     /* #0f0f1a */
     --c-card:     19 19 40;     /* #131328 */
     --c-border:   56 56 106;
+    --c-edge: 95 95 140;
     --c-text:     224 224 255;  /* #e0e0ff */
     --c-dim:      122 122 186;  /* #7a7aba */
     --c-p1:       0 229 255;    /* #00e5ff */
@@ -434,6 +435,7 @@
   --c-surface:  6 24 6;
   --c-card:     8 32 8;
   --c-border:   16 58 16;
+  --c-edge: 65 115 65;
   --c-text:     184 255 184;
   --c-dim:      82 148 82;
   --c-p1:       57 255 20;
@@ -481,6 +483,7 @@
   --c-surface:  22 13 2;
   --c-card:     36 23 6;
   --c-border:   70 50 18;
+  --c-edge: 124 98 59;
   --c-text:     255 217 160;
   --c-dim:      160 123 67;
   --c-p1:       255 176 0;
@@ -528,6 +531,7 @@
   --c-surface:  21 5 49;
   --c-card:     26 6 64;
   --c-border:   45 27 94;
+  --c-edge: 105 90 144;
   --c-text:     240 230 255;
   --c-dim:      135 118 186;
   --c-p1:       0 240 255;
@@ -536,7 +540,7 @@
     --c-p4:       255 214 61;   /* #ffd63d */
   --c-cta:      255 159 28;
   --c-win:      182 255 0;
-  --c-danger:      255 20 20;
+  --c-danger:      255 24 25;
   --c-tint-p1:  0 42 56;
   --c-tint-p2:  56 6 28;
     --c-tint-p3: 24 8 46;
@@ -575,6 +579,7 @@
   --c-surface:  4 17 29;
   --c-card:     6 24 39;
   --c-border:   15 58 82;
+  --c-edge: 65 105 127;
   --c-text:     207 238 255;
   --c-dim:      82 135 167;
   --c-p1:       0 216 255;
@@ -622,15 +627,16 @@
   --c-surface:  10 10 10;
   --c-card:     16 16 16;
   --c-border:   96 96 96;
+  --c-edge: 96 96 96;
   --c-text:     255 255 255;
   --c-dim:      150 150 150;
   --c-p1:       255 255 255;
   --c-p2:       168 168 168;
-    --c-p3:       116 116 116;   /* #747474 */
+    --c-p3:       129 129 129; /* #818181 */
     --c-p4:       220 220 220;  /* #dcdcdc */
   --c-cta:      255 255 255;
   --c-win:      255 255 255;
-  --c-danger:      235 80 80;
+  --c-danger:      235 82 82;
   --c-tint-p1:  44 44 44;
   --c-tint-p2:  30 30 30;
     --c-tint-p3: 24 24 24;
@@ -672,6 +678,7 @@
   --c-surface:  20 2 2;
   --c-card:     30 4 4;
   --c-border:   70 10 10;
+  --c-edge: 159 63 58;
   --c-text:     255 120 110;
   --c-dim:      200 88 80;
   --c-p1:       255 45 45;
@@ -722,12 +729,13 @@
   --c-surface:  58 44 133;
   --c-card:     53 40 121;
   --c-border:   120 110 200;
+  --c-edge: 136 131 210;
   --c-text:     205 218 255;
   --c-dim:      176 171 238;
   --c-p1:       137 255 255;
-  --c-p2:       255 137 137;
-  --c-p3:       240 170 255;
-  --c-p4:       255 185 120;
+  --c-p2:       237 167 181;
+  --c-p3:       234 179 255;
+  --c-p4:       241 195 159;
   --c-cta:      255 255 119;
   --c-win:      155 255 130;
   /* On the saturated blue ground light-red is p2's identity, so danger is
@@ -771,12 +779,13 @@
   --c-surface:  28 72 125;
   --c-card:     32 80 138;
   --c-border:   90 140 190;
+  --c-edge: 118 161 204;
   --c-text:     225 240 255;
   --c-dim:      172 196 220;
   --c-p1:       255 255 255;
   --c-p2:       255 200 90;
-  --c-p3:       255 158 224;
-  --c-p4:       205 175 255;
+  --c-p3:       250 173 230;
+  --c-p4:       207 180 255;
   --c-cta:      127 240 255;
   --c-win:      200 255 122;
   --c-danger:      255 172 164;
@@ -818,6 +827,7 @@
   --c-surface:  40 24 38;
   --c-card:     50 30 46;
   --c-border:   100 60 90;
+  --c-edge: 136 99 125;
   --c-text:     255 230 240;
   --c-dim:      175 135 160;
   --c-p1:       255 150 190;
@@ -868,15 +878,16 @@
   --c-surface:  246 248 236;
   --c-card:     252 253 246;
   --c-border:   185 195 165;
+  --c-edge: 125 135 109;
   --c-text:     45 55 35;
   --c-dim:      95 107 81;
-  --c-p1:       70 121 47;
-  --c-p2:       129 89 180;
+  --c-p1:       68 114 46;
+  --c-p2:       120 85 164;
   --c-p3:       175 55 115;
   --c-p4:       25 100 150;
   --c-cta:      130 95 14;
-  --c-win:      38 123 66;
-  --c-danger:      190 30 50;
+  --c-win:      39 117 63;
+  --c-danger:      189 30 50;
   --c-tint-p1:  220 238 205;
   --c-tint-p2:  235 225 245;
   --c-tint-p3:  245 220 232;
@@ -924,15 +935,16 @@
   --c-surface:  246 248 236;
   --c-card:     252 253 246;
   --c-border:   185 195 165;
+  --c-edge: 125 135 109;
   --c-text:     45 55 35;
   --c-dim:      50 60 38;
-  --c-p1:       70 121 47;
-  --c-p2:       129 89 180;
+  --c-p1:       68 114 46;
+  --c-p2:       120 85 164;
   --c-p3:       175 55 115;
   --c-p4:       25 100 150;
   --c-cta:      130 95 14;
-  --c-win:      38 123 66;
-  --c-danger:      190 30 50;
+  --c-win:      39 117 63;
+  --c-danger:      189 30 50;
   --c-tint-p1:  220 238 205;
   --c-tint-p2:  235 225 245;
   --c-tint-p3:  245 220 232;
@@ -982,7 +994,7 @@
   --g-spec:         1;
   --g-drop:         .16;
   --g-art-strength: 1;
-  --g-glyph-opacity: .68;
+  --g-glyph-opacity: .65;
 }
 
 [data-theme="glass-night"] {
@@ -992,6 +1004,7 @@
   --c-surface:  15 15 26;
   --c-card:     19 19 40;
   --c-border:   56 56 106;
+  --c-edge: 96 96 139;
   --c-text:     236 238 255;
   --c-dim:      220 222 250;
   --c-p1:       0 229 255;
@@ -1067,13 +1080,14 @@
   --c-surface:  251 244 229;
   --c-card:     255 252 244;
   --c-border:   218 198 162;
+  --c-edge: 133 129 116;
   --c-text:     33 49 61;
   --c-dim:      92 86 74;
-  --c-p1:       0 112 134;
-  --c-p2:       184 46 106;
+  --c-p1:       1 110 132;
+  --c-p2:       182 46 106;
   --c-p3:       112 76 160;
-  --c-p4:       146 96 18;
-  --c-cta:      190 62 42;
+  --c-p4:       136 92 22;
+  --c-cta:      177 61 44;
   --c-win:      20 112 76;
   --c-danger:   176 28 34;
   --c-tint-p1:  212 238 236;
@@ -1126,13 +1140,14 @@
   --c-surface:  234 242 222;
   --c-card:     245 249 238;
   --c-border:   176 196 152;
+  --c-edge: 114 131 97;
   --c-text:     34 48 26;
   --c-dim:      78 96 64;
   --c-p1:       52 110 40;
   --c-p2:       172 36 118;
   --c-p3:       31 106 98;
   --c-p4:       48 95 166;
-  --c-cta:      196 32 52;
+  --c-cta:      188 33 51;
   --c-win:      17 108 82;
   --c-danger:   180 36 20;
   --c-tint-p1:  214 234 200;
@@ -1179,6 +1194,7 @@
   --c-surface:  231 240 224;
   --c-card:     243 248 238;
   --c-border:   170 194 156;
+  --c-edge: 109 129 104;
   --c-text:     28 44 34;
   --c-dim:      72 92 78;
   --c-p1:       48 106 40;
@@ -1232,6 +1248,7 @@
   --c-surface:  253 241 247;
   --c-card:     255 250 253;
   --c-border:   226 189 210;
+  --c-edge: 150 119 144;
   --c-text:     58 33 64;
   --c-dim:      115 84 121;
   --c-p1:       29 104 163;
@@ -1284,6 +1301,7 @@
   --c-surface:  237 243 248;
   --c-card:     248 251 253;
   --c-border:   179 197 214;
+  --c-edge: 114 130 147;
   --c-text:     27 42 58;
   --c-dim:      79 99 120;
   --c-p1:       21 96 184;
@@ -1335,15 +1353,16 @@
   --c-surface: 246 239 224; /* #f6efe0 */
   --c-card: 255 250 240; /* #fffaf0 */
   --c-border: 205 191 160; /* #cdbfa0 */
+  --c-edge: 135 121 101;
   --c-text: 42 29 23; /* #2a1d17 */
   --c-dim: 107 88 72; /* #6b5848 */
   --c-p1: 179 32 44; /* #b3202c */
   --c-p2: 31 78 156; /* #1f4e9c */
-  --c-p3: 15 112 102; /* #0f7066 */
-  --c-p4: 160 82 14; /* #a0520e */
+  --c-p3: 16 108 98; /* #106c62 */
+  --c-p4: 149 77 15; /* #954d0f */
   --c-cta: 92 67 0; /* #5c4300 */
-  --c-win: 29 111 60; /* #1d6f3c */
-  --c-danger: 184 63 15; /* #b83f0f */
+  --c-win: 29 110 60; /* #1d6e3c */
+  --c-danger: 170 60 16; /* #aa3c10 */
   --c-tint-p1: 243 215 209; /* #f3d7d1 */
   --c-tint-p2: 219 222 227; /* #dbdee3 */
   --c-tint-p3: 217 228 218; /* #d9e4da */
@@ -1385,14 +1404,15 @@
   --c-surface: 251 252 248; /* #fbfcf8 */
   --c-card: 255 255 255; /* #ffffff */
   --c-border: 201 211 224; /* #c9d3e0 */
+  --c-edge: 130 138 151;
   --c-text: 31 38 51; /* #1f2633 */
   --c-dim: 90 99 114; /* #5a6372 */
   --c-p1: 31 79 191; /* #1f4fbf */
   --c-p2: 192 38 45; /* #c0262d */
-  --c-p3: 176 90 0; /* #b05a00 */
-  --c-p4: 0 120 140; /* #00788c */
+  --c-p3: 160 84 6; /* #a05406 */
+  --c-p4: 2 113 133; /* #027185 */
   --c-cta: 11 110 79; /* #0b6e4f */
-  --c-win: 150 104 14; /* #96680e */
+  --c-win: 144 101 16; /* #906510 */
   --c-danger: 143 29 107; /* #8f1d6b */
   --c-tint-p1: 219 227 245; /* #dbe3f5 */
   --c-tint-p2: 245 220 221; /* #f5dcdd */
@@ -1434,6 +1454,7 @@
   --c-surface: 10 10 10; /* #0a0a0a */
   --c-card: 18 18 18; /* #121212 */
   --c-border: 160 160 160; /* #a0a0a0 */
+  --c-edge: 160 160 160;
   --c-text: 255 255 255; /* #ffffff */
   --c-dim: 226 226 226; /* #e2e2e2 */
   --c-p1: 86 180 233; /* #56b4e9 */
@@ -1481,11 +1502,12 @@
   --c-surface: 22 32 74; /* #16204a */
   --c-card: 29 43 83; /* #1d2b53 */
   --c-border: 51 66 122; /* #33427a */
+  --c-edge: 110 117 154;
   --c-text: 255 241 232; /* #fff1e8 */
   --c-dim: 194 195 199; /* #c2c3c7 */
   --c-p1: 41 173 255; /* #29adff */
   --c-p2: 255 163 0; /* #ffa300 */
-  --c-p3: 155 142 181; /* #9b8eb5 */
+  --c-p3: 158 145 183; /* #9e91b7 */
   --c-p4: 255 119 168; /* #ff77a8 */
   --c-cta: 255 236 39; /* #ffec27 */
   --c-win: 0 228 54; /* #00e436 */
@@ -1528,6 +1550,7 @@
   --c-surface: 32 35 58; /* #20233a */
   --c-card: 38 43 68; /* #262b44 */
   --c-border: 51 60 87; /* #333c57 */
+  --c-edge: 111 117 136;
   --c-text: 244 244 244; /* #f4f4f4 */
   --c-dim: 148 176 194; /* #94b0c2 */
   --c-p1: 65 166 246; /* #41a6f6 */
@@ -1536,7 +1559,7 @@
   --c-p4: 230 122 200; /* #e67ac8 */
   --c-cta: 115 239 247; /* #73eff7 */
   --c-win: 56 183 100; /* #38b764 */
-  --c-danger: 247 95 119; /* #f75f77 */
+  --c-danger: 247 108 130; /* #f76c82 */
   --c-tint-p1: 34 56 84; /* #223854 */
   --c-tint-p2: 69 47 53; /* #452f35 */
   --c-tint-p3: 54 70 58; /* #36463a */
@@ -1575,6 +1598,7 @@
   --c-surface: 8 8 15; /* #08080f */
   --c-card: 14 14 28; /* #0e0e1c */
   --c-border: 0 0 170; /* #0000aa */
+  --c-edge: 82 82 197;
   --c-text: 255 255 255; /* #ffffff */
   --c-dim: 170 170 170; /* #aaaaaa */
   --c-p1: 85 255 255; /* #55ffff */
@@ -1625,14 +1649,15 @@
   --c-surface: 250 246 238; /* #faf6ee */
   --c-card: 255 253 248; /* #fffdf8 */
   --c-border: 216 207 191; /* #d8cfbf */
+  --c-edge: 135 128 126;
   --c-text: 35 32 46; /* #23202e */
   --c-dim: 98 91 110; /* #625b6e */
   --c-p1: 0 103 168; /* #0067a8 */
-  --c-p2: 209 21 122; /* #d1157a */
-  --c-p3: 194 67 2; /* #c24302 */
-  --c-p4: 0 122 128; /* #007a80 */
+  --c-p2: 188 22 113; /* #bc1671 */
+  --c-p3: 178 64 6; /* #b24006 */
+  --c-p4: 3 113 120; /* #037178 */
   --c-cta: 46 33 71; /* #2e2147 */
-  --c-win: 3 126 69; /* #037e45 */
+  --c-win: 6 118 67; /* #067643 */
   --c-danger: 176 35 42; /* #b0232a */
   --c-tint-p1: 214 229 235; /* #d6e5eb */
   --c-tint-p2: 248 216 228; /* #f8d8e4 */
@@ -1672,6 +1697,7 @@
   --c-surface: 29 20 39; /* #1d1427 */
   --c-card: 38 26 51; /* #261a33 */
   --c-border: 63 44 82; /* #3f2c52 */
+  --c-edge: 119 101 123;
   --c-text: 255 241 224; /* #fff1e0 */
   --c-dim: 184 160 200; /* #b8a0c8 */
   --c-p1: 255 145 36; /* #ff9124 */
@@ -1680,7 +1706,7 @@
   --c-p4: 197 139 255; /* #c58bff */
   --c-cta: 255 95 162; /* #ff5fa2 */
   --c-win: 182 242 74; /* #b6f24a */
-  --c-danger: 255 64 64; /* #ff4040 */
+  --c-danger: 255 75 74; /* #ff4b4a */
   --c-tint-p1: 68 40 30; /* #44281e */
   --c-tint-p2: 39 53 74; /* #27354a */
   --c-tint-p3: 53 60 38; /* #353c26 */
@@ -1719,6 +1745,7 @@
   --c-surface: 32 23 19; /* #201713 */
   --c-card: 42 30 24; /* #2a1e18 */
   --c-border: 74 52 40; /* #4a3428 */
+  --c-edge: 125 104 91;
   --c-text: 255 238 221; /* #ffeedd */
   --c-dim: 199 159 130; /* #c79f82 */
   --c-p1: 116 183 255; /* #74b7ff */
@@ -1727,7 +1754,7 @@
   --c-p4: 255 226 122; /* #ffe27a */
   --c-cta: 255 111 145; /* #ff6f91 */
   --c-win: 158 227 125; /* #9ee37d */
-  --c-danger: 255 75 62; /* #ff4b3e */
+  --c-danger: 255 82 68; /* #ff5244 */
   --c-tint-p1: 42 50 63; /* #2a323f */
   --c-tint-p2: 69 45 25; /* #452d19 */
   --c-tint-p3: 55 60 39; /* #373c27 */
@@ -1763,6 +1790,7 @@
   --c-surface: 18 46 38;
   --c-card: 24 57 47;
   --c-border: 56 104 86;
+  --c-edge: 96 132 114;
   --c-text: 255 244 226;
   --c-dim: 170 200 182;
   --c-p1: 255 206 92;
@@ -1818,6 +1846,7 @@
   --c-surface: 19 16 11; /* #13100b */
   --c-card: 27 22 15; /* #1b160f */
   --c-border: 58 46 26; /* #3a2e1a */
+  --c-edge: 111 100 78;
   --c-text: 255 245 220; /* #fff5dc */
   --c-dim: 188 169 131; /* #bca983 */
   --c-p1: 111 168 255; /* #6fa8ff */
@@ -1865,6 +1894,7 @@
   --c-surface: 19 17 42; /* #13112a */
   --c-card: 26 23 54; /* #1a1736 */
   --c-border: 46 42 90; /* #2e2a5a */
+  --c-edge: 102 99 136;
   --c-text: 246 244 255; /* #f6f4ff */
   --c-dim: 169 163 214; /* #a9a3d6 */
   --c-p1: 92 225 255; /* #5ce1ff */
@@ -1912,6 +1942,7 @@
   --c-surface: 27 16 49; /* #1b1031 */
   --c-card: 35 21 63; /* #23153f */
   --c-border: 61 42 102; /* #3d2a66 */
+  --c-edge: 112 96 143;
   --c-text: 251 243 255; /* #fbf3ff */
   --c-dim: 183 163 217; /* #b7a3d9 */
   --c-p1: 56 214 255; /* #38d6ff */
@@ -1920,7 +1951,7 @@
   --c-p4: 233 228 255; /* #e9e4ff */
   --c-cta: 255 79 176; /* #ff4fb0 */
   --c-win: 109 255 158; /* #6dff9e */
-  --c-danger: 255 59 59; /* #ff3b3b */
+  --c-danger: 255 70 71; /* #ff4647 */
   --c-tint-p1: 27 52 81; /* #1b3451 */
   --c-tint-p2: 67 40 40; /* #432828 */
   --c-tint-p3: 67 57 49; /* #433931 */
@@ -1959,6 +1990,7 @@
   --c-surface: 4 18 12; /* #04120c */
   --c-card: 6 26 17; /* #061a11 */
   --c-border: 15 58 36; /* #0f3a24 */
+  --c-edge: 67 109 87;
   --c-text: 214 255 233; /* #d6ffe9 */
   --c-dim: 111 191 147; /* #6fbf93 */
   --c-p1: 157 255 90; /* #9dff5a */
@@ -3160,6 +3192,7 @@ html[data-theme-vt="reveal"]::view-transition-new(root) { animation: vt-theme-re
   animation: lab-drift 18s ease-in-out infinite alternate;
 }
 [data-theme='holo'] .border-retro-border { border-color: rgb(var(--c-border)); box-shadow: inset 0 0 0 1px rgb(196 155 255 / .08); }
+[data-theme='holo'] .border-retro-edge { box-shadow: inset 0 0 0 1px rgb(196 155 255 / .08); }
 
 /* COSMIC CARPET: 90s arcade carpet under every page. */
 [data-theme='carpet'] body, [data-theme='carpet'] .min-h-screen.bg-retro-bg {
@@ -3396,6 +3429,10 @@ html[data-motion='reduced'][data-theme='cosy-jumper']::after { animation: none; 
     0 8px 22px rgb(var(--c-glass-shade) / var(--g-drop));
   text-shadow: 0 0 6px rgb(var(--c-bg) / .8);
 }
+/* The pane's white rim would replace a control's outline. */
+[data-theme^="glass"] .glass.border-retro-edge { border-color: rgb(var(--c-edge)); }
+[data-theme^="glass"] .glass.border-retro-cta { border-color: rgb(var(--c-cta)); }
+[data-theme^="glass"] .glass.border-retro-win { border-color: rgb(var(--c-win)); }
 [data-theme^="glass"] .glass-tx { --glass-a: var(--g-alpha-text); }
 [data-theme^="glass"] .glass-sheet {
   --glass-a: var(--g-alpha-sheet);

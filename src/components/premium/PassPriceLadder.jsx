@@ -43,9 +43,9 @@ export default function PassPriceLadder() {
               role="radio"
               aria-checked={on}
               onClick={() => setPicked(s.id)}
-              className={`relative w-full min-h-16 px-3 py-2 rounded border-2 text-left press transition flex items-center gap-3 ${on ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-border bg-retro-bg'}`}
+              className={`relative w-full min-h-16 px-3 py-2 rounded border-2 text-left press transition flex items-center gap-3 ${on ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-edge bg-retro-bg'}`}
             >
-              <span aria-hidden="true" className={`shrink-0 w-4 h-4 rounded-full border-2 ${on ? 'border-retro-cta bg-retro-cta' : 'border-retro-border'}`} />
+              <span aria-hidden="true" className={`shrink-0 w-4 h-4 rounded-full border-2 ${on ? 'border-retro-cta bg-retro-cta' : 'border-retro-edge'}`} />
               <span className="flex flex-col gap-1">
                 <span className="font-pixel text-[10px] tracking-wider text-retro-text">{s.title}</span>
                 <span className="font-mono text-[11px] text-retro-dim">{priceLine(s)}{note ? ` · ${note}` : ''}</span>

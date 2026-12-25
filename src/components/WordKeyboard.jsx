@@ -47,7 +47,7 @@ export default function WordKeyboard({
   }, { enabled: physical && !disabled })
 
   const special = 'flex-[1.5] min-w-0 h-11 flex items-center justify-center rounded border font-bold text-sm ' +
-    'bg-retro-structure border-retro-structure text-retro-text hover:bg-retro-border transition-colors ' +
+    'bg-retro-structure border-retro-edge text-retro-text hover:bg-retro-border transition-colors ' +
     'disabled:opacity-30 disabled:cursor-default press'
 
   return (
@@ -80,7 +80,7 @@ export default function WordKeyboard({
                   SLOP,
                   'flex-1 min-w-0 h-11 flex items-center justify-center rounded border font-bold text-xs sm:text-sm uppercase',
                   'transition-colors press disabled:opacity-30 disabled:cursor-default',
-                  KEY_TONE[state] || 'bg-retro-structure border-retro-structure text-retro-text hover:bg-retro-border',
+                  KEY_TONE[state] || 'bg-retro-structure border-retro-edge text-retro-text hover:bg-retro-border',
                   glowing && 'ring-2 ring-retro-p2 shadow-neon-p2 z-10',
                 )}
               >

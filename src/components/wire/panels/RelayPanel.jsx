@@ -38,7 +38,7 @@ export default function RelayPanel({ module, wire, index, onAction, disabled, bu
             disabled={disabled || busy || done}
             aria-label={`Key position ${pos + 1}, label ${label}`}
             onClick={() => press(pos)}
-            className="min-h-14 rounded border-2 border-retro-border bg-retro-deep font-pixel text-[14px] text-retro-text hover:border-retro-cta disabled:opacity-40"
+            className="min-h-14 rounded border-2 border-retro-edge bg-retro-deep font-pixel text-[14px] text-retro-text hover:border-retro-cta disabled:opacity-40"
           >
             {label}
           </button>

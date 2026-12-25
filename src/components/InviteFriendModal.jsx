@@ -38,7 +38,7 @@ function PartyLink({ gameId, hostName }) {
         <button type="button" onClick={share} disabled={busy} className="min-h-11 bg-retro-cta text-retro-bg font-pixel text-[9px] tracking-wider rounded hover:shadow-neon-cta transition press disabled:opacity-50">
           {busy ? 'SHARING…' : 'SHARE LINK'}
         </button>
-        <button type="button" onClick={() => setShowQr(v => !v)} aria-expanded={showQr} className="min-h-11 border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] tracking-wider rounded hover:border-retro-cta/60 transition press">
+        <button type="button" onClick={() => setShowQr(v => !v)} aria-expanded={showQr} className="min-h-11 border border-retro-edge bg-retro-card text-retro-text font-pixel text-[9px] tracking-wider rounded hover:border-retro-cta transition press">
           {showQr ? 'HIDE QR' : 'SHOW QR'}
         </button>
       </div>

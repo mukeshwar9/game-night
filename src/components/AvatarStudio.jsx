@@ -118,7 +118,7 @@ export default function AvatarStudio({ saved, name, onSaved, onClose }) {
             disabled={saving}
             className={cn(
               'min-h-11 min-w-20 px-3 rounded border font-pixel text-[9px] tracking-wider transition press',
-              confirmDiscard ? 'border-retro-p2 text-retro-p2' : 'border-retro-border text-retro-dim hover:text-retro-text',
+              confirmDiscard ? 'border-retro-p2 text-retro-p2' : 'border-retro-edge text-retro-dim hover:text-retro-text',
             )}
           >
             {confirmDiscard ? 'DISCARD?' : 'CANCEL'}
@@ -146,7 +146,7 @@ export default function AvatarStudio({ saved, name, onSaved, onClose }) {
             <button
               type="button"
               onClick={() => { setDraft(saved); setOutsideSave(false) }}
-              className="shrink-0 min-h-9 px-2 rounded border border-retro-border font-pixel text-[8px] tracking-wider text-retro-cta hover:border-retro-cta press"
+              className="shrink-0 min-h-9 px-2 rounded border border-retro-edge font-pixel text-[8px] tracking-wider text-retro-cta hover:border-retro-cta press"
             >
               USE SAVED
             </button>

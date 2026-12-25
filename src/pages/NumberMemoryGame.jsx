@@ -324,7 +324,7 @@ export default function NumberMemoryGame({
                 type="button"
                 onClick={markReady}
                 disabled={readyBusy}
-                className="w-full py-2.5 min-h-11 bg-retro-surface border-2 border-retro-border text-retro-cta font-pixel text-[9px] rounded hover:border-retro-cta/60 press disabled:opacity-50"
+                className="w-full py-2.5 min-h-11 bg-retro-surface border-2 border-retro-edge text-retro-cta font-pixel text-[9px] rounded hover:border-retro-cta press disabled:opacity-50"
               >
                 {readyBusy ? 'SENDING…' : `GOT IT${opReady ? ' · OPPONENT IS READY' : ''}`}
               </button>
@@ -366,7 +366,7 @@ export default function NumberMemoryGame({
             disabled={hasSubmitted || !mySymbol}
             onChange={e => { setGuessInput(e.target.value.replace(/\D/g, '')); setInputError('') }}
             onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-            className="w-full bg-retro-surface border-2 border-retro-border text-retro-text font-pixel text-sm tracking-[0.3em] text-center rounded px-3 py-2 focus:outline-none focus:border-retro-p1 disabled:opacity-40"
+            className="w-full bg-retro-surface border-2 border-retro-edge text-retro-text font-pixel text-sm tracking-[0.3em] text-center rounded px-3 py-2 focus:outline-none focus:border-retro-p1 disabled:opacity-40"
             placeholder={'?'.repeat(round.level)}
           />
           {inputError && <p className="font-pixel text-[8px] text-retro-p2 text-center">{inputError}</p>}

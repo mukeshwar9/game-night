@@ -145,7 +145,7 @@ function PingBar({ onPing, disabled }) {
             type="button"
             disabled={disabled}
             onClick={() => onPing(i)}
-            className="shrink-0 min-h-9 px-2.5 rounded-full border border-retro-border bg-retro-card font-pixel text-[8px] text-retro-text hover:border-retro-cta disabled:opacity-40"
+            className="shrink-0 min-h-9 px-2.5 rounded-full border border-retro-edge bg-retro-card font-pixel text-[8px] text-retro-text hover:border-retro-cta disabled:opacity-40"
           >{phrase}</button>
         ))}
       </div>
@@ -435,7 +435,7 @@ export default function WireCrossedGame({
       type="button"
       onClick={() => setChanging(c => !c)}
       aria-expanded={showPicker}
-      className="min-h-11 px-4 py-2.5 rounded border-2 border-retro-border text-retro-text font-pixel text-[10px] hover:border-retro-cta"
+      className="min-h-11 px-4 py-2.5 rounded border-2 border-retro-edge text-retro-text font-pixel text-[10px] hover:border-retro-cta"
     >{changing ? 'KEEP MODE' : 'CHANGE MODE'}</button>
   )
 
@@ -537,7 +537,7 @@ export default function WireCrossedGame({
                   onClick={() => setTab(i)}
                   className={cn(
                     'min-h-11 rounded border-2 font-pixel text-[8px] tracking-wider flex items-center justify-center gap-1',
-                    activeTab === i ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-border text-retro-dim',
+                    activeTab === i ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-edge text-retro-dim',
                     hot && 'arcade-blink',
                   )}
                 >
@@ -608,7 +608,7 @@ export default function WireCrossedGame({
                 type="button"
                 onClick={requestNewMatch}
                 disabled={newMatchBusy || !onNewMatch}
-                className="min-h-11 px-4 py-2.5 rounded border-2 border-retro-border text-retro-text font-pixel text-[10px] hover:border-retro-p1/60 disabled:opacity-50"
+                className="min-h-11 px-4 py-2.5 rounded border-2 border-retro-edge text-retro-text font-pixel text-[10px] hover:border-retro-p1 disabled:opacity-50"
               >{newMatchBusy ? 'RESETTING…' : 'NEW MATCH'}</button>
               {onSwitchGame && <GameSwitcher currentType="wirecrossed" onSwitch={onSwitchGame} />}
             </div>

@@ -177,7 +177,7 @@ export default function OnitamaBoard({
                 'flex flex-col items-center gap-1 rounded border-2 px-2 py-1.5 transition duration-100',
                 'focus-visible:ring-2 focus-visible:ring-retro-cta outline-none',
                 selectable.has(k) ? 'cursor-pointer hover:brightness-125' : 'opacity-40 cursor-default',
-                card === k ? 'border-retro-cta bg-retro-tint-cta/20' : 'border-retro-border/50',
+                card === k ? 'border-retro-cta bg-retro-tint-cta/20' : 'border-retro-edge',
               )}
               aria-pressed={card === k}
               data-testid={`onitama-card-${cardName(k)}`}

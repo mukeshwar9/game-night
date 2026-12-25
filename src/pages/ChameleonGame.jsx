@@ -597,7 +597,7 @@ export default function ChameleonGame({ gameId, game, mySeat, players, onSwitchG
                   autoCapitalize="none"
                   spellCheck={false}
                   enterKeyHint="send"
-                  className="flex-1 min-w-0 bg-retro-surface border-2 border-retro-border rounded px-3 py-2 font-mono text-sm text-retro-text focus:border-retro-cta outline-none"
+                  className="flex-1 min-w-0 bg-retro-surface border-2 border-retro-edge rounded px-3 py-2 font-mono text-sm text-retro-text focus:border-retro-cta outline-none"
                 />
                 <button
                   type="submit"
@@ -620,7 +620,7 @@ export default function ChameleonGame({ gameId, game, mySeat, players, onSwitchG
               <button
                 onClick={() => skipClue(giver)}
                 disabled={skipping}
-                className="px-4 py-1.5 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
+                className="px-4 py-1.5 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
               >
                 {skipping ? 'SKIPPING…' : `SKIP ${nameOf(giver)}`}
               </button>
@@ -642,7 +642,7 @@ export default function ChameleonGame({ gameId, game, mySeat, players, onSwitchG
                 disabled={!!myVote || isMe || voting}
                 className={cn(
                   'w-full min-h-11 flex items-center justify-between px-4 py-2.5 rounded border-2 font-mono text-[11px] transition press-card',
-                  picked ? 'border-retro-p2 text-retro-p2 shadow-neon-p2 bg-retro-tint-p2' : 'border-retro-border text-retro-text hover:border-retro-p2/60',
+                  picked ? 'border-retro-p2 text-retro-p2 shadow-neon-p2 bg-retro-tint-p2' : 'border-retro-edge text-retro-text hover:border-retro-p2',
                   (!!myVote || isMe) && !picked ? 'opacity-50' : '',
                 )}
               >
@@ -680,7 +680,7 @@ export default function ChameleonGame({ gameId, game, mySeat, players, onSwitchG
             <button
               onClick={() => skipStuck('reveal')}
               disabled={resolving}
-              className="px-4 py-1.5 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
+              className="px-4 py-1.5 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
             >
               {resolving ? 'SKIPPING…' : 'SKIP TO REVEAL'}
             </button>
@@ -704,7 +704,7 @@ export default function ChameleonGame({ gameId, game, mySeat, players, onSwitchG
             <button
               onClick={() => skipStuck('reveal')}
               disabled={resolving}
-              className="px-4 py-1.5 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
+              className="px-4 py-1.5 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
             >
               {resolving ? 'SKIPPING…' : 'SKIP GUESS'}
             </button>
@@ -719,7 +719,7 @@ export default function ChameleonGame({ gameId, game, mySeat, players, onSwitchG
             <button
               onClick={voidRound}
               disabled={resolving}
-              className="px-4 py-1.5 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
+              className="px-4 py-1.5 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
             >
               {resolving ? 'ENDING…' : 'END ROUND WITHOUT SCORING'}
             </button>

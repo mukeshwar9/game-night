@@ -66,7 +66,7 @@ export default function NameTagsBoard({ deal, level, startAt, clock, disabled, a
                 className={cn(
                   'rounded-lg border-2 bg-retro-card p-1.5 flex flex-col items-center gap-1',
                   matched[id] ? 'border-retro-win' : isWrong ? 'border-retro-danger pairs-mismatch-shake' : 'border-retro-border/60',
-                  live && selected && !matched[id] && 'cursor-pointer hover:border-retro-p1/60 press',
+                  live && selected && !matched[id] && 'cursor-pointer hover:border-retro-p1 press',
                 )}
               >
                 <Avatar id={p.avatar} size={72} className="w-full h-auto" />
@@ -89,7 +89,7 @@ export default function NameTagsBoard({ deal, level, startAt, clock, disabled, a
               aria-pressed={selected === name}
               className={cn(
                 'min-h-11 px-3 rounded border-2 font-pixel text-[10px] transition-colors',
-                used.has(name) ? 'border-retro-border/40 text-retro-dim line-through' : selected === name ? 'border-retro-cta bg-retro-tint-cta text-retro-text' : 'border-retro-border bg-retro-card text-retro-text hover:border-retro-p1/60',
+                used.has(name) ? 'border-retro-edge text-retro-dim line-through' : selected === name ? 'border-retro-cta bg-retro-tint-cta text-retro-text' : 'border-retro-edge bg-retro-card text-retro-text hover:border-retro-p1',
               )}
             >
               {name}

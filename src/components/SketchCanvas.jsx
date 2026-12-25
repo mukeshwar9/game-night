@@ -322,7 +322,7 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
 
   const toolBtn = (active) => cn(
     'min-w-10 max-w-12 flex-1 h-11 flex items-center justify-center rounded border-2 transition press',
-    active ? 'border-retro-cta bg-retro-cta text-retro-bg' : 'border-retro-border text-retro-dim',
+    active ? 'border-retro-cta bg-retro-cta text-retro-bg' : 'border-retro-edge text-retro-dim',
   )
 
   return (
@@ -385,7 +385,7 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
                 aria-pressed={color === i}
                 className={cn(
                   'w-full h-11 rounded border-2 transition-transform press',
-                  color === i ? 'border-retro-cta shadow-neon-cta scale-105' : 'border-retro-border',
+                  color === i ? 'border-retro-cta shadow-neon-cta scale-105' : 'border-retro-edge',
                 )}
                 style={{ backgroundColor: hex }}
               />
@@ -408,7 +408,7 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
                 disabled={tool === 'bucket'}
                 className={cn(
                   'min-w-10 max-w-12 flex-1 h-11 flex items-center justify-center rounded border-2 transition press',
-                  brushSize === size ? 'border-retro-cta shadow-neon-cta' : 'border-retro-border',
+                  brushSize === size ? 'border-retro-cta shadow-neon-cta' : 'border-retro-edge',
                   tool === 'bucket' && 'opacity-40',
                 )}
               >
@@ -418,14 +418,14 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
             <button
               type="button"
               onClick={handleUndo}
-              className="min-h-11 flex-1 min-w-0 px-1 font-pixel text-[8px] border-2 border-retro-border text-retro-dim rounded hover:border-retro-p1 hover:text-retro-p1 transition press"
+              className="min-h-11 flex-1 min-w-0 px-1 font-pixel text-[8px] border-2 border-retro-edge text-retro-dim rounded hover:border-retro-p1 hover:text-retro-p1 transition press"
             >
               UNDO
             </button>
             <button
               type="button"
               onClick={handleClear}
-              className="min-h-11 flex-1 min-w-0 px-1 font-pixel text-[8px] border-2 border-retro-border text-retro-dim rounded hover:border-retro-p2 hover:text-retro-p2 transition press"
+              className="min-h-11 flex-1 min-w-0 px-1 font-pixel text-[8px] border-2 border-retro-edge text-retro-dim rounded hover:border-retro-p2 hover:text-retro-p2 transition press"
             >
               CLEAR
             </button>

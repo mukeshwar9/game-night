@@ -658,7 +658,7 @@ export default function WavelengthGame({
               autoCapitalize="off"
               spellCheck={false}
               placeholder="ONE WORD…"
-              className="w-full bg-retro-surface border-2 border-retro-border text-retro-text font-pixel text-xs tracking-widest text-center rounded px-3 py-2 focus:outline-none focus:border-retro-p1 uppercase"
+              className="w-full bg-retro-surface border-2 border-retro-edge text-retro-text font-pixel text-xs tracking-widest text-center rounded px-3 py-2 focus:outline-none focus:border-retro-p1 uppercase"
             />
             <WordFeedback message={clueError} tone="bad" id={clueErrorId} />
             <button
@@ -814,7 +814,7 @@ export default function WavelengthGame({
           <button
             onClick={handleSkipClue}
             disabled={skipping}
-            className="min-h-11 px-5 py-2 font-pixel text-[9px] border border-retro-border text-retro-dim rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-50"
+            className="min-h-11 px-5 py-2 font-pixel text-[9px] border border-retro-edge text-retro-dim rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-50"
           >
             {skipping ? 'SKIPPING…' : 'SKIP THIS CLUE'}
           </button>

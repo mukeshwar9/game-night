@@ -76,7 +76,7 @@ export default function ArrowsRewardSheet({ steps, onClose }) {
         </ul>
         {badge && <p className="text-center font-pixel text-[8px] text-retro-win leading-relaxed">{badge} BADGE ON YOUR PROFILE</p>}
         {!kit && <p className="text-center font-pixel text-[8px] text-retro-dim leading-relaxed">PICK THEM IN EDIT AVATAR ON YOUR PROFILE</p>}
-        <button onClick={onClose} className={cn(BTN, 'w-full border border-retro-border text-retro-dim hover:border-retro-cta/50 hover:text-retro-text')}>LATER</button>
+        <button onClick={onClose} className={cn(BTN, 'w-full border border-retro-edge text-retro-dim hover:border-retro-cta hover:text-retro-text')}>LATER</button>
       </div>
     </BottomSheet>
   )

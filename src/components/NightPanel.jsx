@@ -101,7 +101,7 @@ export default function NightPanel({ game, gameId, nPlayer, onBackToParty = null
             <button
               onClick={onLeaveQueue}
               disabled={queueBusy}
-              className="min-h-11 px-4 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text transition press disabled:opacity-50"
+              className="min-h-11 px-4 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text transition press disabled:opacity-50"
             >
               {queueBusy ? 'LEAVING…' : `YOU'RE #${myPlace + 1} · LEAVE LINE`}
             </button>

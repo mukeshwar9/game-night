@@ -42,7 +42,7 @@ function Choice({ active, onClick, children, sub }) {
         'min-h-11 px-2 py-2 rounded border-2 font-pixel text-[9px] transition press text-center',
         active
           ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-          : 'border-retro-border bg-retro-surface text-retro-dim hover:border-retro-cta/40',
+          : 'border-retro-edge bg-retro-surface text-retro-dim hover:border-retro-cta',
       )}
     >
       <span className="block">{children}</span>
@@ -197,7 +197,7 @@ function Match({ setup, onExit, onBest }) {
     setRunKey(k => k + 1)
   }
 
-  const iconBtn = 'min-h-10 min-w-10 px-2 font-pixel text-[9px] text-retro-dim hover:text-retro-text border border-retro-border rounded bg-retro-card press'
+  const iconBtn = 'min-h-10 min-w-10 px-2 font-pixel text-[9px] text-retro-dim hover:text-retro-text border border-retro-edge rounded bg-retro-card press'
   const actions = (
     <>
       {!result && (
@@ -225,7 +225,7 @@ function Match({ setup, onExit, onBest }) {
           <button onClick={restart} className="min-h-11 px-4 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta press">
             PLAY AGAIN
           </button>
-          <button onClick={onExit} className="min-h-11 px-4 border border-retro-border text-retro-dim font-pixel text-[10px] rounded hover:text-retro-text press">
+          <button onClick={onExit} className="min-h-11 px-4 border border-retro-edge text-retro-dim font-pixel text-[10px] rounded hover:text-retro-text press">
             MENU
           </button>
         </div>

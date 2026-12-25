@@ -107,8 +107,8 @@ export function ResultAction({ className, children, ...props }) {
     <button
       type="button"
       className={cn(
-        'min-h-11 px-1.5 py-2 border-2 border-retro-border rounded font-pixel text-[9px] leading-tight text-retro-text',
-        'transition press disabled:opacity-50 hover:border-retro-cta/50',
+        'min-h-11 px-1.5 py-2 border-2 border-retro-edge rounded font-pixel text-[9px] leading-tight text-retro-text',
+        'transition press disabled:opacity-50 hover:border-retro-cta',
         className,
       )}
       {...props}

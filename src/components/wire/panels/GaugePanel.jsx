@@ -76,7 +76,7 @@ export default function GaugePanel({ wire, bomb, index, onAction, disabled, busy
             type="button"
             disabled={disabled || busy}
             onClick={() => onAction({ mod: index, kind: 'vent', valve })}
-            className="flex-1 min-h-11 rounded border-2 border-retro-border bg-retro-deep font-pixel text-[10px] tracking-wider text-retro-text hover:border-retro-cta disabled:opacity-40"
+            className="flex-1 min-h-11 rounded border-2 border-retro-edge bg-retro-deep font-pixel text-[10px] tracking-wider text-retro-text hover:border-retro-cta disabled:opacity-40"
           >{busy ? 'VENTING…' : `VALVE ${valve}`}</button>
         ))}
       </div>

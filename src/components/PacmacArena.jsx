@@ -344,7 +344,7 @@ export function PacmacDpad({ onPress, disabled = false, className }) {
           disabled={disabled}
           onPointerDown={(e) => { e.preventDefault(); onPress(dir) }}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPress(dir) } }}
-          className="rounded-md border-2 border-retro-border bg-retro-surface text-retro-text font-pixel text-sm active:bg-retro-tint-cta active:border-retro-cta active:text-retro-cta disabled:opacity-40"
+          className="rounded-md border-2 border-retro-edge bg-retro-surface text-retro-text font-pixel text-sm active:bg-retro-tint-cta active:border-retro-cta active:text-retro-cta disabled:opacity-40"
           style={{ gridArea: area }}
         >
           {label}

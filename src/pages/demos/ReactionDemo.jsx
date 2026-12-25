@@ -121,8 +121,8 @@ export default function ReactionDemo() {
           'w-full rounded-xl border-2 transition-colors duration-75 select-none',
           'min-h-[180px] flex flex-col items-center justify-center gap-2',
           phase === 'ready'     ? 'bg-retro-win/20 border-retro-win shadow-neon-win' :
-          phase === 'too_early' ? 'bg-retro-p2/15 border-retro-p2/50' :
-                                  'bg-retro-surface border-retro-border',
+          phase === 'too_early' ? 'bg-retro-p2/15 border-retro-p2' :
+                                  'bg-retro-surface border-retro-edge',
           'press-card cursor-pointer',
         )}
       >

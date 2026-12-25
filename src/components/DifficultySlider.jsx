@@ -59,7 +59,7 @@ export default function DifficultySlider(props) {
           aria-label={`${ariaLabel}: ${copy.label.toLowerCase()}. Change`}
           aria-haspopup="dialog"
           data-testid="level-chip"
-          className="min-h-11 inline-flex items-center gap-1.5 px-2.5 rounded border-2 border-retro-border bg-retro-card font-pixel text-[9px] text-retro-text press"
+          className="min-h-11 inline-flex items-center gap-1.5 px-2.5 rounded border-2 border-retro-edge bg-retro-card font-pixel text-[9px] text-retro-text press"
         >
           {copy.label}
           <svg width="9" height="6" viewBox="0 0 9 6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M1 1 L4.5 4.5 L8 1" /></svg>

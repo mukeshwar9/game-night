@@ -28,10 +28,10 @@ export default function NumberPad({ onKey, disabled = false }) {
     const isBack  = raw === 'BACKSPACE'
     const label   = isEnter ? '✓' : isBack ? '⌫' : raw
     const style   = disabled
-      ? 'border-retro-border text-retro-border bg-retro-card opacity-50 cursor-not-allowed'
+      ? 'border-retro-edge text-retro-border bg-retro-card opacity-50 cursor-not-allowed'
       : isEnter
         ? 'border-retro-cta text-retro-cta bg-retro-tint-cta hover:shadow-neon-cta cursor-pointer'
-        : 'border-retro-border text-retro-dim bg-retro-card hover:border-retro-p1/50 hover:text-retro-text cursor-pointer'
+        : 'border-retro-edge text-retro-dim bg-retro-card hover:border-retro-p1 hover:text-retro-text cursor-pointer'
 
     return (
       <button

@@ -36,14 +36,14 @@ function Row({ onClick, label, blurb, primary, busy, disabled, badge }) {
         'flex items-center gap-3 disabled:opacity-60 ',
         primary
           ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta hover:shadow-none'
-          : 'border-retro-border bg-retro-card hover:border-retro-cta/60 hover:shadow-neon-cta',
+          : 'border-retro-edge bg-retro-card hover:border-retro-cta hover:shadow-neon-cta',
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
           'shrink-0 w-8 h-8 rounded border flex items-center justify-center font-pixel text-[9px] transition-colors',
-          primary ? 'border-retro-cta/60 text-retro-cta' : 'border-retro-border text-retro-dim group-hover:border-retro-cta/40 group-hover:text-retro-cta',
+          primary ? 'border-retro-cta text-retro-cta' : 'border-retro-edge text-retro-dim group-hover:border-retro-cta group-hover:text-retro-cta',
         )}
       >
         {badge}
@@ -168,8 +168,8 @@ export default function GameOptionsSheet({ game, onInvite, onPublic, onSolo, onL
             <button
               onClick={() => onModes(game)}
               disabled={isBusy}
-              className="flex-1 min-h-11 px-2 rounded border border-retro-border bg-transparent text-retro-dim
-                font-pixel text-[9px] tracking-wider hover:text-retro-cta hover:border-retro-cta/50 transition press
+              className="flex-1 min-h-11 px-2 rounded border border-retro-edge bg-transparent text-retro-dim
+                font-pixel text-[9px] tracking-wider hover:text-retro-cta hover:border-retro-cta transition press
                 disabled:opacity-60"
             >
               MORE MODES
@@ -179,8 +179,8 @@ export default function GameOptionsSheet({ game, onInvite, onPublic, onSolo, onL
             onClick={() => onRules(game.type)}
             disabled={isBusy}
             className={cn(
-              'min-h-11 px-2 rounded border border-retro-border bg-transparent text-retro-dim font-pixel text-[9px]',
-              'tracking-wider hover:text-retro-cta hover:border-retro-cta/50 transition press disabled:opacity-60',
+              'min-h-11 px-2 rounded border border-retro-edge bg-transparent text-retro-dim font-pixel text-[9px]',
+              'tracking-wider hover:text-retro-cta hover:border-retro-cta transition press disabled:opacity-60',
               !showModes && 'flex-1',
             )}
           >

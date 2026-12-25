@@ -160,7 +160,7 @@ export default function SosBoard({ board, onMove, disabled, currentTurn, sosLine
               !disabled && 'press',
               selectedLetter === letter
                 ? 'border-retro-cta text-retro-cta shadow-neon-cta'
-                : 'border-retro-border text-retro-dim hover:border-retro-cta/50',
+                : 'border-retro-edge text-retro-dim hover:border-retro-cta',
               disabled && 'opacity-50 cursor-default',
             )}
           >

@@ -85,7 +85,7 @@ export function YachtSeats({ seats, turnUid, viewUid, onView }) {
             className={cn(
               'relative flex items-center gap-1.5 rounded border-2 px-1.5 py-1 min-w-0 text-left transition press-card',
               compact && 'flex-col text-center gap-0.5',
-              on ? cn(c.border, c.tint) : 'border-retro-border bg-retro-card',
+              on ? cn(c.border, c.tint) : 'border-retro-edge bg-retro-card',
               viewUid === s.uid && !on && 'border-retro-structure',
               s.online === false && 'opacity-50',
             )}
@@ -152,10 +152,10 @@ export default function YachtBoard({
         aria-label={done ? `${b.label}: ${v}` : pts == null ? `${b.label}: open` : `${b.label}: score ${pts}`}
         className={cn(
           'relative flex items-center justify-between gap-1 h-8 w-full rounded border px-1.5 font-pixel text-[7px] text-left transition',
-          done ? 'bg-retro-deep border-retro-border text-retro-dim cursor-default'
+          done ? 'bg-retro-deep border-retro-edge text-retro-dim cursor-default'
             : isSel ? 'bg-retro-tint-cta border-2 border-retro-cta text-retro-text'
               : best === b.id ? 'bg-retro-card border-2 border-dashed border-retro-cta text-retro-text press'
-                : cn('bg-retro-card border-retro-border press', pts === 0 ? 'text-retro-dim' : 'text-retro-text'),
+                : cn('bg-retro-card border-retro-edge press', pts === 0 ? 'text-retro-dim' : 'text-retro-text'),
         )}
         style={justBox === b.id ? { animation: 'box-claim 0.2s ease-out both' } : undefined}
       >

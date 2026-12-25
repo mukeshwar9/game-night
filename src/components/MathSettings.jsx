@@ -24,7 +24,7 @@ export default function MathSettings({ config, disabled = false, busy = false, o
     'min-h-11 min-w-0 flex-1 rounded border px-px py-2 font-pixel text-[8px] [overflow-wrap:normal] transition-colors motion-reduce:transition-none',
     selected
       ? 'border-retro-cta bg-retro-tint-cta text-retro-cta'
-      : 'border-retro-border bg-retro-card text-retro-dim hover:border-retro-p1/60 hover:text-retro-text',
+      : 'border-retro-edge bg-retro-card text-retro-dim hover:border-retro-p1 hover:text-retro-text',
     blocked && 'cursor-not-allowed opacity-60',
   )
   const patch = (changes) => onChange?.(changes)

@@ -106,7 +106,7 @@ export function BonkPickSheet({ pick, name, mine, you = mine, onPick }) {
               disabled={!mine}
               onClick={() => onPick?.(id)}
               data-testid={`bonk-pick-${id}`}
-              className="press-card text-left rounded-md border-2 border-retro-border bg-retro-card p-1.5 space-y-1 enabled:hover:border-retro-cta disabled:opacity-80"
+              className="press-card text-left rounded-md border-2 border-retro-edge bg-retro-card p-1.5 space-y-1 enabled:hover:border-retro-cta disabled:opacity-80"
             >
               <ArenaThumb id={id} />
               <span className="block font-pixel text-[8px] text-retro-cta">{a.name}</span>

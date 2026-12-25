@@ -147,7 +147,7 @@ export default function QuartoBoard({
                   'outline-none focus-visible:ring-2 focus-visible:ring-retro-cta',
                   pendingCell == null && 'opacity-40 cursor-default',
                   pendingCell != null && 'cursor-pointer hover:brightness-125 press',
-                  'border-retro-border/60 bg-retro-card hover:border-retro-cta',
+                  'border-retro-edge bg-retro-card hover:border-retro-cta',
                 )}
                 data-testid={`qrt-give-${v}`}
                 aria-label={`Give ${quartoPieceLabel(v)}`}

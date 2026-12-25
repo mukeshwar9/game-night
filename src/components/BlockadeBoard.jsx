@@ -283,7 +283,7 @@ export default function BlockadeBoard({ board, pawns, walls, onMove, disabled, c
               'px-4 py-2 font-pixel text-[10px] rounded border-2 uppercase transition duration-100 press',
               mode === m
                 ? 'border-retro-cta text-retro-cta shadow-neon-cta'
-                : 'border-retro-border text-retro-dim hover:border-retro-cta/50',
+                : 'border-retro-edge text-retro-dim hover:border-retro-cta',
               disabled && 'opacity-50 cursor-default',
             )}
           >

@@ -417,7 +417,7 @@ export default function RaceShell({
             <button
               onClick={() => runEnd(() => finishRound(liveRound.id, true), () => toast.error('END ROUND FAILED — CHECK CONNECTION'))}
               disabled={ending}
-              className="px-4 py-2 border border-retro-border text-retro-text font-pixel text-[9px] rounded hover:border-retro-cta transition press disabled:opacity-50"
+              className="px-4 py-2 border border-retro-edge text-retro-text font-pixel text-[9px] rounded hover:border-retro-cta transition press disabled:opacity-50"
             >
               {ending ? 'ENDING…' : 'END ROUND'}
             </button>

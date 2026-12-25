@@ -33,7 +33,7 @@ export default function BlockedNotice({ kind, onClear, testId }) {
             {opening ? 'OPENING…' : 'OPEN SETTINGS'}
           </button>
         )}
-        <button type="button" onClick={onClear} className="min-h-11 flex-1 rounded border border-retro-border bg-retro-card font-pixel text-[9px] text-retro-text transition press">{isNative ? 'NOT NOW' : 'OK'}</button>
+        <button type="button" onClick={onClear} className="min-h-11 flex-1 rounded border border-retro-edge bg-retro-card font-pixel text-[9px] text-retro-text transition press">{isNative ? 'NOT NOW' : 'OK'}</button>
       </div>
     </div>
   )

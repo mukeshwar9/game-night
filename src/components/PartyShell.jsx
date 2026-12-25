@@ -138,7 +138,7 @@ function InviteTile({ onInvite, compact, seat }) {
       aria-label={`Invite a friend to seat P${seat}`}
       data-testid="invite-tile"
       className={cn(
-        'flex flex-col items-center justify-center gap-1 rounded border-2 border-dashed border-retro-border text-retro-dim press disabled:opacity-60',
+        'flex flex-col items-center justify-center gap-1 rounded border-2 border-dashed border-retro-edge text-retro-dim press disabled:opacity-60',
         compact ? 'w-12 h-12 shrink-0' : 'flex-1 min-w-0 h-24',
       )}
     >
@@ -161,7 +161,7 @@ function BigTile({ tile, status, me, onPerson }) {
       className={cn(
         'relative flex-1 min-w-0 min-h-24 py-1 flex flex-col items-center gap-1 px-1 rounded border-2 bg-retro-card transition-colors',
         status?.video ? 'justify-end' : 'justify-center',
-        tile.online ? SEAT_BORDER[i] : 'border-retro-border opacity-60',
+        tile.online ? SEAT_BORDER[i] : 'border-retro-edge opacity-60',
         ringClass(tile, status),
       )}
     >
@@ -221,7 +221,7 @@ function ViewToggle({ view, onToggle, onMinimise }) {
         onClick={onToggle}
         aria-label={view === 'tiles' ? 'Switch to small faces' : 'Switch to big tiles'}
         data-testid="shell-view-toggle"
-        className="min-h-11 min-w-11 flex items-center justify-center rounded border border-retro-border bg-retro-card text-retro-dim press"
+        className="min-h-11 min-w-11 flex items-center justify-center rounded border border-retro-edge bg-retro-card text-retro-dim press"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           {view === 'tiles'
@@ -235,7 +235,7 @@ function ViewToggle({ view, onToggle, onMinimise }) {
           onClick={onMinimise}
           aria-label="Minimise the player row"
           data-testid="shell-minimise"
-          className="min-h-11 min-w-11 flex items-center justify-center rounded border border-retro-border bg-retro-card text-retro-dim font-pixel text-[10px] press"
+          className="min-h-11 min-w-11 flex items-center justify-center rounded border border-retro-edge bg-retro-card text-retro-dim font-pixel text-[10px] press"
         >
           ▴
         </button>

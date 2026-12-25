@@ -241,14 +241,14 @@ export default function MineRaceDemo() {
                 'min-h-11 px-4 py-1.5 font-pixel text-[10px] rounded border-2 transition press',
                 mode === 'flag'
                   ? 'border-retro-p2 text-retro-p2 shadow-neon-p2'
-                  : 'border-retro-border text-retro-dim hover:border-retro-p2/50',
+                  : 'border-retro-edge text-retro-dim hover:border-retro-p2',
               )}
             >
               {mode === 'flag' ? '⚑ FLAG MODE' : '⛏ DIG MODE'}
             </button>
             <button
               onClick={reset}
-              className="min-h-11 px-4 py-1.5 font-pixel text-[10px] border border-retro-border text-retro-dim rounded hover:border-retro-p1/50 press"
+              className="min-h-11 px-4 py-1.5 font-pixel text-[10px] border border-retro-edge text-retro-dim rounded hover:border-retro-p1 press"
             >
               RESTART
             </button>

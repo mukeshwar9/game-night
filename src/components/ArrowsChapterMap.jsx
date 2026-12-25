@@ -63,8 +63,8 @@ function LevelGrid({ chapter, progress, onPlay }) {
               : `Level ${n}, locked`}
             className={cn(
               'relative aspect-square flex flex-col items-center justify-center gap-0.5 rounded border-2 transition press',
-              !open && 'border-retro-border/50 bg-retro-deep text-retro-dim/50 cursor-not-allowed',
-              open && got && 'border-retro-cta/50 bg-retro-tint-cta text-retro-text',
+              !open && 'border-retro-edge bg-retro-deep text-retro-dim/50 cursor-not-allowed',
+              open && got && 'border-retro-cta bg-retro-tint-cta text-retro-text',
               open && !got && 'border-retro-cta bg-retro-surface text-retro-cta shadow-neon-cta',
             )}
           >
@@ -179,7 +179,7 @@ function EndlessTiers({ progress, onPlayEndless }) {
         <button
           key={tier}
           onClick={() => onPlayEndless(tier)}
-          className="w-full min-h-14 flex items-center gap-3 px-3 py-2 border rounded text-left press-card transition border-retro-border bg-retro-card hover:border-retro-cta/50"
+          className="w-full min-h-14 flex items-center gap-3 px-3 py-2 border rounded text-left press-card transition border-retro-edge bg-retro-card hover:border-retro-cta"
         >
           <span className="font-pixel text-[10px] w-16 text-retro-cta">{ARROWS_ENDLESS_INFO[tier].label}</span>
           <span className="flex-1 font-mono text-[11px] text-retro-dim">{ARROWS_ENDLESS_INFO[tier].blurb.toLowerCase()}</span>
