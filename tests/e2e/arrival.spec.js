@@ -165,7 +165,7 @@ test('a party lobby stays still as friends join, step away and return', async ({
     // list on its own. These three fit two to four people and are one height, so
     // no deal happens again and only the lobby's own rows are under test.
     await expect(lobby.locator('[data-card]')).toHaveCount(3)
-    const cards = ['minesweeper', 'dustkick', 'wordrace']
+    const cards = ['minesweeper', 'dustkick', 'reaction']
     const seeded = await request.put(`${DB_ORIGIN}/games/${url.split('/').pop()}/vote/cards.json?ns=${NS}`, { headers: { Authorization: 'Bearer owner' }, data: JSON.stringify(cards) })
     expect(seeded.ok()).toBe(true)
     await expect.poll(() => lobby.locator('[data-card]').evaluateAll(els => els.map(e => e.dataset.card))).toEqual(cards)
