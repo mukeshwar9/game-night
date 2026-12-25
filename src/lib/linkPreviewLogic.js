@@ -3,7 +3,7 @@
 // it goes into the built index.html. Pure; the Vite build writes the solo pages
 // with it and the linkPreview function (functions/linkPreview.js) the room ones.
 
-import { activePartySeats, effectiveCap } from './roomLogic'
+import { activePartySeats, effectiveCap, sizedByItsSeats } from './roomLogic'
 import { partyMembers, roomHostUid } from './nightLogic'
 import { displayNameFor } from './moderationLogic'
 import { isValidGameId } from './pushRouteLogic'
@@ -52,7 +52,12 @@ export function soloPreview(type, game) {
 export function seatsLeft(room, game) {
   if (room.locked) return 0
   // A party seats latecomers at its next lobby, so a running round leaves its free seats free.
-  if (game.nPlayer) return Math.max(0, effectiveCap(room, { ...game, type: room.gameType }) - activePartySeats(room.players).length)
+  if (game.nPlayer) {
+    const cfg = { ...game, type: room.gameType }
+    // An away friend keeps that seat, so it is not on offer.
+    if (sizedByItsSeats(room, cfg)) return 0
+    return Math.max(0, effectiveCap(room, cfg) - activePartySeats(room.players).length)
+  }
   // A party playing a two-player game: latecomers queue, up to the party's cap.
   if (room.partyRoom) return Math.max(0, effectiveCap(room, null) - partyMembers(room, false).length)
   return ['X', 'O'].filter(seat => !room.players?.[seat]?.playerId).length

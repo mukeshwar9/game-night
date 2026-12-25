@@ -39,6 +39,12 @@ export function activePartySeats(players, now = Date.now()) {
     .map(([id]) => id)
 }
 
+// A lobby with no saved size holding more than a party's four takes its size
+// from the seats, so a freed seat lets nobody in: an away friend keeps it.
+export function sizedByItsSeats(game, cfg) {
+  return !!game?.partyRoom && !game.partyCap && cfg?.type === 'party' && partyMembers(game, true).length > PARTY_CAP
+}
+
 /**
  * The room's effective cap: the game's own maximum, and in a party room never
  * more than its `partyCap`. Counted over seats AND queue (partyMembers).
@@ -101,9 +107,10 @@ export function midJoinSeatTime(now, game) {
 // full and people are waiting to get in: the seats to remove, longest-gone
 // first — offline past the grace window (isGhost), so they no longer hold a
 // place. Only as many as the waiting players need. A swept player who comes
-// back joins again like any latecomer.
-export function ghostsToSweep({ players, status, maxPlayers = PARTY_DEFAULT_MAX, waiting = 0, now = Date.now() }) {
-  if (status !== 'waiting' || waiting <= 0) return []
+// back joins again like any latecomer. `game` and `cfg` spare a lobby that a
+// sweep would only shrink.
+export function ghostsToSweep({ players, status, maxPlayers = PARTY_DEFAULT_MAX, waiting = 0, now = Date.now(), game, cfg }) {
+  if (status !== 'waiting' || waiting <= 0 || sizedByItsSeats(game, cfg)) return []
   const seats = Object.entries(players || {}).filter(([, p]) => p && typeof p === 'object' && p.playerId)
   const need = seats.length + waiting - maxPlayers
   if (need <= 0) return []
