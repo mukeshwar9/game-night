@@ -1,6 +1,6 @@
 # Rule media capture
 
-Run `npm run dev:emu`, then `npm run rules:media`. Use `-- --only=wordrace,wavelength` to regenerate selected scenes. The original five board scenes retain the scout's Playwright capture driver; expanded scenes use `chrome-devtools-axi` with a named session. Both capture actual demo controls rather than rendering a mock board or changing React state.
+Run `npm run dev:emu`, then `npm run rules:media -- --stale` to recapture only the sets the freshness test reports, or `-- --only=wordrace,wavelength` for chosen scenes; without either it recaptures all of them, several minutes of browser work. The original five board scenes retain the scout's Playwright capture driver; expanded scenes use `chrome-devtools-axi` with a named session. Both capture actual demo controls rather than rendering a mock board or changing React state.
 
 The expanded driver writes screenshots to a staging directory outside `public/`. This avoids Vite reloading the demo while a scene is being captured. It verifies the PNG signature when AXI saves a screenshot but returns a parsing error. It publishes a game's light and dark stills together, after all three steps succeed. Unsupported controls produce a reason in `ruleMedia.json`; a failed regeneration retains the previous complete capture.
 

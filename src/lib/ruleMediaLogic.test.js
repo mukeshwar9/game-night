@@ -3,7 +3,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import manifest from './ruleMedia.json'
 import { GAME_RULES } from './rules'
-import { mediaHash } from '../../scripts/rule-media/sourceHash.mjs'
+import { mediaHash, sourceHash } from '../../scripts/rule-media/sourceHash.mjs'
+import { staleTypes } from '../../scripts/rule-media/stale.mjs'
 import { SCENES } from '../../scripts/rule-media/scenes.mjs'
 import { getRuleMedia, lookFor, stepCaption, stepIndex, stillPath } from './ruleMediaLogic'
 
@@ -97,7 +98,7 @@ describe('ruleMedia manifest', () => {
 
   it('is fresh: a changed board or logic file means the stills need recapturing', () => {
     for (const [type, m] of entries) {
-      expect(m.sourceHash, `${type} stale — run npm run rules:media`).toBe(hashOf(m.sources ?? SOURCES[type]))
+      expect(m.sourceHash, `${type} stale — run npm run rules:media -- --stale`).toBe(hashOf(m.sources ?? SOURCES[type]))
     }
   })
 })
@@ -119,5 +120,24 @@ describe('ruleMediaLogic', () => {
     expect(lookFor('10 12 30')).toBe('dark')
     expect(lookFor('')).toBe('dark')
     expect(lookFor(undefined)).toBe('dark')
+  })
+})
+
+describe('rules:media --stale', () => {
+  const fresh = ['src/lib/reversiLogic.js']
+  const set = (sources, captured) => ({ sources, sourceHash: captured })
+
+  it('names the sets whose sources changed or moved since their capture', () => {
+    const types = {
+      kept: set(fresh, sourceHash(fresh)),
+      edited: set(fresh, 'an older hash'),
+      renamed: set(['src/lib/noSuchFile.js'], sourceHash(fresh)),
+      original: { sourceHash: 'an older hash' },
+    }
+    expect(staleTypes({ types }, { original: fresh })).toEqual(['edited', 'renamed', 'original'])
+  })
+
+  it('has nothing to do while the freshness test passes', () => {
+    expect(staleTypes(manifest, SOURCES)).toEqual([])
   })
 })
