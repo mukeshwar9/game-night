@@ -13,7 +13,7 @@ if (typeof globalThis.localStorage === 'undefined') {
   }
 }
 
-const { getStats, recordMatch, getHeadToHead, formatHeadToHeadLabel, getMatches } = await import('./profile')
+const { getStats, recordMatch, getHeadToHead, formatHeadToHeadLabel, getMatches, getRooms, recordRoom } = await import('./profile')
 
 describe('recordMatch', () => {
   beforeEach(() => localStorage.clear())
@@ -124,5 +124,18 @@ describe('formatHeadToHeadLabel', () => {
     expect(formatHeadToHeadLabel(7, 4)).toBe('YOU LEAD 7–4')
     expect(formatHeadToHeadLabel(3, 5)).toBe('THEY LEAD 5–3')
     expect(formatHeadToHeadLabel(2, 2)).toBe('SERIES TIED 2–2')
+  })
+})
+
+// Intent: Home's JUMP BACK IN shows the game a room really played last, and
+// going back to the party lobby is not playing a game.
+describe('recordRoom', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('keeps the last game when the room goes back to the party lobby', () => {
+    recordRoom({ id: 'ABC234', gameType: 'party' })
+    recordRoom({ id: 'ABC234', gameType: 'tictactoe' })
+    recordRoom({ id: 'ABC234', gameType: 'party' })
+    expect(getRooms().map(r => [r.id, r.gameType])).toEqual([['ABC234', 'tictactoe']])
   })
 })
