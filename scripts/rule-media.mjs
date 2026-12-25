@@ -1,6 +1,6 @@
 // Rebuild original and expanded carousel scenes against npm run dev:emu.
 // npm run rules:media -- --stale                        only the sets the freshness test reports
-// npm run rules:media -- --only=wordrace,wavelength
+// npm run rules:media -- --only=wordhunt,wavelength
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { SCENES, ORIGINAL_TYPES } from './rule-media/scenes.mjs'
