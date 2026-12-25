@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 
 // SIDE KICK on one phone: you against three bots, three races to a cup (3 / 2 / 1 / 0
 // points a race). The same sim the online room runs, with no network. Behind the
-// setup sheet the four bots race each other, so the road is never empty. DUST KICK
+// start card the four bots race each other, so the road is never empty. DUST KICK
 // is this page with `dust` on: the Western rules, roads and wording.
 
 const VARIANT = {
@@ -35,6 +35,7 @@ const VARIANT = {
   },
 }
 const LEVEL_LABEL = { easy: 'EASY', normal: 'NORMAL', hard: 'HARD' }
+const ART = [[false, 'SMOOTH'], [true, 'PIXEL']]
 const DEFAULTS = { track: 'tour', level: 'normal', pixel: false }
 
 function readSettings(v) {
@@ -108,6 +109,7 @@ function Demo({ variant }) {
   const [phase, setPhase] = useState('idle')          // idle | racing | results
   const [cup, setCup] = useState(blankCup)
   const [result, setResult] = useState(null)
+  const [changing, setChanging] = useState(false)     // the setup sheet is open over the start card
   const worldRef = useRef(null)
   const phaseRef = useRef('idle')
   const cfgRef = useRef(cfg)
@@ -209,15 +211,31 @@ function Demo({ variant }) {
   const rec = record[cfg.level]
 
   let cover = null
-  if (phase === 'idle') {
+  if (phase === 'idle' && !changing) {
+    const road = v.choices.find(([id]) => id === cfg.track)[1]
+    const art = ART.find(([px]) => px === cfg.pixel)[1]
+    cover = (
+      // Sits at the foot of the road so the race behind it stays in view.
+      <div className="absolute inset-x-0 bottom-0 p-2.5">
+        <div data-testid="sidekick-start" className="seat-pop rounded-2xl border border-retro-border bg-retro-card/90 px-3 py-2.5 text-center backdrop-blur-md">
+          <p className="font-pixel text-xl leading-tight text-retro-p1 text-glow-p1">{v.title}</p>
+          <p className="mt-1.5 font-mono text-[11px] leading-snug text-retro-dim">{v.blurb}</p>
+          <button type="button" onClick={startCup} data-testid="sidekick-go" className="press mt-2 min-h-11 w-full rounded bg-retro-cta px-5 py-2.5 font-pixel text-xs text-retro-bg hover:shadow-neon-cta">RACE</button>
+          <div className="mt-2 flex items-center justify-center gap-2">
+            <p data-testid="sidekick-setup-summary" className="min-w-0 font-pixel text-[8px] leading-relaxed text-retro-dim">{road} · {LEVEL_LABEL[cfg.level]} BOTS · {art} ART</p>
+            <button type="button" onClick={() => setChanging(true)} data-testid="sidekick-change" className={cn(chip(false), 'shrink-0')}>CHANGE</button>
+          </div>
+          {rec && <p className="mt-1 font-pixel text-[8px] text-retro-dim" aria-label={`Your record on ${level}: ${describeLevelRecord(rec)}`}>{level} RECORD {formatLevelRecord(rec)}</p>}
+        </div>
+      </div>
+    )
+  } else if (phase === 'idle') {
     cover = (
       <Sheet
-        testId="sidekick-start"
-        footer={<button type="button" onClick={startCup} data-testid="sidekick-go" className="press min-h-11 w-full rounded bg-retro-cta px-5 py-2.5 font-pixel text-xs text-retro-bg hover:shadow-neon-cta">START CUP</button>}
+        testId="sidekick-setup"
+        footer={<button type="button" onClick={() => setChanging(false)} data-testid="sidekick-done" className="press min-h-11 w-full rounded bg-retro-cta px-5 py-2.5 font-pixel text-xs text-retro-bg hover:shadow-neon-cta">DONE</button>}
       >
-        <p className="font-pixel text-xl leading-tight text-retro-p1 text-glow-p1">{v.title}</p>
-        <p className="mt-1.5 font-mono text-[11px] leading-snug text-retro-dim">{v.blurb}</p>
-        <div className="mt-2 space-y-1">
+        <div className="space-y-1">
           <PrefRow label={dust ? 'TRAIL' : 'ROAD'} ariaLabel={dust ? 'Trail' : 'Road'}>
             {v.choices.map(([id, label]) => (
               <button key={id} type="button" aria-pressed={cfg.track === id} onClick={() => applyCfg({ track: id })} className={chip(cfg.track === id)}>{label}</button>
@@ -229,12 +247,11 @@ function Demo({ variant }) {
             ))}
           </PrefRow>
           <PrefRow label="ART" ariaLabel="Art style">
-            {[[false, 'SMOOTH'], [true, 'PIXEL']].map(([px, label]) => (
+            {ART.map(([px, label]) => (
               <button key={label} type="button" aria-pressed={cfg.pixel === px} onClick={() => { const n = { ...cfgRef.current, pixel: px }; cfgRef.current = n; setCfg(n); try { localStorage.setItem(v.storage, JSON.stringify(n)) } catch { /* storage unavailable */ } }} className={chip(cfg.pixel === px)}>{label}</button>
             ))}
           </PrefRow>
           <SideKickPrefs dust={dust} />
-          {rec && <p className="font-pixel text-[8px] text-retro-dim" aria-label={`Your record on ${level}: ${describeLevelRecord(rec)}`}>{level} RECORD {formatLevelRecord(rec)}</p>}
         </div>
       </Sheet>
     )

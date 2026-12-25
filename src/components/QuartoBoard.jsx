@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { QRT_SIZE, giveOptions } from '../lib/quartoLogic'
 import { cn } from '@/lib/utils'
 import { cellLabel, quartoPieceLabel } from '../lib/a11yLabels'
+import './winMark.css'
 
 // Attribute glyph for a piece id: bit0 tall/short, bit1 round/square,
 // bit2 hollow/solid, bit3 light/dark. Declared outside render (React
@@ -43,7 +44,7 @@ function Piece({ v, size = 'lg' }) {
 // size (tall/short), fill (hollow/solid) and shade (light/dark), all through
 // --c-* channels.
 export default function QuartoBoard({
-  board, onMove, disabled, lastMove = null,
+  board, onMove, disabled, winningLine = [], lastMove = null,
   unplaced = [], pending = null,
 }) {
   // Local two-stage state: chosen cell → chosen give piece → commit.
@@ -93,6 +94,7 @@ export default function QuartoBoard({
           {board.map((cell, i) => {
             const isPlacing = pendingCell === i
             const isLast = i === lastMove
+            const isWinning = winningLine.includes(i)
             return (
               <button
                 key={i}
@@ -100,7 +102,7 @@ export default function QuartoBoard({
                 aria-label={cellLabel({
                   row: Math.floor(i / QRT_SIZE), col: i % QRT_SIZE,
                   occupant: quartoPieceLabel(cell),
-                  extra: [isPlacing && 'chosen', isLast && 'last move'],
+                  extra: [isPlacing && 'chosen', isWinning && 'winning line', !isWinning && isLast && 'last move'],
                 })}
                 disabled={disabled}
                 onClick={() => tapPlace(i)}
@@ -111,11 +113,12 @@ export default function QuartoBoard({
                   'bg-retro-surface border border-retro-border/40',
                   !disabled && 'cursor-pointer hover:brightness-125 press',
                   isPlacing && 'ring-2 ring-inset ring-retro-cta bg-retro-tint-cta/30',
-                  isLast && !isPlacing && 'ring-2 ring-inset ring-retro-cta/60',
+                  !isWinning && isLast && !isPlacing && 'ring-2 ring-inset ring-retro-cta/60',
+                  isWinning && 'border-[5px] border-retro-text bg-retro-win/20',
                 )}
               >
                 {cell !== '' && (
-                  <span style={{ animation: 'place-pop 0.2s ease-out', display: 'inline-flex' }}>
+                  <span className={cn(!isWinning && winningLine.length > 0 && 'win-faded')} style={{ animation: 'place-pop 0.2s ease-out', display: 'inline-flex' }}>
                     <Piece v={cell} />
                   </span>
                 )}

@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 import { GOMOKU_SIZE, SWAP_ACTION, canGomokuSwap } from '../lib/gomokuLogic'
 import { cellLabel, columnLetter } from '../lib/a11yLabels'
 import ZoomViewport from './ZoomViewport'
+import './winMark.css'
 
 // Fit-to-width: the whole 15×15 board is always visible (five-in-a-row is
 // about reading long lines — a horizontally scrolling board hid half of it).
@@ -77,10 +78,11 @@ export default function GomokuBoard({ board, onMove, disabled, winningLine = [],
                     <span
                       className={cn(
                         'rounded-full flex items-center justify-center',
-                        'w-[70%] h-[70%]',
+                        // Stones are small, so a winning one also grows and its
+                        // rings are thinner than the default.
+                        isWinning ? 'w-full h-full win-ring [--win-edge:1.5px] [--win-band:3px]' : 'w-[70%] h-[70%]',
                         cell === 'X' ? 'bg-retro-p1' : 'bg-retro-p2',
-                        isWinning && 'scale-110',
-                        isWinning && (cell === 'X' ? 'shadow-neon-p1' : 'shadow-neon-p2'),
+                        !isWinning && winningLine.length > 0 && 'win-faded',
                         // M-47: persistent ring on the most recently placed stone
                         !isWinning && i === lastMove && 'ring-2 ring-inset ring-retro-cta/70',
                       )}

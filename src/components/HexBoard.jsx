@@ -4,6 +4,7 @@ import { HEX_SIZE, SWAP_ACTION, canHexSwap } from '../lib/hexLogic'
 import { cellLabel, columnLetter } from '../lib/a11yLabels'
 import useTapConfirm from '../hooks/useTapConfirm'
 import ZoomViewport from './ZoomViewport'
+import './winMark.css'
 
 const HEX_CLIP = 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)'
 const CELL_W = 26
@@ -153,21 +154,28 @@ export default function HexBoard({ board, onMove, disabled, winningLine = [], cu
                           <span
                             aria-hidden="true"
                             className="absolute inset-0"
-                            style={{ clipPath: HEX_CLIP, background: 'rgb(var(--c-border))' }}
+                            style={{ clipPath: HEX_CLIP, background: isWinning ? 'rgb(var(--c-text))' : 'rgb(var(--c-border))' }}
                           />
+                          {isWinning && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute"
+                              style={{ clipPath: HEX_CLIP, inset: '3px', background: 'rgb(var(--c-bg))' }}
+                            />
+                          )}
                           <span
                             aria-hidden="true"
-                            className="absolute"
+                            className={cn('absolute', !isWinning && isOccupied && winningLine.length > 0 && 'win-faded')}
                             style={{
                               clipPath: HEX_CLIP,
-                              inset: '1.5px',
+                              inset: isWinning ? '5px' : '1.5px',
                               background: isOccupied
                                 ? `rgb(var(--c-${cell === 'X' ? 'p1' : 'p2'}))`
                                 : pending === i
                                   ? `rgb(var(--c-${currentTurn === 'O' ? 'p2' : 'p1'}) / 0.55)`
                                   : 'rgb(var(--c-surface))',
-                              filter: isOccupied
-                                ? `drop-shadow(0 0 ${isWinning ? 8 : 5}px rgb(var(--c-${cell === 'X' ? 'p1' : 'p2'})${isWinning ? '' : ' / 0.7'}))${isWinning ? ' brightness(1.35)' : ''}`
+                              filter: isOccupied && !isWinning
+                                ? `drop-shadow(0 0 5px rgb(var(--c-${cell === 'X' ? 'p1' : 'p2'}) / 0.7))`
                                 : undefined,
                               animation: isOccupied ? 'place-pop 0.2s cubic-bezier(0.34,1.15,0.64,1)' : undefined,
                             }}
@@ -182,6 +190,7 @@ export default function HexBoard({ board, onMove, disabled, winningLine = [], cu
                               className={cn(
                                 'absolute inset-0 flex items-center justify-center font-pixel text-[8px]',
                                 'text-retro-bg',
+                                !isWinning && winningLine.length > 0 && 'win-faded',
                                 isLast && 'animate-pulse',
                               )}
                             >

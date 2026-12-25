@@ -129,6 +129,20 @@ export function isFreshSnapshot(q, lastQ) {
   return q > lastQ || lastQ - q > SEQ_RESET_GAP
 }
 
+/** A snapshot of a round the host is holding (waiting for a touch, or counting down). */
+export function isHeldSnapshot(snap) {
+  return !!snap.w || snap.c > 0
+}
+
+/**
+ * Count a guest's snapshot, leaving a held round out of the gap figures. Only a
+ * game that waits for a touch holds: others use `w` and `c` for their own state.
+ */
+export function meterSnapshot(meter, snap, at, waitForTouch) {
+  if (waitForTouch && isHeldSnapshot(snap)) meter.pause()
+  else meter.snapshot(at)
+}
+
 /** Sim steps between two snapshots for a `snapshotMs` cadence at `dtSec` per step. */
 export function snapshotEverySteps(snapshotMs, dtSec) {
   if (!(snapshotMs > 0) || !(dtSec > 0)) return 1

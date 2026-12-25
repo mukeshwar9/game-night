@@ -73,6 +73,9 @@ test('level 21 opens the sleeping-arrow lesson once; it plays through to the lev
   expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).sleep, SEEN_KEY)).toBe(true)
 
   // Shown once: reopening the level goes straight to the board.
+  // Closing the lesson sheet steps history back after it has gone; a reload that
+  // overlaps that step is aborted.
+  await page.waitForFunction(() => !window.history.state?.modalHistory)
   await page.reload()
   await openLevel(page, 21)
   await expect(page.getByText('LEVEL 21', { exact: true })).toBeVisible()

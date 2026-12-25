@@ -12,6 +12,8 @@ import { useRealtimeGuest } from '../lib/realtime/useRealtimeGuest'
 import { RealtimeOverlay } from '../lib/realtime/realtimeStatus'
 import { showRealtimeOverlay } from '../lib/realtime/connectionLogic'
 import { createState, tick, getWinner, TICK_MS } from '../lib/tronLogic'
+import StartPrompt from '../components/StartPrompt'
+import useFirstTouch from '../hooks/useFirstTouch'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -41,7 +43,6 @@ function TronResult({ winner, mySymbol, players }) {
 
 const initialRender = { cycles: null, countdown: 0 }
 const MATCH_TARGET = 3        // round wins needed to take the match — matches Snake's WIN_SCORE / Pong's default matchLength convention
-const COUNTDOWN_MS = 2000     // mirrors useRealtimeHost's own DEFAULT_COUNTDOWN, used locally by the guest for its own "GET READY" display
 const RENDER_DELAY_MS = 100   // guest: render slightly behind realtime so there are always two snapshots to interpolate the head between
 
 export default function TronGame({
@@ -53,11 +54,10 @@ export default function TronGame({
   // Public-lobby rooms go relay-only when TURN is configured (rtc.js).
   const isPublic = game.visibility === 'public'
   const arenaRef = useRef(null)
+  const { touched, startProps } = useFirstTouch({ enabled: !isSpectator && game.status === 'playing' })
   const { getDir } = useTronControls(arenaRef, !isSpectator && game.status === 'playing')
-  // M-49: independent pre-round display window for the coachmark, driven off
-  // the game-status transition rather than render.countdown (which the guest
-  // tick always reports as 0 — see TouchCoachmark) — so the coachmark reaches
-  // both the host AND the joining/guest seat.
+  // M-49: the coachmark's display window follows the game-status transition,
+  // not the round's countdown, which here starts only once both players touch.
   const [coachActive, setCoachActive] = useState(false)
   useEffect(() => {
     const active = !isSpectator && game.status === 'playing'
@@ -143,26 +143,23 @@ export default function TronGame({
     getWinner,
     finishRound,
     setRender, initialRender,
+    waitForTouch: true,
+    hostReady: touched,
   })
 
   // Guest: two-snapshot buffer for smooth head interpolation (trail cells
-  // behind the head never move once laid, so only the head needs it) and a
-  // local "GET READY" countdown — the snapshot carries neither, and
-  // useRealtimeGuest only calls `tick` once a snapshot has actually arrived,
-  // so "first tick call" is a reliable local stand-in for "just connected".
+  // behind the head never move once laid, so only the head needs it).
   const prevSnapRef = useRef(null)
   const curSnapRef = useRef(null)
   const prevArrivalRef = useRef(0)
   const curArrivalRef = useRef(0)
-  const firstTickAtRef = useRef(0)
 
   useEffect(() => {
-    firstTickAtRef.current = 0
     prevSnapRef.current = null
     curSnapRef.current = null
   }, [gameId, mySymbol, game.status])
 
-  const guestTick = useCallback((snap, ageSec) => {
+  const guestTick = useCallback((snap, ageSec, _dt, held) => {
     const now = performance.now()
     const arrival = now - ageSec * 1000 // exact arrival time of `snap`
 
@@ -197,18 +194,13 @@ export default function TronGame({
       dir: dir || null,
     })
 
-    if (!firstTickAtRef.current) firstTickAtRef.current = now
-    const elapsed = now - firstTickAtRef.current
-    const countdown = elapsed < COUNTDOWN_MS ? Math.ceil((COUNTDOWN_MS - elapsed) / 1000) : 0
-
     const view = {
       cycles: {
         X: toCycle(snap.X, prev?.X, snap.xa, snap.dx),
         O: toCycle(snap.O, prev?.O, snap.oa, snap.dy),
       },
-      countdown,
     }
-    const dir = getDir(view.cycles.O.dir ?? 'left')
+    const dir = held ? null : getDir(view.cycles.O.dir ?? 'left')
     return { view, input: dir ? { t: 'i', d: dir } : null }
   }, [getDir])
 
@@ -219,6 +211,8 @@ export default function TronGame({
     setRender, initialRender,
     sfxMap: { die: () => sounds.miss() },
     INPUT_MS: 0,
+    waitForTouch: true,
+    ready: touched,
   })
 
   const conn = isHost ? hostConn : guestConn
@@ -250,6 +244,9 @@ export default function TronGame({
 
   // --- Playing --- (SWITCH GAME is hidden while live — M-76 — replaced by a
   // dedicated FORFEIT ROUND action below, which only concedes this round.)
+  const prompt = render.waiting && conn.status === 'connected'
+    ? <StartPrompt waitingFor={touched ? game.players?.[mySymbol === 'X' ? 'O' : 'X']?.name || 'OPPONENT' : null} />
+    : null
   const overlayCountdown = render.countdown
   const overlay = showRealtimeOverlay(conn.status, overlayCountdown)
     ? <RealtimeOverlay conn={conn.status} countdown={overlayCountdown} retry={conn.retry} gameId={gameId} mySymbol={mySymbol} opponentOnline={opponentOnline} />
@@ -257,6 +254,7 @@ export default function TronGame({
 
   return (
     <div className="space-y-3 [@media(max-height:420px)]:space-y-1.5">
+      <div {...startProps}>
       <TronArena
         ref={arenaRef}
         cycles={render.cycles}
@@ -264,8 +262,10 @@ export default function TronGame({
         namesX={game.players?.X?.name}
         namesO={game.players?.O?.name}
         dim={conn.status !== 'connected'}
+        prompt={prompt}
         overlay={overlay}
       />
+      </div>
       <TouchCoachmark
         gameKey="tron"
         gesture="swipe"

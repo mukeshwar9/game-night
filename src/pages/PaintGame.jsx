@@ -16,6 +16,8 @@ import {
   packGrid, unpackGrid, bytesToBase64, base64ToBytes,
   cellIndex, MATCH_TARGET, MATCH_SECONDS, BASE_SPEED, ENEMY_SLOW_MULT, GRID_W, GRID_H,
 } from '../lib/paintLogic'
+import StartPrompt from '../components/StartPrompt'
+import useFirstTouch from '../hooks/useFirstTouch'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -27,11 +29,6 @@ const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v)
 const DIR_VEC = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } }
 
 const initialRender = { grid: null, players: null, timeLeft: MATCH_SECONDS, countdown: 0 }
-
-// Keep in sync with useRealtimeHost's DEFAULT_COUNTDOWN — see SumoGame's
-// identical GUEST_COUNTDOWN_MS for why the guest runs its own local timer
-// instead of waiting on a message from the host.
-const GUEST_COUNTDOWN_MS = 2000
 
 // Mirrors paintLogic.step()'s per-player math, applied to ONLY the guest's
 // own side (O) — zero-input-lag local prediction between host snapshots.
@@ -89,6 +86,7 @@ export default function PaintGame({
   const isPublic = game.visibility === 'public'
   const playing = !isSpectator && game.status === 'playing'
   const arenaRef = useRef(null)
+  const { touched, startProps } = useFirstTouch({ enabled: playing })
   const { getDir } = usePaintControls(arenaRef, playing)
 
   const [render, setRender] = useState(initialRender)
@@ -192,6 +190,8 @@ export default function PaintGame({
     getWinner,
     finishRound,
     setRender, initialRender,
+    waitForTouch: true,
+    hostReady: touched,
   })
 
   // --- Guest ---
@@ -252,32 +252,11 @@ export default function PaintGame({
       warning10s: () => sounds.bell(),
     },
     INPUT_MS: 0,
+    waitForTouch: true,
+    ready: touched,
   })
 
-  // Guest-only local countdown — the host's own COUNTDOWN_MS gate (inside
-  // useRealtimeHost) is invisible to the guest, so run an equivalent timer
-  // client-side keyed off the peer connection reaching 'connected' (mirrors
-  // SumoGame's identical guestCountdown effect).
-  const [guestCountdown, setGuestCountdown] = useState(0)
-  const guestStartAtRef = useRef(0)
-  useEffect(() => {
-    if (isHost || !playing || guestConn.status !== 'connected') {
-      guestStartAtRef.current = 0
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-way reset driven by the external peer/game-status transition, mirrors SumoGame's identical guestCountdown effect
-      setGuestCountdown(0)
-      return
-    }
-    guestStartAtRef.current = Date.now() + GUEST_COUNTDOWN_MS
-    const iv = setInterval(() => {
-      const remain = Math.ceil((guestStartAtRef.current - Date.now()) / 1000)
-      setGuestCountdown(remain > 0 ? remain : 0)
-      if (remain <= 0) clearInterval(iv)
-    }, 200)
-    return () => clearInterval(iv)
-  }, [isHost, playing, guestConn.status])
-
   const conn = isHost ? hostConn : guestConn
-  const countdown = isHost ? render.countdown : guestCountdown
 
   const matchWinner = (game.scores?.X || 0) >= MATCH_TARGET ? 'X' : (game.scores?.O || 0) >= MATCH_TARGET ? 'O' : null
 
@@ -322,13 +301,17 @@ export default function PaintGame({
 
   // --- Playing --- (SWITCH GAME is hidden while live, matching Sumo — replaced
   // by a dedicated FORFEIT ROUND action below, which only concedes this round.)
-  const overlayCountdown = countdown
+  const prompt = render.waiting && conn.status === 'connected'
+    ? <StartPrompt waitingFor={touched ? game.players?.[mySymbol === 'X' ? 'O' : 'X']?.name || 'OPPONENT' : null} />
+    : null
+  const overlayCountdown = render.countdown
   const overlay = showRealtimeOverlay(conn.status, overlayCountdown)
     ? <RealtimeOverlay conn={conn.status} countdown={overlayCountdown} retry={conn.retry} gameId={gameId} mySymbol={mySymbol} opponentOnline={opponentOnline} />
     : null
 
   return (
     <div className="space-y-3">
+      <div {...startProps}>
       <PaintArena
         ref={arenaRef}
         grid={render.grid}
@@ -338,8 +321,10 @@ export default function PaintGame({
         namesX={game.players?.X?.name}
         namesO={game.players?.O?.name}
         dim={conn.status !== 'connected'}
+        prompt={prompt}
         overlay={overlay}
       />
+      </div>
       <p className="text-center font-pixel text-[8px] text-retro-dim">
         60s CLOCK · MOST TURF PAINTED WINS · FIRST TO {MATCH_TARGET} ROUNDS
       </p>
