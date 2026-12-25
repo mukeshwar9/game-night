@@ -36,6 +36,7 @@
   .arena-x, .arena-o { position: relative; z-index: 1; pointer-events: none; text-wrap: balance; }
   .arena-x { grid-column: 1; justify-self: end; text-align: right; }
   .arena-o { grid-column: 3; justify-self: start; text-align: left; }
+  .arena-x[data-coachmark] { text-align: left; }
   .arena-x :is(button, a), .arena-o :is(button, a), :is(button, a).arena-o { pointer-events: auto; }
   .arena-x.arena-stack { align-items: flex-end; }
   .arena-o.arena-stack { align-items: flex-start; }
