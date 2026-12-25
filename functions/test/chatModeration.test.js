@@ -8,9 +8,11 @@ const { _test } = require('../chatModeration')
 
 // Minimal Admin-SDK-shaped database over a plain object: ref(path).get(),
 // .set(), .transaction(), .push().key, and multi-path ref().update().
+// `reads` lists every path fetched with .get().
 function fakeDb(initial = {}) {
   const root = JSON.parse(JSON.stringify(initial))
   let pushes = 0
+  const reads = []
   const parts = (p) => p.split('/').filter(Boolean)
   const read = (p) => parts(p).reduce((o, k) => (o == null ? undefined : o[k]), root)
   const write = (p, v) => {
@@ -21,13 +23,16 @@ function fakeDb(initial = {}) {
     else o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v))
   }
   const ref = (p = '') => ({
-    get: async () => ({ val: () => read(p) ?? null, exists: () => read(p) != null }),
+    get: async () => {
+      reads.push(p)
+      return { val: () => read(p) ?? null, exists: () => read(p) != null }
+    },
     set: async (v) => write(p, v),
     update: async (u) => { for (const [k, v] of Object.entries(u)) write(p ? `${p}/${k}` : k, v) },
     transaction: async (fn) => write(p, fn(read(p) ?? null)),
     push: () => ({ key: `push${++pushes}` }),
   })
-  return { ref, root }
+  return { ref, root, reads }
 }
 
 const jevReply = (answers) => async () => ({ ok: true, json: async () => ({ answers }) })
@@ -101,6 +106,26 @@ describe('moderateMessage', () => {
     assert.equal(Object.keys(db.root.games.G1.chatLog).length, 30)
     assert.ok(db.root.games.G1.chatLog.m32)
     assert.equal(db.root.games.G1.chatLog.m00, undefined)
+  })
+
+  // each chat line must not download the whole room; cost audit
+  test('without a key it reads only the chat log and still removes the oldest lines', async () => {
+    const db = fakeDb(room(33))
+    await _test.moderateMessage({ gameId: 'G1', msgId: 'm32', msg: msg('u1', 'line 32', 33) }, { database: db, key: '' })
+    assert.deepEqual(db.reads, ['games/G1/chatLog'])
+    assert.deepEqual(Object.keys(db.root.games.G1.chatLog), [
+      'm03', 'm04', 'm05', 'm06', 'm07', 'm08', 'm09', 'm10', 'm11', 'm12',
+      'm13', 'm14', 'm15', 'm16', 'm17', 'm18', 'm19', 'm20', 'm21', 'm22',
+      'm23', 'm24', 'm25', 'm26', 'm27', 'm28', 'm29', 'm30', 'm31', 'm32',
+    ])
+    assert.equal(db.root.games.G1.gameType, 'connectfour')
+  })
+
+  test('without a key a room that is gone is left gone', async () => {
+    const db = fakeDb()
+    const out = await _test.moderateMessage({ gameId: 'G1', msgId: 'm00', msg: msg('u1', 'line 0', 1) }, { database: db, key: '' })
+    assert.deepEqual(out, { pruned: 0, action: 'none' })
+    assert.deepEqual(db.root, {})
   })
 
   test('fine chat is left alone', async () => {
