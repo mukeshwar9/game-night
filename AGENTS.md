@@ -9,7 +9,7 @@ npm run dev        # dev server at http://localhost:5173 (uses .env.local — a 
 npm run dev:emu    # dev server against the local emulators (.env.emulator, demo- project)
 npm run emulators  # Auth + Realtime Database emulators (Java 21)
 npm run build      # production build (dist/)
-npm run lint       # ESLint
+npm run lint       # ESLint; unchanged files come from a cache (npx eslint . skips it)
 npm run typecheck  # tsc over src/lib (files opt in with // @ts-check)
 npm test           # Vitest — pure logic in src/**/*.test.js
 npm run test:rules # database.rules.json tests on the Database emulator

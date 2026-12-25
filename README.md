@@ -252,7 +252,7 @@ npm run dev        # dev server with HMR
 npm run dev:emu    # dev server against the local emulators
 npm run build      # production build → dist/
 npm run preview    # serve dist/ locally
-npm run lint       # ESLint
+npm run lint       # ESLint; unchanged files come from a cache (npx eslint . skips it)
 npm run typecheck  # tsc over src/lib
 npm test           # Vitest — pure logic, decks, helpers
 npm run test:rules # security rules tests on the Database emulator
