@@ -253,8 +253,8 @@ export default function TronGame({
     : null
 
   return (
-    <div className="space-y-3 [@media(max-height:420px)]:space-y-1.5">
-      <div {...startProps}>
+    <div className="arena-page space-y-3 [@media(max-height:420px)]:space-y-1.5">
+      <div {...startProps} className="arena-start">
       <TronArena
         ref={arenaRef}
         cycles={render.cycles}
@@ -271,11 +271,12 @@ export default function TronGame({
         gesture="swipe"
         text="SWIPE OR HOLD + DRAG TO STEER"
         active={coachActive}
+        className="arena-x arena-r5"
       />
-      <p className="text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">LAST CYCLE ALIVE WINS · FIRST TO {MATCH_TARGET} ROUNDS WINS</p>
-      {!opponentOnline && <OfflineNotice label="OPPONENT" />}
+      <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">LAST CYCLE ALIVE WINS · FIRST TO {MATCH_TARGET} ROUNDS WINS</p>
+      {!opponentOnline && <OfflineNotice label="OPPONENT" className="arena-x arena-r4" />}
       {!proposal && (
-        <div className="text-center">
+        <div className="arena-o arena-r3 text-center">
           <button
             onClick={handleForfeit}
             disabled={forfeitBusy}

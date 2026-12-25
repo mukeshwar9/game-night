@@ -81,9 +81,9 @@ export default function PaintDemo() {
   const resultMsg = winner === 'X' ? 'YOU WIN!' : winner === 'O' ? 'BOT WINS' : 'DRAW'
 
   return (
-    <div className="space-y-3">
+    <div className="arena-page space-y-3">
       <DifficultySlider levels={BOT_LEVEL_IDS} value={level} onChange={chooseLevel} />
-      <div {...startProps}>
+      <div {...startProps} className="arena-start">
       <PaintArena
         ref={arenaRef}
         grid={view.grid}
@@ -106,7 +106,7 @@ export default function PaintDemo() {
         ) : null}
       />
       </div>
-      <p className="text-center font-pixel text-[8px] text-retro-dim">VS COMPUTER<span className="kbd-hint"> · ↑↓←→ · WASD</span></p>
+      <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim">VS COMPUTER<span className="kbd-hint"> · ↑↓←→ · WASD</span></p>
     </div>
   )
 }

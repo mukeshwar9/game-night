@@ -99,9 +99,9 @@ export default function SpaceduelDemo() {
     : ''
 
   return (
-    <div className="space-y-3">
+    <div className="arena-page space-y-3">
       <DifficultySlider levels={BOT_LEVEL_IDS} value={level} onChange={setLevel} />
-      <div {...startProps}>
+      <div {...startProps} className="arena-start">
       <SpaceduelArena
         ref={arenaRef}
         ships={view.ships}
@@ -147,7 +147,7 @@ export default function SpaceduelDemo() {
       />
       </div>
 
-      <p className="text-center font-pixel text-[8px] text-retro-dim">
+      <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim">
         {timeLeft}s LEFT<span className="kbd-hint"> · A/D ROTATE · W THRUST · SPACE FIRE</span>
       </p>
     </div>

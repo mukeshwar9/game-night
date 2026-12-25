@@ -1,6 +1,7 @@
 import { forwardRef, memo } from 'react'
 import { GRID } from '../lib/snakeLogic'
 import { cn } from '@/lib/utils'
+import './arenaLandscape.css'
 
 // Presentational Snake Battle arena. DOM/CSS (no canvas) so it themes like
 // every other board via --c-* vars. The background is a static GRID×GRID
@@ -37,30 +38,27 @@ const SnakeArena = forwardRef(function SnakeArena(
   const cellSize = 100 / GRID
 
   return (
-    <div className="space-y-2 select-none">
+    <div className="arena-frame space-y-2 select-none">
       {/* Score (food eaten this round) */}
-      <div className="flex items-center justify-center gap-8 font-pixel">
-        <span className={cn('text-2xl tabular-nums', mySide === 'X' ? 'text-retro-p1 text-glow-p1' : 'text-retro-p1/80')}>
+      <div className="arena-line flex items-center justify-center gap-8 font-pixel">
+        <span className={cn('arena-x arena-r2 text-2xl tabular-nums', mySide === 'X' ? 'text-retro-p1 text-glow-p1' : 'text-retro-p1/80')}>
           {eatenX}
         </span>
-        <span className="text-[8px] text-retro-dim tracking-widest">SNAKE</span>
-        <span className={cn('text-2xl tabular-nums', mySide === 'O' ? 'text-retro-p2 text-glow-p2' : 'text-retro-p2/80')}>
+        <span className="arena-upright text-[8px] text-retro-dim tracking-widest">SNAKE</span>
+        <span className={cn('arena-o arena-r2 text-2xl tabular-nums', mySide === 'O' ? 'text-retro-p2 text-glow-p2' : 'text-retro-p2/80')}>
           {eatenO}
         </span>
       </div>
 
-      {/* Arena — width is capped by both the container AND the viewport
-          height (min() against a 100dvh-derived budget) so short/landscape
-          phones still see the whole square arena instead of it overflowing. */}
+      {/* Court size, and where everything stands on a sideways phone: arenaLandscape.css. */}
       {/* The prompt sits outside the arena so a court shrunk by a landscape phone cannot clip it. */}
-      <div className="relative">
+      <div ref={ref} className="arena-stage arena-swipe relative">
         <div
-          ref={ref}
           className={cn(
-            'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
+            'arena-court relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
             dim && 'opacity-60',
           )}
-          style={{ aspectRatio: '1 / 1', cursor: 'none', width: 'min(100%, calc(100dvh - 260px))' }}
+          style={{ aspectRatio: '1 / 1', cursor: 'none' }}
         >
           <FoodGrid foodX={food?.x ?? null} foodY={food?.y ?? null} />
 
@@ -97,11 +95,11 @@ const SnakeArena = forwardRef(function SnakeArena(
       </div>
 
       {/* Player labels */}
-      <div className="flex items-center justify-between px-1 font-pixel text-[8px]">
-        <span className="text-retro-p1">{namesX?.toUpperCase()}{mySide === 'X' && namesX?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
-        <span className="text-retro-p2">{namesO?.toUpperCase()}{mySide === 'O' && namesO?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
+      <div className="arena-line flex items-center justify-between px-1 font-pixel text-[8px]">
+        <span className="arena-x arena-r1 text-retro-p1">{namesX?.toUpperCase()}{mySide === 'X' && namesX?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
+        <span className="arena-o arena-r1 text-retro-p2">{namesO?.toUpperCase()}{mySide === 'O' && namesO?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
       </div>
-      <p className="text-center font-pixel text-[10px] text-retro-dim leading-relaxed">
+      <p className="arena-x arena-r6 text-center font-pixel text-[10px] text-retro-dim leading-relaxed">
         <span className="kbd-hint">ARROWS / WASD TO STEER</span><span className="touch-hint">SWIPE, OR HOLD + DRAG, TO STEER</span>
       </p>
     </div>

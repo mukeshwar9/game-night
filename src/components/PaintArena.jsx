@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useMemo, useRef } from 'react'
 import { CELL_COUNT, GRID_W, GRID_H, cellIndex, counts } from '../lib/paintLogic'
 import { cn } from '@/lib/utils'
+import './arenaLandscape.css'
 
 // How many of a player's most-recently-painted cells stay "wet" (bright
 // bg-retro-p1/p2 + glow) before fading to the duller bg-retro-tint-p1/p2.
@@ -92,10 +93,10 @@ const PaintArena = forwardRef(function PaintArena(
   })
 
   return (
-    <div className="space-y-2 select-none">
+    <div className="arena-frame space-y-2 select-none">
       {/* Split score bar — p1 fill grows from the left, p2 from the right,
           the retro-structure base shows through as the "neutral" gap. */}
-      <div className="relative h-3 w-full rounded-full overflow-hidden bg-retro-structure">
+      <div className="arena-o arena-r6 relative h-3 w-full rounded-full overflow-hidden bg-retro-structure">
         <div className="absolute inset-y-0 left-0 bg-retro-p1" style={{ width: `${pctX}%` }} />
         <div className="absolute inset-y-0 right-0 bg-retro-p2" style={{ width: `${pctO}%` }} />
         {contested && (
@@ -105,20 +106,20 @@ const PaintArena = forwardRef(function PaintArena(
 
       {/* Tiles · clock · tiles — each number carries a caption so the three
           figures read without having played before. */}
-      <div className="flex items-start justify-center gap-8 font-pixel">
-        <div className="flex flex-col items-center gap-1">
+      <div className="arena-line flex items-start justify-center gap-8 font-pixel">
+        <div className="arena-x arena-r2 arena-stack flex flex-col items-center gap-1">
           <span className={cn('text-lg tabular-nums', mySide === 'X' ? 'text-retro-p1 text-glow-p1' : 'text-retro-p1/80')}>
             {c.X}
           </span>
           <span className="text-[8px] text-retro-p1/80">{sideCaption('X')}</span>
         </div>
-        <div className="flex flex-col items-center gap-1">
+        <div className="arena-x arena-r5 arena-stack flex flex-col items-center gap-1">
           <span className={cn('text-2xl tabular-nums', flashClock ? 'text-retro-p2 animate-pulse' : 'text-retro-text')}>
             {secs}
           </span>
           <span className="text-[8px] text-retro-dim">SEC LEFT</span>
         </div>
-        <div className="flex flex-col items-center gap-1">
+        <div className="arena-o arena-r2 arena-stack flex flex-col items-center gap-1">
           <span className={cn('text-lg tabular-nums', mySide === 'O' ? 'text-retro-p2 text-glow-p2' : 'text-retro-p2/80')}>
             {c.O}
           </span>
@@ -127,17 +128,16 @@ const PaintArena = forwardRef(function PaintArena(
       </div>
 
       {/* The prompt sits outside the arena so a court shrunk by a landscape phone cannot clip it. */}
-      <div className="relative">
+      {/* Court size, and where everything stands on a sideways phone: arenaLandscape.css. */}
+      <div ref={ref} className="arena-stage arena-swipe relative">
         <div
-          ref={ref}
           className={cn(
-            'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
+            'arena-court relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
             dim && 'opacity-60',
           )}
           style={{
             aspectRatio: `${GRID_W} / ${GRID_H}`,
             cursor: 'none',
-            width: 'min(100%, calc(100dvh - 260px))',
           }}
         >
           <div
@@ -169,10 +169,10 @@ const PaintArena = forwardRef(function PaintArena(
         {!overlay && prompt}
       </div>
 
-      <div className="flex items-center justify-between px-1 font-pixel text-[8px]">
-        <span className="text-retro-p1">{namesX?.toUpperCase()}{mySide === 'X' && namesX?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
-        <span className="text-retro-dim">↑ ↓ ← → · WASD · SWIPE</span>
-        <span className="text-retro-p2">{namesO?.toUpperCase()}{mySide === 'O' && namesO?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
+      <div className="arena-line flex items-center justify-between px-1 font-pixel text-[8px]">
+        <span className="arena-x arena-r1 text-retro-p1">{namesX?.toUpperCase()}{mySide === 'X' && namesX?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
+        <span className="arena-x arena-r6 text-retro-dim">↑ ↓ ← → · WASD · SWIPE</span>
+        <span className="arena-o arena-r1 text-retro-p2">{namesO?.toUpperCase()}{mySide === 'O' && namesO?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
       </div>
     </div>
   )

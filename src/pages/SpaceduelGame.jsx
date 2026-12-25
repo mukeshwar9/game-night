@@ -373,8 +373,8 @@ export default function SpaceduelGame({
     : null
 
   return (
-    <div className="space-y-3 [@media(max-height:420px)]:space-y-1.5">
-      <div {...startProps}>
+    <div className="arena-page space-y-3 [@media(max-height:420px)]:space-y-1.5">
+      <div {...startProps} className="arena-start">
       <SpaceduelArena
         ref={arenaRef}
         ships={render.ships}
@@ -396,15 +396,16 @@ export default function SpaceduelGame({
       <TouchCoachmark
         gameKey="spaceduel"
         gesture="buttons"
-        text="ROTATE LEFT/RIGHT · THRUST + FIRE BELOW"
+        text={<>ROTATE LEFT/RIGHT · THRUST + FIRE<span className="arena-upright"> BELOW</span></>}
         active={coachActive}
+        className="arena-x arena-r5"
       />
-      <p className="text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">
+      <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">
         SINGLE ROUND · 60s CAP · MOST HITS WINS ON TIME
       </p>
-      {!opponentOnline && <OfflineNotice label="OPPONENT" />}
+      {!opponentOnline && <OfflineNotice label="OPPONENT" className="arena-x arena-r4" />}
       {!proposal && (
-        <div className="text-center">
+        <div className="arena-o arena-r3 text-center">
           <button
             onClick={handleForfeit}
             disabled={forfeitBusy}

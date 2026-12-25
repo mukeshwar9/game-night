@@ -310,8 +310,8 @@ export default function PaintGame({
     : null
 
   return (
-    <div className="space-y-3">
-      <div {...startProps}>
+    <div className="arena-page space-y-3">
+      <div {...startProps} className="arena-start">
       <PaintArena
         ref={arenaRef}
         grid={render.grid}
@@ -325,14 +325,14 @@ export default function PaintGame({
         overlay={overlay}
       />
       </div>
-      <p className="text-center font-pixel text-[8px] text-retro-dim">
+      <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim">
         60s CLOCK · MOST TURF PAINTED WINS · FIRST TO {MATCH_TARGET} ROUNDS
       </p>
-      {!opponentOnline && <OfflineNotice label="OPPONENT" />}
+      {!opponentOnline && <OfflineNotice label="OPPONENT" className="arena-x arena-r4" />}
       {!proposal && (
         // Kept well clear of the play controls; only turns danger-styled once
         // armed, so a stray tap near the controls can't read as a real forfeit.
-        <div className="text-center pt-6">
+        <div className="arena-o arena-r3 text-center pt-6">
           <button
             onClick={handleForfeit}
             disabled={forfeitBusy}
