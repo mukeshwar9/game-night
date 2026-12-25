@@ -394,6 +394,103 @@
       "sourceHash": "c43340f4e3ea",
       "assetHash": "b9bc1924c027"
     },
+    "archery4": {
+      "w": 154,
+      "h": 340,
+      "steps": [
+        {
+          "cap": "objective",
+          "box": {
+            "x": 1.0695187165775402,
+            "y": 88.52961327649209,
+            "w": 97.86096256684492,
+            "h": 5.84652862362972
+          },
+          "w": 154,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1.0695187165775402,
+              "y": 88.52961327649209,
+              "w": 97.86096256684492,
+              "h": 5.84652862362972
+            },
+            "w": 154,
+            "h": 340
+          }
+        },
+        {
+          "cap": 1,
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 196,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 196,
+            "h": 340
+          }
+        },
+        {
+          "cap": 2,
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 154,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 154,
+            "h": 340
+          }
+        }
+      ],
+      "bytes": {
+        "light": 40238,
+        "dark": 41951
+      },
+      "sources": [
+        "src/components/ArcheryRange.jsx",
+        "src/components/ArcheryScorecard.jsx",
+        "src/hooks/useBowDraw.js",
+        "src/hooks/useGameKeys.js",
+        "src/index.css",
+        "src/lib/archeryLogic.js",
+        "src/lib/audioContext.js",
+        "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
+        "src/lib/haptics.js",
+        "src/lib/keyGuard.js",
+        "src/lib/platform.js",
+        "src/lib/rules.js",
+        "src/lib/season.js",
+        "src/lib/soloBest.js",
+        "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/pages/ArcheryDemo.jsx"
+      ],
+      "sourceHash": "c43340f4e3ea",
+      "assetHash": "e355f709ca2e"
+    },
     "artillery": {
       "w": 266,
       "h": 340,
@@ -4368,6 +4465,342 @@
       "sourceHash": "7ab057b0ceef",
       "assetHash": "81c264c75a57"
     },
+    "mancala": {
+      "w": 374,
+      "h": 228,
+      "steps": [
+        {
+          "cap": "objective",
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 374,
+          "h": 228,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 374,
+            "h": 228
+          }
+        },
+        {
+          "cap": 0,
+          "box": {
+            "x": 15.368338192210478,
+            "y": 46.7371756570381,
+            "w": 11.241933241247493,
+            "h": 22.12323640522204
+          },
+          "w": 374,
+          "h": 228,
+          "dark": {
+            "box": {
+              "x": 15.253171053799717,
+              "y": 46.51053579230057,
+              "w": 11.472267518069017,
+              "h": 22.576516134697094
+            },
+            "w": 374,
+            "h": 228
+          }
+        },
+        {
+          "cap": 0,
+          "box": {
+            "x": 15.508021390374331,
+            "y": 53.3542471042471,
+            "w": 10.962566844919786,
+            "h": 18.99131274131274
+          },
+          "w": 374,
+          "h": 258,
+          "dark": {
+            "box": {
+              "x": 15.508021390374331,
+              "y": 47.012061403508774,
+              "w": 10.962566844919786,
+              "h": 21.573464912280702
+            },
+            "w": 374,
+            "h": 228
+          }
+        }
+      ],
+      "bytes": {
+        "light": 26862,
+        "dark": 35116
+      },
+      "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
+        "src/components/DifficultySlider.jsx",
+        "src/components/MancalaBoard.jsx",
+        "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
+        "src/index.css",
+        "src/lib/a11yLabels.js",
+        "src/lib/audioContext.js",
+        "src/lib/botLevels.js",
+        "src/lib/difficultySliderLogic.js",
+        "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
+        "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/mancalaBot.js",
+        "src/lib/mancalaLogic.js",
+        "src/lib/motion.js",
+        "src/lib/platform.js",
+        "src/lib/rules.js",
+        "src/lib/season.js",
+        "src/lib/soloHeaderContext.js",
+        "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
+        "src/pages/MancalaDemo.jsx"
+      ],
+      "sourceHash": "5abfd350b641",
+      "assetHash": "a5771e0f04c5"
+    },
+    "math": {
+      "w": 250,
+      "h": 340,
+      "steps": [
+        {
+          "cap": "objective",
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 250,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 250,
+            "h": 340
+          }
+        },
+        {
+          "cap": 1,
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 250,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 250,
+            "h": 340
+          }
+        },
+        {
+          "cap": 3,
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 264,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 264,
+            "h": 340
+          }
+        }
+      ],
+      "bytes": {
+        "light": 34848,
+        "dark": 31956
+      },
+      "sources": [
+        "src/components/Avatar.jsx",
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
+        "src/components/DifficultySlider.jsx",
+        "src/components/GameArt.jsx",
+        "src/components/GameArtCutPaper.jsx",
+        "src/components/IntroCard.jsx",
+        "src/components/NumberPad.jsx",
+        "src/components/gameArtToon/GameArtToon.jsx",
+        "src/components/gameArtToon/toonPalette.js",
+        "src/hooks/useBotDifficulty.js",
+        "src/hooks/useGameKeys.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
+        "src/hooks/useOwnSeat.js",
+        "src/index.css",
+        "src/lib/auth.js",
+        "src/lib/authDomainLogic.js",
+        "src/lib/avatarKit/art.js",
+        "src/lib/avatarKit/canvas.js",
+        "src/lib/avatarKit/catalog.js",
+        "src/lib/avatarKit/character.js",
+        "src/lib/avatarKit/compose.js",
+        "src/lib/avatarKit/palette.js",
+        "src/lib/avatarSprites.js",
+        "src/lib/avatars.js",
+        "src/lib/botLevels.js",
+        "src/lib/difficultySliderLogic.js",
+        "src/lib/features.js",
+        "src/lib/firebase.js",
+        "src/lib/gameArtLogic.js",
+        "src/lib/gameArtStyle.js",
+        "src/lib/games.js",
+        "src/lib/haptics.js",
+        "src/lib/inView.js",
+        "src/lib/introCardLogic.js",
+        "src/lib/keyGuard.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/mathLogic.js",
+        "src/lib/monitoring.js",
+        "src/lib/motion.js",
+        "src/lib/native/nativeAuth.js",
+        "src/lib/nativeAuthLogic.js",
+        "src/lib/platform.js",
+        "src/lib/playerCacheLogic.js",
+        "src/lib/playerId.js",
+        "src/lib/rules.js",
+        "src/lib/soloBotLevels.js",
+        "src/lib/soloHeaderContext.js",
+        "src/lib/spring.js",
+        "src/lib/track.js",
+        "src/lib/trackLogic.js",
+        "src/pages/demos/MathDemo.jsx"
+      ],
+      "sourceHash": "abe77621345c",
+      "assetHash": "d10d1c6d8f2f"
+    },
+    "minesweeper": {
+      "w": 338,
+      "h": 340,
+      "steps": [
+        {
+          "cap": "objective",
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 338,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 338,
+            "h": 340
+          }
+        },
+        {
+          "cap": 1,
+          "box": {
+            "x": 1.0695187165775402,
+            "y": 17.425,
+            "w": 7.662098930481283,
+            "h": 7.641666666666667
+          },
+          "w": 338,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 74.86213235294117,
+              "y": 25.604166666666668,
+              "w": 7.666276737967914,
+              "h": 7.645833333333333
+            },
+            "w": 338,
+            "h": 340
+          }
+        },
+        {
+          "cap": 2,
+          "box": {
+            "x": 74.86213235294117,
+            "y": 1.0666666666666667,
+            "w": 7.666276737967914,
+            "h": 7.645833333333333
+          },
+          "w": 338,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 25.66427139037433,
+              "y": 1.0666666666666667,
+              "w": 7.666276737967914,
+              "h": 7.645833333333333
+            },
+            "w": 338,
+            "h": 340
+          }
+        }
+      ],
+      "bytes": {
+        "light": 91247,
+        "dark": 41519
+      },
+      "sources": [
+        "src/components/CpuDifficultyChips.jsx",
+        "src/components/ZoomViewport.jsx",
+        "src/hooks/useBoardCamera.js",
+        "src/hooks/useBotDifficulty.js",
+        "src/index.css",
+        "src/lib/a11yLabels.js",
+        "src/lib/audioContext.js",
+        "src/lib/boardCameraLogic.js",
+        "src/lib/botLevels.js",
+        "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
+        "src/lib/haptics.js",
+        "src/lib/minesweeperLogic.js",
+        "src/lib/platform.js",
+        "src/lib/rules.js",
+        "src/lib/season.js",
+        "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/pages/MineRaceDemo.jsx"
+      ],
+      "sourceHash": "e569002dcacc",
+      "assetHash": "ddd76ba3292e"
+    },
     "numbermemory": {
       "w": 374,
       "h": 280,
@@ -5489,6 +5922,103 @@
       "sourceHash": "dcd589bbae00",
       "assetHash": "185fa133fe74"
     },
+    "pong": {
+      "w": 172,
+      "h": 340,
+      "steps": [
+        {
+          "cap": "objective",
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 172,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 172,
+            "h": 340
+          }
+        },
+        {
+          "cap": 0,
+          "box": {
+            "x": 79.46808185983211,
+            "y": 95.27747724887635,
+            "w": 19.46476063829787,
+            "h": 1.9780359565807326
+          },
+          "w": 172,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 71.08555758063169,
+              "y": 95.27747724887635,
+              "w": 19.56885026737968,
+              "h": 1.9780359565807326
+            },
+            "w": 172,
+            "h": 340
+          }
+        },
+        {
+          "cap": 1,
+          "box": {
+            "x": 42.4612279881768,
+            "y": 95.27747724887635,
+            "w": 19.56885026737968,
+            "h": 1.9780359565807326
+          },
+          "w": 172,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 21.54344976904558,
+              "y": 95.27747724887635,
+              "w": 19.56885230732474,
+              "h": 1.9780359565807326
+            },
+            "w": 172,
+            "h": 340
+          }
+        }
+      ],
+      "bytes": {
+        "light": 20985,
+        "dark": 23579
+      },
+      "sources": [
+        "src/components/PongArena.jsx",
+        "src/components/PongCourt.jsx",
+        "src/hooks/usePongControls.js",
+        "src/hooks/usePongFx.js",
+        "src/index.css",
+        "src/lib/audioContext.js",
+        "src/lib/botRecordLogic.js",
+        "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
+        "src/lib/haptics.js",
+        "src/lib/platform.js",
+        "src/lib/pongLogic.js",
+        "src/lib/rules.js",
+        "src/lib/season.js",
+        "src/lib/sentenceCase.js",
+        "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/pages/PongDemo.jsx"
+      ],
+      "sourceHash": "c61e09433726",
+      "assetHash": "c0fcf9f28179"
+    },
     "quarto": {
       "w": 184,
       "h": 340,
@@ -6325,6 +6855,116 @@
       ],
       "sourceHash": "a1481a214e6e",
       "assetHash": "08fdf7c69fa9"
+    },
+    "snake": {
+      "w": 246,
+      "h": 340,
+      "steps": [
+        {
+          "cap": "objective",
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 246,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 246,
+            "h": 340
+          }
+        },
+        {
+          "cap": 0,
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 246,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 246,
+            "h": 340
+          }
+        },
+        {
+          "cap": 0,
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 246,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 246,
+            "h": 340
+          }
+        }
+      ],
+      "bytes": {
+        "light": 40348,
+        "dark": 30265
+      },
+      "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
+        "src/components/DifficultySlider.jsx",
+        "src/components/SnakeArena.jsx",
+        "src/components/StartPrompt.jsx",
+        "src/hooks/useBotDifficulty.js",
+        "src/hooks/useFirstTouch.js",
+        "src/hooks/useGameKeys.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
+        "src/hooks/useSnakeControls.js",
+        "src/index.css",
+        "src/lib/audioContext.js",
+        "src/lib/botLevels.js",
+        "src/lib/difficultySliderLogic.js",
+        "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
+        "src/lib/haptics.js",
+        "src/lib/keyGuard.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
+        "src/lib/platform.js",
+        "src/lib/rules.js",
+        "src/lib/season.js",
+        "src/lib/snakeLogic.js",
+        "src/lib/soloHeaderContext.js",
+        "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
+        "src/pages/demos/SnakeDemo.jsx"
+      ],
+      "sourceHash": "6b2c484b3255",
+      "assetHash": "1b137eb84a19"
     },
     "sos": {
       "w": 228,
@@ -7461,6 +8101,135 @@
       "sourceHash": "1348be5ea0d4",
       "assetHash": "20fc892aa5de"
     },
+    "visualmemory": {
+      "w": 262,
+      "h": 340,
+      "steps": [
+        {
+          "cap": "objective",
+          "box": {
+            "x": 10.427807486631016,
+            "y": 29.072164948453608,
+            "w": 79.14438502673796,
+            "h": 61.03092783505155
+          },
+          "w": 262,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 10.427807486631016,
+              "y": 29.072164948453608,
+              "w": 79.14438502673796,
+              "h": 61.03092783505155
+            },
+            "w": 262,
+            "h": 340
+          }
+        },
+        {
+          "cap": 1,
+          "box": {
+            "x": 71.3903743315508,
+            "y": 44.74226804123711,
+            "w": 18.181818181818183,
+            "h": 14.02061855670103
+          },
+          "w": 262,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 10.427807486631016,
+              "y": 29.072164948453608,
+              "w": 18.181818181818183,
+              "h": 14.02061855670103
+            },
+            "w": 262,
+            "h": 340
+          }
+        },
+        {
+          "cap": 1,
+          "box": {
+            "x": 10.427807486631016,
+            "y": 76.08247422680412,
+            "w": 18.181818181818183,
+            "h": 14.02061855670103
+          },
+          "w": 262,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 30.74866310160428,
+              "y": 76.08247422680412,
+              "w": 18.181818181818183,
+              "h": 14.02061855670103
+            },
+            "w": 262,
+            "h": 340
+          }
+        }
+      ],
+      "bytes": {
+        "light": 59523,
+        "dark": 35295
+      },
+      "sources": [
+        "src/components/ChallengeButton.jsx",
+        "src/components/ChimpBoard.jsx",
+        "src/components/NumberMemoryParts.jsx",
+        "src/components/SimonBoard.jsx",
+        "src/components/VisualMemoryBoard.jsx",
+        "src/components/memory/RunParts.jsx",
+        "src/hooks/useBusy.js",
+        "src/hooks/useGameKeys.js",
+        "src/hooks/useRunBest.js",
+        "src/hooks/useServerClock.js",
+        "src/hooks/useTurnDeadlineEnforcer.js",
+        "src/index.css",
+        "src/lib/audioContext.js",
+        "src/lib/auth.js",
+        "src/lib/authDomainLogic.js",
+        "src/lib/chimpLogic.js",
+        "src/lib/daily.js",
+        "src/lib/detMath.js",
+        "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
+        "src/lib/firebase.js",
+        "src/lib/games.js",
+        "src/lib/haptics.js",
+        "src/lib/keyGuard.js",
+        "src/lib/levelRaceLogic.js",
+        "src/lib/memoryDailyLogic.js",
+        "src/lib/memoryProgress.js",
+        "src/lib/memorySoloLogic.js",
+        "src/lib/monitoring.js",
+        "src/lib/native/nativeAuth.js",
+        "src/lib/nativeAuthLogic.js",
+        "src/lib/numberMemoryLogic.js",
+        "src/lib/platform.js",
+        "src/lib/playerCache.js",
+        "src/lib/playerCacheLogic.js",
+        "src/lib/playerId.js",
+        "src/lib/rules.js",
+        "src/lib/season.js",
+        "src/lib/serverClock.js",
+        "src/lib/share.js",
+        "src/lib/simonLogic.js",
+        "src/lib/simonPads.js",
+        "src/lib/soloBest.js",
+        "src/lib/soloChallengeLogic.js",
+        "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/track.js",
+        "src/lib/trackLogic.js",
+        "src/lib/visualMemoryLogic.js",
+        "src/pages/MemorySoloDemos.jsx"
+      ],
+      "sourceHash": "a1481a214e6e",
+      "assetHash": "566bf7a564d2"
+    },
     "wavelength": {
       "w": 210,
       "h": 340,
@@ -7596,6 +8365,133 @@
       ],
       "sourceHash": "cdd1733564eb",
       "assetHash": "ef1e4e76ba08"
+    },
+    "wordhunt": {
+      "w": 184,
+      "h": 340,
+      "steps": [
+        {
+          "cap": "objective",
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 184,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 184,
+            "h": 340
+          }
+        },
+        {
+          "cap": 1,
+          "box": {
+            "x": 7.219251336898396,
+            "y": 27.802037845705968,
+            "w": 85.56149732620321,
+            "h": 46.57933042212518
+          },
+          "w": 184,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 7.219251336898396,
+              "y": 27.802037845705968,
+              "w": 85.56149732620321,
+              "h": 46.57933042212518
+            },
+            "w": 184,
+            "h": 340
+          }
+        },
+        {
+          "cap": 2,
+          "box": {
+            "x": 7.219251336898396,
+            "y": 29.42989214175655,
+            "w": 85.56149732620321,
+            "h": 49.30662557781202
+          },
+          "w": 194,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 7.219251336898396,
+              "y": 29.42989214175655,
+              "w": 85.56149732620321,
+              "h": 49.30662557781202
+            },
+            "w": 194,
+            "h": 340
+          }
+        }
+      ],
+      "bytes": {
+        "light": 43886,
+        "dark": 34547
+      },
+      "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
+        "src/components/DifficultySlider.jsx",
+        "src/components/MatchScoreRail.jsx",
+        "src/components/RoundTimer.jsx",
+        "src/components/WordFeedback.jsx",
+        "src/components/loading/LoadingLine.jsx",
+        "src/components/loading/PixelDots.jsx",
+        "src/hooks/useBotDifficulty.js",
+        "src/hooks/useBusy.js",
+        "src/hooks/useGameKeys.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
+        "src/index.css",
+        "src/lib/audioContext.js",
+        "src/lib/commit.js",
+        "src/lib/commonWords.js",
+        "src/lib/decks/wordAllowList.js",
+        "src/lib/dictionary.js",
+        "src/lib/difficultySliderLogic.js",
+        "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
+        "src/lib/fibbageLogic.js",
+        "src/lib/haptics.js",
+        "src/lib/keyGuard.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
+        "src/lib/normalize.js",
+        "src/lib/platform.js",
+        "src/lib/rules.js",
+        "src/lib/season.js",
+        "src/lib/seenHistory.js",
+        "src/lib/sha256.js",
+        "src/lib/soloHeaderContext.js",
+        "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
+        "src/lib/textMatchLogic.js",
+        "src/lib/timerScale.js",
+        "src/lib/wordBotsLogic.js",
+        "src/lib/wordDenylist.js",
+        "src/lib/wordduelLogic.js",
+        "src/lib/wordhuntDictionary.js",
+        "src/lib/wordhuntGrid.js",
+        "src/lib/wordhuntLogic.js",
+        "src/lib/wordraceLogic.js",
+        "src/pages/WordHuntDemo.jsx"
+      ],
+      "sourceHash": "93a8b2498efb",
+      "assetHash": "3a4e4dfe2925"
     },
     "yavalath": {
       "w": 298,
@@ -7790,17 +8686,9 @@
       "assetHash": "ea008dca7ad9"
     }
   },
-  "commit": "c041850e",
+  "commit": "aa834aea",
   "skipped": {
-    "mancala": "No enabled control for cell: [data-testid^=\"pit \"]",
-    "snake": "error: \"Error: Cannot read properties of null (reading 'children')\"\ncode: UNKNOWN",
-    "minesweeper": "No enabled control for text: FLAG",
-    "math": "error: \"Error: Cannot read properties of null (reading 'querySelectorAll')\"\ncode: UNKNOWN",
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
-    "visualmemory": "No enabled control for cell: button[aria-label^=\"Row \"]",
-    "wordhunt": "No enabled control for text: START",
-    "pong": "error: \"Error: Execution context was destroyed, most likely because of a navigation.\"\ncode: UNKNOWN",
-    "archery4": "No enabled control for text: ^4P$",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",
     "bluff": "Party game needs several live players; no solo demo to capture.",
     "chameleon": "Party game needs several live players; no solo demo to capture.",
