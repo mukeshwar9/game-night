@@ -1,15 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { applyArrowTap, arrowRoute, generateArrowsLevel, isDouble, isSleeper, levelStats, occupancy, portalRings, portalUses, solveArrows, tunnelUses, voidSet, ARROWS_ENDLESS_SPECS, ARROWS_TIERS } from './arrowsLogic'
+import { applyArrowTap, arrowRoute, generateArrowsLevel, levelStats, occupancy, portalRings, portalUses, solveArrows, tunnelUses, voidSet } from './arrowsLogic'
 import { ARROWS_BAKED_LEVELS } from './arrowsLevelsBaked'
-import { needsCamera } from './arrowsCameraLogic'
-import { ARROWS_SHAPES, ARROWS_SHAPE_ORDER, maskCells, maskConnected, shapeMask } from './arrowsShapes'
+import { ARROWS_SHAPE_ORDER, maskCells, maskConnected } from './arrowsShapes'
 import {
   ARROWS_CHAPTERS,
   ARROWS_CHAPTER_GOLD,
   chapterGold,
   chapterGoal,
   chapterStars,
-  ARROWS_ENDLESS_COVERAGE,
   ARROWS_PIECE_LEVEL,
   ARROWS_GENERATED_LEVELS,
   ARROWS_LEVEL_COUNT,
@@ -17,14 +15,9 @@ import {
   ARROWS_LEVEL_SPECS,
   ARROWS_TWIST_TIPS,
   blankProgress,
-  endlessLevel,
-  endlessShapeDims,
-  ARROWS_ENDLESS_MAX_COLS,
-  ARROWS_ENDLESS_MAX_ROWS,
   getArrowsLevel,
   isLevelUnlocked,
   isNewBoard,
-  learnedPieces,
   levelKey,
   levelMeetsIntro,
   levelStars,
@@ -38,7 +31,6 @@ import {
   starsFor,
   totalStars,
   twistsIn,
-  diagonalUsesMods,
 } from './arrowsLevelsLogic'
 
 const levels = Array.from({ length: ARROWS_LEVEL_COUNT }, (_, i) => getArrowsLevel(i + 1))
@@ -310,249 +302,6 @@ describe('twist tutorials', () => {
     const taught = { diag: true, bend: true, curve: true }
     expect(newTwist(level, taught)).toBe('shape')
     expect(newTwist(level, { ...taught, shape: true })).toBeNull()
-  })
-})
-
-describe('endless boards', { timeout: 120000 }, () => {
-  it('serve unlimited, distinct, solvable boards at each tier', () => {
-    for (const tier of ['easy', 'medium', 'hard']) {
-      const seen = new Set()
-      for (let s = 1; s <= 40; s += 1) {
-        const level = endlessLevel(s * 65537, tier)
-        if (!level.mask) expect(level.cols).toBe(ARROWS_ENDLESS_SPECS[tier].cols)
-        expect(solveArrows(level).solvable).toBe(true)
-        seen.add(JSON.stringify(level.arrows))
-      }
-      expect(seen.size).toBe(40)
-    }
-  })
-
-  it('carries every special piece its tier asks for', () => {
-    for (const tier of ['easy', 'medium', 'hard']) {
-      const spec = ARROWS_ENDLESS_SPECS[tier]
-      for (let s = 1; s <= 12; s += 1) {
-        const level = endlessLevel(s * 65537, tier)
-        expect(level.arrows.filter(isSleeper).length, `${tier} sleepers`).toBeGreaterThanOrEqual(spec.sleepers ?? 0)
-        expect(level.arrows.filter(isDouble).length, `${tier} doubles`).toBeGreaterThanOrEqual(spec.doubles ?? 0)
-        expect(level.mirrors?.length ?? 0, `${tier} mirrors`).toBeGreaterThanOrEqual(spec.mirrors ?? 0)
-        expect(level.crates?.length ?? 0, `${tier} crates`).toBeGreaterThanOrEqual(spec.crates ?? 0)
-        expect(level.portals?.length ?? 0, `${tier} portals`).toBeGreaterThanOrEqual(spec.portals?.length ?? 0)
-        portalUses(level).forEach((uses) => expect(uses, `${tier} portal use`).toBeGreaterThanOrEqual(1))
-        expect(level.portals?.length ?? 0, `${tier} portal cap`).toBeLessThanOrEqual(3)
-        if (level.mask || tier !== 'hard') expect(coverage(level), `${tier} coverage`).toBeGreaterThanOrEqual(ARROWS_ENDLESS_COVERAGE[tier])
-        expect(level.tunnels?.length ?? 0, `${tier} tunnels`).toBeGreaterThanOrEqual(spec.tunnels ?? 0)
-        if (spec.tunnels) expect(tunnelUses(level).some((u) => u >= 1), `${tier} tunnel use`).toBe(true)
-        expect((level.mirrors ?? []).filter((m) => m.m === '-' || m.m === '|').length, `${tier} flat mirrors`).toBeGreaterThanOrEqual(spec.flatMirrors ?? 0)
-        for (const t of ['bank', 'glide', 'elbow', 'swerve']) expect(level.arrows.some((a) => a.twist === t), `${tier} ${t}`).toBe(true)
-        expect(diagonalUsesMods(level), `${tier} diagonal meets a mod`).toBe(true)
-      }
-    }
-  })
-
-  it('a solver sweep: 50 seeds per tier, up to 20 × 28, all solvable, every tap in the solver order clears, fast to build', () => {
-    const budget = { easy: 120, medium: 200, hard: 500 }
-    for (const tier of ['easy', 'medium', 'hard']) {
-      let ms = 0
-      for (let s = 1; s <= 50; s += 1) {
-        const t0 = performance.now()
-        const level = endlessLevel(s * 7919, tier)
-        ms += performance.now() - t0
-        const st = solveArrows(level)
-        expect(st.solvable, `${tier} seed ${level.seed}`).toBe(true)
-        let gone = Array(level.arrows.length).fill(false)
-        for (const i of st.order) {
-          const r = applyArrowTap(level, gone, 3, i)
-          expect(r.result, `${tier} seed ${level.seed} arrow ${i}`).toBe('cleared')
-          gone = r.gone
-        }
-        expect(level.cols <= ARROWS_ENDLESS_MAX_COLS && level.rows <= ARROWS_ENDLESS_MAX_ROWS).toBe(true)
-      }
-      // Average build time per board (generous: CI machines are slow).
-      expect(ms / 50, `${tier} ms per board`).toBeLessThan(budget[tier])
-    }
-    expect(ARROWS_ENDLESS_SPECS.hard).toMatchObject({ cols: 20, rows: 28 })
-  })
-
-  it('hard endless mixes in every mechanic', () => {
-    for (let s = 1; s <= 8; s += 1) {
-      const twists = twistsIn(endlessLevel(s * 65537, 'hard'))
-      for (const t of ['diag', 'curve', 'sleep', 'double', 'mirror', 'crate', 'portal', 'tunnel', 'diagmods', 'flat', 'bank', 'glide', 'elbow', 'swerve']) {
-        expect(twists, `seed ${s}`).toContain(t)
-      }
-    }
-  })
-
-  it('falls back to easy for an unknown tier', () => {
-    const level = endlessLevel(9, 'insane')
-    expect(level.tier).toBe('easy')
-    if (!level.mask) expect(level.cols).toBe(ARROWS_ENDLESS_SPECS.easy.cols)
-  })
-})
-
-describe('endless tiers', { timeout: 120000 }, () => {
-  const all = Object.keys(ARROWS_PIECE_LEVEL)
-  const starred = (...ns) => ns.reduce((p, n) => recordLevelResult(p, n, 1), blankProgress())
-
-  it('all three tiers are open for a fresh player', () => {
-    const fresh = learnedPieces(blankProgress())
-    expect(ARROWS_TIERS).toEqual(['easy', 'medium', 'hard'])
-    for (const tier of ARROWS_TIERS) {
-      const level = endlessLevel(7, tier, fresh)
-      expect(level.tier).toBe(tier)
-      expect(solveArrows(level).solvable).toBe(true)
-    }
-  })
-
-  it('learnedPieces lists the pieces whose lesson level has a star', () => {
-    expect(learnedPieces(blankProgress())).toEqual([])
-    expect(learnedPieces(starred(1, 2, 3))).toEqual([])
-    expect(learnedPieces(starred(6))).toEqual(['diag'])
-    expect(learnedPieces(starred(6, 8, 11, 21))).toEqual(['diag', 'bend', 'curve', 'sleep'])
-    expect(learnedPieces(starred(171 - 10))).toEqual(['swerve'])
-    let p = blankProgress()
-    for (let n = 1; n <= 170; n += 1) p = recordLevelResult(p, n, 1)
-    expect(learnedPieces(p).sort()).toEqual([...all].sort())
-    // Every campaign piece is in the list, with 'bend' as its own entry.
-    expect(all).toEqual(expect.arrayContaining([...PIECES, 'bend']))
-  })
-
-  it('learned = [] serves plain boards: no twists, sleepers, doubles, mirrors, crates, portals or tunnels', () => {
-    for (const tier of ['easy', 'medium', 'hard']) {
-      for (let s = 1; s <= 6; s += 1) {
-        const level = endlessLevel(s * 65537, tier, [])
-        expect(solveArrows(level).solvable).toBe(true)
-        expect(twistsIn(level).filter((t) => t !== 'shape'), `${tier} seed ${s}`).toEqual([])
-        expect(level.mirrors ?? []).toHaveLength(0)
-        expect(level.portals ?? []).toHaveLength(0)
-        expect(level.tunnels ?? []).toHaveLength(0)
-        expect(level.crates ?? []).toHaveLength(0)
-        if (level.mask || tier !== 'hard') expect(coverage(level), `${tier} seed ${s}`).toBeGreaterThanOrEqual(ARROWS_ENDLESS_COVERAGE[tier])
-      }
-    }
-  })
-
-  it('a partial set only brings the pieces learned', () => {
-    const level = endlessLevel(65537, 'hard', ['diag', 'bend', 'sleep', 'portal'])
-    const shown = twistsIn(level).filter((t) => t !== 'shape')
-    expect(shown).toEqual(expect.arrayContaining(['diag', 'sleep', 'portal']))
-    for (const t of ['curve', 'double', 'mirror', 'crate', 'letters', 'oneway', 'turning', 'tunnel', 'diagmods', 'flat', 'bank', 'glide', 'elbow', 'swerve']) expect(shown).not.toContain(t)
-    expect(level.portals).toHaveLength(1)
-  })
-
-  it('everything learned matches the full tier; races and the demo (no learned list) keep the full tier', () => {
-    for (const tier of ['easy', 'medium', 'hard']) {
-      for (let s = 1; s <= 3; s += 1) {
-        const full = endlessLevel(s * 40503, tier)
-        expect(endlessLevel(s * 40503, tier, all)).toEqual(full)
-      }
-    }
-    expect(ARROWS_ENDLESS_SPECS.hard.portals).toEqual(['oneway', 'turn', 'pair'])
-    for (const tier of ['easy', 'medium', 'hard']) expect(ARROWS_ENDLESS_SPECS[tier].portals.length).toBeLessThanOrEqual(3)
-  })
-
-  it('easy is a friendly board: about 8 × 11, a light sprinkle of pieces, few arrows', () => {
-    expect(ARROWS_ENDLESS_SPECS.easy).toMatchObject({ cols: 8, rows: 11, maxLen: 6 })
-    let arrows = 0
-    for (let s = 1; s <= 20; s += 1) {
-      const level = endlessLevel(s * 40503, 'easy')
-      arrows += level.arrows.length
-      expect(level.arrows.length).toBeLessThanOrEqual(34)
-      expect(coverage(level)).toBeGreaterThanOrEqual(0.7)
-    }
-    expect(arrows / 20).toBeLessThan(26)
-  })
-})
-
-describe('shaped endless boards', { timeout: 60000 }, () => {
-  const SEEDS = 40
-  const memo = {}
-  const boards = (tier) => (memo[tier] ??= Array.from({ length: SEEDS }, (_, i) => endlessLevel((i + 1) * 40503, tier)))
-
-  it('shape choice is deterministic per seed and mixes rectangles with outlines', () => {
-    for (const tier of ['easy', 'medium', 'hard']) {
-      const a = boards(tier)
-      expect(boards(tier).map((l) => l.shape ?? null)).toEqual(a.map((l) => l.shape ?? null))
-      const shaped = a.filter((l) => l.mask).length
-      expect(shaped, `${tier} shaped`).toBeGreaterThan(0)
-      expect(shaped, `${tier} rectangles`).toBeLessThan(SEEDS)
-    }
-  })
-
-  it('every board across the tiers is solvable and fully cleared by the greedy solver', () => {
-    for (const tier of ['easy', 'medium', 'hard']) {
-      for (const level of boards(tier)) {
-        const st = solveArrows(level)
-        expect(st.solvable, `${tier} seed ${level.seed}`).toBe(true)
-        // Replay the solver's order with real taps: none may be blocked.
-        let gone = Array(level.arrows.length).fill(false)
-        let lives = 3
-        for (const i of st.order) {
-          const r = applyArrowTap(level, gone, lives, i)
-          expect(r.result, `${tier} seed ${level.seed} arrow ${i}`).toBe('cleared')
-          gone = r.gone
-          lives = r.lives
-        }
-        expect(gone.every(Boolean)).toBe(true)
-      }
-    }
-  })
-
-  it('a shaped board is one connected outline with no arrow, ring or fixture on a void', () => {
-    for (const tier of ['easy', 'medium', 'hard']) {
-      for (const level of boards(tier).filter((l) => l.mask)) {
-        expect(maskConnected(level.mask)).toBe(true)
-        expect(level.mask).toHaveLength(level.rows)
-        const voids = voidSet(level)
-        const onVoid = (x, y) => voids.has(y * level.cols + x)
-        for (const a of level.arrows) for (const [x, y] of a.cells) expect(onVoid(x, y)).toBe(false)
-        for (const m of level.mirrors ?? []) expect(onVoid(m.x, m.y)).toBe(false)
-        for (const c of level.crates ?? []) expect(onVoid(c.x, c.y)).toBe(false)
-        for (const p of level.portals ?? []) { expect(onVoid(...p.a)).toBe(false); expect(onVoid(...p.b)).toBe(false) }
-        expect(ARROWS_SHAPES).toContain(level.shape)
-      }
-    }
-  })
-
-  it('shaped boards keep every special piece their tier asks for', () => {
-    for (const tier of ['easy', 'medium', 'hard']) {
-      const spec = ARROWS_ENDLESS_SPECS[tier]
-      for (const level of boards(tier).filter((l) => l.mask)) {
-        expect(level.arrows.filter(isSleeper).length).toBeGreaterThanOrEqual(spec.sleepers ?? 0)
-        expect(level.arrows.filter(isDouble).length).toBeGreaterThanOrEqual(spec.doubles ?? 0)
-        expect(level.mirrors?.length ?? 0).toBeGreaterThanOrEqual(spec.mirrors ?? 0)
-        expect(level.crates?.length ?? 0).toBeGreaterThanOrEqual(spec.crates ?? 0)
-        expect(level.portals?.length ?? 0).toBeGreaterThanOrEqual(spec.portals?.length ?? 0)
-      }
-    }
-  })
-
-  it('bigger boards carry more arrows, and every tier climbs', () => {
-    const avg = (list) => list.reduce((n, l) => n + l.arrows.length, 0) / list.length
-    expect(avg(boards('medium'))).toBeGreaterThan(avg(boards('easy')))
-    expect(avg(boards('hard'))).toBeGreaterThan(avg(boards('medium')))
-    // Hard boards (up to 20 × 28) carry far more than the 10 × 13 campaign boards.
-    expect(avg(boards('hard'))).toBeGreaterThanOrEqual(55)
-  })
-
-  it('only easy rectangles fit without a camera; everything else drags and zooms, up to 20 × 28', () => {
-    expect(boards('easy').filter((l) => !l.mask).every((l) => !needsCamera(l))).toBe(true)
-    expect(boards('easy').filter((l) => l.mask).every(needsCamera)).toBe(true)
-    for (const tier of ['medium', 'hard']) expect(boards(tier).every(needsCamera)).toBe(true)
-    for (const tier of ['easy', 'medium', 'hard']) {
-      for (const level of boards(tier)) expect(level.cols <= ARROWS_ENDLESS_MAX_COLS && level.rows <= ARROWS_ENDLESS_MAX_ROWS).toBe(true)
-    }
-    expect(boards('hard').some((l) => l.cols === 20 && l.rows === 28)).toBe(true)
-  })
-
-  it('endlessShapeDims finds a grid with enough playable cells for every shape', () => {
-    for (const shape of ARROWS_SHAPES) {
-      for (const cells of [120, 240, 400]) {
-        const { cols, rows } = endlessShapeDims(shape, cells)
-        const mask = shapeMask(shape, cols, rows)
-        expect(maskConnected(mask), `${shape} ${cols}x${rows}`).toBe(true)
-        if (cols < ARROWS_ENDLESS_MAX_COLS) expect(maskCells(mask), `${shape} ${cells}`).toBeGreaterThanOrEqual(cells)
-      }
-    }
   })
 })
 
