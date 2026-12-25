@@ -255,6 +255,7 @@ npm run preview    # serve dist/ locally
 npm run lint       # ESLint
 npm run typecheck  # tsc over src/lib
 npm test           # Vitest — pure logic, decks, helpers
+npm run test:changed  # only the unit tests your change can break
 npm run test:rules # security rules tests on the Database emulator
 npm run test:e2e   # Playwright end-to-end tests on the emulators (npm run test:e2e -- tests/e2e/<spec>.js)
 npm --prefix functions test   # Cloud Functions tests

@@ -19,6 +19,17 @@ npm --prefix functions test   # Cloud Functions tests
 
 Coverage: pure logic (Vitest), security rules (`tests/rules/`) and real multiplayer flows (`tests/e2e/`, one browser context per player — same-browser tabs share the auth uid, so manual two-player testing needs a private window). Rules changes must come with a rules test; flows that touch several clients should get an e2e spec. Emulator ports 9000/9099/5190 are shared — if they are taken, run with a private copy of `firebase.json` on other ports.
 
+### What to run locally
+
+CI runs every check on every pull request, so a local run only has to cover what the change can break:
+
+- Always: `npm run lint`, `npm run typecheck`, `npm run test:changed` (the unit tests whose imports reach your change, plus every test that reads files directly).
+- `database.rules.json`: `npm run test:rules`.
+- A screen or room flow: the e2e specs that open it. Find them by the game's name or the component's test id in `tests/e2e/`; add `-g "<title>"` to repeat one test.
+- The whole unit or browser suite only when the change reaches everything: the room shell, `games.js`, a shared primitive, a dependency or the test setup. The browser suite takes about 20 minutes.
+
+Run one heavy command at a time, and stop dev servers, emulators and browsers when you are done with them.
+
 ## Environment
 
 Copy `.env.local.example` to `.env.local` and fill in Firebase config values (`VITE_FIREBASE_*`) for a real project, or use `npm run dev:emu` with the committed `.env.emulator`. Optional: `VITE_APPCHECK_SITE_KEY` (App Check), `VITE_TURN_URLS` / `VITE_TURN_USERNAME` / `VITE_TURN_CREDENTIAL` (TURN for WebRTC).
