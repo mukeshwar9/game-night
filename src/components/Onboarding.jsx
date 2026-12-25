@@ -30,6 +30,10 @@ import LegalLinks from './LegalLinks'
 // never answers, but the SDK keeps it and sends it when the connection is back.
 const SAVE_WAIT_MS = 2000
 
+// How long JOIN GAME waits for the seat before saying that nothing answers. The
+// join goes on behind the message, so a slow connection still gets in.
+const JOIN_WAIT_MS = 4000
+
 // For a step's headline only, never for the step itself: scaling the whole step
 // moves its buttons for a quarter of a second, and a tap that starts on a button
 // and ends beside it is not a click.
@@ -54,6 +58,7 @@ export default function Onboarding({ onDone, invite = null }) {
   const [googleBusy, runGoogle] = useBusy()
   const [appleBusy, runApple] = useBusy()
   const [saving, runSave] = useBusy()
+  const [noAnswer, setNoAnswer] = useState(false)
   const [suggestion] = useState(() => suggestName())
   const [chips, setChips] = useState(() => suggestNames(3, Math.random, suggestion))
   // null = untouched: the field shows the derived default below, so a profile
@@ -145,16 +150,18 @@ export default function Onboarding({ onDone, invite = null }) {
     .catch(e => console.warn('Profile save failed (proceeding):', e?.message))
 
   // JOIN GAME: the seat is asked for first and the profile saved behind it, so
-  // the guest does not wait for the save to get into the room.
+  // the guest does not wait for the save to get into the room. TRY AGAIN is the
+  // same press once a seat was asked for without an answer (useRoomSession).
   const join = () => {
     if (!nameOk()) return
+    setNoAnswer(false)
     runSave(async () => {
       sounds.go()
       keepLocally(check.name)
-      const seated = onDone?.()
+      const seated = Promise.resolve(onDone?.()).then(() => window.scrollTo(0, 0))
       saveProfile(check.name)
-      await seated
-      window.scrollTo(0, 0)
+      if (await settledWithin(seated, JOIN_WAIT_MS)) await seated
+      else setNoAnswer(true)
     }, (e) => {
       console.error('Join failed:', e)
       toast.error("COULDN'T JOIN — TRY AGAIN")
@@ -282,8 +289,15 @@ export default function Onboarding({ onDone, invite = null }) {
                 disabled={saving}
                 className="w-full min-h-12 bg-retro-cta text-retro-bg font-pixel text-sm tracking-widest rounded hover:shadow-neon-cta transition press disabled:opacity-60"
               >
-                {!invite ? 'NEXT: PICK A LOOK →' : saving ? 'JOINING…' : 'JOIN GAME'}
+                {!invite ? 'NEXT: PICK A LOOK →' : saving ? 'JOINING…' : noAnswer ? 'TRY AGAIN' : 'JOIN GAME'}
               </button>
+              {/* Below the button, so that TRY AGAIN stays where JOIN GAME was. */}
+              {noAnswer && (
+                <div role="alert" className="space-y-1.5 text-center">
+                  <p className="font-pixel text-[9px] text-retro-p2 leading-relaxed">NO ANSWER — CHECK YOUR CONNECTION</p>
+                  <p className="font-mono text-xs text-retro-text">You&apos;ll join as soon as it&apos;s back, or you can try again now.</p>
+                </div>
+              )}
               <LegalLinks lead="By playing you agree to the" contact={false} />
               {canOfferGoogle && inApp && <OpenInBrowserHint />}
               {showGoogle && (

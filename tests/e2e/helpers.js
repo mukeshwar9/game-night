@@ -119,3 +119,33 @@ export async function roomMenuPick(page, name) {
   await page.getByRole('button', { name: 'Room menu' }).click()
   await page.getByRole('dialog', { name: 'Room menu' }).getByRole('button', { name }).click()
 }
+
+// The page's websocket to the database, able to lose messages while it stays
+// open, as a phone that drops off the network does: 'everything' both ways, or
+// only the 'answers', so that a write lands without the page hearing of it.
+// Call before the page navigates.
+export async function databaseLine(page) {
+  const line = { lost: null, socket: null }
+  await page.routeWebSocket(/\/\.ws\?/, (socket) => {
+    const server = socket.connectToServer()
+    line.socket = socket
+    socket.onMessage((m) => { if (line.lost !== 'everything') server.send(m) })
+    server.onMessage((m) => { if (!line.lost) socket.send(m) })
+  })
+  return line
+}
+
+// Keeps the words of every toast a page shows: one that came and went between
+// two checks still counts. Call before the page navigates.
+export const recordToasts = (page) => page.addInitScript(() => {
+  window.toastsSeen = []
+  new MutationObserver((records) => {
+    for (const node of records.flatMap(r => [...r.addedNodes])) {
+      if (!(node instanceof Element)) continue
+      // The first toast arrives inside its list, later ones on their own.
+      const toasts = node.matches('[data-sonner-toast]') ? [node] : node.querySelectorAll('[data-sonner-toast]')
+      for (const toast of toasts) window.toastsSeen.push(toast.textContent)
+    }
+  }).observe(document, { childList: true, subtree: true })
+})
+export const toastsSeen = (page) => page.evaluate(() => window.toastsSeen)

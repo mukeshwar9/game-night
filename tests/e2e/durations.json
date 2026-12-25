@@ -36,7 +36,7 @@
   "inapp-browser.spec.js": 3,
   "intro-card.spec.js": 6,
   "invite-name.spec.js": 4,
-  "join.spec.js": 13,
+  "join.spec.js": 46,
   "justone.spec.js": 9,
   "keyboard-fit.spec.js": 16,
   "latecomer.spec.js": 10,

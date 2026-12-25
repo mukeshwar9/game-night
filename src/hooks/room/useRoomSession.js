@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ref, child, onValue, update, runTransaction, remove, serverTimestamp } from 'firebase/database'
+import { ref, child, get, onValue, update, runTransaction, remove, serverTimestamp, goOffline, goOnline } from 'firebase/database'
 import { toast } from 'sonner'
 import { db, configError } from '../../lib/firebase'
 import { getGameConfig, isKnownGameType } from '../../lib/games'
@@ -119,6 +119,15 @@ export default function useRoomSession(gameId) {
     // What that listener last delivered: the invite screen can stay open for a
     // while, and its JOIN acts on this rather than reading the room again.
     let latest = null
+    let joining = null
+    // The invite screen's JOIN GAME, and its TRY AGAIN. The client keeps an
+    // unanswered claim and sends it on its next connection, so pressing again
+    // asks for a new connection, never for a second seat.
+    const join = () => {
+      if (joining) { goOffline(db); goOnline(db) }
+      joining ??= enter(true).finally(() => { joining = null })
+      return joining
+    }
     const dropWarm = () => { if (unsubWarm) { unsubWarm(); unsubWarm = null } }
     const listen = () => {
       unsubGame = onValue(gameRef, snap => { if (!cancelled && snap.exists()) setGame(moderateRoomNames(snap.val())) })
@@ -184,7 +193,7 @@ export default function useRoomSession(gameId) {
       // placeholder (or no) name. Checked against the room, not just an empty
       // localStorage: ensureProfile may already have mirrored Guest-XXXX there.
       if (!alreadySeated && !invited && isGuestStyleName(storedName)) {
-        enterFromInvite.current = () => enter(true)
+        enterFromInvite.current = join
         setInvite({ gameType: data.gameType, ...inviteSummary(data, cfgData) })
         setNeedName(true)
         setLoading(false)
@@ -193,6 +202,11 @@ export default function useRoomSession(gameId) {
 
       const playerName = storedName || guestName(myId)
       const playerAvatar = readAvatar()
+      // TRY AGAIN can come with another name than the one the claim was sent with.
+      const keepLatestName = (seat) => {
+        const name = readName()
+        if (invited && name && name !== playerName) update(ref(db, `games/${gameId}/players/${seat}`), { name }).catch(() => {})
+      }
 
       if (cfgData.nPlayer && (data.players?.X || data.players?.O)) {
         // A game type that became a party game (the N-player races) in a room
@@ -215,12 +229,13 @@ export default function useRoomSession(gameId) {
         if (amPlayer) {
           try { await update(ref(db, `games/${gameId}/players/${myId}`), { name: playerName, avatar: playerAvatar }) } catch { /* ignore */ }
         } else if (data.status === 'waiting' && canTakeSeat(data, myId)) {
-          amPlayer = await joinPartySeat(gameId, data, cfgData, { name: playerName, avatar: playerAvatar })
+          amPlayer = await joinPartySeat(gameId, data, cfgData, { name: playerName, avatar: playerAvatar, askAgain: () => !cancelled })
           if (amPlayer) trackRoomJoined(data.gameType, 'link')
         }
         if (cancelled) return
         setLoading(false)
         if (amPlayer) recordRoom({ id: gameId, gameType: data.gameType })
+        if (amPlayer) keepLatestName(myId)
         listen()
         closeInvite(invited)
         return
@@ -245,7 +260,7 @@ export default function useRoomSession(gameId) {
           // 3. Claim the O slot
           try {
             const seat = { name: playerName, joinedAt: Date.now(), playerId: getPlayerId(), avatar: playerAvatar }
-            if (await claimSecondSeat(gameRef, data, seat)) {
+            if (await claimSecondSeat(gameRef, data, seat, () => !cancelled)) {
               assignSeat('O')
               sessionStorage.setItem(`game-${gameId}`, JSON.stringify({ symbol: 'O', name: playerName }))
               trackRoomJoined(data.gameType, data.visibility === 'public' ? 'public' : 'link')
@@ -269,6 +284,7 @@ export default function useRoomSession(gameId) {
       if (cancelled) return
       setLoading(false)
       if (mySymbol.current) recordRoom({ id: gameId, gameType: data.gameType })
+      if (mySymbol.current) keepLatestName(mySymbol.current)
 
       listen()
       closeInvite(invited)
@@ -537,20 +553,39 @@ export default function useRoomSession(gameId) {
   }
 }
 
+// Takes a seat only if it is empty: a create-once transaction. When the
+// connection drops before the answer, the client fails it with 'disconnect'
+// whether or not it landed; while `askAgain()` holds it is repeated, which waits
+// for the connection and then finds the seat empty, or this player in it.
+async function claimEmptySeat(seatRef, seat, askAgain = () => false) {
+  for (;;) {
+    try {
+      return await runTransaction(seatRef, current => (current ? undefined : seat))
+    } catch (err) {
+      if (err?.message !== 'disconnect' || !askAgain()) throw err
+    }
+  }
+}
+
 // The second 2P seat and the room's start in one write: the rules take it whole
 // or not at all, and refuse it once someone else holds the seat, so two guests
 // cannot both get in. A refusal falls back to claiming the seat alone, then
 // starting: that tells a lost race apart from rules that predate the one-step
-// write (hosting can deploy before them). Returns whether this player is seated.
-async function claimSecondSeat(gameRef, data, seat) {
+// write (hosting can deploy before them), and from a write that landed without
+// its answer and was refused when the client sent it again. Returns whether this
+// player is seated.
+async function claimSecondSeat(gameRef, data, seat, askAgain) {
   const start = secondSeatUpdates(data)
   try {
     await update(gameRef, { 'players/O': seat, ...start })
     return true
   } catch { /* refused */ }
-  const { committed } = await runTransaction(child(gameRef, 'players/O'), current => (current === null ? seat : undefined))
-  if (committed) await update(gameRef, start)
-  return committed
+  const { committed, snapshot } = await claimEmptySeat(child(gameRef, 'players/O'), seat, askAgain)
+  if (!committed && snapshot.val()?.playerId !== seat.playerId) return false
+  // Seated by an earlier write, the room may be in play, or over, already.
+  const started = !committed && (await get(child(gameRef, 'status'))).val() !== 'waiting'
+  if (!started) await update(gameRef, start)
+  return true
 }
 
 // Party seat claim. Capacity, lock and kick are checked against `room` (the
@@ -561,7 +596,7 @@ async function claimSecondSeat(gameRef, data, seat) {
 // a game that allows it (registry `midJoin`); a mid-match seat's `joinedAt`
 // is server time after the round in flight began, which is what keeps the
 // newcomer out of that round (see sketchJoinLogic).
-async function joinPartySeat(gameId, room, cfg, { name, avatar }) {
+async function joinPartySeat(gameId, room, cfg, { name, avatar, askAgain }) {
   const myId = getPlayerId()
   const midJoin = !!cfg?.midJoin && room?.status === 'playing'
   if (!room || (room.status !== 'waiting' && !midJoin) || !canTakeSeat(room, myId)) return false
@@ -571,10 +606,7 @@ async function joinPartySeat(gameId, room, cfg, { name, avatar }) {
   const joinedAt = midJoin ? midJoinSeatTime(getServerNow(), room) : Date.now()
   const seat = { name, joinedAt, playerId: myId, online: true, avatar }
   try {
-    const { committed, snapshot } = await runTransaction(
-      ref(db, `games/${gameId}/players/${myId}`),
-      cur => (cur ? undefined : seat),
-    )
+    const { committed, snapshot } = await claimEmptySeat(ref(db, `games/${gameId}/players/${myId}`), seat, askAgain)
     // A lobby with no moves never bumps lastActivityAt, and the hourly cleanup
     // deletes rooms idle for a day: a join counts as activity.
     if (committed) update(ref(db, `games/${gameId}`), { lastActivityAt: Date.now() }).catch(() => {})
