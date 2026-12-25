@@ -80,15 +80,15 @@ test('party first: gather, pick by party size, take turns, back to the party', a
     await expect(alice.page.getByTestId('shell-tile')).toHaveCount(3)
     await expect(alice.page.getByTestId('party-member')).toHaveCount(0)
     await expect(group(alice.page, 'party-group-all')).not.toContainText(/ALL 3/)
-    // The picker comes straight after the title; inviting is one row below it.
+    // The host's vote and list share the lobby; inviting is one row below them.
     const lobby = alice.page.getByTestId('party-lobby')
     await expect(lobby.getByRole('heading').first()).toContainText("ALICE'S PARTY")
     await expect(lobby.getByText('PICK A GAME FOR 3')).toBeVisible()
     await expect(alice.page.getByTestId('party-invite-row')).toBeVisible()
     await expect(alice.page.getByTestId('party-invite-row').getByRole('button', { name: 'INVITE FRIENDS' })).toBeVisible()
-    // Guests see who is picking and can't pick.
-    await expect(bob.page.getByTestId('party-picking')).toContainText('Alice')
-    await expect(group(bob.page, 'party-group-all').getByRole('button', { name: 'FIBBAGE' })).toBeDisabled()
+    // Guests vote (party-vote.spec.js) and have no list of switched-off rows.
+    await expect(bob.page.getByTestId('party-vote')).toBeVisible()
+    await expect(group(bob.page, 'party-group-all')).toHaveCount(0)
     // Searching for nothing offers a way back instead of a dead end.
     const search = alice.page.getByTestId('party-search')
     await search.fill('zzzz')

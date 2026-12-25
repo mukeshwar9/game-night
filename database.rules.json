@@ -1190,6 +1190,32 @@
         "partyCap": {
           ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 8"
         },
+        "vote": {
+          ".validate": "newData.hasChildren() && newData.parent().child('partyRoom').val() === true",
+          "cards": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-2]$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+            }
+          },
+          "recent": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+            }
+          },
+          "picks": {
+            "$uid": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40 && (newData.val() === data.val() || ($uid === auth.uid && newData.parent().parent().parent().child('players').child(auth.uid).exists()))"
+            }
+          },
+          "extra": {
+            "$uid": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40 && (newData.val() === data.val() || ($uid === auth.uid && newData.parent().parent().parent().child('players').child(auth.uid).exists()))"
+            }
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
         "chatLast": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && (((root.child('games').child($gameId).child('players').child('X').child('playerId').val() === auth.uid || root.child('games').child($gameId).child('players').child('O').child('playerId').val() === auth.uid || root.child('games').child($gameId).child('players').child(auth.uid).child('playerId').val() === auth.uid || root.child('games').child($gameId).child('queue').child(auth.uid).exists()) || root.child('games').child($gameId).child('spectators').child(auth.uid).exists()))",
