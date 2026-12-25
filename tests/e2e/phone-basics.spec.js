@@ -154,6 +154,9 @@ test('a scrolled page keeps the status bar area covered', async ({ browser }) =>
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47 } })
   await onboard(page, 'Asha')
   await page.goto('/games')
+  const search = page.getByRole('searchbox').or(page.getByPlaceholder(/search/i)).first()
+  // The route loads lazily: until the list is drawn there is nothing to scroll.
+  await expect(search).toBeVisible()
   const strip = page.getByTestId('safe-top-strip')
   await expect(strip).toBeHidden()
   await page.mouse.wheel(0, 1200)
@@ -161,7 +164,6 @@ test('a scrolled page keeps the status bar area covered', async ({ browser }) =>
   await expect(strip).toBeVisible()
   expect((await box(strip)).height).toBe(47)
   // The sticky search parks under the strip, not under the clock.
-  const search = page.getByRole('searchbox').or(page.getByPlaceholder(/search/i)).first()
   await expect.poll(async () => (await box(search)).top).toBeGreaterThanOrEqual(47)
   await close(player)
 })
