@@ -4,9 +4,9 @@ import {
   REMOUNT_SPD, REMOUNT_SPD_BEHIND, CATCHUP_MAX, SAME_ATTACKER_GUARD, OIL_T, OIL_TOP, BOOST_TOP, BOOST_SECS, BOOST_MIN, BOOST_START,
   CAR_HIT_X, NEAR_MISS_X, NEAR_MISS_FILL, SLIP_Z_MIN, SLIP_Z_MAX, SLIP_FILL, SLIPSTREAM_AFTER, inWake, tryBoost, RACE_END_AFTER_FIRST, RACE_MAX, CUP_POINTS,
   TRACKS, TRACK_IDS, TRACK_ORDER, buildTrack, trackForRace, createWorld, step, tryKick, kickTarget, inReach,
-  applyHit, receiveKick, knockOff, raceShouldEnd, standings, placeOf, cupAward, encodeRider, changedFields, decodeRider,
+  applyHit, receiveKick, knockOff, raceShouldEnd, standings, placeOf, cupAward, encodeRider, decodeRider,
   applyGhost, promoteBot, demoteBot, kickKey, parseKick, raceEntry, raceIsDone, normalizeStats, formatRaceTime,
-  getDifficulty, DIFFICULTY_IDS, isBotId, rosterOf, raceDecided, raceCanEnd, decorateRound, gridFor, trackLength, normalizeGrid, roundTrack,
+  getDifficulty, DIFFICULTY_IDS, isBotId, rosterOf, raceDecided, raceCanEnd, changedFields, decorateRound, gridFor, trackLength, normalizeGrid, roundTrack,
 } from './sideKickLogic'
 
 const four = (over = {}) => [
