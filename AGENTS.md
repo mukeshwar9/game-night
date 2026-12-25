@@ -17,7 +17,7 @@ npm run test:e2e   # Playwright on the emulators; `npm run test:e2e -- tests/e2e
 npm --prefix functions test   # Cloud Functions tests
 ```
 
-Coverage: pure logic (Vitest), security rules (`tests/rules/`) and real multiplayer flows (`tests/e2e/`, one browser context per player — same-browser tabs share the auth uid, so manual two-player testing needs a private window). Rules changes must come with a rules test; flows that touch several clients should get an e2e spec. Emulator ports 9000/9099/5190 are shared — if they are taken, run with a private copy of `firebase.json` on other ports.
+Coverage: pure logic (Vitest), security rules (`tests/rules/`) and real multiplayer flows (`tests/e2e/`, one browser context per player — same-browser tabs share the auth uid, so manual two-player testing needs a private window). Rules changes must come with a rules test; flows that touch several clients should get an e2e spec. `test:rules` and `test:e2e` move to free ports by themselves when another checkout holds 9000/9099/5190; to choose them, set `FIREBASE_CONFIG_FILE` and `E2E_DB_PORT`/`E2E_AUTH_PORT`/`E2E_PORT` (`tests/e2e/emulator.js`).
 
 ## Environment
 
