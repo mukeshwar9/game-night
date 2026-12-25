@@ -72,7 +72,8 @@ describe('roomPreview', () => {
 
   // Asked for: all six friends stay in, so an away friend's seat is not offered.
   it('offers no away friend\'s seat in a party of six with no saved size', () => {
-    const { partyCap: _none, ...room } = buildPartyRoom(asha)
+    const room = buildPartyRoom(asha)
+    delete room.partyCap
     for (let i = 2; i <= 6; i++) room.players[`uid-${i}`] = { ...ben, playerId: `uid-${i}` }
     room.players['uid-6'] = { ...room.players['uid-6'], online: false, offlineAt: 0 }
     expect(roomPreview(room, games).description).toMatch(/^No seats left ·/)

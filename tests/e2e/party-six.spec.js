@@ -2,6 +2,7 @@
 // two-player game and press BACK TO PARTY all stay in, and each always finds
 // their own face in the party header.
 import { test, expect } from '@playwright/test'
+import { DB_ORIGIN } from './emulator.js'
 import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } from './helpers.js'
 
 const NAMES = ['Asha', 'Ben', 'Caro', 'Dev', 'Eli', 'Fay']
@@ -46,7 +47,7 @@ test('six friends stay together through a two-player game and BACK TO PARTY', as
 })
 
 // Asked for: friends who arrive after the room has switched still get in.
-test('two friends who arrive after the switch are kept through BACK TO PARTY', async ({ browser }) => {
+test('two friends who arrive after the switch are kept through BACK TO PARTY', async ({ browser, request }) => {
   test.setTimeout(300_000)
   const players = []
   const add = async (name) => {
@@ -72,9 +73,14 @@ test('two friends who arrive after the switch are kept through BACK TO PARTY', a
     await expect(late.page.getByTestId('shell-tile').filter({ hasText: 'YOU' })).toHaveCount(1)
   }
 
-  // A running duel hides BACK TO PARTY, so X takes the top row first.
-  const cell = (page, row, col) => page.getByRole('button', { name: new RegExp(`^Row ${row}, column ${col}, empty`) })
-  for (const [by, row, col] of [[0, 1, 1], [1, 2, 1], [0, 1, 2], [1, 2, 2], [0, 1, 3]]) await cell(players[by].page, row, col).click()
+  // A friend's own tile shows before the server has their place in line, and a
+  // switch made before then would leave them behind.
+  const gameId = url.split('/').pop()
+  await expect.poll(async () => {
+    const res = await request.get(`${DB_ORIGIN}/games/${gameId}.json?ns=demo-game-night-default-rtdb`, { headers: { Authorization: 'Bearer owner' } })
+    const room = await res.json()
+    return Object.keys(room.players ?? {}).length + Object.keys(room.queue ?? {}).length
+  }).toBe(5)
   await host.page.getByTestId('back-to-party').click()
   for (const { page } of players) {
     await expect(page.getByTestId('party-lobby')).toContainText('5 / 5')
