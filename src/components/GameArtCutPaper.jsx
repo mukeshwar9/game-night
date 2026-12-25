@@ -5,7 +5,7 @@
 // acts, carrying on from the drawing the still shows. Off screen the strip is paused; under reduced motion (the in-app
 // setting or the OS query) it is never fetched and the still stays.
 import { useEffect, useRef, useState } from 'react'
-import { CUT_PAPER, cutPaperLoopUrl, cutPaperStillAt, cutPaperStillUrl } from '../lib/gameArtLogic'
+import { CUT_PAPER, cutPaperLoopUrlFor, cutPaperStillAt, cutPaperStillUrl } from '../lib/gameArtLogic'
 import { observeInView } from '../lib/inView'
 import useMotionPref from '../hooks/useMotionPref'
 import './gameArtCutPaper.css'
@@ -13,7 +13,7 @@ import './gameArtCutPaper.css'
 export default function GameArtCutPaper({ type, className }) {
   const ref = useRef(null)
   const { reduced } = useMotionPref()
-  const [loopReady, setLoopReady] = useState(false)
+  const [loop, setLoop] = useState(null) // { type, url } once the strip has decoded
 
   useEffect(() => {
     const el = ref.current
@@ -25,8 +25,9 @@ export default function GameArtCutPaper({ type, className }) {
       if (!visible || started) return
       started = true
       const img = new Image()
-      img.src = cutPaperLoopUrl(type)
-      img.decode().then(() => { if (alive) setLoopReady(true) }).catch(() => {})
+      const url = cutPaperLoopUrlFor(type, el.clientWidth, window.devicePixelRatio)
+      img.src = url
+      img.decode().then(() => { if (alive) setLoop({ type, url }) }).catch(() => {})
     })
     return () => {
       alive = false
@@ -34,7 +35,7 @@ export default function GameArtCutPaper({ type, className }) {
     }
   }, [type, reduced])
 
-  const playing = loopReady && !reduced
+  const playing = loop?.type === type && !reduced
   return (
     <span
       ref={ref}
@@ -54,7 +55,7 @@ export default function GameArtCutPaper({ type, className }) {
       />
       {playing && (
         <img
-          src={cutPaperLoopUrl(type)}
+          src={loop.url}
           alt=""
           draggable={false}
           className="cp-strip absolute top-0 left-0 h-full max-w-none"
