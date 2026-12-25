@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os'
 import { defineConfig, devices } from '@playwright/test'
 
 // Browser smoke tests against the local Firebase emulators. Run them with
@@ -20,6 +21,10 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
+  // A test here often holds two to six pages, so Playwright's own default (half
+  // the threads) crashes pages and runs into timeouts on an 8-thread, 8 GB
+  // computer. CI keeps that default; --workers overrides both.
+  workers: process.env.CI ? undefined : Math.max(2, Math.floor(availableParallelism() / 4)),
   retries: 1,
   reporter: [['list']],
   use: {
