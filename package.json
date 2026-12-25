@@ -16,6 +16,7 @@
     "lint": "node scripts/lint.mjs",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:changed": "node scripts/test-changed.mjs",
     "typecheck": "tsc -p jsconfig.json --noEmit",
     "emulators": "node scripts/emulator-tools.mjs emulators:start --only auth,database --project demo-game-night",
     "test:rules": "node scripts/with-emulators.mjs database npx vitest run --config vitest.rules.config.js",
