@@ -1,7 +1,7 @@
 {
   "types": {
     "aim": {
-      "w": 364,
+      "w": 374,
       "h": 302,
       "steps": [
         {
@@ -12,7 +12,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 364,
+          "w": 374,
           "h": 302,
           "dark": {
             "box": {
@@ -21,161 +21,83 @@
               "w": 98,
               "h": 98
             },
-            "w": 364,
+            "w": 374,
             "h": 302
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 75.38203983516483,
-            "y": 52.39273927392739,
-            "w": 10.989010989010989,
+            "x": 50.13368983957219,
+            "y": 58.76134488448845,
+            "w": 10.695187165775401,
             "h": 13.201320132013201
           },
-          "w": 364,
+          "w": 374,
           "h": 302,
           "dark": {
             "box": {
-              "x": 5.438701923076923,
-              "y": 59.23576732673267,
-              "w": 10.989010989010989,
+              "x": 67.99799465240642,
+              "y": 42.636138613861384,
+              "w": 10.695187165775401,
               "h": 13.201320132013201
             },
-            "w": 364,
+            "w": 374,
             "h": 302
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 48.61778846153846,
-            "y": 42.7134900990099,
-            "w": 10.989010989010989,
+            "x": 66.37282754010695,
+            "y": 22.168935643564357,
+            "w": 10.695187165775401,
             "h": 13.201320132013201
           },
-          "w": 364,
+          "w": 374,
           "h": 302,
           "dark": {
             "box": {
-              "x": 65.44900412087912,
-              "y": 72.28754125412541,
-              "w": 10.989010989010989,
+              "x": 39.64321524064171,
+              "y": 77.16068481848185,
+              "w": 10.695187165775401,
               "h": 13.201320132013201
             },
-            "w": 364,
+            "w": 374,
             "h": 302
           }
         }
       ],
       "bytes": {
-        "light": 19918,
-        "dark": 32738
+        "light": 20442,
+        "dark": 36437
       },
       "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/botLevels.js",
         "src/lib/difficultySliderLogic.js",
-        "src/lib/rules.js",
-        "src/lib/soloBotLevels.js",
-        "src/pages/demos/AimTrainerDemo.jsx"
-      ],
-      "sourceHash": "77024e6e64a6",
-      "assetHash": "efc32f220e54"
-    },
-    "airhockey": {
-      "w": 188,
-      "h": 338,
-      "steps": [
-        {
-          "cap": "objective",
-          "box": {
-            "x": 1,
-            "y": 1,
-            "w": 98,
-            "h": 98
-          },
-          "w": 188,
-          "h": 338,
-          "dark": {
-            "box": {
-              "x": 1,
-              "y": 1,
-              "w": 98,
-              "h": 98
-            },
-            "w": 188,
-            "h": 338
-          }
-        },
-        {
-          "cap": 0,
-          "box": {
-            "x": 1,
-            "y": 1,
-            "w": 98,
-            "h": 98
-          },
-          "w": 188,
-          "h": 338,
-          "dark": {
-            "box": {
-              "x": 1,
-              "y": 1,
-              "w": 98,
-              "h": 98
-            },
-            "w": 188,
-            "h": 338
-          }
-        },
-        {
-          "cap": 0,
-          "box": {
-            "x": 1,
-            "y": 1,
-            "w": 98,
-            "h": 98
-          },
-          "w": 188,
-          "h": 338,
-          "dark": {
-            "box": {
-              "x": 1,
-              "y": 1,
-              "w": 98,
-              "h": 98
-            },
-            "w": 188,
-            "h": 338
-          }
-        }
-      ],
-      "bytes": {
-        "light": 38789,
-        "dark": 34895
-      },
-      "sources": [
-        "src/components/AirHockeyTable.jsx",
-        "src/hooks/useBotDifficulty.js",
-        "src/index.css",
-        "src/lib/airhockeyLogic.js",
-        "src/lib/audioContext.js",
-        "src/lib/botRecordLogic.js",
-        "src/lib/displayPrefs.js",
         "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
-        "src/lib/sounds.js",
-        "src/pages/AirHockeyDemo.jsx"
+        "src/lib/soloBotLevels.js",
+        "src/lib/soloHeaderContext.js",
+        "src/lib/spring.js",
+        "src/pages/demos/AimTrainerDemo.jsx"
       ],
-      "sourceHash": "23a9a2f179fd",
-      "assetHash": "d04000587bc5"
+      "sourceHash": "916e9e6fcd61",
+      "assetHash": "a5997b703006"
     },
-    "animalstack": {
-      "w": 196,
+    "airhockey": {
+      "w": 190,
       "h": 340,
       "steps": [
         {
@@ -186,7 +108,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 196,
+          "w": 190,
           "h": 340,
           "dark": {
             "box": {
@@ -195,56 +117,150 @@
               "w": 98,
               "h": 98
             },
-            "w": 196,
+            "w": 190,
             "h": 340
           }
         },
         {
-          "cap": 1,
+          "cap": 0,
           "box": {
-            "x": 70.32967032967034,
-            "y": 82.600677830941,
-            "w": 28.571428571428573,
-            "h": 9.569377990430622
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
           },
-          "w": 196,
+          "w": 190,
           "h": 340,
           "dark": {
             "box": {
-              "x": 70.32967032967034,
-              "y": 82.600677830941,
-              "w": 28.571428571428573,
-              "h": 9.569377990430622
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
             },
-            "w": 196,
+            "w": 190,
             "h": 340
           }
         },
         {
-          "cap": 1,
+          "cap": 0,
           "box": {
-            "x": 70.32967032967034,
-            "y": 82.600677830941,
-            "w": 28.571428571428573,
-            "h": 9.569377990430622
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
           },
-          "w": 196,
+          "w": 190,
           "h": 340,
           "dark": {
             "box": {
-              "x": 70.32967032967034,
-              "y": 82.600677830941,
-              "w": 28.571428571428573,
-              "h": 9.569377990430622
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
             },
-            "w": 196,
+            "w": 190,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 46965,
-        "dark": 39355
+        "light": 36349,
+        "dark": 32119
+      },
+      "sources": [
+        "src/components/AirHockeyTable.jsx",
+        "src/hooks/useBotDifficulty.js",
+        "src/index.css",
+        "src/lib/airhockeyLogic.js",
+        "src/lib/audioContext.js",
+        "src/lib/botRecordLogic.js",
+        "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
+        "src/lib/haptics.js",
+        "src/lib/platform.js",
+        "src/lib/rules.js",
+        "src/lib/season.js",
+        "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/pages/AirHockeyDemo.jsx"
+      ],
+      "sourceHash": "9864b6155d32",
+      "assetHash": "2e48231196ab"
+    },
+    "animalstack": {
+      "w": 202,
+      "h": 340,
+      "steps": [
+        {
+          "cap": "objective",
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 202,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 202,
+            "h": 340
+          }
+        },
+        {
+          "cap": 1,
+          "box": {
+            "x": 71.12299465240642,
+            "y": 82.600677830941,
+            "w": 27.807486631016044,
+            "h": 9.569377990430622
+          },
+          "w": 202,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 71.12299465240642,
+              "y": 82.600677830941,
+              "w": 27.807486631016044,
+              "h": 9.569377990430622
+            },
+            "w": 202,
+            "h": 340
+          }
+        },
+        {
+          "cap": 1,
+          "box": {
+            "x": 71.12299465240642,
+            "y": 82.600677830941,
+            "w": 27.807486631016044,
+            "h": 9.569377990430622
+          },
+          "w": 202,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 71.12299465240642,
+              "y": 82.600677830941,
+              "w": 27.807486631016044,
+              "h": 9.569377990430622
+            },
+            "w": 202,
+            "h": 340
+          }
+        }
+      ],
+      "bytes": {
+        "light": 59554,
+        "dark": 41754
       },
       "sources": [
         "src/components/AnimalStackArena.jsx",
@@ -264,21 +280,25 @@
         "src/lib/audioContext.js",
         "src/lib/detMath.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
         "src/lib/keyGuard.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/soloBest.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/vendor/planck-det.js",
         "src/pages/AnimalStackDemo.jsx"
       ],
-      "sourceHash": "ba9f461e8c7e",
-      "assetHash": "e19b6953a471",
-      "dpr": 1
+      "sourceHash": "df57fb0be818",
+      "assetHash": "9611a0766bd4"
     },
     "archery": {
-      "w": 134,
+      "w": 168,
       "h": 340,
       "steps": [
         {
@@ -289,7 +309,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 134,
+          "w": 168,
           "h": 340,
           "dark": {
             "box": {
@@ -298,56 +318,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 134,
+            "w": 168,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 1.2269938650306749,
-            "y": 88.8912149817296,
-            "w": 97.54601226993866,
-            "h": 5.84652862362972
+            "x": 1.0695187165775402,
+            "y": 87.51036140583554,
+            "w": 97.86096256684492,
+            "h": 6.36604774535809
           },
-          "w": 134,
+          "w": 168,
           "h": 340,
           "dark": {
             "box": {
-              "x": 1.2269938650306749,
-              "y": 88.8912149817296,
-              "w": 97.54601226993866,
-              "h": 5.84652862362972
+              "x": 1.0695187165775402,
+              "y": 87.51036140583554,
+              "w": 97.86096256684492,
+              "h": 6.36604774535809
             },
-            "w": 134,
+            "w": 168,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 1.2269938650306749,
-            "y": 88.8912149817296,
-            "w": 97.54601226993866,
-            "h": 5.84652862362972
+            "x": 1.0695187165775402,
+            "y": 87.51036140583554,
+            "w": 97.86096256684492,
+            "h": 6.36604774535809
           },
-          "w": 134,
+          "w": 168,
           "h": 340,
           "dark": {
             "box": {
-              "x": 1.2269938650306749,
-              "y": 88.8912149817296,
-              "w": 97.54601226993866,
-              "h": 5.84652862362972
+              "x": 1.0695187165775402,
+              "y": 87.51036140583554,
+              "w": 97.86096256684492,
+              "h": 6.36604774535809
             },
-            "w": 134,
+            "w": 168,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 48378,
-        "dark": 53443
+        "light": 61723,
+        "dark": 58975
       },
       "sources": [
         "src/components/ArcheryRange.jsx",
@@ -358,20 +378,24 @@
         "src/lib/archeryLogic.js",
         "src/lib/audioContext.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
         "src/lib/keyGuard.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/soloBest.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/pages/ArcheryDemo.jsx"
       ],
-      "sourceHash": "937a583c95ba",
-      "assetHash": "97abac9dc0cf",
-      "dpr": 1
+      "sourceHash": "c7fede971a5c",
+      "assetHash": "e690fe1e3b2f"
     },
     "artillery": {
-      "w": 194,
+      "w": 266,
       "h": 340,
       "steps": [
         {
@@ -382,7 +406,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 194,
+          "w": 266,
           "h": 340,
           "dark": {
             "box": {
@@ -391,61 +415,66 @@
               "w": 98,
               "h": 98
             },
-            "w": 194,
+            "w": 266,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 1.098901098901099,
-            "y": 84.58761867088607,
-            "w": 97.8021978021978,
-            "h": 6.962025316455696
+            "x": 1.0695187165775402,
+            "y": 79.7267259414226,
+            "w": 97.86096256684492,
+            "h": 9.205020920502092
           },
-          "w": 194,
+          "w": 266,
           "h": 340,
           "dark": {
             "box": {
-              "x": 1.098901098901099,
-              "y": 84.58761867088607,
-              "w": 97.8021978021978,
-              "h": 6.962025316455696
+              "x": 1.0695187165775402,
+              "y": 79.7267259414226,
+              "w": 97.86096256684492,
+              "h": 9.205020920502092
             },
-            "w": 194,
+            "w": 266,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 1.098901098901099,
-            "y": 84.58761867088607,
-            "w": 97.8021978021978,
-            "h": 6.962025316455696
+            "x": 1.0695187165775402,
+            "y": 79.7267259414226,
+            "w": 97.86096256684492,
+            "h": 9.205020920502092
           },
-          "w": 194,
+          "w": 266,
           "h": 340,
           "dark": {
             "box": {
-              "x": 1.098901098901099,
-              "y": 84.58761867088607,
-              "w": 97.8021978021978,
-              "h": 6.962025316455696
+              "x": 1.0695187165775402,
+              "y": 79.7267259414226,
+              "w": 97.86096256684492,
+              "h": 9.205020920502092
             },
-            "w": 194,
+            "w": 266,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 47347,
-        "dark": 41368
+        "light": 69398,
+        "dark": 44791
       },
       "sources": [
         "src/components/ArtilleryArena.jsx",
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/artilleryBot.js",
         "src/lib/artilleryLogic.js",
@@ -454,17 +483,26 @@
         "src/lib/detMath.js",
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/pages/ArtilleryDemo.jsx"
       ],
-      "sourceHash": "e3e35de0a30d",
-      "assetHash": "c2b5e72b62a2"
+      "sourceHash": "d7ae78a102d2",
+      "assetHash": "c92d867b1707"
     },
     "ataxx": {
-      "w": 178,
+      "w": 244,
       "h": 340,
       "steps": [
         {
@@ -475,7 +513,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 178,
+          "w": 244,
           "h": 340,
           "dark": {
             "box": {
@@ -484,56 +522,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 178,
+            "w": 244,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 3.8461538461538463,
-            "y": 71.12418831168831,
-            "w": 12.246737637362637,
-            "h": 6.43262987012987
+            "x": 4.545454545454546,
+            "y": 62.031552224371374,
+            "w": 12.069685828877006,
+            "h": 8.731262088974855
           },
-          "w": 178,
+          "w": 244,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.8461538461538463,
-              "y": 71.12418831168831,
-              "w": 12.246737637362637,
-              "h": 6.43262987012987
+              "x": 4.545454545454546,
+              "y": 62.031552224371374,
+              "w": 12.069685828877006,
+              "h": 8.731262088974855
             },
-            "w": 178,
+            "w": 244,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 3.8461538461538463,
-            "y": 71.12418831168831,
-            "w": 12.246737637362637,
-            "h": 6.43262987012987
+            "x": 4.545454545454546,
+            "y": 62.031552224371374,
+            "w": 12.069685828877006,
+            "h": 8.731262088974855
           },
-          "w": 178,
+          "w": 244,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.8461538461538463,
-              "y": 71.12418831168831,
-              "w": 12.246737637362637,
-              "h": 6.43262987012987
+              "x": 4.545454545454546,
+              "y": 62.031552224371374,
+              "w": 12.069685828877006,
+              "h": 8.731262088974855
             },
-            "w": 178,
+            "w": 244,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 41038,
-        "dark": 34733
+        "light": 81265,
+        "dark": 51941
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -558,6 +596,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -638,6 +677,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -650,31 +690,31 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "3f416d18b820",
-      "assetHash": "005b7fbf004a"
+      "sourceHash": "7afeb0335468",
+      "assetHash": "b41e0c865895"
     },
     "battleship": {
-      "w": 134,
+      "w": 164,
       "h": 340,
       "steps": [
         {
           "cap": "objective",
           "box": {
-            "x": 34.43080357142857,
-            "y": 90.40130151843817,
-            "w": 31.138392857142858,
-            "h": 3.579175704989154
+            "x": 34.400066844919785,
+            "y": 88.55109961190168,
+            "w": 31.195688502673796,
+            "h": 4.269081500646831
           },
-          "w": 134,
+          "w": 164,
           "h": 340,
           "dark": {
             "box": {
-              "x": 34.43080357142857,
-              "y": 90.40130151843817,
-              "w": 31.138392857142858,
-              "h": 3.579175704989154
+              "x": 34.400066844919785,
+              "y": 88.55109961190168,
+              "w": 31.195688502673796,
+              "h": 4.269081500646831
             },
-            "w": 134,
+            "w": 164,
             "h": 340
           }
         },
@@ -686,7 +726,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 168,
+          "w": 218,
           "h": 340,
           "dark": {
             "box": {
@@ -695,44 +735,49 @@
               "w": 98,
               "h": 98
             },
-            "w": 168,
+            "w": 218,
             "h": 340
           }
         },
         {
           "cap": 2,
           "box": {
-            "x": 6.043956043956044,
-            "y": 39.61748633879781,
-            "w": 8.791208791208792,
-            "h": 4.371584699453552
+            "x": 5.882352941176471,
+            "y": 22.46998284734134,
+            "w": 8.823529411764707,
+            "h": 5.660377358490566
           },
-          "w": 168,
+          "w": 218,
           "h": 340,
           "dark": {
             "box": {
-              "x": 6.043956043956044,
-              "y": 39.61748633879781,
-              "w": 8.791208791208792,
-              "h": 4.371584699453552
+              "x": 5.882352941176471,
+              "y": 22.46998284734134,
+              "w": 8.823529411764707,
+              "h": 5.660377358490566
             },
-            "w": 168,
+            "w": 218,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 43013,
-        "dark": 41071
+        "light": 56982,
+        "dark": 45104
       },
       "sources": [
         "src/components/BattleshipBoard.jsx",
         "src/components/BattleshipTabs.jsx",
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/ZoomViewport.jsx",
         "src/hooks/useBattleshipView.js",
         "src/hooks/useBoardCamera.js",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
@@ -743,19 +788,28 @@
         "src/lib/commit.js",
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/sha256.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/pages/BattleshipDemo.jsx"
       ],
-      "sourceHash": "8344acde545d",
-      "assetHash": "2ccf97c3447d"
+      "sourceHash": "3b7142cba87c",
+      "assetHash": "d30a03fb5a27"
     },
     "blockade": {
-      "w": 162,
-      "h": 340,
+      "w": 214,
+      "h": 338,
       "steps": [
         {
           "cap": "objective",
@@ -765,8 +819,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 162,
-          "h": 340,
+          "w": 214,
+          "h": 338,
           "dark": {
             "box": {
               "x": 1,
@@ -774,8 +828,8 @@
               "w": 98,
               "h": 98
             },
-            "w": 162,
-            "h": 340
+            "w": 214,
+            "h": 338
           }
         },
         {
@@ -786,8 +840,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 162,
-          "h": 340,
+          "w": 214,
+          "h": 338,
           "dark": {
             "box": {
               "x": 1,
@@ -795,8 +849,8 @@
               "w": 98,
               "h": 98
             },
-            "w": 162,
-            "h": 340
+            "w": 214,
+            "h": 338
           }
         },
         {
@@ -807,8 +861,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 162,
-          "h": 340,
+          "w": 214,
+          "h": 338,
           "dark": {
             "box": {
               "x": 1,
@@ -816,14 +870,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 162,
-            "h": 340
+            "w": 214,
+            "h": 338
           }
         }
       ],
       "bytes": {
-        "light": 34178,
-        "dark": 36434
+        "light": 82497,
+        "dark": 54811
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -848,6 +902,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -930,6 +985,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -942,11 +998,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "01b95386e3c2",
-      "assetHash": "f21e81b46592"
+      "sourceHash": "032b44747bb4",
+      "assetHash": "d7d8d42b94f3"
     },
     "breakthrough": {
-      "w": 178,
+      "w": 246,
       "h": 340,
       "steps": [
         {
@@ -957,7 +1013,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 178,
+          "w": 246,
           "h": 340,
           "dark": {
             "box": {
@@ -966,56 +1022,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 178,
+            "w": 246,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 3.8461538461538463,
-            "y": 69.88388969521046,
-            "w": 10.576923076923077,
-            "h": 5.587808417997097
+            "x": 4.545454545454546,
+            "y": 60.11673151750973,
+            "w": 10.427807486631016,
+            "h": 7.587548638132295
           },
-          "w": 178,
+          "w": 246,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.8461538461538463,
-              "y": 69.88388969521046,
-              "w": 10.576923076923077,
-              "h": 5.587808417997097
+              "x": 4.545454545454546,
+              "y": 60.11673151750973,
+              "w": 10.427807486631016,
+              "h": 7.587548638132295
             },
-            "w": 178,
+            "w": 246,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 3.8461538461538463,
-            "y": 69.88388969521046,
-            "w": 10.576923076923077,
-            "h": 5.587808417997097
+            "x": 4.545454545454546,
+            "y": 60.11673151750973,
+            "w": 10.427807486631016,
+            "h": 7.587548638132295
           },
-          "w": 178,
+          "w": 246,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.8461538461538463,
-              "y": 69.88388969521046,
-              "w": 10.576923076923077,
-              "h": 5.587808417997097
+              "x": 4.545454545454546,
+              "y": 60.11673151750973,
+              "w": 10.427807486631016,
+              "h": 7.587548638132295
             },
-            "w": 178,
+            "w": 246,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 47048,
-        "dark": 43352
+        "light": 90601,
+        "dark": 72419
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1040,6 +1096,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -1120,6 +1177,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -1132,11 +1190,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "106da8091d7a",
-      "assetHash": "a85c4b343b72"
+      "sourceHash": "b5a02c60416c",
+      "assetHash": "0d286e506989"
     },
     "chainreaction": {
-      "w": 162,
+      "w": 214,
       "h": 340,
       "steps": [
         {
@@ -1147,7 +1205,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 162,
+          "w": 214,
           "h": 340,
           "dark": {
             "box": {
@@ -1156,56 +1214,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 162,
+            "w": 214,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 2.7472527472527473,
-            "y": 32.49669749009247,
-            "w": 11.45260989010989,
-            "h": 5.506935270805813
+            "x": 2.6737967914438503,
+            "y": 12.033898305084746,
+            "w": 11.480614973262032,
+            "h": 7.2775423728813555
           },
-          "w": 162,
+          "w": 214,
           "h": 340,
           "dark": {
             "box": {
-              "x": 2.7472527472527473,
-              "y": 32.49669749009247,
-              "w": 11.45260989010989,
-              "h": 5.506935270805813
+              "x": 2.6737967914438503,
+              "y": 12.033898305084746,
+              "w": 11.480614973262032,
+              "h": 7.2775423728813555
             },
-            "w": 162,
+            "w": 214,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 2.7472527472527473,
-            "y": 32.49669749009247,
-            "w": 11.45260989010989,
-            "h": 5.506935270805813
+            "x": 2.6737967914438503,
+            "y": 12.033898305084746,
+            "w": 11.480614973262032,
+            "h": 7.2775423728813555
           },
-          "w": 162,
+          "w": 214,
           "h": 340,
           "dark": {
             "box": {
-              "x": 2.7472527472527473,
-              "y": 32.49669749009247,
-              "w": 11.45260989010989,
-              "h": 5.506935270805813
+              "x": 2.6737967914438503,
+              "y": 12.033898305084746,
+              "w": 11.480614973262032,
+              "h": 7.2775423728813555
             },
-            "w": 162,
+            "w": 214,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 38156,
-        "dark": 38429
+        "light": 85323,
+        "dark": 54118
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1230,6 +1288,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -1310,6 +1369,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -1322,11 +1382,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b50e3d58390c",
-      "assetHash": "08ec4faaf226"
+      "sourceHash": "773f120fba25",
+      "assetHash": "6363c6a38161"
     },
     "chainreaction6": {
-      "w": 156,
+      "w": 204,
       "h": 340,
       "steps": [
         {
@@ -1337,7 +1397,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 156,
+          "w": 204,
           "h": 340,
           "dark": {
             "box": {
@@ -1346,56 +1406,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 156,
+            "w": 204,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 2.7472527472527473,
-            "y": 31.297709923664122,
-            "w": 15.406078296703297,
-            "h": 7.134621501272265
+            "x": 2.6737967914438503,
+            "y": 11.451612903225806,
+            "w": 15.441176470588236,
+            "h": 9.314516129032258
           },
-          "w": 156,
+          "w": 204,
           "h": 340,
           "dark": {
             "box": {
-              "x": 2.7472527472527473,
-              "y": 31.297709923664122,
-              "w": 15.406078296703297,
-              "h": 7.134621501272265
+              "x": 2.6737967914438503,
+              "y": 11.451612903225806,
+              "w": 15.441176470588236,
+              "h": 9.314516129032258
             },
-            "w": 156,
+            "w": 204,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 2.7472527472527473,
-            "y": 31.297709923664122,
-            "w": 15.406078296703297,
-            "h": 7.134621501272265
+            "x": 2.6737967914438503,
+            "y": 11.451612903225806,
+            "w": 15.441176470588236,
+            "h": 9.314516129032258
           },
-          "w": 156,
+          "w": 204,
           "h": 340,
           "dark": {
             "box": {
-              "x": 2.7472527472527473,
-              "y": 31.297709923664122,
-              "w": 15.406078296703297,
-              "h": 7.134621501272265
+              "x": 2.6737967914438503,
+              "y": 11.451612903225806,
+              "w": 15.441176470588236,
+              "h": 9.314516129032258
             },
-            "w": 156,
+            "w": 204,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 26788,
-        "dark": 32122
+        "light": 62600,
+        "dark": 44216
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1420,6 +1480,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -1500,6 +1561,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -1512,11 +1574,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b50e3d58390c",
-      "assetHash": "16e48250988e"
+      "sourceHash": "773f120fba25",
+      "assetHash": "87b137581f8b"
     },
     "checkers": {
-      "w": 194,
+      "w": 268,
       "h": 340,
       "steps": [
         {
@@ -1527,7 +1589,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 194,
+          "w": 268,
           "h": 340,
           "dark": {
             "box": {
@@ -1536,61 +1598,66 @@
               "w": 98,
               "h": 98
             },
-            "w": 194,
+            "w": 268,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 13.907967032967033,
-            "y": 62.2626582278481,
-            "w": 11.572802197802197,
-            "h": 6.665348101265823
+            "x": 14.872994652406417,
+            "y": 49.577167019027485,
+            "w": 11.26336898395722,
+            "h": 8.905919661733614
           },
-          "w": 194,
+          "w": 268,
           "h": 340,
           "dark": {
             "box": {
-              "x": 13.907967032967033,
-              "y": 62.2626582278481,
-              "w": 11.572802197802197,
-              "h": 6.665348101265823
+              "x": 14.872994652406417,
+              "y": 49.577167019027485,
+              "w": 11.26336898395722,
+              "h": 8.905919661733614
             },
-            "w": 194,
+            "w": 268,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 13.907967032967033,
-            "y": 62.2626582278481,
-            "w": 11.572802197802197,
-            "h": 6.665348101265823
+            "x": 14.872994652406417,
+            "y": 49.577167019027485,
+            "w": 11.26336898395722,
+            "h": 8.905919661733614
           },
-          "w": 194,
+          "w": 268,
           "h": 340,
           "dark": {
             "box": {
-              "x": 13.907967032967033,
-              "y": 62.2626582278481,
-              "w": 11.572802197802197,
-              "h": 6.665348101265823
+              "x": 14.872994652406417,
+              "y": 49.577167019027485,
+              "w": 11.26336898395722,
+              "h": 8.905919661733614
             },
-            "w": 194,
+            "w": 268,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 54337,
-        "dark": 50235
+        "light": 103331,
+        "dark": 80474
       },
       "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/CheckersBoard.jsx",
         "src/components/DifficultySlider.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/audioContext.js",
@@ -1603,15 +1670,19 @@
         "src/lib/festiveSound.js",
         "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/pages/CheckersDemo.jsx"
       ],
-      "sourceHash": "c6be83d78c28",
-      "assetHash": "3e2cb7c690a6"
+      "sourceHash": "ff44c9d1ba6d",
+      "assetHash": "38edfa053c86"
     },
     "chimp": {
       "w": 250,
@@ -1740,7 +1811,7 @@
       "dpr": 1
     },
     "chomp": {
-      "w": 204,
+      "w": 298,
       "h": 340,
       "steps": [
         {
@@ -1751,7 +1822,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 204,
+          "w": 298,
           "h": 340,
           "dark": {
             "box": {
@@ -1760,56 +1831,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 204,
+            "w": 298,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 65.38461538461539,
-            "y": 77.02479338842976,
-            "w": 13.736263736263735,
-            "h": 8.264462809917354
+            "x": 64.97326203208556,
+            "y": 68.30985915492958,
+            "w": 13.368983957219251,
+            "h": 11.737089201877934
           },
-          "w": 204,
+          "w": 298,
           "h": 340,
           "dark": {
             "box": {
-              "x": 65.38461538461539,
-              "y": 77.02479338842976,
-              "w": 13.736263736263735,
-              "h": 8.264462809917354
+              "x": 64.97326203208556,
+              "y": 68.30985915492958,
+              "w": 13.368983957219251,
+              "h": 11.737089201877934
             },
-            "w": 204,
+            "w": 298,
             "h": 340
           }
         },
         {
           "cap": 2,
           "box": {
-            "x": 6.043956043956044,
-            "y": 68.09917355371901,
-            "w": 13.736263736263735,
-            "h": 8.264462809917354
+            "x": 7.219251336898396,
+            "y": 55.63380281690141,
+            "w": 13.368983957219251,
+            "h": 11.737089201877934
           },
-          "w": 204,
+          "w": 298,
           "h": 340,
           "dark": {
             "box": {
-              "x": 6.043956043956044,
-              "y": 68.09917355371901,
-              "w": 13.736263736263735,
-              "h": 8.264462809917354
+              "x": 7.219251336898396,
+              "y": 55.63380281690141,
+              "w": 13.368983957219251,
+              "h": 11.737089201877934
             },
-            "w": 204,
+            "w": 298,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 48132,
-        "dark": 33818
+        "light": 117363,
+        "dark": 48398
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1834,6 +1905,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -1913,6 +1985,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -1925,8 +1998,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "cb69a58ff42f",
-      "assetHash": "515ccbb1cf74"
+      "sourceHash": "141016332799",
+      "assetHash": "5b3c307f2ec1"
     },
     "connectfour": {
       "w": 312,
@@ -1968,8 +2041,8 @@
       "assetHash": "9af0f30517bf"
     },
     "connectfour5": {
-      "w": 344,
-      "h": 268,
+      "w": 354,
+      "h": 276,
       "steps": [
         {
           "cap": "objective",
@@ -1979,8 +2052,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 344,
-          "h": 268,
+          "w": 354,
+          "h": 276,
           "dark": {
             "box": {
               "x": 1,
@@ -1988,56 +2061,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 344,
-            "h": 268
+            "w": 354,
+            "h": 276
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 1.1627906976744187,
-            "y": 95.54048042704626,
-            "w": 9.815588662790697,
-            "h": 2.8469750889679717
+            "x": 1.1299435028248588,
+            "y": 95.58282871972318,
+            "w": 9.851694915254237,
+            "h": 2.7681660899653977
           },
-          "w": 344,
-          "h": 280,
+          "w": 354,
+          "h": 288,
           "dark": {
             "box": {
-              "x": 1.1627906976744187,
-              "y": 95.54048042704626,
-              "w": 9.815588662790697,
-              "h": 2.8469750889679717
+              "x": 1.1299435028248588,
+              "y": 95.58282871972318,
+              "w": 9.851694915254237,
+              "h": 2.7681660899653977
             },
-            "w": 344,
-            "h": 280
+            "w": 354,
+            "h": 288
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 1.1627906976744187,
-            "y": 95.54048042704626,
-            "w": 9.815588662790697,
-            "h": 2.8469750889679717
+            "x": 1.1299435028248588,
+            "y": 95.58282871972318,
+            "w": 9.851694915254237,
+            "h": 2.7681660899653977
           },
-          "w": 344,
-          "h": 280,
+          "w": 354,
+          "h": 288,
           "dark": {
             "box": {
-              "x": 1.1627906976744187,
-              "y": 95.54048042704626,
-              "w": 9.815588662790697,
-              "h": 2.8469750889679717
+              "x": 1.1299435028248588,
+              "y": 95.58282871972318,
+              "w": 9.851694915254237,
+              "h": 2.7681660899653977
             },
-            "w": 344,
-            "h": 280
+            "w": 354,
+            "h": 288
           }
         }
       ],
       "bytes": {
-        "light": 61031,
-        "dark": 46248
+        "light": 47155,
+        "dark": 56092
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2062,6 +2135,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -2142,6 +2216,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -2154,12 +2229,12 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "98d36d5260a6",
-      "assetHash": "2609c50796aa"
+      "sourceHash": "74f6482a626c",
+      "assetHash": "5d43137c2fe6"
     },
     "connectfourpop": {
-      "w": 344,
-      "h": 296,
+      "w": 354,
+      "h": 304,
       "steps": [
         {
           "cap": "objective",
@@ -2169,8 +2244,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 344,
-          "h": 296,
+          "w": 354,
+          "h": 304,
           "dark": {
             "box": {
               "x": 1,
@@ -2178,29 +2253,29 @@
               "w": 98,
               "h": 98
             },
-            "w": 344,
-            "h": 296
+            "w": 354,
+            "h": 304
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 1.1627906976744187,
-            "y": 95.93141233766234,
-            "w": 12.95421511627907,
-            "h": 2.5974025974025974
+            "x": 1.1299435028248588,
+            "y": 96.20253164556962,
+            "w": 12.994350282485875,
+            "h": 2.5316455696202533
           },
-          "w": 344,
-          "h": 308,
+          "w": 354,
+          "h": 316,
           "dark": {
             "box": {
-              "x": 1.1627906976744187,
-              "y": 95.93141233766234,
-              "w": 12.95421511627907,
-              "h": 2.5974025974025974
+              "x": 1.1299435028248588,
+              "y": 96.20253164556962,
+              "w": 12.994350282485875,
+              "h": 2.5316455696202533
             },
-            "w": 344,
-            "h": 308
+            "w": 354,
+            "h": 316
           }
         },
         {
@@ -2211,8 +2286,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 344,
-          "h": 296,
+          "w": 354,
+          "h": 304,
           "dark": {
             "box": {
               "x": 1,
@@ -2220,14 +2295,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 344,
-            "h": 296
+            "w": 354,
+            "h": 304
           }
         }
       ],
       "bytes": {
-        "light": 45283,
-        "dark": 38885
+        "light": 52245,
+        "dark": 44792
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2252,6 +2327,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -2332,6 +2408,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -2344,11 +2421,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "98d36d5260a6",
-      "assetHash": "075fa40d06b7"
+      "sourceHash": "74f6482a626c",
+      "assetHash": "254720b8de2d"
     },
     "dice": {
-      "w": 178,
+      "w": 248,
       "h": 340,
       "steps": [
         {
@@ -2359,7 +2436,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 178,
+          "w": 248,
           "h": 340,
           "dark": {
             "box": {
@@ -2368,56 +2445,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 178,
+            "w": 248,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 10.989010989010989,
-            "y": 82.43831640058055,
-            "w": 37.362637362637365,
-            "h": 6.966618287373004
+            "x": 12.032085561497325,
+            "y": 77.05882352941177,
+            "w": 36.36363636363637,
+            "h": 9.411764705882353
           },
-          "w": 178,
+          "w": 248,
           "h": 340,
           "dark": {
             "box": {
-              "x": 10.989010989010989,
-              "y": 82.43831640058055,
-              "w": 37.362637362637365,
-              "h": 6.966618287373004
+              "x": 12.032085561497325,
+              "y": 77.05882352941177,
+              "w": 36.36363636363637,
+              "h": 9.411764705882353
             },
-            "w": 178,
+            "w": 248,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 51.64835164835165,
-            "y": 82.43831640058055,
-            "w": 37.362637362637365,
-            "h": 6.966618287373004
+            "x": 51.60427807486631,
+            "y": 77.05882352941177,
+            "w": 36.36363636363637,
+            "h": 9.411764705882353
           },
-          "w": 178,
+          "w": 248,
           "h": 340,
           "dark": {
             "box": {
-              "x": 51.64835164835165,
-              "y": 82.43831640058055,
-              "w": 37.362637362637365,
-              "h": 6.966618287373004
+              "x": 51.60427807486631,
+              "y": 77.05882352941177,
+              "w": 36.36363636363637,
+              "h": 9.411764705882353
             },
-            "w": 178,
+            "w": 248,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 35950,
-        "dark": 34366
+        "light": 30484,
+        "dark": 49804
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2442,6 +2519,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -2520,6 +2598,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -2532,11 +2611,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4b933e0ad0ad",
-      "assetHash": "dbbad6f81ecc"
+      "sourceHash": "ac115df3df2b",
+      "assetHash": "1a1fdfdf15b9"
     },
     "dice-big": {
-      "w": 178,
+      "w": 248,
       "h": 340,
       "steps": [
         {
@@ -2547,7 +2626,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 178,
+          "w": 248,
           "h": 340,
           "dark": {
             "box": {
@@ -2556,56 +2635,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 178,
+            "w": 248,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 10.989010989010989,
-            "y": 82.43831640058055,
-            "w": 37.362637362637365,
-            "h": 6.966618287373004
+            "x": 12.032085561497325,
+            "y": 77.05882352941177,
+            "w": 36.36363636363637,
+            "h": 9.411764705882353
           },
-          "w": 178,
+          "w": 248,
           "h": 340,
           "dark": {
             "box": {
-              "x": 10.989010989010989,
-              "y": 82.43831640058055,
-              "w": 37.362637362637365,
-              "h": 6.966618287373004
+              "x": 12.032085561497325,
+              "y": 77.05882352941177,
+              "w": 36.36363636363637,
+              "h": 9.411764705882353
             },
-            "w": 178,
+            "w": 248,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 51.64835164835165,
-            "y": 82.43831640058055,
-            "w": 37.362637362637365,
-            "h": 6.966618287373004
+            "x": 51.60427807486631,
+            "y": 77.05882352941177,
+            "w": 36.36363636363637,
+            "h": 9.411764705882353
           },
-          "w": 178,
+          "w": 248,
           "h": 340,
           "dark": {
             "box": {
-              "x": 51.64835164835165,
-              "y": 82.43831640058055,
-              "w": 37.362637362637365,
-              "h": 6.966618287373004
+              "x": 51.60427807486631,
+              "y": 77.05882352941177,
+              "w": 36.36363636363637,
+              "h": 9.411764705882353
             },
-            "w": 178,
+            "w": 248,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 36715,
-        "dark": 35890
+        "light": 32595,
+        "dark": 50873
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2630,6 +2709,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -2708,6 +2788,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -2720,11 +2801,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4b933e0ad0ad",
-      "assetHash": "4b4cbf15e5e9"
+      "sourceHash": "ac115df3df2b",
+      "assetHash": "abb2aa8eec0d"
     },
     "dotsandboxes": {
-      "w": 178,
+      "w": 242,
       "h": 340,
       "steps": [
         {
@@ -2735,7 +2816,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 178,
+          "w": 242,
           "h": 340,
           "dark": {
             "box": {
@@ -2744,56 +2825,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 178,
+            "w": 242,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 9.340659340659341,
-            "y": 35.064935064935064,
-            "w": 11.263736263736265,
-            "h": 6.349206349206349
+            "x": 9.090909090909092,
+            "y": 12.977099236641221,
+            "w": 11.405414438502675,
+            "h": 8.396946564885496
           },
-          "w": 178,
+          "w": 242,
           "h": 340,
           "dark": {
             "box": {
-              "x": 9.340659340659341,
-              "y": 35.064935064935064,
-              "w": 11.263736263736265,
-              "h": 6.349206349206349
+              "x": 9.090909090909092,
+              "y": 12.977099236641221,
+              "w": 11.405414438502675,
+              "h": 8.396946564885496
             },
-            "w": 178,
+            "w": 242,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 1.9230769230769231,
-            "y": 38.96103896103896,
-            "w": 12.087912087912088,
-            "h": 5.916305916305916
+            "x": 1.8716577540106951,
+            "y": 18.129770992366414,
+            "w": 11.764705882352942,
+            "h": 8.14050572519084
           },
-          "w": 178,
+          "w": 242,
           "h": 340,
           "dark": {
             "box": {
-              "x": 1.9230769230769231,
-              "y": 38.96103896103896,
-              "w": 12.087912087912088,
-              "h": 5.916305916305916
+              "x": 1.8716577540106951,
+              "y": 18.129770992366414,
+              "w": 11.764705882352942,
+              "h": 8.14050572519084
             },
-            "w": 178,
+            "w": 242,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 39247,
-        "dark": 33563
+        "light": 60291,
+        "dark": 47368
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2818,6 +2899,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -2898,6 +2980,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -2910,11 +2993,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "57596e0b4167",
-      "assetHash": "0a328836f076"
+      "sourceHash": "914071dda0c4",
+      "assetHash": "6039122e3875"
     },
     "dotsandboxes4": {
-      "w": 182,
+      "w": 250,
       "h": 340,
       "steps": [
         {
@@ -2925,7 +3008,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 182,
+          "w": 250,
           "h": 340,
           "dark": {
             "box": {
@@ -2934,56 +3017,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 182,
+            "w": 250,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 9.340659340659341,
-            "y": 36.053412462908014,
-            "w": 18.26923076923077,
-            "h": 6.528189910979228
+            "x": 9.090909090909092,
+            "y": 13.465346534653465,
+            "w": 18.449197860962567,
+            "h": 8.712871287128714
           },
-          "w": 182,
+          "w": 250,
           "h": 340,
           "dark": {
             "box": {
-              "x": 9.340659340659341,
-              "y": 36.053412462908014,
-              "w": 18.26923076923077,
-              "h": 6.528189910979228
+              "x": 9.090909090909092,
+              "y": 13.465346534653465,
+              "w": 18.449197860962567,
+              "h": 8.712871287128714
             },
-            "w": 182,
+            "w": 250,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 1.9230769230769231,
-            "y": 40.0593471810089,
-            "w": 12.087912087912088,
-            "h": 9.86646884272997
+            "x": 22.994652406417114,
+            "y": 18.81188118811881,
+            "w": 11.764705882352942,
+            "h": 13.663366336633663
           },
-          "w": 182,
+          "w": 250,
           "h": 340,
           "dark": {
             "box": {
-              "x": 1.9230769230769231,
-              "y": 40.0593471810089,
-              "w": 12.087912087912088,
-              "h": 9.86646884272997
+              "x": 1.8716577540106951,
+              "y": 18.81188118811881,
+              "w": 11.764705882352942,
+              "h": 13.663366336633663
             },
-            "w": 182,
+            "w": 250,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 23057,
-        "dark": 30382
+        "light": 49976,
+        "dark": 45113
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3008,6 +3091,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -3088,6 +3172,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -3100,12 +3185,12 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "57596e0b4167",
-      "assetHash": "c10be99198ed"
+      "sourceHash": "914071dda0c4",
+      "assetHash": "0690e90f645d"
     },
     "fibbage": {
-      "w": 364,
-      "h": 300,
+      "w": 374,
+      "h": 320,
       "steps": [
         {
           "cap": "objective",
@@ -3115,8 +3200,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 364,
-          "h": 300,
+          "w": 374,
+          "h": 320,
           "dark": {
             "box": {
               "x": 1,
@@ -3124,28 +3209,28 @@
               "w": 98,
               "h": 98
             },
-            "w": 364,
+            "w": 374,
             "h": 300
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 1.098901098901099,
-            "y": 50.083333333333336,
-            "w": 97.8021978021978,
-            "h": 16
+            "x": 1.0695187165775402,
+            "y": 53.38785046728972,
+            "w": 97.86096256684492,
+            "h": 14.953271028037383
           },
-          "w": 364,
-          "h": 300,
+          "w": 374,
+          "h": 320,
           "dark": {
             "box": {
-              "x": 1.098901098901099,
+              "x": 1.0695187165775402,
               "y": 50.083333333333336,
-              "w": 97.8021978021978,
+              "w": 97.86096256684492,
               "h": 16
             },
-            "w": 364,
+            "w": 374,
             "h": 300
           }
         },
@@ -3157,7 +3242,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 284,
+          "w": 278,
           "h": 340,
           "dark": {
             "box": {
@@ -3166,20 +3251,25 @@
               "w": 98,
               "h": 98
             },
-            "w": 284,
+            "w": 292,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 54069,
-        "dark": 35304
+        "light": 61983,
+        "dark": 34882
       },
       "sources": [
         "src/components/Avatar.jsx",
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/PartyBotSetup.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
@@ -3200,11 +3290,15 @@
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/fibbageLogic.js",
         "src/lib/firebase.js",
         "src/lib/games.js",
         "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
         "src/lib/monitoring.js",
+        "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
         "src/lib/normalize.js",
@@ -3213,8 +3307,12 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/seenHistory.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/lib/textMatchLogic.js",
         "src/lib/timerScale.js",
         "src/lib/track.js",
@@ -3223,8 +3321,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/FibbageDemo.jsx"
       ],
-      "sourceHash": "f50671ccde18",
-      "assetHash": "6b6c6c493d15"
+      "sourceHash": "c39a3d68e801",
+      "assetHash": "7bc7d04afb8e"
     },
     "gomoku": {
       "w": 322,
@@ -3266,7 +3364,7 @@
       "assetHash": "12944c67bc2b"
     },
     "gomokuswap": {
-      "w": 172,
+      "w": 232,
       "h": 340,
       "steps": [
         {
@@ -3277,7 +3375,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 172,
+          "w": 232,
           "h": 340,
           "dark": {
             "box": {
@@ -3286,56 +3384,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 172,
+            "w": 232,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 3.2967032967032965,
-            "y": 34.68531468531469,
-            "w": 5.96668956043956,
-            "h": 3.0375874125874125
+            "x": 3.2085561497326203,
+            "y": 13.36996336996337,
+            "w": 5.986798128342246,
+            "h": 4.100847069597069
           },
-          "w": 172,
+          "w": 232,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.2967032967032965,
-              "y": 34.68531468531469,
-              "w": 5.96668956043956,
-              "h": 3.0375874125874125
+              "x": 3.2085561497326203,
+              "y": 13.36996336996337,
+              "w": 5.986798128342246,
+              "h": 4.100847069597069
             },
-            "w": 172,
+            "w": 232,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 3.2967032967032965,
-            "y": 34.68531468531469,
-            "w": 5.96668956043956,
-            "h": 3.0375874125874125
+            "x": 3.2085561497326203,
+            "y": 13.36996336996337,
+            "w": 5.986798128342246,
+            "h": 4.100847069597069
           },
-          "w": 172,
+          "w": 232,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.2967032967032965,
-              "y": 34.68531468531469,
-              "w": 5.96668956043956,
-              "h": 3.0375874125874125
+              "x": 3.2085561497326203,
+              "y": 13.36996336996337,
+              "w": 5.986798128342246,
+              "h": 4.100847069597069
             },
-            "w": 172,
+            "w": 232,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 40536,
-        "dark": 37984
+        "light": 107843,
+        "dark": 54596
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3360,6 +3458,7 @@
         "src/components/GomokuBoard.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -3442,6 +3541,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -3454,11 +3554,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "9b2dd91c4e4d",
-      "assetHash": "1a319f757b48"
+      "sourceHash": "7d04b41880fe",
+      "assetHash": "e390f2669bc7"
     },
     "hangwoman": {
-      "w": 192,
+      "w": 202,
       "h": 340,
       "steps": [
         {
@@ -3469,7 +3569,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 192,
+          "w": 202,
           "h": 340,
           "dark": {
             "box": {
@@ -3478,7 +3578,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 192,
+            "w": 202,
             "h": 340
           }
         },
@@ -3490,7 +3590,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 194,
+          "w": 206,
           "h": 340,
           "dark": {
             "box": {
@@ -3499,8 +3599,8 @@
               "w": 98,
               "h": 98
             },
-            "w": 194,
-            "h": 340
+            "w": 204,
+            "h": 338
           }
         },
         {
@@ -3511,7 +3611,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 194,
+          "w": 206,
           "h": 340,
           "dark": {
             "box": {
@@ -3520,16 +3620,18 @@
               "w": 98,
               "h": 98
             },
-            "w": 194,
-            "h": 340
+            "w": 204,
+            "h": 338
           }
         }
       ],
       "bytes": {
-        "light": 59082,
-        "dark": 46185
+        "light": 59603,
+        "dark": 45661
       },
       "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/HangmanGallows.jsx",
         "src/components/LetterKeyboard.jsx",
@@ -3541,6 +3643,8 @@
         "src/hooks/useBusy.js",
         "src/hooks/useFocusArena.js",
         "src/hooks/useGameKeys.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/audioContext.js",
@@ -3550,16 +3654,25 @@
         "src/lib/dictionary.js",
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/fibbageLogic.js",
         "src/lib/hangmanLogic.js",
         "src/lib/haptics.js",
         "src/lib/keyGuard.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
         "src/lib/normalize.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/seenHistory.js",
         "src/lib/sha256.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/lib/textMatchLogic.js",
         "src/lib/timerScale.js",
         "src/lib/wordBotsLogic.js",
@@ -3571,11 +3684,11 @@
         "src/lib/wordraceLogic.js",
         "src/pages/HangmanDemo.jsx"
       ],
-      "sourceHash": "698d47b21bff",
-      "assetHash": "b1a0ce636645"
+      "sourceHash": "1aec212185f4",
+      "assetHash": "d444388b093a"
     },
     "herd": {
-      "w": 288,
+      "w": 316,
       "h": 340,
       "steps": [
         {
@@ -3586,7 +3699,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 288,
+          "w": 316,
           "h": 340,
           "dark": {
             "box": {
@@ -3595,28 +3708,28 @@
               "w": 98,
               "h": 98
             },
-            "w": 288,
+            "w": 316,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 5.214723926380368,
-            "y": 55.6640625,
-            "w": 51.533742331288344,
-            "h": 9.895833333333334
+            "x": 4.545454545454546,
+            "y": 55.922693266832916,
+            "w": 55.080213903743314,
+            "h": 9.476309226932669
           },
-          "w": 288,
+          "w": 316,
           "h": 340,
           "dark": {
             "box": {
-              "x": 5.214723926380368,
-              "y": 55.6640625,
-              "w": 51.533742331288344,
-              "h": 9.895833333333334
+              "x": 4.545454545454546,
+              "y": 55.922693266832916,
+              "w": 55.080213903743314,
+              "h": 9.476309226932669
             },
-            "w": 288,
+            "w": 316,
             "h": 340
           }
         },
@@ -3628,7 +3741,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 244,
+          "w": 242,
           "h": 340,
           "dark": {
             "box": {
@@ -3637,14 +3750,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 216,
+            "w": 242,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 50643,
-        "dark": 55514
+        "light": 103854,
+        "dark": 64301
       },
       "sources": [
         "src/components/WordFeedback.jsx",
@@ -3652,25 +3765,29 @@
         "src/lib/audioContext.js",
         "src/lib/decks/herd.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/fibbageLogic.js",
         "src/lib/haptics.js",
         "src/lib/herdLogic.js",
         "src/lib/normalize.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/seenHistory.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/textMatchLogic.js",
         "src/lib/timerScale.js",
         "src/lib/wordDenylist.js",
         "src/pages/HerdDemo.jsx"
       ],
-      "sourceHash": "ac38794b6d1b",
-      "assetHash": "beae2c6ee863",
-      "dpr": 1
+      "sourceHash": "422700123b77",
+      "assetHash": "b1917e4c9927"
     },
     "hex": {
-      "w": 200,
+      "w": 286,
       "h": 340,
       "steps": [
         {
@@ -3681,7 +3798,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 200,
+          "w": 286,
           "h": 340,
           "dark": {
             "box": {
@@ -3690,56 +3807,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 200,
+            "w": 286,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 2.4699598878294555,
-            "y": 42.48917246252541,
-            "w": 5.941254752022879,
-            "h": 4.0574435102261175
+            "x": 2.4414011501373456,
+            "y": 19.5670995432421,
+            "w": 5.944825238722531,
+            "h": 5.791017002768764
           },
-          "w": 200,
+          "w": 286,
           "h": 340,
           "dark": {
             "box": {
-              "x": 2.4699598878294555,
-              "y": 42.48917246252541,
-              "w": 5.941254752022879,
-              "h": 4.0574435102261175
+              "x": 2.4414011501373456,
+              "y": 19.5670995432421,
+              "w": 5.944825238722531,
+              "h": 5.791017002768764
             },
-            "w": 200,
+            "w": 286,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 2.4699598878294555,
-            "y": 44.13993423049514,
-            "w": 5.941254752022879,
-            "h": 4.215080673630173
+            "x": 2.4414011501373456,
+            "y": 20.638631184895832,
+            "w": 5.944825238722531,
+            "h": 6.108144124348958
           },
-          "w": 208,
+          "w": 302,
           "h": 340,
           "dark": {
             "box": {
-              "x": 2.4699598878294555,
-              "y": 44.13993423049514,
-              "w": 5.941254752022879,
-              "h": 4.215080673630173
+              "x": 2.4414011501373456,
+              "y": 20.638631184895832,
+              "w": 5.944825238722531,
+              "h": 6.108144124348958
             },
-            "w": 208,
+            "w": 302,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 58365,
-        "dark": 49143
+        "light": 116793,
+        "dark": 71892
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3764,6 +3881,7 @@
         "src/components/HexBoard.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -3847,6 +3965,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -3859,11 +3978,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c44af28f4503",
-      "assetHash": "09d1a5dbd7c7"
+      "sourceHash": "8a41425c7b1e",
+      "assetHash": "fa4c553e56ab"
     },
     "kamisado": {
-      "w": 168,
+      "w": 228,
       "h": 340,
       "steps": [
         {
@@ -3874,7 +3993,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 168,
+          "w": 228,
           "h": 340,
           "dark": {
             "box": {
@@ -3883,56 +4002,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 166,
+            "w": 228,
             "h": 340
           }
         },
         {
           "cap": 2,
           "box": {
-            "x": 3.8461538461538463,
-            "y": 45.451436388508895,
-            "w": 11.057692307692308,
-            "h": 5.506155950752394
+            "x": 4.545454545454546,
+            "y": 28.37230215827338,
+            "w": 10.89572192513369,
+            "h": 7.329136690647482
           },
-          "w": 168,
+          "w": 228,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.8461538461538463,
-              "y": 45.96883468834688,
-              "w": 11.057692307692308,
-              "h": 5.453929539295393
+              "x": 4.545454545454546,
+              "y": 28.37230215827338,
+              "w": 10.89572192513369,
+              "h": 7.329136690647482
             },
-            "w": 166,
+            "w": 228,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 3.8461538461538463,
-            "y": 40.100472813238774,
-            "w": 11.057692307692308,
-            "h": 4.757683215130023
+            "x": 4.545454545454546,
+            "y": 22.567954220314736,
+            "w": 10.89572192513369,
+            "h": 5.829756795422031
           },
-          "w": 146,
+          "w": 180,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.8461538461538463,
-              "y": 40.100472813238774,
-              "w": 11.057692307692308,
-              "h": 4.757683215130023
+              "x": 4.545454545454546,
+              "y": 22.567954220314736,
+              "w": 10.89572192513369,
+              "h": 5.829756795422031
             },
-            "w": 146,
+            "w": 180,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 33752,
-        "dark": 34468
+        "light": 64784,
+        "dark": 50970
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3957,6 +4076,7 @@
         "src/components/KamisadoBoard.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -4037,6 +4157,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -4049,11 +4170,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4044c1e909db",
-      "assetHash": "42a861ac9d6f"
+      "sourceHash": "7864ef1e0f56",
+      "assetHash": "1595d4d8ec69"
     },
     "loa": {
-      "w": 178,
+      "w": 244,
       "h": 340,
       "steps": [
         {
@@ -4064,7 +4185,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 178,
+          "w": 244,
           "h": 340,
           "dark": {
             "box": {
@@ -4073,56 +4194,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 178,
+            "w": 244,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 27.197802197802197,
-            "y": 42.45283018867924,
-            "w": 10.576923076923077,
-            "h": 5.587808417997097
+            "x": 27.13903743315508,
+            "y": 22.83653846153846,
+            "w": 10.628342245989305,
+            "h": 7.644230769230769
           },
-          "w": 178,
+          "w": 244,
           "h": 340,
           "dark": {
             "box": {
-              "x": 27.197802197802197,
-              "y": 42.45283018867924,
-              "w": 10.576923076923077,
-              "h": 5.587808417997097
+              "x": 27.13903743315508,
+              "y": 22.83653846153846,
+              "w": 10.628342245989305,
+              "h": 7.644230769230769
             },
-            "w": 178,
+            "w": 244,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 27.197802197802197,
-            "y": 42.45283018867924,
-            "w": 10.576923076923077,
-            "h": 5.587808417997097
+            "x": 27.13903743315508,
+            "y": 22.83653846153846,
+            "w": 10.628342245989305,
+            "h": 7.644230769230769
           },
-          "w": 178,
+          "w": 244,
           "h": 340,
           "dark": {
             "box": {
-              "x": 27.197802197802197,
-              "y": 42.45283018867924,
-              "w": 10.576923076923077,
-              "h": 5.587808417997097
+              "x": 27.13903743315508,
+              "y": 22.83653846153846,
+              "w": 10.628342245989305,
+              "h": 7.644230769230769
             },
-            "w": 178,
+            "w": 244,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 48055,
-        "dark": 41955
+        "light": 90915,
+        "dark": 67953
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4147,6 +4268,7 @@
         "src/components/LoaBoard.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -4227,6 +4349,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -4239,11 +4362,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "adcb91fd16e4",
-      "assetHash": "b9a9353385ee"
+      "sourceHash": "b5ae1e03cf20",
+      "assetHash": "778c1e483d2d"
     },
     "numbermemory": {
-      "w": 364,
+      "w": 374,
       "h": 280,
       "steps": [
         {
@@ -4254,7 +4377,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 364,
+          "w": 374,
           "h": 280,
           "dark": {
             "box": {
@@ -4263,28 +4386,28 @@
               "w": 98,
               "h": 98
             },
-            "w": 364,
+            "w": 374,
             "h": 280
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 5.769230769230769,
+            "x": 5.614973262032086,
             "y": 56.785714285714285,
-            "w": 88.46153846153847,
+            "w": 88.77005347593582,
             "h": 15.714285714285714
           },
-          "w": 364,
+          "w": 374,
           "h": 280,
           "dark": {
             "box": {
-              "x": 5.769230769230769,
+              "x": 5.614973262032086,
               "y": 56.785714285714285,
-              "w": 88.46153846153847,
+              "w": 88.77005347593582,
               "h": 15.714285714285714
             },
-            "w": 364,
+            "w": 374,
             "h": 280
           }
         },
@@ -4296,7 +4419,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 340,
+          "w": 350,
           "h": 340,
           "dark": {
             "box": {
@@ -4305,14 +4428,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 340,
+            "w": 350,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 42681,
-        "dark": 33324
+        "light": 48166,
+        "dark": 38231
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -4335,6 +4458,8 @@
         "src/lib/detMath.js",
         "src/lib/displayPrefs.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/games.js",
         "src/lib/haptics.js",
@@ -4352,6 +4477,7 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/serverClock.js",
         "src/lib/share.js",
         "src/lib/simonLogic.js",
@@ -4359,16 +4485,17 @@
         "src/lib/soloBest.js",
         "src/lib/soloChallengeLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/track.js",
         "src/lib/trackLogic.js",
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "545dbc01388f",
-      "assetHash": "029a93d33546"
+      "sourceHash": "42f45cd7de49",
+      "assetHash": "48dfc80e0b0d"
     },
     "onitama": {
-      "w": 140,
+      "w": 178,
       "h": 340,
       "steps": [
         {
@@ -4379,7 +4506,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 140,
+          "w": 178,
           "h": 340,
           "dark": {
             "box": {
@@ -4388,56 +4515,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 140,
+            "w": 178,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 18.681318681318682,
-            "y": 74.86095661846497,
-            "w": 29.67032967032967,
-            "h": 13.681868743047831
+            "x": 19.518716577540108,
+            "y": 69.58904109589041,
+            "w": 28.877005347593585,
+            "h": 16.84931506849315
           },
-          "w": 136,
+          "w": 174,
           "h": 340,
           "dark": {
             "box": {
-              "x": 18.681318681318682,
-              "y": 74.86095661846497,
-              "w": 29.67032967032967,
-              "h": 13.681868743047831
+              "x": 19.518716577540108,
+              "y": 69.58904109589041,
+              "w": 28.877005347593585,
+              "h": 16.84931506849315
             },
-            "w": 136,
+            "w": 174,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 3.8461538461538463,
-            "y": 60.362400906002264,
-            "w": 17.582417582417584,
-            "h": 7.2480181200453
+            "x": 3.7433155080213902,
+            "y": 50.98039215686274,
+            "w": 17.647058823529413,
+            "h": 9.243697478991596
           },
-          "w": 140,
+          "w": 178,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.8461538461538463,
-              "y": 60.362400906002264,
-              "w": 17.582417582417584,
-              "h": 7.2480181200453
+              "x": 3.7433155080213902,
+              "y": 50.98039215686274,
+              "w": 17.647058823529413,
+              "h": 9.243697478991596
             },
-            "w": 140,
+            "w": 178,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 32302,
-        "dark": 38884
+        "light": 57230,
+        "dark": 54935
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4462,6 +4589,7 @@
         "src/components/NewGamesRail.jsx",
         "src/components/OnitamaBoard.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -4541,6 +4669,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -4553,11 +4682,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "8fb40bb669a9",
-      "assetHash": "bf4edf8f8d71"
+      "sourceHash": "6bec9b14c586",
+      "assetHash": "a04c1df2491d"
     },
     "orderchaos": {
-      "w": 170,
+      "w": 228,
       "h": 340,
       "steps": [
         {
@@ -4568,7 +4697,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 170,
+          "w": 228,
           "h": 340,
           "dark": {
             "box": {
@@ -4577,56 +4706,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 170,
+            "w": 228,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 4.945054945054945,
-            "y": 35.03448275862069,
-            "w": 14.32864010989011,
-            "h": 7.193965517241379
+            "x": 4.81283422459893,
+            "y": 14.20863309352518,
+            "w": 14.39254679144385,
+            "h": 9.681317446043165
           },
-          "w": 170,
+          "w": 228,
           "h": 340,
           "dark": {
             "box": {
-              "x": 4.945054945054945,
-              "y": 35.03448275862069,
-              "w": 14.32864010989011,
-              "h": 7.193965517241379
+              "x": 4.81283422459893,
+              "y": 14.20863309352518,
+              "w": 14.39254679144385,
+              "h": 9.681317446043165
             },
-            "w": 170,
+            "w": 228,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 20.09787087912088,
-            "y": 35.03448275862069,
-            "w": 14.332932692307692,
-            "h": 7.196120689655173
+            "x": 20.007520053475936,
+            "y": 14.20863309352518,
+            "w": 14.39254679144385,
+            "h": 9.681317446043165
           },
-          "w": 170,
+          "w": 228,
           "h": 340,
           "dark": {
             "box": {
-              "x": 20.09787087912088,
-              "y": 35.03448275862069,
-              "w": 14.332932692307692,
-              "h": 7.196120689655173
+              "x": 20.007520053475936,
+              "y": 14.20863309352518,
+              "w": 14.39254679144385,
+              "h": 9.681317446043165
             },
-            "w": 170,
+            "w": 228,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 33004,
-        "dark": 34041
+        "light": 68572,
+        "dark": 46737
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4651,6 +4780,7 @@
         "src/components/NewGamesRail.jsx",
         "src/components/OrderChaosBoard.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -4730,6 +4860,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -4742,11 +4873,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "8c86d08a5f66",
-      "assetHash": "be6be0bd6493"
+      "sourceHash": "821068dcba96",
+      "assetHash": "894902a23dbb"
     },
     "pacmac": {
-      "w": 152,
+      "w": 192,
       "h": 340,
       "steps": [
         {
@@ -4757,7 +4888,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 152,
+          "w": 192,
           "h": 340,
           "dark": {
             "box": {
@@ -4766,7 +4897,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 152,
+            "w": 192,
             "h": 340
           }
         },
@@ -4778,7 +4909,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 152,
+          "w": 190,
           "h": 340,
           "dark": {
             "box": {
@@ -4787,7 +4918,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 152,
+            "w": 190,
             "h": 340
           }
         },
@@ -4799,7 +4930,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 152,
+          "w": 192,
           "h": 340,
           "dark": {
             "box": {
@@ -4808,20 +4939,24 @@
               "w": 98,
               "h": 98
             },
-            "w": 152,
+            "w": 192,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 38752,
-        "dark": 40716
+        "light": 58708,
+        "dark": 44166
       },
       "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/PacmacArena.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useFocusArena.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/hooks/usePacmacControls.js",
         "src/index.css",
@@ -4829,19 +4964,28 @@
         "src/lib/botLevels.js",
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
         "src/lib/pacmacLogic.js",
         "src/lib/pacmacUi.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/pages/PacmacDemo.jsx"
       ],
-      "sourceHash": "2b72f55ee217",
-      "assetHash": "85a5f0d28b90"
+      "sourceHash": "4e769e99f661",
+      "assetHash": "6094e97d2cbd"
     },
     "paint": {
-      "w": 190,
+      "w": 252,
       "h": 340,
       "steps": [
         {
@@ -4852,7 +4996,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 190,
+          "w": 252,
           "h": 340,
           "dark": {
             "box": {
@@ -4861,7 +5005,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 190,
+            "w": 252,
             "h": 340
           }
         },
@@ -4873,7 +5017,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 190,
+          "w": 252,
           "h": 340,
           "dark": {
             "box": {
@@ -4882,7 +5026,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 190,
+            "w": 252,
             "h": 340
           }
         },
@@ -4894,7 +5038,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 190,
+          "w": 252,
           "h": 340,
           "dark": {
             "box": {
@@ -4903,22 +5047,27 @@
               "w": 98,
               "h": 98
             },
-            "w": 190,
+            "w": 252,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 34806,
-        "dark": 31404
+        "light": 58636,
+        "dark": 37951
       },
       "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/PaintArena.jsx",
         "src/components/StartPrompt.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useFirstTouch.js",
         "src/hooks/useGameKeys.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/hooks/usePaintControls.js",
         "src/index.css",
         "src/lib/audioContext.js",
@@ -4930,19 +5079,23 @@
         "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
         "src/lib/keyGuard.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
         "src/lib/paintLogic.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/pages/PaintDemo.jsx"
       ],
-      "sourceHash": "b40128277309",
-      "assetHash": "0c9ad5ea5a12"
+      "sourceHash": "3c11eaf9c483",
+      "assetHash": "90f335994b85"
     },
     "pairs": {
-      "w": 178,
+      "w": 242,
       "h": 340,
       "steps": [
         {
@@ -4953,7 +5106,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 178,
+          "w": 242,
           "h": 340,
           "dark": {
             "box": {
@@ -4962,56 +5115,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 178,
+            "w": 242,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 4.395604395604396,
-            "y": 35.73487031700288,
-            "w": 13.826407967032967,
-            "h": 7.25189121037464
+            "x": 4.278074866310161,
+            "y": 13.931297709923664,
+            "w": 13.903743315508022,
+            "h": 9.923664122137405
           },
-          "w": 178,
+          "w": 242,
           "h": 340,
           "dark": {
             "box": {
-              "x": 4.395604395604396,
-              "y": 35.73487031700288,
-              "w": 13.826407967032967,
-              "h": 7.25189121037464
+              "x": 4.278074866310161,
+              "y": 13.931297709923664,
+              "w": 13.903743315508022,
+              "h": 9.923664122137405
             },
-            "w": 178,
+            "w": 242,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 19.87036401098901,
-            "y": 36.31123919308357,
-            "w": 13.826407967032967,
-            "h": 7.25189121037464
+            "x": 19.78609625668449,
+            "y": 14.694656488549619,
+            "w": 13.903743315508022,
+            "h": 9.923664122137405
           },
-          "w": 178,
+          "w": 242,
           "h": 340,
           "dark": {
             "box": {
-              "x": 19.87036401098901,
-              "y": 36.31123919308357,
-              "w": 13.826407967032967,
-              "h": 7.25189121037464
+              "x": 19.78609625668449,
+              "y": 14.694656488549619,
+              "w": 13.903743315508022,
+              "h": 9.923664122137405
             },
-            "w": 178,
+            "w": 242,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 63584,
-        "dark": 60280
+        "light": 124711,
+        "dark": 100252
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5037,6 +5190,7 @@
         "src/components/NewGamesRail.jsx",
         "src/components/PairsBoard.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -5120,6 +5274,7 @@
         "src/lib/serverClock.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -5132,11 +5287,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "3befbc4dfac8",
-      "assetHash": "f7e2348fa828"
+      "sourceHash": "92131163e99d",
+      "assetHash": "2d51e9a70f75"
     },
     "pairs4": {
-      "w": 178,
+      "w": 242,
       "h": 340,
       "steps": [
         {
@@ -5147,7 +5302,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 178,
+          "w": 242,
           "h": 340,
           "dark": {
             "box": {
@@ -5156,56 +5311,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 178,
+            "w": 242,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 4.395604395604396,
-            "y": 35.78643578643579,
-            "w": 21.565934065934066,
-            "h": 11.327561327561327
+            "x": 4.278074866310161,
+            "y": 13.931297709923664,
+            "w": 21.657754010695186,
+            "h": 15.458015267175572
           },
-          "w": 178,
+          "w": 242,
           "h": 340,
           "dark": {
             "box": {
-              "x": 4.395604395604396,
-              "y": 35.78643578643579,
-              "w": 21.565934065934066,
-              "h": 11.327561327561327
+              "x": 4.278074866310161,
+              "y": 13.931297709923664,
+              "w": 21.657754010695186,
+              "h": 15.458015267175572
             },
-            "w": 178,
+            "w": 242,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 27.010651473160628,
-            "y": 36.04888255461986,
-            "w": 22.76441133939303,
-            "h": 11.957064541903408
+            "x": 27.540106951871657,
+            "y": 14.694656488549619,
+            "w": 21.657754010695186,
+            "h": 15.458015267175572
           },
-          "w": 178,
+          "w": 242,
           "h": 340,
           "dark": {
             "box": {
-              "x": 27.60989010989011,
-              "y": 36.36363636363637,
-              "w": 21.565934065934066,
-              "h": 11.327561327561327
+              "x": 27.540106951871657,
+              "y": 14.694656488549619,
+              "w": 21.657754010695186,
+              "h": 15.458015267175572
             },
-            "w": 178,
+            "w": 242,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 59375,
-        "dark": 55776
+        "light": 115773,
+        "dark": 96792
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5231,6 +5386,7 @@
         "src/components/NewGamesRail.jsx",
         "src/components/PairsBoard.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -5314,6 +5470,7 @@
         "src/lib/serverClock.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -5326,11 +5483,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "3befbc4dfac8",
-      "assetHash": "f7b844e135bc"
+      "sourceHash": "92131163e99d",
+      "assetHash": "c50dd157c847"
     },
     "quarto": {
-      "w": 144,
+      "w": 184,
       "h": 340,
       "steps": [
         {
@@ -5341,7 +5498,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 144,
+          "w": 184,
           "h": 340,
           "dark": {
             "box": {
@@ -5350,28 +5507,28 @@
               "w": 98,
               "h": 98
             },
-            "w": 144,
+            "w": 184,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 3.8461538461538463,
-            "y": 33.56643356643357,
-            "w": 22.252747252747252,
-            "h": 9.44055944055944
+            "x": 3.7433155080213902,
+            "y": 16.400580551523948,
+            "w": 22.32620320855615,
+            "h": 12.119013062409289
           },
-          "w": 144,
+          "w": 184,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.8461538461538463,
-              "y": 33.56643356643357,
-              "w": 22.252747252747252,
-              "h": 9.44055944055944
+              "x": 3.7433155080213902,
+              "y": 16.400580551523948,
+              "w": 22.32620320855615,
+              "h": 12.119013062409289
             },
-            "w": 144,
+            "w": 184,
             "h": 340
           }
         },
@@ -5383,7 +5540,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 152,
+          "w": 198,
           "h": 340,
           "dark": {
             "box": {
@@ -5392,14 +5549,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 152,
+            "w": 198,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 22750,
-        "dark": 27521
+        "light": 55609,
+        "dark": 38223
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5424,6 +5581,7 @@
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
         "src/components/QuartoBoard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -5503,6 +5661,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -5515,12 +5674,12 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "1564a8b48fc3",
-      "assetHash": "795ab7359373"
+      "sourceHash": "9c8e5dbe572c",
+      "assetHash": "4a9d54d50a04"
     },
     "reaction": {
-      "w": 334,
-      "h": 340,
+      "w": 374,
+      "h": 214,
       "steps": [
         {
           "cap": "objective",
@@ -5530,8 +5689,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 334,
-          "h": 340,
+          "w": 374,
+          "h": 214,
           "dark": {
             "box": {
               "x": 1,
@@ -5539,69 +5698,80 @@
               "w": 98,
               "h": 98
             },
-            "w": 334,
-            "h": 340
+            "w": 374,
+            "h": 214
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 1.098901098901099,
+            "x": 1.0695187165775402,
             "y": 1.8604651162790697,
-            "w": 97.8021978021978,
+            "w": 97.86096256684492,
             "h": 83.72093023255815
           },
-          "w": 364,
+          "w": 374,
           "h": 214,
           "dark": {
             "box": {
-              "x": 1.098901098901099,
+              "x": 1.0695187165775402,
               "y": 1.8604651162790697,
-              "w": 97.8021978021978,
+              "w": 97.86096256684492,
               "h": 83.72093023255815
             },
-            "w": 364,
+            "w": 374,
             "h": 214
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 1.098901098901099,
+            "x": 1.0695187165775402,
             "y": 1.8604651162790697,
-            "w": 97.8021978021978,
+            "w": 97.86096256684492,
             "h": 83.72093023255815
           },
-          "w": 364,
+          "w": 374,
           "h": 214,
           "dark": {
             "box": {
-              "x": 1.098901098901099,
+              "x": 1.0695187165775402,
               "y": 1.8604651162790697,
-              "w": 97.8021978021978,
+              "w": 97.86096256684492,
               "h": 83.72093023255815
             },
-            "w": 364,
+            "w": 374,
             "h": 214
           }
         }
       ],
       "bytes": {
-        "light": 53521,
-        "dark": 29381
+        "light": 20278,
+        "dark": 29820
       },
       "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/botLevels.js",
         "src/lib/difficultySliderLogic.js",
+        "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
+        "src/lib/platform.js",
         "src/lib/rules.js",
         "src/lib/soloBotLevels.js",
+        "src/lib/soloHeaderContext.js",
+        "src/lib/spring.js",
         "src/pages/demos/ReactionDemo.jsx"
       ],
-      "sourceHash": "b0cdbbb78490",
-      "assetHash": "57dd61e098a8"
+      "sourceHash": "6150c438228c",
+      "assetHash": "c3efbc223124"
     },
     "reversi": {
       "w": 310,
@@ -5643,7 +5813,7 @@
       "assetHash": "baccdba42c33"
     },
     "santorini": {
-      "w": 174,
+      "w": 234,
       "h": 340,
       "steps": [
         {
@@ -5654,7 +5824,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 174,
+          "w": 234,
           "h": 340,
           "dark": {
             "box": {
@@ -5663,56 +5833,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 174,
+            "w": 234,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 3.8461538461538463,
-            "y": 66.90140845070422,
-            "w": 17.582417582417584,
-            "h": 9.014084507042254
+            "x": 3.7433155080213902,
+            "y": 56.561922365988906,
+            "w": 17.647058823529413,
+            "h": 12.199630314232902
           },
-          "w": 174,
+          "w": 234,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.8461538461538463,
-              "y": 66.90140845070422,
-              "w": 17.582417582417584,
-              "h": 9.014084507042254
+              "x": 3.7433155080213902,
+              "y": 56.561922365988906,
+              "w": 17.647058823529413,
+              "h": 12.199630314232902
             },
-            "w": 174,
+            "w": 234,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 3.8461538461538463,
-            "y": 57.32394366197183,
-            "w": 17.582417582417584,
-            "h": 9.014084507042254
+            "x": 3.7433155080213902,
+            "y": 43.622920517560075,
+            "w": 17.647058823529413,
+            "h": 12.199630314232902
           },
-          "w": 174,
+          "w": 234,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.8461538461538463,
-              "y": 57.32394366197183,
-              "w": 17.582417582417584,
-              "h": 9.014084507042254
+              "x": 3.7433155080213902,
+              "y": 43.622920517560075,
+              "w": 17.647058823529413,
+              "h": 12.199630314232902
             },
-            "w": 174,
+            "w": 234,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 40929,
-        "dark": 34279
+        "light": 92666,
+        "dark": 47567
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5736,6 +5906,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SantoriniBoard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
@@ -5816,6 +5987,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -5828,11 +6000,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ffbf3fc77041",
-      "assetHash": "66d95e99e506"
+      "sourceHash": "de1227d5c76e",
+      "assetHash": "53a2a71e6fa5"
     },
     "sim": {
-      "w": 194,
+      "w": 278,
       "h": 340,
       "steps": [
         {
@@ -5843,7 +6015,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 194,
+          "w": 278,
           "h": 340,
           "dark": {
             "box": {
@@ -5852,56 +6024,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 194,
+            "w": 278,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 62.736092032967036,
-            "y": 40.35191869300912,
-            "w": 12.920673076923077,
-            "h": 7.147606382978723
+            "x": 62.39555481283423,
+            "y": 18.89679018789144,
+            "w": 12.57520053475936,
+            "h": 9.818632567849686
           },
-          "w": 188,
+          "w": 264,
           "h": 340,
           "dark": {
             "box": {
-              "x": 62.736092032967036,
-              "y": 40.35191869300912,
-              "w": 12.920673076923077,
-              "h": 7.147606382978723
+              "x": 62.39555481283423,
+              "y": 18.89679018789144,
+              "w": 12.57520053475936,
+              "h": 9.818632567849686
             },
-            "w": 188,
+            "w": 264,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 62.736092032967036,
-            "y": 52.60733282674772,
-            "w": 12.920673076923077,
-            "h": 7.147606382978723
+            "x": 62.39555481283423,
+            "y": 35.731993736951985,
+            "w": 12.57520053475936,
+            "h": 9.818632567849686
           },
-          "w": 188,
+          "w": 264,
           "h": 340,
           "dark": {
             "box": {
-              "x": 62.736092032967036,
-              "y": 52.60733282674772,
-              "w": 12.920673076923077,
-              "h": 7.147606382978723
+              "x": 62.39555481283423,
+              "y": 35.731993736951985,
+              "w": 12.57520053475936,
+              "h": 9.818632567849686
             },
-            "w": 188,
+            "w": 264,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 49688,
-        "dark": 42713
+        "light": 95362,
+        "dark": 68628
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5925,6 +6097,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SimBoard.jsx",
         "src/components/SwitchRow.jsx",
@@ -6005,6 +6178,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -6017,11 +6191,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "0b3bb8926f41",
-      "assetHash": "644e4d9f3feb"
+      "sourceHash": "0fc7e0263151",
+      "assetHash": "3ade42af3000"
     },
     "simon": {
-      "w": 212,
+      "w": 218,
       "h": 338,
       "steps": [
         {
@@ -6032,7 +6206,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 212,
+          "w": 218,
           "h": 338,
           "dark": {
             "box": {
@@ -6041,56 +6215,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 212,
+            "w": 218,
             "h": 338
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 6.043956043956044,
+            "x": 51.60427807486631,
             "y": 67.28448275862068,
-            "w": 42.30769230769231,
+            "w": 41.1764705882353,
             "h": 26.551724137931036
           },
-          "w": 212,
+          "w": 218,
           "h": 338,
           "dark": {
             "box": {
-              "x": 51.64835164835165,
-              "y": 67.28448275862068,
-              "w": 42.30769230769231,
+              "x": 7.219251336898396,
+              "y": 38.66379310344828,
+              "w": 41.1764705882353,
               "h": 26.551724137931036
             },
-            "w": 212,
+            "w": 218,
             "h": 338
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 6.043956043956044,
+            "x": 51.60427807486631,
             "y": 67.28448275862068,
-            "w": 42.30769230769231,
+            "w": 41.1764705882353,
             "h": 26.551724137931036
           },
-          "w": 212,
+          "w": 218,
           "h": 338,
           "dark": {
             "box": {
-              "x": 51.64835164835165,
-              "y": 67.28448275862068,
-              "w": 42.30769230769231,
-              "h": 26.551724137931036
+              "x": 6.395723475491937,
+              "y": 38.13276093581627,
+              "w": 42.82352223115809,
+              "h": 27.613788473195044
             },
-            "w": 212,
+            "w": 218,
             "h": 338
           }
         }
       ],
       "bytes": {
-        "light": 42601,
-        "dark": 34003
+        "light": 41839,
+        "dark": 31005
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -6113,6 +6287,8 @@
         "src/lib/detMath.js",
         "src/lib/displayPrefs.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/firebase.js",
         "src/lib/games.js",
         "src/lib/haptics.js",
@@ -6130,6 +6306,7 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/serverClock.js",
         "src/lib/share.js",
         "src/lib/simonLogic.js",
@@ -6137,16 +6314,17 @@
         "src/lib/soloBest.js",
         "src/lib/soloChallengeLogic.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
         "src/lib/track.js",
         "src/lib/trackLogic.js",
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "545dbc01388f",
-      "assetHash": "2ac1432f3a13"
+      "sourceHash": "42f45cd7de49",
+      "assetHash": "4a67cff5be17"
     },
     "sos": {
-      "w": 170,
+      "w": 228,
       "h": 340,
       "steps": [
         {
@@ -6157,7 +6335,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 170,
+          "w": 228,
           "h": 340,
           "dark": {
             "box": {
@@ -6166,56 +6344,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 170,
+            "w": 228,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 4.945054945054945,
-            "y": 35.03448275862069,
-            "w": 12.165178571428571,
-            "h": 6.107758620689655
+            "x": 4.81283422459893,
+            "y": 14.20863309352518,
+            "w": 12.220086898395722,
+            "h": 8.219986510791367
           },
-          "w": 170,
+          "w": 228,
           "h": 340,
           "dark": {
             "box": {
-              "x": 4.945054945054945,
-              "y": 35.03448275862069,
-              "w": 12.165178571428571,
-              "h": 6.107758620689655
+              "x": 4.81283422459893,
+              "y": 14.20863309352518,
+              "w": 12.220086898395722,
+              "h": 8.219986510791367
             },
-            "w": 170,
+            "w": 228,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 17.93440934065934,
-            "y": 35.03448275862069,
-            "w": 12.165178571428571,
-            "h": 6.107758620689655
+            "x": 17.83506016042781,
+            "y": 14.20863309352518,
+            "w": 12.224264705882353,
+            "h": 8.222796762589928
           },
-          "w": 170,
+          "w": 228,
           "h": 340,
           "dark": {
             "box": {
-              "x": 17.93440934065934,
-              "y": 35.03448275862069,
-              "w": 12.165178571428571,
-              "h": 6.107758620689655
+              "x": 17.83506016042781,
+              "y": 14.20863309352518,
+              "w": 12.224264705882353,
+              "h": 8.222796762589928
             },
-            "w": 170,
+            "w": 228,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 34336,
-        "dark": 35091
+        "light": 69670,
+        "dark": 45287
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6239,6 +6417,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SosBoard.jsx",
         "src/components/SwitchRow.jsx",
@@ -6319,6 +6498,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -6331,11 +6511,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6da0b6a65755",
-      "assetHash": "e5262143a077"
+      "sourceHash": "440119fd7690",
+      "assetHash": "3aeeb27e25a8"
     },
     "spaceduel": {
-      "w": 176,
+      "w": 230,
       "h": 340,
       "steps": [
         {
@@ -6346,7 +6526,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 176,
+          "w": 230,
           "h": 340,
           "dark": {
             "box": {
@@ -6355,7 +6535,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 176,
+            "w": 230,
             "h": 340
           }
         },
@@ -6367,7 +6547,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 176,
+          "w": 230,
           "h": 340,
           "dark": {
             "box": {
@@ -6376,7 +6556,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 176,
+            "w": 230,
             "h": 340
           }
         },
@@ -6388,7 +6568,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 176,
+          "w": 230,
           "h": 340,
           "dark": {
             "box": {
@@ -6397,22 +6577,27 @@
               "w": 98,
               "h": 98
             },
-            "w": 176,
+            "w": 230,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 36333,
-        "dark": 32447
+        "light": 68732,
+        "dark": 41572
       },
       "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/SpaceduelArena.jsx",
         "src/components/StartPrompt.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useFirstTouch.js",
         "src/hooks/useGameKeys.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/hooks/useSpaceduelControls.js",
         "src/index.css",
         "src/lib/audioContext.js",
@@ -6424,19 +6609,23 @@
         "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
         "src/lib/keyGuard.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
         "src/lib/spaceduelLogic.js",
+        "src/lib/spring.js",
         "src/pages/SpaceduelDemo.jsx"
       ],
-      "sourceHash": "6abf95f0bb73",
-      "assetHash": "0a19d58765fe"
+      "sourceHash": "4bfdedf8d98c",
+      "assetHash": "0c007cb9d82e"
     },
     "spyfair": {
-      "w": 364,
+      "w": 374,
       "h": 230,
       "steps": [
         {
@@ -6447,7 +6636,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 364,
+          "w": 374,
           "h": 230,
           "dark": {
             "box": {
@@ -6456,7 +6645,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 364,
+            "w": 374,
             "h": 230
           }
         },
@@ -6468,8 +6657,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 364,
-          "h": 244,
+          "w": 374,
+          "h": 250,
           "dark": {
             "box": {
               "x": 1,
@@ -6477,7 +6666,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 364,
+            "w": 374,
             "h": 244
           }
         },
@@ -6489,7 +6678,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 312,
+          "w": 286,
           "h": 340,
           "dark": {
             "box": {
@@ -6498,20 +6687,25 @@
               "w": 98,
               "h": 98
             },
-            "w": 312,
+            "w": 320,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 29512,
-        "dark": 34872
+        "light": 27588,
+        "dark": 38606
       },
       "sources": [
         "src/components/Avatar.jsx",
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/PartyBotSetup.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
@@ -6531,11 +6725,15 @@
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/fibbageLogic.js",
         "src/lib/firebase.js",
         "src/lib/games.js",
         "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
         "src/lib/monitoring.js",
+        "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
         "src/lib/normalize.js",
@@ -6544,8 +6742,12 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/seenHistory.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/lib/spyfairLogic.js",
         "src/lib/textMatchLogic.js",
         "src/lib/timerScale.js",
@@ -6555,11 +6757,11 @@
         "src/lib/wordDenylist.js",
         "src/pages/SpyfairDemo.jsx"
       ],
-      "sourceHash": "81da28bbc837",
-      "assetHash": "c37acdcb2398"
+      "sourceHash": "19b9b49fa7d8",
+      "assetHash": "8c3bf3ceb5bc"
     },
     "sumo": {
-      "w": 182,
+      "w": 240,
       "h": 340,
       "steps": [
         {
@@ -6570,7 +6772,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 182,
+          "w": 240,
           "h": 340,
           "dark": {
             "box": {
@@ -6579,7 +6781,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 182,
+            "w": 240,
             "h": 340
           }
         },
@@ -6591,7 +6793,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 182,
+          "w": 240,
           "h": 340,
           "dark": {
             "box": {
@@ -6600,7 +6802,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 182,
+            "w": 240,
             "h": 340
           }
         },
@@ -6612,7 +6814,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 190,
+          "w": 252,
           "h": 340,
           "dark": {
             "box": {
@@ -6621,19 +6823,24 @@
               "w": 98,
               "h": 98
             },
-            "w": 190,
+            "w": 252,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 53742,
-        "dark": 48673
+        "light": 94147,
+        "dark": 69314
       },
       "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/SumoArena.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/hooks/useSumoControls.js",
         "src/hooks/useSumoFx.js",
         "src/index.css",
@@ -6641,15 +6848,24 @@
         "src/lib/botLevels.js",
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/lib/sumoLogic.js",
         "src/pages/SumoDemo.jsx"
       ],
-      "sourceHash": "4d7358fcc263",
-      "assetHash": "f4b9a8130813"
+      "sourceHash": "603069b224eb",
+      "assetHash": "8357820917f2"
     },
     "tictactoe": {
       "w": 316,
@@ -6730,8 +6946,8 @@
       "assetHash": "f8004dcf56cb"
     },
     "trivia": {
-      "w": 364,
-      "h": 288,
+      "w": 374,
+      "h": 306,
       "steps": [
         {
           "cap": "objective",
@@ -6741,8 +6957,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 364,
-          "h": 288,
+          "w": 374,
+          "h": 306,
           "dark": {
             "box": {
               "x": 1,
@@ -6750,7 +6966,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 364,
+            "w": 374,
             "h": 306
           }
         },
@@ -6762,7 +6978,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 314,
+          "w": 322,
           "h": 340,
           "dark": {
             "box": {
@@ -6771,7 +6987,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 314,
+            "w": 322,
             "h": 340
           }
         },
@@ -6783,8 +6999,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 364,
-          "h": 306,
+          "w": 374,
+          "h": 288,
           "dark": {
             "box": {
               "x": 1,
@@ -6792,43 +7008,57 @@
               "w": 98,
               "h": 98
             },
-            "w": 364,
+            "w": 374,
             "h": 306
           }
         }
       ],
       "bytes": {
-        "light": 64034,
-        "dark": 40611
+        "light": 56655,
+        "dark": 50440
       },
       "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/audioContext.js",
         "src/lib/botLevels.js",
         "src/lib/decks/trivia.js",
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
+        "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/fibbageLogic.js",
         "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
         "src/lib/normalize.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/seenHistory.js",
         "src/lib/soloBotLevels.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/lib/textMatchLogic.js",
         "src/lib/timerScale.js",
         "src/lib/triviaLogic.js",
         "src/lib/wordDenylist.js",
         "src/pages/TriviaDemo.jsx"
       ],
-      "sourceHash": "aecf8af516ef",
-      "assetHash": "ec34bb9962de"
+      "sourceHash": "d1b69ad66cfe",
+      "assetHash": "88f971602304"
     },
     "tron": {
-      "w": 200,
+      "w": 268,
       "h": 340,
       "steps": [
         {
@@ -6839,7 +7069,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 200,
+          "w": 268,
           "h": 340,
           "dark": {
             "box": {
@@ -6848,7 +7078,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 200,
+            "w": 268,
             "h": 340
           }
         },
@@ -6860,7 +7090,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 200,
+          "w": 268,
           "h": 340,
           "dark": {
             "box": {
@@ -6869,7 +7099,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 200,
+            "w": 268,
             "h": 340
           }
         },
@@ -6881,7 +7111,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 200,
+          "w": 268,
           "h": 340,
           "dark": {
             "box": {
@@ -6890,22 +7120,27 @@
               "w": 98,
               "h": 98
             },
-            "w": 200,
+            "w": 268,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 37978,
-        "dark": 30366
+        "light": 73197,
+        "dark": 40224
       },
       "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/StartPrompt.jsx",
         "src/components/TronArena.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useFirstTouch.js",
         "src/hooks/useGameKeys.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/hooks/useTronControls.js",
         "src/index.css",
         "src/lib/audioContext.js",
@@ -6917,19 +7152,23 @@
         "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
         "src/lib/keyGuard.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
         "src/lib/platform.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/lib/tronLogic.js",
         "src/pages/TronDemo.jsx"
       ],
-      "sourceHash": "91f98d081ef9",
-      "assetHash": "aa05a1f3cd40"
+      "sourceHash": "5a827fa8d51b",
+      "assetHash": "31ae6bd95927"
     },
     "typing": {
-      "w": 328,
+      "w": 338,
       "h": 340,
       "steps": [
         {
@@ -6940,7 +7179,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 328,
+          "w": 338,
           "h": 340,
           "dark": {
             "box": {
@@ -6949,7 +7188,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 328,
+            "w": 338,
             "h": 340
           }
         },
@@ -6961,7 +7200,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 328,
+          "w": 338,
           "h": 340,
           "dark": {
             "box": {
@@ -6970,7 +7209,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 328,
+            "w": 338,
             "h": 340
           }
         },
@@ -6982,7 +7221,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 328,
+          "w": 338,
           "h": 340,
           "dark": {
             "box": {
@@ -6991,34 +7230,45 @@
               "w": 98,
               "h": 98
             },
-            "w": 328,
+            "w": 338,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 128825,
-        "dark": 73909
+        "light": 136301,
+        "dark": 80400
       },
       "sources": [
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/TypingKeyboard.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/botLevels.js",
         "src/lib/difficultySliderLogic.js",
+        "src/lib/haptics.js",
         "src/lib/keyGuard.js",
+        "src/lib/lazyWithRetry.js",
+        "src/lib/motion.js",
+        "src/lib/platform.js",
         "src/lib/rules.js",
         "src/lib/seenHistory.js",
         "src/lib/soloBotLevels.js",
+        "src/lib/soloHeaderContext.js",
+        "src/lib/spring.js",
         "src/lib/typingLogic.js",
         "src/pages/demos/TypingDemo.jsx"
       ],
-      "sourceHash": "168b8d722cc0",
-      "assetHash": "b058e8494711"
+      "sourceHash": "ce160c03306c",
+      "assetHash": "5ea9f5206958"
     },
     "ultimatettt": {
-      "w": 184,
+      "w": 252,
       "h": 340,
       "steps": [
         {
@@ -7029,7 +7279,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 184,
+          "w": 252,
           "h": 340,
           "dark": {
             "box": {
@@ -7038,56 +7288,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 184,
+            "w": 252,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 3.2967032967032965,
-            "y": 39.88095238095238,
-            "w": 9.276270604395604,
-            "h": 5.0246465773809526
+            "x": 3.2085561497326203,
+            "y": 18.48906560636183,
+            "w": 9.324866310160427,
+            "h": 6.933399602385686
           },
-          "w": 184,
+          "w": 252,
           "h": 340,
           "dark": {
             "box": {
-              "x": 3.2967032967032965,
-              "y": 39.88095238095238,
-              "w": 9.276270604395604,
-              "h": 5.0246465773809526
+              "x": 3.2085561497326203,
+              "y": 18.48906560636183,
+              "w": 9.324866310160427,
+              "h": 6.933399602385686
             },
-            "w": 184,
+            "w": 252,
             "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 35.52970467032967,
-            "y": 57.34281994047619,
-            "w": 9.276270604395604,
-            "h": 5.0246465773809526
+            "x": 35.469585561497325,
+            "y": 42.47949801192843,
+            "w": 9.329044117647058,
+            "h": 6.936505964214712
           },
-          "w": 184,
+          "w": 252,
           "h": 340,
           "dark": {
             "box": {
-              "x": 35.52970467032967,
-              "y": 57.34281994047619,
-              "w": 9.276270604395604,
-              "h": 5.0246465773809526
+              "x": 35.469585561497325,
+              "y": 42.47949801192843,
+              "w": 9.329044117647058,
+              "h": 6.936505964214712
             },
-            "w": 184,
+            "w": 252,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 36137,
-        "dark": 31799
+        "light": 76949,
+        "dark": 46530
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7111,6 +7361,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/UltimateTttBoard.jsx",
@@ -7191,6 +7442,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -7203,12 +7455,12 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f880fe7faf1e",
-      "assetHash": "7488e0fcb244"
+      "sourceHash": "f7d418fb3f80",
+      "assetHash": "748631a16bd3"
     },
     "wavelength": {
-      "w": 192,
-      "h": 338,
+      "w": 210,
+      "h": 340,
       "steps": [
         {
           "cap": "objective",
@@ -7218,8 +7470,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 192,
-          "h": 338,
+          "w": 210,
+          "h": 340,
           "dark": {
             "box": {
               "x": 1,
@@ -7227,28 +7479,28 @@
               "w": 98,
               "h": 98
             },
-            "w": 192,
+            "w": 198,
             "h": 338
           }
         },
         {
           "cap": 1,
           "box": {
-            "x": 5.769230769230769,
-            "y": 84.34579439252336,
-            "w": 88.46153846153847,
-            "h": 5.607476635514018
+            "x": 5.614973262032086,
+            "y": 83.36092715231788,
+            "w": 88.77005347593582,
+            "h": 5.960264900662252
           },
-          "w": 192,
-          "h": 338,
+          "w": 210,
+          "h": 340,
           "dark": {
             "box": {
-              "x": 5.769230769230769,
+              "x": 5.614973262032086,
               "y": 84.34579439252336,
-              "w": 88.46153846153847,
+              "w": 88.77005347593582,
               "h": 5.607476635514018
             },
-            "w": 192,
+            "w": 198,
             "h": 338
           }
         },
@@ -7260,7 +7512,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 296,
+          "w": 304,
           "h": 340,
           "dark": {
             "box": {
@@ -7269,21 +7521,26 @@
               "w": 98,
               "h": 98
             },
-            "w": 284,
+            "w": 304,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 72810,
-        "dark": 55099
+        "light": 76322,
+        "dark": 60267
       },
       "sources": [
         "src/components/Avatar.jsx",
+        "src/components/BottomSheet.jsx",
+        "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/PartyBotSetup.jsx",
         "src/components/loading/PixelDots.jsx",
         "src/hooks/useBotDifficulty.js",
+        "src/hooks/useKeyboardInset.js",
+        "src/hooks/useModalHistory.js",
+        "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
@@ -7303,11 +7560,15 @@
         "src/lib/difficultySliderLogic.js",
         "src/lib/displayPrefs.js",
         "src/lib/features.js",
+        "src/lib/festiveSound.js",
+        "src/lib/festiveSoundLogic.js",
         "src/lib/fibbageLogic.js",
         "src/lib/firebase.js",
         "src/lib/games.js",
         "src/lib/haptics.js",
+        "src/lib/lazyWithRetry.js",
         "src/lib/monitoring.js",
+        "src/lib/motion.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
         "src/lib/normalize.js",
@@ -7316,8 +7577,12 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
         "src/lib/rules.js",
+        "src/lib/season.js",
         "src/lib/seenHistory.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
+        "src/lib/soundsFestive.js",
+        "src/lib/spring.js",
         "src/lib/textMatchLogic.js",
         "src/lib/timerScale.js",
         "src/lib/track.js",
@@ -7326,11 +7591,11 @@
         "src/lib/wordDenylist.js",
         "src/pages/WavelengthDemo.jsx"
       ],
-      "sourceHash": "22b662bb5466",
-      "assetHash": "4ea12cfb44b7"
+      "sourceHash": "0e67bb83a1f9",
+      "assetHash": "1ffc1b177666"
     },
     "yavalath": {
-      "w": 204,
+      "w": 298,
       "h": 340,
       "steps": [
         {
@@ -7341,7 +7606,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 204,
+          "w": 298,
           "h": 340,
           "dark": {
             "box": {
@@ -7350,56 +7615,56 @@
               "w": 98,
               "h": 98
             },
-            "w": 204,
+            "w": 298,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 27.197802197802197,
-            "y": 42.444821731748725,
-            "w": 8.241758241758241,
-            "h": 4.430178268251273
+            "x": 27.807486631016044,
+            "y": 18.29268292682927,
+            "w": 8.02139037433155,
+            "h": 6.364329268292683
           },
-          "w": 210,
+          "w": 310,
           "h": 340,
           "dark": {
             "box": {
-              "x": 27.197802197802197,
-              "y": 42.444821731748725,
-              "w": 8.241758241758241,
-              "h": 4.430178268251273
+              "x": 27.807486631016044,
+              "y": 18.29268292682927,
+              "w": 8.02139037433155,
+              "h": 6.364329268292683
             },
-            "w": 210,
+            "w": 310,
             "h": 340
           }
         },
         {
           "cap": 0,
           "box": {
-            "x": 27.197802197802197,
-            "y": 41.390728476821195,
-            "w": 8.241758241758241,
-            "h": 4.320157284768212
+            "x": 27.807486631016044,
+            "y": 17.647058823529413,
+            "w": 8.02139037433155,
+            "h": 6.139705882352941
           },
-          "w": 204,
+          "w": 298,
           "h": 340,
           "dark": {
             "box": {
-              "x": 27.197802197802197,
-              "y": 41.390728476821195,
-              "w": 8.241758241758241,
-              "h": 4.320157284768212
+              "x": 27.807486631016044,
+              "y": 17.647058823529413,
+              "w": 8.02139037433155,
+              "h": 6.139705882352941
             },
-            "w": 204,
+            "w": 298,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 63196,
-        "dark": 46538
+        "light": 109993,
+        "dark": 81402
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7423,6 +7688,7 @@
         "src/components/GameSwitcher.jsx",
         "src/components/NewGamesRail.jsx",
         "src/components/PlayerCard.jsx",
+        "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
@@ -7504,6 +7770,7 @@
         "src/lib/season.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
+        "src/lib/soloHeaderContext.js",
         "src/lib/sosLogic.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -7516,11 +7783,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "7864e85e4622",
-      "assetHash": "7df1ef14cc94"
+      "sourceHash": "91372c18323d",
+      "assetHash": "3256c0010d3b"
     }
   },
-  "commit": "f69908dc",
+  "commit": "794f5776",
   "skipped": {
     "mancala": "No enabled control for cell: [data-testid^=\"pit \"]",
     "snake": "error: \"Error: Cannot read properties of null (reading 'children')\"\ncode: UNKNOWN",
