@@ -3,7 +3,7 @@ import {
   SEG, MAXSPD, LANEX, DT, PIPS, KICK_T, KICK_CD, KICK_BUFFER, STRAIN_HIT, STRAIN_MISS, SHIELD, DOWN_T, DOWN_T_BEHIND,
   REMOUNT_SPD, REMOUNT_SPD_BEHIND, CATCHUP_MAX, SAME_ATTACKER_GUARD, OIL_T, OIL_TOP, BOOST_TOP, BOOST_SECS, BOOST_MIN, BOOST_START,
   CAR_HIT_X, NEAR_MISS_X, NEAR_MISS_FILL, SLIP_Z_MIN, SLIP_Z_MAX, SLIP_FILL, SLIPSTREAM_AFTER, inWake, tryBoost, RACE_END_AFTER_FIRST, RACE_MAX, CUP_POINTS,
-  TRACKS, TRACK_IDS, TRACK_ORDER, buildTrack, trackForRace, createWorld, step, tryKick, kickTarget, inReach,
+  TRACKS, TRACK_IDS, TRACK_ORDER, DUST_TRACK_ORDER, buildTrack, roadSeg, trackForRace, createWorld, step, tryKick, kickTarget, inReach,
   applyHit, receiveKick, knockOff, raceShouldEnd, standings, placeOf, cupAward, encodeRider, decodeRider,
   applyGhost, promoteBot, demoteBot, kickKey, parseKick, raceEntry, raceIsDone, normalizeStats, formatRaceTime,
   getDifficulty, DIFFICULTY_IDS, isBotId, rosterOf, raceDecided, decorateRound, gridFor, trackLength, normalizeGrid, roundTrack,
@@ -55,6 +55,23 @@ describe('tracks', () => {
       expect(t.finish % SEG).toBe(0)
       expect(t.segs.length * SEG).toBeGreaterThan(t.finish + 200 * SEG - 1)
       expect(t.segs[t.finish / SEG].spr.some((s) => s.k === 'gate')).toBe(true)
+    }
+  })
+  // Same bug report as the finished rider in sideKickRender.test.js: the road used to have a last segment.
+  it('goes on past the last built segment, level, straight and clear of anything to hit, with scenery beside it', () => {
+    for (const id of [...TRACK_IDS, ...DUST_TRACK_ORDER]) {
+      const t = buildTrack(11, id)
+      const n = t.segs.length
+      const end = t.segs[n - 1]
+      expect(roadSeg(t, n - 1)).toBe(end)
+      let roadside = 0
+      for (let i = n; i < n + 600; i++) {
+        const s = roadSeg(t, i)
+        expect([s.z, s.y1, s.y2, s.curve]).toEqual([i * SEG, end.y2, end.y2, 0])
+        for (const q of s.spr) expect(Math.abs(q.x)).toBeGreaterThan(1)
+        roadside += s.spr.length
+      }
+      expect(roadside).toBeGreaterThan(100)
     }
   })
   it('keeps the named roads in a sensible length band and the random road close to them', () => {
