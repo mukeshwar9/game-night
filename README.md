@@ -224,7 +224,7 @@ Firebase Realtime Database holds every room at `games/{gameId}`; security rules 
 npm install
 
 # Option A — local emulators (no Firebase project needed, disposable data)
-npm run emulators          # Auth + Realtime Database emulators (needs Java 21)
+npm run emulators          # Auth + Realtime Database emulators (fetches Java 21 and the Firebase CLI once if you have neither)
 npm run dev:emu            # app against the emulators → http://localhost:5173
 
 # Option B — your own Firebase project

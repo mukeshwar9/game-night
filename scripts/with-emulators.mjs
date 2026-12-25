@@ -21,8 +21,9 @@ const quote = (arg) => (/^[\w@%+=:,./-]+$/.test(arg) ? arg : `'${arg.replace(/'/
 // emulator ports, for when another checkout already holds 9000/9099.
 const config = process.env.FIREBASE_CONFIG_FILE ? ['--config', process.env.FIREBASE_CONFIG_FILE] : []
 
+const { firebaseCli } = await import('./emulator-tools.mjs')
 const child = spawn(
-  'firebase',
+  await firebaseCli(),
   ['emulators:exec', ...config, '--only', services, '--project', 'demo-game-night', command.map(quote).join(' ')],
   { stdio: 'inherit', shell: process.platform === 'win32' },
 )
