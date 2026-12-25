@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import useModalHistory from '../hooks/useModalHistory'
 import useKeyboardInset from '../hooks/useKeyboardInset'
 import { isReducedMotion } from '../hooks/useMotionPref'
+import { tapHaptic } from '../lib/haptics'
 import { DUR, EASE, springPreset } from '../lib/motion'
 import { animateSpring, releaseVelocity, rubberBand, shouldDismiss, springLinear } from '../lib/spring'
 
@@ -93,6 +94,9 @@ export default function BottomSheetPanel({
   useModalHistory(onBack || onClose, history)
 
   useEffect(() => { onCloseRef.current = onClose }, [onClose])
+
+  // A light tick as the sheet comes up.
+  useEffect(() => { tapHaptic() }, [])
 
   // Modal boundary: focus, scroll lock, opener restore. Runs once per mount
   // (StrictMode's dev double-mount restores to the opener then re-captures

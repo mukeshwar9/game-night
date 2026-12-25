@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import BackChevron from './BackChevron'
 import SettingsButton from './SettingsButton'
 import MusicToggle from './MusicToggle'
 import useHideOnScroll from '../hooks/useHideOnScroll'
@@ -9,9 +10,7 @@ import { backDestination, showBackControl } from '../lib/backNavLogic'
 /* eslint-disable react-refresh/only-export-components */
 
 // Persistent Home/Daily/Friends/Profile tab bar — only on the meta routes;
-// also the only routes where the header hides on scroll. /solo/:type and
-// /local/:type use an unpinned header (IN_GAME_PREFIXES) so it scrolls away
-// with the page; /demo stays pinned.
+// also the only routes where the header hides on scroll.
 // Every top-level destination keeps the tab bar so no page is a dead end
 // (daily, online lobby and leaderboard had no way back).
 export const TAB_BAR_ROUTES = ['/', '/games', '/friends', '/profile', '/daily', '/online', ...(LEADERBOARD_ENABLED ? ['/leaderboard'] : [])]
@@ -41,12 +40,10 @@ export function useHomeIntercept(handler) {
 // Game rooms (/game/:gameId) render their own toolbar with theme/mute/back/
 // rules/invite baked in (see Game.jsx) — showing the global NavBar on top of
 // it doubled the header (~170px of chrome, theme+mute duplicated). /demo,
-// /solo/:type and /local/:type have no header of their own and rely on this
-// bar for theme/mute, so they're left out of the hidden set. /playground is
+// /solo/:type and /local/:type have their own one-row header (SoloHeader). /playground is
 // fullscreen (h-dvh, camera-panned world) and hosts its own back/mute/theme
 // HUD overlaid on the world — same reasoning as /game/.
-const HIDDEN_ROUTES_PREFIXES = ['/game/', '/playground']
-const IN_GAME_PREFIXES = ['/solo/', '/local/']
+const HIDDEN_ROUTES_PREFIXES = ['/game/', '/playground', '/solo/', '/local/', '/demo']
 
 export default function NavBar() {
   const location = useLocation()
@@ -54,9 +51,6 @@ export default function NavBar() {
   const navigate = useNavigate()
   const interceptRef = useContext(HomeInterceptContext)
   const hidden = useHideOnScroll({ enabled: TAB_BAR_ROUTES.includes(pathname), resetKey: pathname })
-  // Solo and pass & play pages scroll the game card to the top of the screen;
-  // an unpinned header scrolls off with the page instead of covering the arena.
-  const inGame = IN_GAME_PREFIXES.some((p) => pathname.startsWith(p))
 
   // Mirror `hidden` onto <html> so sticky-chrome elsewhere (GamePicker's
   // filter/tab block) can collapse its top offset in sync via
@@ -70,7 +64,7 @@ export default function NavBar() {
 
   return (
     <header
-      className={`app-navbar ${inGame ? 'relative' : 'sticky top-0'} z-30 w-full border-b border-retro-border/60 bg-retro-bg/95 backdrop-blur
+      className={`app-navbar sticky top-0 z-30 w-full border-b border-retro-border/60 bg-retro-bg/95 backdrop-blur
         pt-[max(0.75rem,env(safe-area-inset-top))]
         pl-[max(1rem,env(safe-area-inset-left))]
         pr-[max(1rem,env(safe-area-inset-right))]
@@ -86,11 +80,9 @@ export default function NavBar() {
               type="button"
               aria-label="Back"
               onClick={() => (backDestination(location) === 'history' ? navigate(-1) : navigate('/'))}
-              className="relative -ml-2 w-9 h-9 shrink-0 flex items-center justify-center text-retro-cta press transition-transform"
+              className="relative -ml-2 -my-1 w-11 h-11 shrink-0 flex items-center justify-center text-retro-cta press transition-transform"
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M10 2 L4 8 L10 14" className="stroke-retro-cta" strokeWidth="2.5" strokeLinecap="square" strokeLinejoin="miter" />
-              </svg>
+              <BackChevron />
             </button>
           )}
           <Link

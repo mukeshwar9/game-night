@@ -31,6 +31,13 @@ import { isSeatOnline, isGhost } from './presenceLogic'
 export const NIGHT_POINTS = [3, 2, 1]
 export const DRAW_POINTS = 1
 
+/** Most people a party holds, unless more were already in the room that became it. */
+export const PARTY_CAP = 4
+
+// A party game's own room seats up to 8 and becomes a party at its first switch
+// to a 2P game. It must keep everyone who is already in it.
+const capFor = (memberCount) => Math.max(PARTY_CAP, memberCount)
+
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 const str = (v, fallback = '') => (typeof v === 'string' ? v : fallback)
 
@@ -319,6 +326,11 @@ export function memberPresent(game, uid, nPlayer) {
   return !!spec && typeof spec === 'object' && Object.keys(spec).length > 0
 }
 
+/** The winner-stays line as one string, in turn order, marking the reader. */
+export function queueLine(queue, myUid) {
+  return queue.map(q => (q.uid === myUid ? `${q.name} (YOU)` : q.name)).join(' → ')
+}
+
 // --- Seating: queue, winner-stays, party <-> 2P -------------------------------
 
 /** The queue as a list in arrival order. */
@@ -412,6 +424,7 @@ export function nightSwitchSeating(game, updates, { fromParty, toParty, now, hos
       players,
       queue: Object.keys(queue).length ? queue : null,
       partyRoom: true,
+      partyCap: game.partyCap || capFor(all.length),
       // Pin the party's host so the X seat rotating (winner stays) never
       // moves the host controls around.
       hostUid: game.hostUid || hostUid || null,
@@ -450,7 +463,7 @@ export function nightSwitchSeating(game, updates, { fromParty, toParty, now, hos
     const here = memberPresent(game, m.uid, false)
     players[m.uid] = { name: m.name, playerId: m.uid, joinedAt: m.joinedAt, online: here, ...(here ? {} : { offlineAt: now }), avatar: m.avatar ?? null }
   }
-  return { ...updates, players, queue: null }
+  return { ...updates, players, queue: null, partyCap: game.partyCap || capFor(Object.keys(players).length) }
 }
 
 /**

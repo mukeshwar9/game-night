@@ -8,6 +8,9 @@ import {
   GALLERY_CAP,
   ringState,
   canvasSide,
+  FACES_PX,
+  shellMark,
+  deltaLine,
   isKeyboardUp,
   faceTiles,
   gotItLabel,
@@ -50,6 +53,10 @@ describe('canvasSide', () => {
     expect(side).toBe(667 - 140 - STAGE_RESERVED_PX.artist)
     expect(side).toBeLessThan(343)
     expect(side).toBeGreaterThanOrEqual(MIN_CANVAS_SIDE)
+  })
+  it('gives the drawing the room of its own faces row in a party room', () => {
+    const p = { availW: 343, viewportH: 667, stageTop: 140, role: 'artist' }
+    expect(canvasSide({ ...p, faces: false }) - canvasSide(p)).toBe(FACES_PX)
   })
   it('gives the guesser more room than the artist, whose dock is taller', () => {
     const artist = canvasSide({ availW: 343, viewportH: 600, stageTop: 100, role: 'artist' })
@@ -200,5 +207,25 @@ describe('podium', () => {
   it('breaks ties by seat and treats a missing score as 0', () => {
     expect(podium(['x', 'y'], {}).map(r => [r.id, r.rank, r.score])).toEqual([['x', 1, 0], ['y', 1, 0]])
     expect(podium(null, null)).toEqual([])
+  })
+})
+
+describe('shellMark', () => {
+  const game = { status: 'playing', round: { artist: 'a', correct: { b: { at: 1 } } }, scores: { a: 40, b: 120 } }
+  it('gives the party faces the role and score', () => {
+    expect(shellMark(game, 'a')).toEqual({ role: 'artist', score: 40 })
+    expect(shellMark(game, 'b')).toEqual({ role: 'solved', score: 120 })
+    expect(shellMark(game, 'c')).toEqual({ role: null, score: 0 })
+  })
+  it('marks nobody outside a round', () => {
+    expect(shellMark({ status: 'waiting', round: null }, 'a')).toBeNull()
+    expect(shellMark(undefined, 'a')).toBeNull()
+  })
+})
+
+describe('deltaLine', () => {
+  it('lists who scored, best first, and says YOU for the reader', () => {
+    expect(deltaLine({ a: 40, b: 120, c: 0 }, { a: { name: 'Asha' }, b: { name: 'Ben' } }, 'a')).toBe('BEN +120 · YOU +40')
+    expect(deltaLine({}, {}, 'a')).toBe('')
   })
 })

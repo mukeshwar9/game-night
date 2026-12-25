@@ -98,7 +98,7 @@ export default function ArrowsPartySettings({ config, disabled = false, busy = f
                 className={option(value.botSpeed === speed)}
               >
                 <span className="block text-[8px]">{speed ? speed.toUpperCase() : 'ROOM'}</span>
-                <span className="block mt-0.5 text-[6px] opacity-80">{speed ? 'AI SPEED' : 'AS DIFFICULTY'}</span>
+                <span className="block mt-0.5 font-mono font-bold text-[10px] leading-tight opacity-80">{speed ? 'AI SPEED' : 'AS DIFFICULTY'}</span>
               </button>
             ))}
           </div>

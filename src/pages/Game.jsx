@@ -4,7 +4,7 @@ import { ref, update, set as dbSet, runTransaction, serverTimestamp } from 'fire
 import { pendingRoll, lastRollMatches } from '../lib/diceLogic'
 import { db } from '../lib/firebase'
 import { normalizeBoard, generateGameId } from '../lib/gameLogic'
-import { chatLockFor, freshGameState, getGameConfig, resultMarginFor, isKnownGameType, isQuietRoom, lobbySwitchOverrides, withFirstMover, PARTY_LOBBY, buildPartyRoom } from '../lib/games'
+import { chatLockFor, freshGameState, getGameConfig, resultMarginFor, isKnownGameType, isQuietRoom, lobbySwitchOverrides, firstMoverUpdates, withFirstMover, PARTY_LOBBY, buildPartyRoom } from '../lib/games'
 import { importWithRetry, lazyWithRetry } from '../lib/lazyWithRetry'
 import { getPlayerId } from '../lib/playerId'
 import { defaultAvatarForId } from '../lib/avatarKit'
@@ -27,8 +27,6 @@ import SaveCard from '../components/SaveCard'
 import OfflineNotice from '../components/loading/OfflineNotice'
 import ProposalBanner from '../components/ProposalBanner'
 import DeadEnd, { deadEndPrimaryClass } from '../components/DeadEnd'
-import GameSwitcher from '../components/GameSwitcher'
-import SettingsButton from '../components/SettingsButton'
 import { useMusicScene } from '../lib/music'
 import { roomMusicScene } from '../lib/musicLogic'
 import ReactionFloats from '../components/ReactionFloats'
@@ -36,10 +34,11 @@ import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { VideoCallReactionDock, VideoCallShell } from '../components/VideoCallLayout'
-import RulesModal, { RulesButton } from '../components/RulesModal'
+import RulesModal from '../components/RulesModal'
+import RoomHeader from '../components/RoomHeader'
 import LiveAnnouncer from '../components/LiveAnnouncer'
 import Onboarding from '../components/LazyOnboarding'
-import WatchingChip from '../components/WatchingChip'
+import LookOffer from '../components/LookOffer'
 import SeatOffer from '../components/SeatOffer'
 import { isMyTurn, roomAnnouncement, seatedIds, spectatorCount } from '../lib/roomLogic'
 import useRoomSession, { UPDATE_NEEDED_ERROR } from '../hooks/room/useRoomSession'
@@ -54,7 +53,7 @@ import useFloats from '../hooks/room/useFloats'
 import useRoomEffect from '../hooks/room/useRoomEffect'
 import useArrival from '../hooks/room/useArrival'
 import ArrivalMoment from '../components/ArrivalMoment'
-import { arrivingCount, countdownEligible, movesBlocked } from '../lib/arrivalLogic'
+import { arrivingCount, countdownEligible, movesBlocked, partyDuelStart } from '../lib/arrivalLogic'
 import useServerClock, { getServerNow } from '../hooks/useServerClock'
 import useTurnTitle from '../hooks/room/useTurnTitle'
 import useScreenWakeLock from '../hooks/room/useScreenWakeLock'
@@ -64,9 +63,11 @@ import NightPanel from '../components/NightPanel'
 import useRoomFeedWatchdog from '../hooks/room/useRoomFeedWatchdog'
 import BottomSheet from '../components/BottomSheet'
 import { RoomSwitchContext } from '../lib/roomSwitchContext'
+import { ResultRoomContext } from '../lib/resultRoomContext'
+import { useResultCardHeight } from '../lib/shellBridge'
 import { recordNightMatch, nightSwitchUpdates, hostUidOf } from '../lib/night'
 import { effectiveCap, partyMembers } from '../lib/partyLogic'
-import { rotateWinnerStays } from '../lib/nightLogic'
+import { normalizeQueue, queueLine, rotateWinnerStays } from '../lib/nightLogic'
 import { getArrowsMatchEnd } from '../lib/arrowsLogic'
 // Match-end rule, shared with the results Cloud Function (functions/).
 import { matchTargetFor, isMatchFinish, isCoopGame } from '../lib/matchRules'
@@ -75,7 +76,7 @@ import { haptic, hapticNotify } from '../lib/haptics'
 import { playLanded } from '../lib/moveFeedback'
 import { canFocus, canFocusPage } from '../lib/focusLogic'
 import useFocusMode from '../hooks/useFocusMode'
-import FocusStage, { FocusButton, FocusFrame, FocusSeat } from '../components/FocusStage'
+import FocusStage, { FocusFrame, FocusSeat } from '../components/FocusStage'
 
 // The reaction bar and animated emoji pull in framer-motion (~120 KB). Load
 // them only when a room first shows the bar or floats a reaction, not with
@@ -128,32 +129,6 @@ function roomFrameClass(inShell) {
   return inShell
     ? 'min-h-full bg-retro-bg flex flex-col items-center px-3 pt-2 pb-3'
     : 'min-h-screen bg-retro-bg flex flex-col items-center p-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]'
-}
-
-function HomeLink({ compact, onClick }) {
-  return (
-    <Link
-      to="/"
-      onClick={onClick}
-      aria-label={compact ? 'Home' : undefined}
-      className={cn('shrink-0 font-pixel text-[10px] text-retro-dim hover:text-retro-p1 transition-colors inline-flex items-center min-h-11 p-3 -m-3', compact && 'min-w-11 justify-center')}
-    >
-      {compact ? '←' : '← HOME'}
-    </Link>
-  )
-}
-
-// What you are playing and which room you are in: its own quiet line, or
-// (`inline`, the fitted party room) squeezed into the header row.
-function RoomMeta({ label, gameId, inline = false }) {
-  return (
-    <p className={cn(
-      'game-room-meta font-pixel text-retro-dim tracking-widest text-center',
-      inline ? 'flex-1 min-w-0 truncate text-[8px]' : 'text-[9px] -mt-2',
-    )}>
-      {label} <span aria-hidden="true">·</span> ROOM <span className="text-retro-p1">{gameId}</span>
-    </p>
-  )
 }
 
 function GameAreaFallback() {
@@ -212,8 +187,8 @@ export default function Game() {
   const { gameId } = useParams()
   const navigate = useNavigate()
   const {
-    game, loading, error, errorGameType, needName, invite, joinWithName, opponentOnline, opponentLeft, opponentAway,
-    mySeat, mySymbol, connected, seatOffer, takeSeat, midJoin,
+    game, loading, error, errorGameType, needName, invite, joinRoom, opponentOnline, opponentLeft, opponentAway,
+    mySeat, mySymbol, connected, seatOffer, takeSeat, midJoin, lookOffer,
   } = useRoomSession(gameId)
   useRoomFeedWatchdog(gameId, game?.gameType)
   const [creatingRoom, setCreatingRoom] = useState(false)
@@ -253,6 +228,7 @@ export default function Game() {
   }, [game?.gameType])
   const { showAbandonBanner, claimingWin, claimAbandonedWin } =
     useAbandonRecovery({ game, gameId, mySymbol, opponentOnline, opponentLeft })
+  const resultCardUp = useResultCardHeight() > 0
   const { showLeaveConfirm, leaveKind, cancelLeaveMatch, confirmLeaveMatch, handleHomeLinkClick } =
     useBackGuard({ game, gameId, mySeat })
   // Per-game background protocols (registry `roomEffect`, e.g. Pig's seed).
@@ -718,9 +694,18 @@ export default function Game() {
     // Game night: party <-> 2P switches reseat the room (winner stays).
     const updates = nightSwitchUpdates(game, newType, buildSwitchUpdates(game, newType))
     try {
-      await update(ref(db, `games/${gameId}`), game.status === 'waiting' ? lobbySwitchOverrides(updates) : updates)
+      await update(ref(db, `games/${gameId}`), game.status === 'waiting'
+        ? partyDuelStart({ cfg: getGameConfig(newType), room: game, updates: lobbySwitchOverrides(updates), stamp: serverTimestamp() })
+        : updates)
       recordPlay(newType, 'multi')
     } catch { toast.error('SWITCH FAILED — CHECK CONNECTION') }
+  }
+
+  // CHANGE WHO STARTS, on the party's 3·2·1 card. Moves wait for the countdown,
+  // so nobody has played yet when the opener changes.
+  const swapStarter = async () => {
+    const starter = game.currentTurn === 'O' ? 'X' : 'O'
+    await update(ref(db, `games/${gameId}`), { ...firstMoverUpdates(game.gameType, starter), starter, lastActivityAt: Date.now() })
   }
 
   const { propose, acceptProposal, declineProposal, cancelProposal } = useProposal({
@@ -806,17 +791,9 @@ export default function Game() {
   }
 
   // Invite screen — useRoomSession decides when (an unseated visitor still
-  // on a placeholder name). The full first-run flow (name, then look) shows
-  // the game, host and places left, saves both to the profile, and then
-  // re-runs the join; the name is already in localStorage/profile by then,
-  // so joinWithName('') just keeps it instead of writing it twice.
+  // on a placeholder name): the game, host, places left, a name and JOIN GAME.
   if (needName) {
-    return (
-      <Onboarding
-        invite={{ gameId, ...invite }}
-        onDone={() => joinWithName('')}
-      />
-    )
+    return <Onboarding invite={{ gameId, ...invite }} onDone={joinRoom} />
   }
 
   if (loading) return <LoadingScreen />
@@ -937,36 +914,18 @@ export default function Game() {
         <LiveAnnouncer message={announcement} />
         <LiveAnnouncer message={chatAnnouncement} />
         <div className={cn('w-full', shellOn ? 'space-y-3' : 'space-y-4', cfg.maxWidth)} key={game.gameType}>
-          <div data-typing-hide="" className={cn('game-header flex justify-between gap-2', shellOn ? 'items-center' : 'items-start')}>
-            <HomeLink compact={shellOn} onClick={handleHomeLinkClick} />
-            {shellOn && <RoomMeta label={cfg.label} gameId={gameId} inline />}
-            <div className="game-header-actions flex items-center justify-end gap-3">
-              {pageFocusable && <FocusButton onClick={focusMode.enter} />}
-              <SettingsButton />
-              {!inLobby && <RulesButton onClick={() => setShowRules(true)} />}
-              {amSeated && game.status !== 'waiting' && !inLobby && (!game.partyRoom || isHost) && (
-                <GameSwitcher variant="icon" currentType={game.gameType} onSwitch={(t) => applySwitchGame(t)} />
-              )}
-              {amSeated && (
-                <button
-                  onClick={() => setShowInvite(true)}
-                  title="Invite a friend"
-                  aria-label="Invite a friend"
-                  className="text-retro-dim hover:text-retro-text transition-colors p-3 -m-2 rounded"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/>
-                  </svg>
-                </button>
-              )}
-
-              {cfg.badge && !shellOn && (
-                <span className="game-header-meta font-pixel text-[8px] text-retro-dim border border-retro-border px-2 py-0.5 rounded">{cfg.badge}</span>
-              )}
-              <WatchingChip count={watching} />
-            </div>
-          </div>
-          {!shellOn && <div data-typing-hide=""><RoomMeta label={cfg.label} gameId={gameId} /></div>}
+          <RoomHeader
+            label={cfg.label}
+            gameId={gameId}
+            watching={watching}
+            currentType={game.gameType}
+            compact={shellOn}
+            onHome={handleHomeLinkClick}
+            onFocus={pageFocusable ? focusMode.enter : null}
+            onRules={inLobby ? null : () => setShowRules(true)}
+            onSwitch={amSeated && game.status !== 'waiting' && !inLobby && (!game.partyRoom || isHost) ? (t) => applySwitchGame(t) : null}
+            onInvite={amSeated ? () => setShowInvite(true) : null}
+          />
 
           <PartyAccessNotice game={game} cfg={cfg} onStartOwn={startOwnParty} busy={creatingRoom} />
 
@@ -975,6 +934,8 @@ export default function Game() {
               <cfg.Page {...nProps} />
             </Suspense>
           </FocusFrame>
+
+          {lookOffer && <LookOffer onPick={lookOffer.pick} onDismiss={lookOffer.dismiss} />}
 
           {!shellOn && game.partyRoom && !inLobby && amSeated && <VoicePanel game={game} gameId={gameId} compact />}
 
@@ -1026,11 +987,6 @@ export default function Game() {
   // Proposal: hide action buttons while a proposal is pending (not declined by me)
   const activeProposal = game.proposal && !game.proposal.declined ? game.proposal : null
 
-  // M-43: GameStatus renders round-end CTAs as a sticky bottom bar for
-  // standard (non-custom) games once the round/match is over — reserve
-  // matching space at the bottom of the page so it never covers content.
-  const reservesStickyBar = !isCustom && game.status === 'finished'
-
   // Party rooms (party-first, or a party that dropped into this 2P game): the
   // host decides what is next, with no proposal handshake — SWITCH and NEW
   // MATCH (winner stays) are theirs, even from the line. The two players can
@@ -1041,6 +997,13 @@ export default function Game() {
   const doSwitch = partyMode ? (t) => applySwitchGame(t) : (t) => propose('switch', t)
   const doPlayAgain = partyMode ? () => applyPlayAgain() : () => propose('playAgain')
   const doNewMatch = partyMode ? () => applyNewMatch() : () => propose('newMatch')
+
+  const line = normalizeQueue(game.queue)
+  const resultRoom = partyMode || line.length ? {
+    onBackToParty: amPartyHost ? () => applySwitchGame(PARTY_LOBBY.type) : null,
+    note: partyMode ? `${(partyMembers(game, false).find(m => m.uid === hostUidOf(game))?.name || 'THE HOST').toUpperCase()} PICKS NEXT` : null,
+    upNext: queueLine(line, getPlayerId()) || null,
+  } : null
 
   const focusable = canFocus(cfg, { custom: isCustom, status: game.status })
   const focusOn = focusMode.on && focusable
@@ -1155,13 +1118,13 @@ export default function Game() {
     // Game night: a 2P game a party room switched into may switch back to party games.
     <RoomSwitchContext.Provider value={!!game.partyRoom}>
     {withShell(
+    <ResultRoomContext.Provider value={resultRoom}>
     <VideoCallShell><div className={cn(
       roomFrameClass(shellOn),
       // M-05: on short/landscape viewports, real-time arenas need every
       // pixel of height back from the outer shell chrome.
       isRealtimeCustom && '[@media(max-height:420px)]:p-1.5 [@media(max-height:420px)]:pt-[max(0.375rem,env(safe-area-inset-top))] [@media(max-height:420px)]:pb-[max(0.375rem,env(safe-area-inset-bottom))]',
-      reservesStickyBar && 'pb-24',
-    )}>
+    )} style={resultCardUp ? { paddingBottom: 'calc(var(--result-card-h, 0px) + 0.75rem)' } : undefined}>
       {showLeaveConfirm && (
         <LeaveMatchConfirm party={leaveKind === 'party'} onConfirm={confirmLeaveMatch} onCancel={cancelLeaveMatch} />
       )}
@@ -1177,7 +1140,7 @@ export default function Game() {
         </div>
       )}
 
-      {!isSpectator && <ArrivalMoment state={arrival} mySeat={mySeat} players={game.players} currentTurn={game.currentTurn} />}
+      {!isSpectator && <ArrivalMoment state={arrival} mySeat={mySeat} players={game.players} currentTurn={game.currentTurn} party={partyMode} onSwapStarter={partyMode ? swapStarter : null} />}
 
       {showWinEffect && (
         <WinEffect winner={winEffectWinner} intensity={winEffectIntensity} onDone={() => setShowWinEffect(false)} />
@@ -1243,52 +1206,23 @@ export default function Game() {
         cfg.maxWidth,
         isRealtimeCustom && '[@media(max-height:420px)]:space-y-1.5',
       )} key={game.gameType}>
-        {/* Header */}
-        <div className={cn('game-header flex justify-between gap-2', shellOn ? 'items-center' : 'items-start')}>
-          <HomeLink compact={shellOn} onClick={handleHomeLinkClick} />
-          {shellOn && <RoomMeta label={cfg.label} gameId={gameId} inline />}
-          <div className={cn('game-header-actions flex items-center justify-end gap-3', isRealtimeCustom && '[@media(max-height:420px)]:gap-1.5')}>
-            {(focusable || pageFocusable) && <FocusButton onClick={focusMode.enter} />}
-            {/* Music lives in SETTINGS; the room header keeps only room actions. */}
-            <SettingsButton />
-            <RulesButton onClick={() => setShowRules(true)} />
-            {/* M-24: GameSwitcher opens its own full-screen sheet whose open
-                state never surfaces to this component, so a live-score
-                banner can't cover it — gate the trigger itself instead so a
-                real-time match's physics/score can never keep changing
-                invisibly behind an opened switcher. */}
-            {canDecide && !activeProposal && !(isRealtimeCustom && game.status === 'playing') && (
-              <GameSwitcher
-                variant="icon"
-                currentType={game.gameType}
-                onSwitch={(t) => (game.status === 'waiting' ? applySwitchGame(t) : doSwitch(t))}
-              />
-            )}
-            {/* The waiting room has its own FRIENDS invite right under SHARE. */}
-            {!isSpectator && game.status !== 'waiting' && (
-              <button
-                onClick={() => setShowInvite(true)}
-                title="Invite a friend"
-                aria-label="Invite a friend"
-                className="text-retro-dim hover:text-retro-text transition-colors p-3 -m-2 rounded"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/>
-                </svg>
-              </button>
-            )}
-
-            {cfg.badge && !shellOn && (
-              <span className="game-header-meta font-pixel text-[8px] text-retro-dim border border-retro-border px-2 py-0.5 rounded">{cfg.badge}</span>
-            )}
-            <WatchingChip count={watching} />
-          </div>
-        </div>
-        {/* The game name and room code get their own quiet line at every
-            width — you always know what you're playing and which room you're
-            in, and the code is never printed twice in the header. In the
-            fitted party room they share the header row instead. */}
-        {!shellOn && <RoomMeta label={cfg.label} gameId={gameId} />}
+        {/* The menu's SWITCH GAME opens a full-screen sheet that would hide a
+            real-time match still being scored (M-24), so it is not offered then. */}
+        <RoomHeader
+          label={cfg.label}
+          gameId={gameId}
+          watching={watching}
+          currentType={game.gameType}
+          compact={shellOn}
+          onHome={handleHomeLinkClick}
+          onFocus={focusable || pageFocusable ? focusMode.enter : null}
+          onRules={() => setShowRules(true)}
+          onSwitch={canDecide && !activeProposal && !(isRealtimeCustom && game.status === 'playing')
+            ? (t) => (game.status === 'waiting' ? applySwitchGame(t) : doSwitch(t))
+            : null}
+          // The waiting room has its own FRIENDS invite right under SHARE.
+          onInvite={!isSpectator && game.status !== 'waiting' ? () => setShowInvite(true) : null}
+        />
 
         {partyMode && isSpectator && <PartyAccessNotice game={game} cfg={cfg} onStartOwn={startOwnParty} busy={creatingRoom} />}
 
@@ -1333,13 +1267,12 @@ export default function Game() {
             in this file) instead of an in-flow block, so a proposal landing
             mid-turn never reflows/shifts the board under a mid-tap finger. */}
         {activeProposal && game.status !== 'waiting' && (
-          // Docked at the bottom (above the round-end action bar when it's
-          // showing) so it never covers the scoreboard/header at the top.
+          // Docked at the bottom (above the result card when it's up) so it never covers the scoreboard/header at the top.
           <div className={cn(
             'fixed inset-x-0 z-50 flex justify-center px-4 pointer-events-none',
-            shellOn
-              ? (reservesStickyBar ? 'bottom-[calc(var(--shell-bottom,0px)_+_4.5rem)]' : 'bottom-[calc(var(--shell-bottom,0px)_+_0.75rem)]')
-              : (reservesStickyBar ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))]' : 'bottom-[max(0.75rem,env(safe-area-inset-bottom))]'),
+            // The card's published height already holds the safe area.
+            resultCardUp ? 'bottom-[calc(var(--shell-bottom,0px)_+_var(--result-card-h,0px))]'
+              : shellOn ? 'bottom-[calc(var(--shell-bottom,0px)_+_0.75rem)]' : 'bottom-[max(0.75rem,env(safe-area-inset-bottom))]',
           )}>
             <div className={cn('w-full pointer-events-auto', cfg.maxWidth)}>
               <ProposalBanner
@@ -1380,10 +1313,12 @@ export default function Game() {
           !focusOn && boardArea
         )}
 
+        {lookOffer && <LookOffer onPick={lookOffer.pick} onDismiss={lookOffer.dismiss} />}
+
         {!shellOn && partyMode && (!isSpectator || !!game.queue?.[getPlayerId()]) && <VoicePanel game={game} gameId={gameId} compact />}
 
         {/* Game night: winner-stays line, kicked notice, tonight's scoreboard between games, host controls */}
-        <NightPanel game={game} gameId={gameId} nPlayer={false} pinBack={game.status !== 'waiting'} liftBack={game.status === 'finished' && !isSpectator} onBackToParty={partyMode ? () => applySwitchGame(PARTY_LOBBY.type) : null} />
+        <NightPanel game={game} gameId={gameId} nPlayer={false} pinBack={game.status !== 'waiting'} onBackToParty={partyMode ? () => applySwitchGame(PARTY_LOBBY.type) : null} />
 
         {!isCustom && isSpectator && (game.status === 'playing' || game.status === 'finished') && (
           <div className="flex flex-col items-center gap-2">
@@ -1409,7 +1344,8 @@ export default function Game() {
       {showInvite && (
         <InviteFriendModal gameId={gameId} gameType={game.gameType} excludeUids={partyMode ? partyMembers(game, false).map(m => m.uid) : seatedIds(game.players)} party={partyInviteInfo(game, cfg)} onClose={() => setShowInvite(false)} />
       )}
-    </div></VideoCallShell>)}
+    </div></VideoCallShell>
+    </ResultRoomContext.Provider>)}
     </RoomSwitchContext.Provider>
   )
 }

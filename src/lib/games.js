@@ -135,6 +135,7 @@ import {
   getPairsWinner,
 } from './pairsLogic'
 import { seatOrder as seatOrderSketch, CHOOSE_MS as SKETCH_CHOOSE_MS, sketchChatLock } from './sketchLogic'
+import { shellMark as sketchShellMark } from './sketchStageLogic'
 import { roundSetupSnapshot as sketchSetupSnapshot, SKETCH_CONFIG_KEY } from './sketchConfigLogic'
 import { roundWordsSnapshot as sketchWordsSnapshot, SKETCH_WORDS_KEY } from './sketchWordsLogic'
 import { scaledMs } from './timerScale'
@@ -813,7 +814,7 @@ export const GAME_TYPES = [
     // ghosts. /solo/bamboozle is you against 1-3 bots; /local/bamboozle is 2-4
     // people on one phone (LocalPage), with the GRAB twist that needs contact.
     custom: true, focusPage: true, simultaneous: true, race: true, nPlayer: true, minPlayers: 2, maxPlayers: 8, localMaxPlayers: 4,
-    soloLabel: 'PLAY VS BOTS', soloBadge: '1P', soloBlurb: 'You against one to three bots in the garden.',
+    soloLabel: 'VS CPU', soloBadge: '1P', soloBlurb: 'You against one to three bots in the garden.',
     Page: lazyWithRetry(() => import('../pages/BamboozleGame')),
     LocalPage: lazyWithRetry(() => import('../pages/BamboozleDemo').then(m => ({ default: m.BamboozleLocal }))),
   },
@@ -890,6 +891,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'arrows', label: 'ARROWS PUZZLE',
+    lobbySetup: true, // the waiting room asks for a mode, level or length first
     desc: 'slide every arrow off the board', Icon: ArrowsIcon,
     badge: 'AR', maxWidth: 'max-w-sm',
     // Mostly a thinking puzzle (the race is the 2-player mode), so it sits with
@@ -926,6 +928,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'updraft', label: 'UPDRAFT',
+    lobbySetup: true, // the waiting room asks for a mode, level or length first
     desc: 'race up the same sky tower', Icon: UpdraftIcon,
     badge: 'UD', maxWidth: 'max-w-sm',
     category: 'reflex',
@@ -955,6 +958,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'pong', label: 'PONG',
+    lobbySetup: true, // the waiting room asks for a mode, level or length first
     desc: 'power-ups, multi-ball & modes', Icon: PongIcon,
     badge: 'PG', maxWidth: 'max-w-md',
     category: 'reflex', hidePlayerCards: true,
@@ -2093,6 +2097,8 @@ export const GAME_TYPES = [
     Page: lazyWithRetry(() => import('../pages/SketchGame')),
     // Room chat is off for the artist mid-round (the word could be typed out).
     chatLocked: (game, uid) => sketchChatLock(game?.round, uid),
+    // Role and score on the party shell's faces, so the stage draws no second row.
+    shellMark: sketchShellMark,
     // `game` (the room) is passed by Game.jsx's START: offline seats are left
     // out of the drawing order, and the first choose window follows the
     // room's timer scale (null = timers off, the coordinator advances). The

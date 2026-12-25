@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { getWinner, normalizeBoard, generateGameId } from './gameLogic'
 
 const WINNING_LINES = [
@@ -141,6 +141,22 @@ describe('generateGameId', () => {
   it('returns a 6-character uppercase alphanumeric string', () => {
     const id = generateGameId()
     expect(id).toMatch(/^[A-Z0-9]{6}$/)
+  })
+
+  // Asked for: codes without 0, O, 1 and I, from a secure random source.
+  it('draws from the secure source and never uses a look-alike character', () => {
+    const insecure = vi.spyOn(Math, 'random').mockImplementation(() => { throw new Error('Math.random') })
+    const codes = Array.from({ length: 500 }, () => generateGameId()).join('')
+    insecure.mockRestore()
+    expect(codes).toHaveLength(3000)
+    expect(codes).not.toMatch(/[0O1I]/)
+  })
+
+  it('throws away the bytes that would favour the first characters', () => {
+    const fills = [255, 248, 0]
+    const source = vi.spyOn(crypto, 'getRandomValues').mockImplementation(bytes => bytes.fill(fills.shift()))
+    expect(generateGameId()).toBe('AAAAAA')
+    source.mockRestore()
   })
 
   it('returns a different id on each call', () => {

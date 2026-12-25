@@ -4,8 +4,10 @@
 import { afterAll, afterEach, beforeAll, describe, it } from 'vitest'
 import { assertFails, assertSucceeds, dbAs, gameNode, partyNode, seed, rulesEnvFor } from './helpers.js'
 import { buildSwitchUpdates } from '../../src/hooks/room/roomUpdates.js'
-import { freshGameState, firstMoverUpdates, lobbySwitchOverrides } from '../../src/lib/games.js'
+import { GAME_TYPES, freshGameState, firstMoverUpdates, lobbySwitchOverrides } from '../../src/lib/games.js'
 import { kickPatch, nightSwitchSeating, roomHostUid, rotateWinnerStays } from '../../src/lib/nightLogic.js'
+import { closeVote } from '../../src/lib/partyVoteLogic.js'
+import { PARTY_TYPE } from '../../src/lib/partyLogic.js'
 import { finishRaceRound, startRaceRound, toggleRaceReady } from '../../src/lib/raceLogic.js'
 import { harvestDecided, harvestEntry, pulpRaceEntry } from '../../src/lib/pulpLogic.js'
 import { DEFAULT_FC_CONFIG, FC_ONLINE_TARGET, FC_SETTLE_MS, entryAt, fcDecided, fcRaceEntry } from '../../src/lib/firstCutLogic.js'
@@ -25,12 +27,14 @@ function switchPatch(game, newType, { fromParty, toParty }) {
   const updates = nightSwitchSeating(game, buildSwitchUpdates(game, newType), {
     fromParty, toParty, now: 100, hostUid: roomHostUid(game, fromParty),
   })
-  return game.status === 'waiting' ? lobbySwitchOverrides(updates) : updates
+  const patch = game.status === 'waiting' ? lobbySwitchOverrides(updates) : updates
+  if (!game.partyRoom || newType === PARTY_TYPE) return patch
+  return { ...patch, vote: closeVote(game.vote, GAME_TYPES, newType) }
 }
 
 describe('game switches', () => {
   it('lets a party room drop into a 2P game: two seats, the rest queued', async () => {
-    const room = partyNode({ uids: ['alice', 'bob', 'carol'], status: 'finished' })
+    const room = partyNode({ uids: ['alice', 'bob', 'carol'], status: 'finished', extra: { partyRoom: true } })
     await put('games/g1', room)
     await assertSucceeds(as('alice').ref('games/g1').update(switchPatch(room, 'tictactoe', { fromParty: true, toParty: false })))
     const after = await read('games/g1')
@@ -38,7 +42,7 @@ describe('game switches', () => {
   })
 
   it('lets that room switch back to a party game, reseating everyone', async () => {
-    const room = partyNode({ uids: ['alice', 'bob', 'carol'], status: 'finished' })
+    const room = partyNode({ uids: ['alice', 'bob', 'carol'], status: 'finished', extra: { partyRoom: true } })
     await put('games/g1', room)
     await as('alice').ref('games/g1').update(switchPatch(room, 'tictactoe', { fromParty: true, toParty: false }))
     const twoP = await read('games/g1')

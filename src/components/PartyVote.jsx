@@ -1,0 +1,151 @@
+import { useEffect } from 'react'
+import { ref, remove, runTransaction, set } from 'firebase/database'
+import { toast } from 'sonner'
+import Avatar from './Avatar'
+import { GameArt } from './GameArt'
+import useBusy from '../hooks/useBusy'
+import { db } from '../lib/firebase'
+import { GAME_TYPES, getGameConfig } from '../lib/games'
+import { normalizeVote, redeal, refreshDeal, tableCards, tally } from '../lib/partyVoteLogic'
+import { sounds } from '../lib/sounds'
+import { cn } from '@/lib/utils'
+
+const FAILED = "COULDN'T REACH THE PARTY — TRY AGAIN"
+// Presence drops for a moment when a phone locks or the room remounts after a
+// game. Dealing for that smaller party would swap cards, and lose their votes.
+const AWAY_SETTLE_MS = 3000
+
+// The vote on the next game: everyone present taps a card and their face lands
+// on it; the host starts the leader, or picks among tied ones.
+export default function PartyVote({ gameId, game, myUid, present, hostName, everyoneHere, canStart, onStart, starting, onSuggest, suggesting, suggestSheet }) {
+  const n = present.length
+  const vote = normalizeVote(game.vote)
+  const cards = tableCards(game.vote, GAME_TYPES, n)
+  const { voters, voted, everyone, leaders } = tally(game.vote, cards, present.map(p => p.uid))
+  const mine = vote.picks[myUid]
+  const [voteBusy, runVote] = useBusy()
+  const [dealBusy, runDeal] = useBusy()
+  const [suggestBusy, runSuggest] = useBusy()
+  const voteRef = () => ref(db, `games/${gameId}/vote`)
+  const failed = () => toast.error(FAILED)
+
+  // Only the host deals on its own, so phones never race to fill the table.
+  const needsDeal = canStart && !!refreshDeal(game.vote, GAME_TYPES, n)
+  useEffect(() => {
+    if (!needsDeal) return
+    const deal = () => runTransaction(ref(db, `games/${gameId}/vote`), cur => refreshDeal(cur, GAME_TYPES, n) ?? undefined)
+      .catch(() => toast.error(FAILED))
+    if (everyoneHere) { deal(); return }
+    const timer = setTimeout(deal, AWAY_SETTLE_MS)
+    return () => clearTimeout(timer)
+  }, [needsDeal, everyoneHere, gameId, n])
+
+  const castVote = (type) => {
+    if (type === mine) return
+    sounds.touch()
+    runVote(() => set(ref(db, `games/${gameId}/vote/picks/${myUid}`), type), failed)
+  }
+  const dealMore = () => runDeal(() => runTransaction(voteRef(), cur => redeal(cur, GAME_TYPES, n)), failed)
+  // One suggestion each: a new one replaces the last. A game already on the table needs none.
+  const suggest = (type) => runSuggest(async () => {
+    const at = ref(db, `games/${gameId}/vote/extra/${myUid}`)
+    if (vote.cards.includes(type)) await remove(at)
+    else await set(at, type)
+  }, failed)
+
+  const nameOf = (uid) => present.find(p => p.uid === uid)?.name || 'Someone'
+
+  return (
+    <section className="space-y-3" data-testid="party-vote" aria-labelledby="party-vote-title">
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 id="party-vote-title" className="font-pixel text-[11px] text-retro-cta tracking-wider">WHAT&apos;S NEXT?</h3>
+        <p data-testid="party-vote-count" role="status" className="font-mono text-[11px] text-retro-dim">
+          {everyone ? 'everyone voted' : voted ? `${voted} of ${n} voted` : 'tap one to vote'}
+        </p>
+      </div>
+
+      {!cards.length && <p className="text-center font-pixel text-[8px] tracking-wider text-retro-dim">DEALING…</p>}
+
+      <ul className="space-y-2">
+        {cards.map(card => {
+          const cfg = getGameConfig(card.type)
+          const Icon = cfg.Icon
+          const faces = voters[card.type]
+          return (
+            <li key={card.type}>
+              <button
+                type="button"
+                data-card={card.type}
+                onClick={() => castVote(card.type)}
+                disabled={voteBusy || !!starting}
+                aria-pressed={mine === card.type}
+                aria-label={`Vote for ${cfg.label}${faces.length ? `, ${faces.map(nameOf).join(' and ')} voted` : ''}`}
+                className={cn(
+                  'w-full flex items-center gap-3 p-2.5 text-left border-2 rounded-lg transition press-card',
+                  // No hover tint: it sticks after a tap on a phone and reads as a second leader.
+                  leaders.includes(card.type) ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-border bg-retro-card',
+                )}
+              >
+                <span aria-hidden="true" className="relative w-20 h-20 shrink-0 rounded-lg overflow-hidden flex items-center justify-center border border-retro-border text-retro-text">
+                  {Icon && <Icon />}
+                  <GameArt type={card.type} className="absolute inset-0 w-full h-full block" />
+                </span>
+                <span className="flex-1 min-w-0 space-y-1">
+                  <span className="block font-pixel text-[11px] text-retro-text leading-snug">{cfg.label}</span>
+                  <span className="block font-mono text-[11px] text-retro-text">{cfg.desc}</span>
+                  <span className="block font-mono text-[10px] text-retro-dim">
+                    {card.rotate ? '2 play · winner stays' : `all ${n} play`}
+                    {cfg.durationMin != null && ` · about ${cfg.durationMin} min`}
+                  </span>
+                  {card.by.length > 0 && (
+                    <span className="block font-mono text-[10px] text-retro-dim truncate">{card.by.map(uid => (uid === myUid ? 'you' : nameOf(uid))).join(', ')} suggested this</span>
+                  )}
+                  <span className="flex flex-wrap items-center gap-1 min-h-6" data-testid="party-vote-faces">
+                    {faces.map(uid => (
+                      <span key={uid} data-voter={nameOf(uid)} className="seat-pop inline-flex rounded border border-retro-border bg-retro-surface">
+                        <Avatar id={present.find(p => p.uid === uid)?.avatar} size={24} />
+                      </span>
+                    ))}
+                    {!faces.length && <span className="font-mono text-[10px] text-retro-dim">no votes yet</span>}
+                  </span>
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+
+      {canStart && leaders.length > 1 && (
+        <p className="text-center font-pixel text-[9px] tracking-wider text-retro-text">IT&apos;S A TIE · PICK ONE</p>
+      )}
+      {canStart && leaders.map(type => (
+        <button
+          key={type}
+          type="button"
+          data-testid="party-vote-start"
+          onClick={() => onStart(type)}
+          disabled={!!starting}
+          className="w-full min-h-12 bg-retro-cta text-retro-bg font-pixel text-[10px] tracking-wider rounded hover:shadow-neon-cta transition press-card disabled:opacity-50"
+        >
+          {starting === type ? 'STARTING…' : `START ${getGameConfig(type).label}`}
+        </button>
+      ))}
+      {!canStart && everyone && (
+        <p className="text-center font-mono text-[11px] text-retro-dim">
+          {hostName || 'The host'} {leaders.length > 1 ? 'breaks the tie' : 'starts it'}.
+        </p>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={onSuggest} disabled={suggestBusy} className="min-h-11 px-2 border border-retro-border bg-retro-card text-retro-text font-pixel text-[8px] tracking-wider rounded hover:border-retro-cta/60 transition press-card disabled:opacity-50">
+          {suggestBusy ? 'ADDING…' : 'SUGGEST A GAME'}
+        </button>
+        <button type="button" onClick={dealMore} disabled={dealBusy} className="min-h-11 px-2 border border-retro-border bg-retro-card text-retro-text font-pixel text-[8px] tracking-wider rounded hover:border-retro-cta/60 transition press-card disabled:opacity-50">
+          {dealBusy ? 'DEALING…' : 'DEAL 3 MORE'}
+        </button>
+      </div>
+
+      {suggesting && suggestSheet(suggest)}
+    </section>
+  )
+}

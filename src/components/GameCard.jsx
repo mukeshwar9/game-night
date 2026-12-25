@@ -77,7 +77,7 @@ export default function GameCard({ game, onTap, onModes, loadingType, disabled, 
             aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
             aria-pressed={!!isFav}
             className={cn(
-              'absolute top-2 right-2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-retro-bg/60 transition-[color,opacity]',
+              'absolute top-1 right-1 z-10 w-11 h-11 flex items-center justify-center rounded-full bg-retro-bg/60 transition-[color,opacity]',
               // A heart on every tile was 71 extra marks over the art. With a
               // pointer, an unset heart waits for hover/focus; touch keeps it.
               isFav ? 'text-retro-p2' : 'text-retro-dim hover:text-retro-text [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
@@ -101,8 +101,8 @@ export default function GameCard({ game, onTap, onModes, loadingType, disabled, 
           disabled={isBusy}
           title={desc}
           className={cn(
-            'glass glass-tx w-full min-h-10 flex items-center gap-2 pl-3 py-1.5 text-left border rounded-lg transition press-card',
-            onToggleFav ? 'pr-9' : 'pr-3',
+            'glass glass-tx w-full min-h-11 flex items-center gap-2 pl-3 py-1.5 text-left border rounded-lg transition press-card',
+            onToggleFav ? 'pr-11' : 'pr-3',
             isLoading
               ? 'border-retro-cta bg-retro-tint-cta'
               : 'border-retro-border bg-retro-card hover:border-retro-cta/50',
@@ -131,7 +131,7 @@ export default function GameCard({ game, onTap, onModes, loadingType, disabled, 
             aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
             aria-pressed={!!isFav}
             className={cn(
-              'absolute inset-y-0 right-0 z-10 w-9 flex items-center justify-center transition-colors',
+              'absolute inset-y-0 right-0 z-10 w-11 flex items-center justify-center transition-colors',
               isFav ? 'text-retro-p2' : 'text-retro-dim hover:text-retro-text',
             )}
           >
@@ -154,7 +154,7 @@ export default function GameCard({ game, onTap, onModes, loadingType, disabled, 
         className={cn(
           'glass glass-tx w-full h-full min-h-14 flex items-center gap-2.5 pl-2.5 py-2 text-left border rounded',
           'transition press-card',
-          onToggleFav ? 'pr-9' : showModes ? 'pr-14' : 'pr-2.5',
+          onToggleFav ? 'pr-11' : showModes ? 'pr-14' : 'pr-2.5',
           isLoading
             ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta'
             : 'border-retro-border bg-retro-card hover:border-retro-cta/50',
@@ -198,7 +198,7 @@ export default function GameCard({ game, onTap, onModes, loadingType, disabled, 
           aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
           aria-pressed={!!isFav}
           className={cn(
-            'absolute top-0 right-0 z-10 w-9 h-9 flex items-center justify-center rounded transition-colors',
+            'absolute inset-y-0 right-0 z-10 w-11 flex items-center justify-center rounded transition-colors',
             isFav ? 'text-retro-p2' : 'text-retro-dim hover:text-retro-text',
           )}
         >

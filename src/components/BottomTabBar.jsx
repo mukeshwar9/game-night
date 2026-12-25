@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
+import { tapHaptic } from '../lib/haptics'
 import { cn } from '@/lib/utils'
 
 // Persistent Home/Daily/Friends/Profile tab bar, rendered at App level
@@ -87,6 +88,7 @@ export default function BottomTabBar() {
             <NavLink
               key={tab.to}
               to={tab.to}
+              onClick={tapHaptic}
               end={tab.end}
               className={({ isActive }) => cn(
                 'flex-1 min-h-11 flex flex-col items-center justify-center gap-1 py-1.5 transition-colors press',

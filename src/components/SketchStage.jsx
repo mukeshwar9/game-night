@@ -86,7 +86,7 @@ function Face({ tile, mine, compact, delta, holdable, onHold, onTap }) {
         </span>
         <FaceBadge role={tile.role} />
         {tile.isNew && (
-          <span aria-hidden="true" className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-sm bg-retro-p1 px-0.5 font-pixel text-[6px] leading-[8px] text-retro-bg" data-testid="sketch-new-badge">
+          <span aria-hidden="true" className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-sm bg-retro-p1 px-0.5 font-mono font-bold text-[10px] leading-[10px] text-retro-bg" data-testid="sketch-new-badge">
             NEW
           </span>
         )}

@@ -22,6 +22,7 @@ import { hostUidOf } from '../../lib/night'
 import { isVoiceLive, voiceErrorText, cameraOwnerLabel, cameraViewerLabel } from '../../lib/voiceLogic'
 import { subscribeFriends } from '../../lib/social'
 import { cn } from '@/lib/utils'
+import BlockedNotice from './BlockedNotice'
 
 const BTN = 'shrink-0 w-11 h-11 flex items-center justify-center rounded border press transition-colors'
 
@@ -235,13 +236,7 @@ function mergeStatus(base, voice) {
 /** Camera problems and the weak-signal pause, in words that keep the game going. */
 function CameraNotice({ state, onClear }) {
   if (state.camError === 'cam-denied') {
-    return (
-      <div className="rounded border border-retro-danger/50 bg-retro-tint-danger p-3 space-y-2" role="status" data-testid="camera-blocked">
-        <p className="font-pixel text-[9px] text-retro-danger">CAMERA IS BLOCKED</p>
-        <p className="font-mono text-[11px] text-retro-text">Your face stays an avatar and everything else works. To show it, allow the camera for Game Night in your device settings, then tap the camera again.</p>
-        <button type="button" onClick={onClear} className="min-h-11 w-full border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] rounded">OK</button>
-      </div>
-    )
+    return <BlockedNotice kind="camera" onClear={onClear} testId="camera-blocked" />
   }
   if (state.camError) {
     const text = state.camError === 'cam-failed' ? 'THE CAMERA WOULDN’T START — TRY AGAIN' : voiceErrorText(state.camError)

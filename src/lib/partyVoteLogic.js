@@ -1,0 +1,146 @@
+// The party lobby's vote on the next game: three dealt cards that everyone
+// present taps one of, plus at most one suggested card per person.
+//
+// Room key `vote` (survives switches, so it is not in FIELD_NULLS):
+//   { cards: [type, type, type], recent: [type, …newest first],
+//     picks: { [uid]: type }, extra: { [uid]: type } }
+//
+// Pure — no DOM/Firebase/React.
+// @ts-check
+
+import { groupPickerForParty } from './partyLogic'
+
+export const DEAL_SIZE = 3
+/** How many of the last started games a deal leaves out. */
+export const RECENT_KEPT = 4
+
+/** @typedef {{ type: string, variantOf?: string, nPlayer?: boolean, minPlayers?: number, maxPlayers?: number }} Cfg */
+
+const list = (raw) => Object.values(raw && typeof raw === 'object' ? raw : {}).filter(t => typeof t === 'string')
+const map = (raw) => Object.fromEntries(Object.entries(raw && typeof raw === 'object' ? raw : {}).filter(([, t]) => typeof t === 'string'))
+
+export function normalizeVote(raw) {
+  return {
+    cards: list(raw?.cards),
+    recent: list(raw?.recent),
+    picks: map(raw?.picks),
+    extra: map(raw?.extra),
+  }
+}
+
+/** Card games by how they fit `n` people: `all` can be dealt, `rotate` only suggested. */
+function fits(types, n) {
+  const { all, rotate } = groupPickerForParty(types, n)
+  return { all: all.map(c => c.type), rotate: rotate.map(c => c.type) }
+}
+
+function sample(pool, count, rng) {
+  const left = [...pool]
+  const out = []
+  while (out.length < count && left.length) out.push(left.splice(Math.floor(rng() * left.length), 1)[0])
+  return out
+}
+
+// Fill `keep` up to a full deal. A small catalogue gives up `avoid` first and
+// the recently played last, rather than dealing fewer than three.
+function fill(pool, keep, { avoid, recent, rng }) {
+  const out = [...keep]
+  const tiers = [
+    pool.filter(t => !avoid.includes(t) && !recent.includes(t)),
+    pool.filter(t => !recent.includes(t)),
+    pool,
+  ]
+  for (const tier of tiers) {
+    out.push(...sample(tier.filter(t => !out.includes(t)), DEAL_SIZE - out.length, rng))
+  }
+  return out
+}
+
+const onlyPicksFor = (picks, types) => {
+  const kept = Object.fromEntries(Object.entries(picks).filter(([, t]) => types.includes(t)))
+  return Object.keys(kept).length ? kept : null
+}
+
+const stored = (vote, cards) => ({
+  cards,
+  recent: vote.recent.length ? vote.recent : null,
+  picks: onlyPicksFor(vote.picks, [...cards, ...Object.values(vote.extra)]),
+  extra: Object.keys(vote.extra).length ? vote.extra : null,
+})
+
+/**
+ * The deal the lobby needs for `n` people, or null when the one on the table
+ * still works. Cards that still fit stay, with their votes.
+ * @param {any} raw - the room's `vote`
+ * @param {Cfg[]} types
+ * @param {number} n
+ * @param {() => number} [rng]
+ */
+export function refreshDeal(raw, types, n, rng = Math.random) {
+  const vote = normalizeVote(raw)
+  const pool = fits(types, n).all
+  const keep = vote.cards.filter(t => pool.includes(t))
+  if (keep.length === vote.cards.length && keep.length === Math.min(DEAL_SIZE, pool.length)) return null
+  return stored(vote, fill(pool, keep, { avoid: [], recent: vote.recent, rng }))
+}
+
+/**
+ * DEAL 3 MORE: three other cards. Suggested cards stay, with their votes.
+ * @param {any} raw
+ * @param {Cfg[]} types
+ * @param {number} n
+ * @param {() => number} [rng]
+ */
+export function redeal(raw, types, n, rng = Math.random) {
+  const vote = normalizeVote(raw)
+  const pool = fits(types, n).all
+  const avoid = [...vote.cards, ...Object.values(vote.extra)]
+  return stored(vote, fill(pool, [], { avoid, recent: vote.recent, rng }))
+}
+
+/**
+ * The cards on the table for `n` people: the deal, then suggestions that are
+ * not already dealt. `by` lists who suggested a card.
+ * @param {any} raw
+ * @param {Cfg[]} types
+ * @param {number} n
+ * @returns {{ type: string, rotate: boolean, by: string[] }[]}
+ */
+export function tableCards(raw, types, n) {
+  const vote = normalizeVote(raw)
+  const { all, rotate } = fits(types, n)
+  const suggested = Object.entries(vote.extra).sort(([a], [b]) => a.localeCompare(b))
+  const shown = [...new Set([...vote.cards, ...suggested.map(([, t]) => t)])]
+  return shown
+    .filter(t => all.includes(t) || rotate.includes(t))
+    .map(type => ({ type, rotate: rotate.includes(type), by: suggested.filter(([, t]) => t === type).map(([uid]) => uid) }))
+}
+
+/**
+ * Who voted for what, counting only the people present and cards on the table.
+ * `leaders` is every card sharing the most votes (empty before the first vote).
+ * @param {any} raw
+ * @param {{ type: string }[]} cards
+ * @param {string[]} presentUids
+ */
+export function tally(raw, cards, presentUids) {
+  const { picks } = normalizeVote(raw)
+  const voters = Object.fromEntries(cards.map(c => [c.type, presentUids.filter(uid => picks[uid] === c.type)]))
+  const voted = cards.reduce((sum, c) => sum + voters[c.type].length, 0)
+  const top = Math.max(0, ...cards.map(c => voters[c.type].length))
+  const leaders = top ? cards.filter(c => voters[c.type].length === top).map(c => c.type) : []
+  return { voters, voted, everyone: voted > 0 && voted === presentUids.length, leaders }
+}
+
+/**
+ * The `vote` node once a game starts: the table is cleared and the game joins
+ * the recently played. A variant counts as its base card.
+ * @param {any} raw
+ * @param {Cfg[]} types
+ * @param {string} gameType
+ */
+export function closeVote(raw, types, gameType) {
+  const vote = normalizeVote(raw)
+  const base = types.find(c => c.type === gameType)?.variantOf || gameType
+  return { recent: [base, ...vote.recent.filter(t => t !== base)].slice(0, RECENT_KEPT) }
+}

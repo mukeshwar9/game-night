@@ -30,6 +30,28 @@ export function countdownEligible(cfg, room = null) {
 }
 
 /**
+ * A party's host picked a two-player game from the party screen: go straight
+ * into it. Picking the game was the set-up, so nobody meets a second START
+ * screen. Games with a real choice to make first (registry `lobbySetup`, a
+ * mode or a length, or waitForStart) and a pair with a missing seat keep the
+ * waiting room. `updates` is the switch patch; `stamp` the server timestamp
+ * a countdown hangs off. Returns the patch to write.
+ * @param {{ cfg: any, room: any, updates: Record<string, any>, stamp: unknown }} p
+ * @returns {Record<string, any>}
+ */
+export function partyDuelStart({ cfg, room, updates, stamp }) {
+  if (!cfg || cfg.nPlayer || cfg.lobbySetup || cfg.waitForStart) return updates
+  if (!room?.partyRoom || room.status !== 'waiting') return updates
+  if (!updates.players?.X || !updates.players?.O) return updates
+  return {
+    ...updates,
+    status: 'playing',
+    lobby: null,
+    ...(countdownEligible(cfg) ? { startsAt: stamp } : {}),
+  }
+}
+
+/**
  * Where the arrival beat stands.
  * @param {{ startsAt?: unknown, now: number }} p `now` is server-corrected ms
  * @returns {null | { elapsed: number, msLeft: number, count: 3 | 2 | 1, showBanner: boolean }}
@@ -53,15 +75,17 @@ export function movesBlocked(/** @type {{ startsAt?: unknown, now: number }} */ 
 
 /**
  * The banner's words, from this player's seat. The host sees who arrived; the
- * guest is welcomed in. Both are told who moves first.
- * @param {{ mySeat: string | null | undefined, players?: Record<string, { name?: string } | undefined> | null, currentTurn?: string | null }} p
+ * guest is welcomed in. In a party nobody just arrived, so it names the pair.
+ * Everyone is told who moves first.
+ * @param {{ mySeat: string | null | undefined, players?: Record<string, { name?: string } | undefined> | null, currentTurn?: string | null, party?: boolean }} p
  * @returns {{ title: string, sub: string }}
  */
-export function arrivalCopy({ mySeat, players, currentTurn }) {
+export function arrivalCopy({ mySeat, players, currentTurn, party = false }) {
   const first = currentTurn === 'O' ? 'O' : 'X'
   const hostName = nameOf(players?.X?.name, 'THE HOST')
   const guestName = nameOf(players?.O?.name, 'YOUR FRIEND')
   const sub = first === mySeat ? 'YOU GO FIRST' : `${first === 'X' ? hostName : guestName} GOES FIRST`
+  if (party) return { title: `${hostName} VS ${guestName}`, sub }
   return { title: mySeat === 'O' ? "YOU'RE IN!" : `${guestName} IS HERE!`, sub }
 }
 

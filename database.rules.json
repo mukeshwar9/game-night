@@ -13,6 +13,7 @@
           ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
         },
         "status": {
+          ".write": "auth != null && data.parent().child('status').val() === 'waiting' && !data.parent().child('players').child('O').exists() && newData.parent().child('players').child('O').child('playerId').val() === auth.uid && newData.val() === 'playing' && data.parent().child('lobby').val() !== true",
           ".validate": "newData.val() === 'waiting' || newData.val() === 'playing' || newData.val() === 'finished'"
         },
         "typingConfig": {
@@ -160,6 +161,7 @@
           ".validate": "newData.isNumber() && (newData.val() === data.val() || newData.val() <= now + 3600000)"
         },
         "lastActivityAt": {
+          ".write": "auth != null && data.parent().child('status').val() === 'waiting' && !data.parent().child('players').child('O').exists() && newData.parent().child('players').child('O').child('playerId').val() === auth.uid && newData.isNumber()",
           ".validate": "newData.isNumber() && (newData.val() === data.val() || newData.val() <= now + 3600000)"
         },
         "visibility": {
@@ -256,6 +258,7 @@
           ".validate": "newData.hasChildren()"
         },
         "startsAt": {
+          ".write": "auth != null && data.parent().child('status').val() === 'waiting' && !data.parent().child('players').child('O').exists() && newData.parent().child('players').child('O').child('playerId').val() === auth.uid && newData.val() === now",
           ".validate": "newData.isNumber() && (newData.val() === data.val() || (newData.val() === now && data.parent().child('status').val() === 'waiting'))"
         },
         "queue": {
@@ -622,6 +625,7 @@
           ".validate": "newData.hasChildren()"
         },
         "round": {
+          ".write": "auth != null && data.parent().child('status').val() === 'waiting' && !data.parent().child('players').child('O').exists() && newData.parent().child('players').child('O').child('playerId').val() === auth.uid && data.parent().child('gameType').val() === 'hangwoman' && newData.child('setter').val() === 'X' && newData.child('phase').val() === 'setting' && newData.child('wrongCount').val() === 0",
           "stats": {
             "$roundId": {
               "$uid": {
@@ -1185,6 +1189,32 @@
         },
         "partyCap": {
           ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 8"
+        },
+        "vote": {
+          ".validate": "newData.hasChildren() && newData.parent().child('partyRoom').val() === true",
+          "cards": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-2]$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+            }
+          },
+          "recent": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+            }
+          },
+          "picks": {
+            "$uid": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40 && (newData.val() === data.val() || ($uid === auth.uid && newData.parent().parent().parent().child('players').child(auth.uid).exists()))"
+            }
+          },
+          "extra": {
+            "$uid": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40 && (newData.val() === data.val() || ($uid === auth.uid && newData.parent().parent().parent().child('players').child(auth.uid).exists()))"
+            }
+          },
+          "$other": {
+            ".validate": "false"
+          }
         },
         "chatLast": {
           "$uid": {

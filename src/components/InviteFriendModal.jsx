@@ -131,7 +131,7 @@ export default function InviteFriendModal({ gameId, gameType, onClose, excludeUi
       ) : sorted.length === 0 ? (
         <div className="text-center py-4 space-y-2">
           <p className="font-mono text-xs text-retro-dim">No friends yet.</p>
-          <Link to="/friends" className="inline-block font-pixel text-[10px] text-retro-cta hover:text-glow-cta">
+          <Link to="/friends" className="inline-flex min-h-11 items-center px-3 font-pixel text-[10px] text-retro-cta hover:text-glow-cta">
             ADD FRIENDS →
           </Link>
         </div>

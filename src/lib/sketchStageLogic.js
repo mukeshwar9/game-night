@@ -37,6 +37,8 @@ export const MIN_CANVAS_SIDE = 200
 // box, gaps. Measured on the phone checks; the stage is allowed to scroll a
 // little past them rather than shrink the drawing below MIN_CANVAS_SIDE.
 export const STAGE_RESERVED_PX = { artist: 232, guesser: 196, watcher: 150 }
+// Of that, the stage's own row of faces, which a party room does without.
+export const FACES_PX = 44
 
 /**
  * @param {object} p
@@ -45,12 +47,13 @@ export const STAGE_RESERVED_PX = { artist: 232, guesser: 196, watcher: 150 }
  * @param {number} p.stageTop  distance from the top of the screen to the stage, ignored when the keyboard is up
  * @param {boolean} p.keyboardUp
  * @param {'artist'|'guesser'|'watcher'} p.role
+ * @param {boolean} [p.faces]  the stage draws its own row of faces (false in a party room)
  * @returns {number} the canvas side in whole px
  */
-export function canvasSide({ availW, viewportH, stageTop = 0, keyboardUp = false, role = 'guesser' }) {
+export function canvasSide({ availW, viewportH, stageTop = 0, keyboardUp = false, role = 'guesser', faces = true }) {
   const w = Math.max(0, Math.floor(availW || 0))
   if (!(viewportH > 0)) return w
-  const reserved = STAGE_RESERVED_PX[role] ?? STAGE_RESERVED_PX.guesser
+  const reserved = (STAGE_RESERVED_PX[role] ?? STAGE_RESERVED_PX.guesser) - (faces ? 0 : FACES_PX)
   const room = Math.floor(viewportH - (keyboardUp ? 0 : Math.max(0, stageTop)) - reserved)
   return Math.max(Math.min(w, MIN_CANVAS_SIDE), Math.min(w, room))
 }
@@ -85,6 +88,28 @@ export function faceTiles({ players, order, scores, round }) {
       isNew: isLate.has(id),
     }
   })
+}
+
+/**
+ * A player's role and score for the party shell's own tile (registry
+ * `shellMark`), or null when no round is on.
+ */
+export function shellMark(game, uid) {
+  const round = game?.round
+  if (game?.status !== 'playing' || !round?.artist) return null
+  return {
+    role: round.artist === uid ? 'artist' : round.correct?.[uid] ? 'solved' : null,
+    score: Number(game.scores?.[uid]) || 0,
+  }
+}
+
+/** The reveal's points as one line, best first: "YOU +120 · BEN +80". */
+export function deltaLine(deltas, players, myUid) {
+  return Object.entries(deltas || {})
+    .filter(([, d]) => d > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, d]) => `${id === myUid ? 'YOU' : (players?.[id]?.name || '???').toUpperCase()} +${d}`)
+    .join(' · ')
 }
 
 /** "1 OF 3 GOT IT" for the artist's header. */

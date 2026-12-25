@@ -1,0 +1,504 @@
+{
+ "tictactoe": {
+  "label": "TIC TAC TOE",
+  "desc": "three in a row wins"
+ },
+ "sim": {
+  "label": "SIM",
+  "desc": "color an edge, don't close a triangle"
+ },
+ "chomp": {
+  "label": "CHOMP",
+  "desc": "eat the bar, dodge the poison"
+ },
+ "breakthrough": {
+  "label": "BREAKTHROUGH",
+  "desc": "race a pawn to the far row"
+ },
+ "ataxx": {
+  "label": "ATAXX",
+  "desc": "clone, jump, convert the neighborhood"
+ },
+ "kamisado": {
+  "label": "KAMISADO",
+  "desc": "your landing picks their tower"
+ },
+ "onitama": {
+  "label": "ONITAMA",
+  "desc": "the way of the master — your card becomes their move"
+ },
+ "quarto": {
+  "label": "QUARTO",
+  "desc": "place the piece you are given, give the next"
+ },
+ "santorini": {
+  "label": "SANTORINI",
+  "desc": "climb the island, build their grave"
+ },
+ "loa": {
+  "label": "LINES OF ACTION",
+  "desc": "move as far as the line is crowded, unite all"
+ },
+ "yavalath": {
+  "label": "YAVALATH",
+  "desc": "four in a row wins — three in a row loses"
+ },
+ "ultimatettt": {
+  "label": "ULTIMATE TTT",
+  "desc": "outsmart across nine boards"
+ },
+ "tictactoe4": {
+  "label": "TTT 4×4",
+  "desc": "four in a row on 4×4"
+ },
+ "connectfour": {
+  "label": "CONNECT FOUR",
+  "desc": "four in a row wins"
+ },
+ "connectfour5": {
+  "label": "C4 FIVE",
+  "desc": "five in a row on 9×7"
+ },
+ "connectfourpop": {
+  "label": "C4 POP OUT",
+  "desc": "connect four, then pop"
+ },
+ "hangwoman": {
+  "label": "HANGWOMAN",
+  "desc": "guess the hidden word"
+ },
+ "dotsandboxes": {
+  "label": "DOTS & BOXES",
+  "desc": "claim the most boxes"
+ },
+ "dotsandboxes4": {
+  "label": "DOTS & BOXES 4×4",
+  "desc": "classic 4×4 boxes"
+ },
+ "sos": {
+  "label": "SOS",
+  "desc": "spell the most S-O-S"
+ },
+ "simon": {
+  "label": "SIMON",
+  "desc": "repeat the growing pattern"
+ },
+ "chimp": {
+  "label": "CHIMP TEST",
+  "desc": "recall numbered tiles fast"
+ },
+ "numbermemory": {
+  "label": "NUMBER MEMORY",
+  "desc": "memorize the growing number"
+ },
+ "reaction": {
+  "label": "REACTION TIME",
+  "desc": "fastest reflexes win",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "aim": {
+  "label": "AIM TRAINER",
+  "desc": "click targets fast",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "chopchop": {
+  "label": "ROW ROW",
+  "desc": "paddle upriver, dodge the booms (was CHOP CHOP)",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "firstcut": {
+  "label": "FIRST CUT",
+  "desc": "cut the fruit, leave the lookalikes",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "bamboozle": {
+  "label": "BAMBOOZLE",
+  "desc": "hide behind the boulders, dodge the poles",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "sidekick": {
+  "label": "SIDE KICK",
+  "desc": "race bikes · kick rivals off the road",
+  "nPlayer": true,
+  "maxPlayers": 4
+ },
+ "dustkick": {
+  "label": "DUST KICK",
+  "desc": "race horses · buck, rope and spur",
+  "nPlayer": true,
+  "maxPlayers": 4
+ },
+ "pulprush": {
+  "label": "PULP RUSH",
+  "desc": "slice the produce, dodge the rot",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "pulpharvest": {
+  "label": "PULP HARVEST",
+  "desc": "fill one basket together",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "typing": {
+  "label": "TYPING RACE",
+  "desc": "outtype the whole room",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "math": {
+  "label": "MENTAL MATH",
+  "desc": "solve fastest under pressure",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "arrows": {
+  "label": "ARROWS PUZZLE",
+  "desc": "slide every arrow off the board"
+ },
+ "arrowsparty": {
+  "label": "ARROWS PARTY",
+  "desc": "2–4 racers · one shared arrows board",
+  "nPlayer": true,
+  "maxPlayers": 4
+ },
+ "updraft": {
+  "label": "UPDRAFT",
+  "desc": "race up the same sky tower"
+ },
+ "updraftduo": {
+  "label": "UPDRAFT CO-OP",
+  "desc": "climb twin towers together"
+ },
+ "pong": {
+  "label": "PONG",
+  "desc": "power-ups, multi-ball & modes"
+ },
+ "snake": {
+  "label": "SNAKE BATTLE",
+  "desc": "outlast the other snake"
+ },
+ "tron": {
+  "label": "TRON",
+  "desc": "don't crash first"
+ },
+ "sumo": {
+  "label": "SUMO ARENA",
+  "desc": "shove them off the ledge"
+ },
+ "spaceduel": {
+  "label": "SPACE DUEL",
+  "desc": "blast your rival's ship"
+ },
+ "paint": {
+  "label": "PAINT TURF",
+  "desc": "claim more turf than they do"
+ },
+ "pacmac": {
+  "label": "PAC MAC",
+  "desc": "maze duel: out-eat them, then eat them"
+ },
+ "visualmemory": {
+  "label": "VISUAL MEMORY",
+  "desc": "remember the lit tiles"
+ },
+ "gomoku": {
+  "label": "GOMOKU",
+  "desc": "five in a row wins"
+ },
+ "gomokuswap": {
+  "label": "GOMOKU SWAP",
+  "desc": "five in a row, swap rule"
+ },
+ "reversi": {
+  "label": "REVERSI",
+  "desc": "flip the board your way"
+ },
+ "chainreaction": {
+  "label": "CHAIN REACTION",
+  "desc": "trigger chain explosions"
+ },
+ "chainreaction6": {
+  "label": "CHAIN REACTION 6×8",
+  "desc": "compact chain reaction"
+ },
+ "chainreaction4": {
+  "label": "CHAIN REACTION 4P",
+  "desc": "2–4 player chain explosions",
+  "nPlayer": true,
+  "maxPlayers": 4
+ },
+ "blockade": {
+  "label": "BLOCKADE",
+  "desc": "race across, wall them off"
+ },
+ "orderchaos": {
+  "label": "ORDER & CHAOS",
+  "desc": "order builds, chaos blocks"
+ },
+ "dice": {
+  "label": "PIG",
+  "desc": "push your luck, bank often"
+ },
+ "dice-big": {
+  "label": "PIG BIG",
+  "desc": "two dice, snake eyes bust"
+ },
+ "hex": {
+  "label": "HEX",
+  "desc": "connect your two edges"
+ },
+ "minesweeper": {
+  "label": "MINE RACE",
+  "desc": "clear the same minefield faster",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "herd": {
+  "label": "HERD MIND",
+  "desc": "match the majority answer",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "trivia": {
+  "label": "TRIVIA BLITZ",
+  "desc": "fast answers score more",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "battleship": {
+  "label": "BATTLESHIP",
+  "desc": "sink the hidden fleet"
+ },
+ "faceoff": {
+  "label": "FACE OFF",
+  "desc": "ask, flip, name the hidden face"
+ },
+ "mancala": {
+  "label": "MANCALA",
+  "desc": "sow & capture"
+ },
+ "checkers": {
+  "label": "CHECKERS",
+  "desc": "jumps forced, kings crown"
+ },
+ "airhockey": {
+  "label": "AIR HOCKEY",
+  "desc": "flick the puck, score 7"
+ },
+ "puckrush": {
+  "label": "PUCK RUSH",
+  "desc": "sling every puck through the gap"
+ },
+ "stickyfingers": {
+  "label": "STICKY FINGERS",
+  "desc": "grab the loot, outlast rival grips, stash it first"
+ },
+ "bonkbuggies": {
+  "label": "BONK BUGGIES",
+  "desc": "bonk their helmet, save your own"
+ },
+ "quiver": {
+  "label": "QUIVER",
+  "desc": "a limited quiver, one spinning wheel, everyone shoots at once"
+ },
+ "fenderbender": {
+  "label": "FENDER BENDER",
+  "desc": "shove rivals off the road · up to 4 on one phone"
+ },
+ "artillery": {
+  "label": "ARTILLERY",
+  "desc": "angle, power, bracket"
+ },
+ "archery": {
+  "label": "ARCHERY",
+  "desc": "draw, loose, score the neon range"
+ },
+ "archery4": {
+  "label": "ARCHERY RANGE 4P",
+  "desc": "pass the range around · 2–4 archers",
+  "nPlayer": true,
+  "maxPlayers": 4
+ },
+ "darts": {
+  "label": "STEADY HAND",
+  "desc": "hold, aim, let go · race to zero or own the board",
+  "nPlayer": true,
+  "maxPlayers": 4
+ },
+ "minigolf": {
+  "label": "MINIGOLF",
+  "desc": "pull, putt, sink it",
+  "nPlayer": true,
+  "maxPlayers": 4
+ },
+ "animalstack": {
+  "label": "ANIMAL STACK",
+  "desc": "drop animals, don't topple the tower",
+  "nPlayer": true,
+  "maxPlayers": 4
+ },
+ "birdseye": {
+  "label": "BIRDSEYE",
+  "desc": "sling the flock, ride the shot"
+ },
+ "wirecrossed": {
+  "label": "WIRE CROSSED",
+  "desc": "one sees the bomb, one reads the manual"
+ },
+ "twotruths": {
+  "label": "TWO TRUTHS",
+  "desc": "spot the lie"
+ },
+ "yacht": {
+  "label": "YACHT",
+  "desc": "five dice, three rolls, thirteen boxes",
+  "nPlayer": true,
+  "maxPlayers": 4
+ },
+ "lazysusan": {
+  "label": "LAZY SUSAN",
+  "desc": "tap when the food reaches your gate",
+  "nPlayer": true,
+  "maxPlayers": 4
+ },
+ "bluff": {
+  "label": "BLUFF BATTLE",
+  "desc": "outroll the liar"
+ },
+ "lanterns": {
+  "label": "LANTERNS",
+  "desc": "see their cards, never yours"
+ },
+ "docking": {
+  "label": "DOCKING",
+  "desc": "roll secret dice, dock in silence"
+ },
+ "wavelength": {
+  "label": "WAVELENGTH",
+  "desc": "guess the hidden target",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "fibbage": {
+  "label": "FIBBAGE",
+  "desc": "bluff a believable answer",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "spyfair": {
+  "label": "SPYFAIR",
+  "desc": "find the spy among you",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "headsup": {
+  "label": "HEADS UP",
+  "desc": "act it out on the call",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "chameleon": {
+  "label": "CHAMELEON",
+  "desc": "blend in, or spot who can’t",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "wordduel": {
+  "label": "WORD DUEL",
+  "desc": "race to guess the word"
+ },
+ "wordcoop": {
+  "label": "WORD CO-OP",
+  "desc": "solve one word together"
+ },
+ "converge": {
+  "label": "CONVERGE",
+  "desc": "type the same word together"
+ },
+ "wordrace": {
+  "label": "WORD RACE",
+  "desc": "solve the same word first"
+ },
+ "wordhunt": {
+  "label": "WORD HUNT",
+  "desc": "race to find the most words"
+ },
+ "password": {
+  "label": "PASSWORD",
+  "desc": "clue the word for your partner"
+ },
+ "anagrams": {
+  "label": "ANAGRAMS",
+  "desc": "race to find words"
+ },
+ "hunch": {
+  "label": "HUNCH",
+  "desc": "play cards in order, no talking"
+ },
+ "verbalmemory": {
+  "label": "VERBAL MEMORY",
+  "desc": "seen it before, or new?"
+ },
+ "nback": {
+  "label": "N-BACK",
+  "desc": "match the cell n steps back"
+ },
+ "cupshuffle": {
+  "label": "CUP SHUFFLE",
+  "desc": "follow the ball under the cups"
+ },
+ "whatchanged": {
+  "label": "WHAT CHANGED?",
+  "desc": "spot the change from memory"
+ },
+ "kimsgame": {
+  "label": "LOST & FOUND",
+  "desc": "what's missing from the tray?"
+ },
+ "nametags": {
+  "label": "NAME TAGS",
+  "desc": "put the names back on the faces"
+ },
+ "splitsignal": {
+  "label": "SPLIT SIGNAL",
+  "desc": "two halves, one pattern — co-op"
+ },
+ "pairs": {
+  "label": "PAIRS",
+  "desc": "match the hidden pairs"
+ },
+ "pairs4": {
+  "label": "PAIRS 4×4",
+  "desc": "a quick 16-card memory duel"
+ },
+ "sketch": {
+  "label": "SKETCH",
+  "desc": "draw & guess the word",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "codewords": {
+  "label": "CODE WORDS",
+  "desc": "team clues, hidden agents",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "justone": {
+  "label": "JUST ONE",
+  "desc": "co-op clues, duplicates cancel",
+  "nPlayer": true,
+  "maxPlayers": 8
+ },
+ "party": {
+  "label": "PARTY",
+  "desc": "pick a game together",
+  "nPlayer": true,
+  "maxPlayers": 4
+ }
+}

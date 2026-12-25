@@ -110,6 +110,11 @@ describe('presence, cap and fullness', () => {
     expect(PARTY_CAP).toBe(4)
   })
 
+  it('the party lobby is sized by the party alone, so more than four stay', () => {
+    expect(effectiveCap({ partyRoom: true, partyCap: 6 }, { type: 'party', nPlayer: true, maxPlayers: 4 })).toBe(6)
+    expect(effectiveCap({ partyRoom: true }, { type: 'party', nPlayer: true, maxPlayers: 4 })).toBe(4)
+  })
+
   it('overCapMembers picks the latest joiners past the cap, across seats and queue', () => {
     const g = lobby()
     g.players.d = { name: 'Di', playerId: 'd', joinedAt: 4 }

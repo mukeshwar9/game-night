@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import useFocusArena from '../../hooks/useFocusArena'
 import DifficultySlider from '../../components/DifficultySlider'
-import { cn } from '@/lib/utils'
 import GameStatus from '../../components/GameStatus'
 import PlayerCard from '../../components/PlayerCard'
 import { sounds } from '../../lib/sounds'
@@ -14,7 +13,7 @@ import { trackGameFinished } from '../../lib/track'
 import { readBotRecord, recordBotResult, easierLevel, formatLevelRecord, describeLevelRecord } from '../../lib/botRecordLogic'
 import { canFocus } from '../../lib/focusLogic'
 import useFocusMode from '../../hooks/useFocusMode'
-import FocusStage, { FocusButton, FocusSeat } from '../../components/FocusStage'
+import FocusStage, { HeaderFocusButton, FocusSeat } from '../../components/FocusStage'
 
 // ─── Bot difficulty (remembered per game) ─────────────────────────────────────
 
@@ -241,7 +240,7 @@ export default function BotBoardDemo({ type, mode = 'bot' }) {
   )
 
   return (
-    <div ref={rootRef} className="scroll-mt-3 space-y-4">
+    <div ref={rootRef} className="scroll-mt-3 space-y-3">
       {levels.length > 1 && (
         <DifficultySlider
           levels={levels}
@@ -273,19 +272,19 @@ export default function BotBoardDemo({ type, mode = 'bot' }) {
         </FocusStage>
       ) : (
         <>
-          <div className={cn('grid gap-2 items-center', focusable ? 'grid-cols-[1fr_1fr_auto]' : 'grid-cols-2')}>
+          <div className="flex items-center gap-2 [&>[data-seat-card]]:flex-1 [&>[data-seat-card]]:min-w-0">
             {isLocal ? (
               <>
-                <PlayerCard name="PLAYER 1" symbol="X" isActive={game.status === 'playing' && game.currentTurn === 'X'} isMe={false} />
-                <PlayerCard name="PLAYER 2" symbol="O" isActive={game.status === 'playing' && game.currentTurn === 'O'} isMe={false} />
+                <PlayerCard compact name="PLAYER 1" symbol="X" isActive={game.status === 'playing' && game.currentTurn === 'X'} isMe={false} />
+                <PlayerCard compact name="PLAYER 2" symbol="O" isActive={game.status === 'playing' && game.currentTurn === 'O'} isMe={false} />
               </>
             ) : (
               <>
-                <PlayerCard name={localName()} symbol="X" isActive={canMove} isMe />
-                <PlayerCard name="CPU" symbol="O" isActive={game.status === 'playing' && game.currentTurn === 'O'} isMe={false} />
+                <PlayerCard compact name={localName()} symbol="X" isActive={canMove} isMe />
+                <PlayerCard compact name="CPU" symbol="O" isActive={game.status === 'playing' && game.currentTurn === 'O'} isMe={false} />
               </>
             )}
-            {focusable && <FocusButton onClick={focusMode.enter} className="m-0 min-h-11 min-w-11 inline-flex items-center justify-center p-0" />}
+            {focusable && <HeaderFocusButton onClick={focusMode.enter} />}
           </div>
           {boardEl}
           {statusEl}

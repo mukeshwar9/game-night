@@ -15,8 +15,22 @@ export function getWinner(board) {
   return null;
 }
 
+// The alphabet of friend codes and new room codes: no 0/O, 1/I/L, which get
+// misread when a code is said aloud or typed from another screen. Older room
+// codes may hold them, so nothing that reads a code may filter by this.
+export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const ROOM_CODE_LENGTH = 6;
+// Bytes from here up would make the first letters of the alphabet likelier.
+const BYTE_LIMIT = 256 - (256 % CODE_ALPHABET.length);
+
 export function generateGameId() {
-  return Math.random().toString(36).slice(2, 8).toUpperCase();
+  let code = '';
+  while (code.length < ROOM_CODE_LENGTH) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(ROOM_CODE_LENGTH))) {
+      if (byte < BYTE_LIMIT && code.length < ROOM_CODE_LENGTH) code += CODE_ALPHABET[byte % CODE_ALPHABET.length];
+    }
+  }
+  return code;
 }
 
 export function normalizeBoard(raw, size = 9) {

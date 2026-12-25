@@ -92,8 +92,8 @@ Read the raw digests in the Firebase console under `errorDigests`; symbolicate a
 
 ## SEO, social previews and accessibility
 
-- Titles and descriptions: `index.html` has a real title and a "70+ quick games" description (the count matches the registry; `scripts/make-og-image.mjs` regenerated `public/og-image.png` with it), and each route sets its own tab title (`src/lib/routeTitle.js`, including `/solo/<game>` and `/play/<game>`).
-- `public/sitemap.xml` (home, catalogue, lobby, daily, the six headline games, privacy, terms), `robots.txt` pointing at it and hiding rooms and account pages, `favicon.ico` and a separate maskable icon (`scripts/make-icons.mjs`) in the manifest.
+- Titles and descriptions: `index.html` has a real title and a "90+ quick games" description (the count matches the registry; `scripts/make-og-image.mjs` regenerated `public/og-image.png` with it), and each route sets its own tab title (`src/lib/routeTitle.js`, including `/solo/<game>` and `/play/<game>`).
+- `public/sitemap.xml` (home, catalogue, lobby, daily, the six headline games, privacy, terms), `robots.txt` pointing at it and hiding rooms and account pages (link-preview crawlers may fetch rooms, to draw their cards), `favicon.ico` and a separate maskable icon (`scripts/make-icons.mjs`) in the manifest.
 - Lighthouse (mobile, local production build): accessibility 100 on `/`, `/games`, `/online`, `/solo/<game>`, `/demo`. Fixes: the matcha `--c-cta` went from `#8b6612` to `#825f0e` (4.3:1 to 4.8:1 on the header, imperceptible), category-tab counts lost their 70% opacity, the solo and lobby pages have a `main` landmark, and the lobby's game button has a matching accessible name. The "legible font sizes" finding from the live audit did not reproduce on the current build (SEO 100 everywhere).
 
 ## Captain actions still open (before-ads pass)

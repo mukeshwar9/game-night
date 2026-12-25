@@ -12,10 +12,11 @@ import NewGamesRail from './NewGamesRail'
 import { getStartHere, getCardTag } from '../lib/catalogTags'
 import EmptyState from './EmptyState'
 import SearchEmpty from './SearchEmpty'
-import FilterButton, { ViewTabs } from './GameFilters'
+import FilterButton from './GameFilters'
 import { FILTER_DEFS, isSortId, readCatalogView, sortGames } from '../lib/gameFilters'
 import { makePickerScope } from '../lib/pickerScope'
 import { scrollBehavior } from '../hooks/useMotionPref'
+import { tapHaptic } from '../lib/haptics'
 import { track } from '../lib/track'
 
 // Facet definitions live in lib/gameFilters.js (shared with the
@@ -77,8 +78,8 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
   ))
   const [variantBase, setVariantBase] = useState(null)
   // Which action VariantChooser's onPick performs — 'friend' (room creation,
-  // opened from the sheet's MORE MODES row), 'solo' (VS AI row), or 'local'
-  // (2P PASS row, opens the hot-seat pass-and-play route).
+  // opened from the sheet's MORE MODES row), 'solo' (VS CPU row), or 'local'
+  // (ONE PHONE row, opens the hot-seat pass-and-play route).
   const [variantMode, setVariantMode] = useState('friend')
   const [query, setQuery] = useState('')
   const [favVersion, setFavVersion] = useState(0)
@@ -87,12 +88,12 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
   const selectSort = (id) => { if (isSortId(id)) setSort(id) }
   // Card view: detailed tiles (big art top, name bottom), compact rows, or
   // the mini list.
-  // Device-local like the other display prefs; detailed shows off the art.
+  // Device-local like the other display prefs; picked in the filter sheet.
   const [view, setView] = useState(() => {
     try {
       return readCatalogView(localStorage.getItem(VIEW_KEY))
     } catch {
-      return 'detailed'
+      return readCatalogView(null)
     }
   })
   const selectView = (next) => {
@@ -248,12 +249,13 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
   }
 
   // Home's catalog (layout="full"): tapping a card opens the options sheet
-  // (PLAY ONLINE first, then VS AI / 2P PASS / MORE MODES / RULES) instead of
+  // (PLAY ONLINE first, then VS CPU / ONE PHONE / MORE MODES / RULES) instead of
   // silently creating a live Firebase room — see CLAUDE.md's Home → play
   // funnel fix. GameSwitcher's compact in-room picker keeps the old
   // tap-to-select behavior since there `onSelect` proposes a game-type
   // switch, not a new room, and the sheet there has no PLAY ONLINE row.
   const handleTap = (g) => {
+    tapHaptic()
     track('game_selected', { game: g.type, surface: isFull ? 'catalog' : 'switcher' })
     if (isFull) setOptionsGame(g)
     else onSelect(g.type)
@@ -268,7 +270,7 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
   const handleInvite = (g) => { setOptionsGame(null); onSelect(g.type) }
   const handlePublic = (g) => { setOptionsGame(null); (onOnline ? onOnline(g.type) : onSelect(g.type)) }
 
-  // GameOptionsSheet's VS AI row — skips straight to the solo demo, only
+  // GameOptionsSheet's VS CPU row — skips straight to the solo demo, only
   // chaining into a variant pick if a variant actually has a working solo
   // demo (e.g. ultimatettt, connectfourpop) — otherwise the base game's demo
   // is the only solo option, so skip straight to it.
@@ -279,7 +281,7 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
     else onSolo(g.type)
   }
 
-  // GameOptionsSheet's 2P PASS row — opens the local hot-seat mode.
+  // GameOptionsSheet's ONE PHONE row — opens the local hot-seat mode.
   const handleLocal = (g) => {
     setOptionsGame(null)
     const localVariants = variantsFor(g.type).filter(v => supportsLocalPlay(v.type))
@@ -331,31 +333,32 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
   // this component, matching the Friends-page standard.
   const emptyState = (message) => <EmptyState>{message}</EmptyState>
 
+  const filterMatchCount = GAME_TYPES.filter(t => !isHidden(t) && passesFilters(t)).length
+  // Filters, sort and card view live behind one icon in the search field.
+  const filterButton = isFull && (
+    <FilterButton
+      filters={filters}
+      onToggle={toggleFilter}
+      onReset={() => { setFilters({}); setSort('curated') }}
+      resultCount={isSearching ? searchResults.length : filterMatchCount}
+      sort={sort}
+      onSort={selectSort}
+      view={view}
+      onView={selectView}
+    />
+  )
   const searchBlock = (
     <GameSearchInput
       ref={searchRef}
       value={query}
       onChange={setQuery}
       placeholder={`Search ${totalVisible} games…${showSlashHint ? ' ( / )' : ''}`}
+      trailing={filterButton || null}
     />
   )
 
-  const filterMatchCount = GAME_TYPES.filter(t => !isHidden(t) && passesFilters(t)).length
-  const viewTabs = isFull && (
-    <div className="flex items-center justify-between gap-2">
-      <FilterButton
-        filters={filters}
-        onToggle={toggleFilter}
-        onReset={() => { setFilters({}); setSort('curated') }}
-        resultCount={isSearching ? searchResults.length : filterMatchCount}
-        sort={sort}
-        onSort={selectSort}
-      />
-      <ViewTabs view={view} onSelect={selectView} />
-    </div>
-  )
   // Search hides the category tabs (they don't apply to free text) — facet
-  // filtering stays available through the FILTERS button in every mode.
+  // filtering stays available through the filter icon in every mode.
   const chipRow = isSearching ? null : (
     <CategoryTabs
       categories={categoriesWithAll}
@@ -382,8 +385,6 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
           {chipRow}
         </div>
       )}
-
-      {viewTabs}
 
       {isSearching ? (
         searchResults.length > 0 ? (

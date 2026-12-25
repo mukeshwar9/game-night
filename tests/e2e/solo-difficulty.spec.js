@@ -1,7 +1,8 @@
 // Every solo CPU mode shows the shared EASY / NORMAL / HARD one-drag
-// DifficultySlider, defaults to NORMAL and remembers the pick across a reload
+// DifficultySlider behind the header's level chip, defaults to NORMAL and remembers the pick across a reload
 // (bot-difficulty-<type>).
 import { test, expect } from '@playwright/test'
+import { openLevel } from './helpers.js'
 
 const WITH_CPU_ROW = [
   'paint', 'pacmac', 'tron', 'snake', 'sumo', 'spaceduel', 'mancala', 'checkers',
@@ -14,13 +15,13 @@ test.describe.configure({ mode: 'parallel' })
 for (const type of WITH_CPU_ROW) {
   test(`/solo/${type} offers a remembered CPU level`, async ({ page }) => {
     await page.goto(`/solo/${type}`)
-    const row = page.getByRole('group', { name: 'CPU difficulty' })
-    await expect(row).toBeVisible()
-    const slider = row.getByRole('slider')
+    const slider = (await openLevel(page)).getByRole('slider')
     await expect(slider).toHaveAttribute('aria-valuetext', 'normal')
     await slider.fill('2')
     await expect(slider).toHaveAttribute('aria-valuetext', 'hard')
     await page.reload()
+    await expect(page.getByTestId('level-chip')).toContainText('HARD')
+    await openLevel(page)
     await expect(slider).toHaveAttribute('aria-valuetext', 'hard')
     expect(await page.evaluate((t) => localStorage.getItem(`bot-difficulty-${t}`), type)).toBe('hard')
   })

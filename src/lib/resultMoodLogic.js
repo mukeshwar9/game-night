@@ -76,19 +76,38 @@ export function seriesLine(mine, theirs) {
 }
 
 /**
- * Which numbers the series line shows. After a decided match it is the
- * head-to-head record between these two players; mid-match, or when there is
- * no record yet, it is the room's round wins. Spectators get none.
+ * The one score line of the result card, always the reader's number first: the
+ * room's round wins mid-match, the final score once the match is decided.
+ * Spectators have no side, so they get both names. Null without scores.
  * @param {{ mySymbol: string | null | undefined, scores?: { X?: number, O?: number } | null,
- *   headToHead?: HeadToHead | null, matchOver?: boolean }} p
+ *   matchOver?: boolean, names?: { X?: string, O?: string } }} p
  * @returns {string | null}
  */
-export function seriesFor({ mySymbol, scores, headToHead, matchOver = false }) {
-  if (mySymbol !== 'X' && mySymbol !== 'O') return null
-  if (matchOver && headToHead) return seriesLine(headToHead.myWins, headToHead.theirWins)
+export function scoreLine({ mySymbol, scores, matchOver = false, names = {} }) {
   if (!scores) return null
-  const other = mySymbol === 'X' ? 'O' : 'X'
-  return seriesLine(scores[mySymbol] || 0, scores[other] || 0)
+  const x = scores.X || 0
+  const o = scores.O || 0
+  if (mySymbol !== 'X' && mySymbol !== 'O') {
+    return x > 0 || o > 0 ? `${names.X || 'X'} ${x}–${o} ${names.O || 'O'}`.toUpperCase() : null
+  }
+  const mine = mySymbol === 'X' ? x : o
+  const theirs = mySymbol === 'X' ? o : x
+  return matchOver ? `FINAL SCORE ${mine}–${theirs}` : seriesLine(mine, theirs)
+}
+
+/**
+ * The record between these two players over every match, named as such so it
+ * never reads as a second score. Null until they have a history.
+ * @param {HeadToHead | null | undefined} headToHead
+ * @returns {string | null}
+ */
+export function overallLine(headToHead) {
+  if (!headToHead) return null
+  const { myWins, theirWins } = headToHead
+  if (!(myWins + theirWins > 1)) return null
+  if (myWins > theirWins) return `Matches against them: you lead ${myWins}–${theirWins}.`
+  if (myWins === theirWins) return `Matches against them: level at ${myWins}–${theirWins}.`
+  return `Matches against them: ${myWins}–${theirWins}.`
 }
 
 /**
@@ -124,7 +143,8 @@ function positiveLine(mood, margin, headToHead) {
       : `You took ${counted(margin.mine, margin.unit)}. It came down to a tiebreak.`
   }
   if (headToHead && headToHead.myWins > headToHead.theirWins) {
-    return `You still lead ${headToHead.myWins}–${headToHead.theirWins} overall.`
+    // No numbers here: the card already prints this match's score.
+    return 'You still have more wins overall.'
   }
   if (margin?.unit && margin.mine > 0) return `You took ${counted(margin.mine, margin.unit)}.`
   return null

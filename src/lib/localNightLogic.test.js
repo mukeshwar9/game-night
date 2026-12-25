@@ -50,6 +50,13 @@ describe('dealing', () => {
     expect(canDeal(cfgs[3], true, 3)).toBe(true)
   })
 
+  // Asked for: a one-phone night for two is never dealt CHAMELEON.
+  it('a many-player game is not dealt to fewer people than it needs', () => {
+    const chameleon = { type: 'chameleon', nPlayer: true, minPlayers: 3, localMaxPlayers: 8 }
+    expect(canDeal(chameleon, true, 2)).toBe(false)
+    expect(canDeal(chameleon, true, 3)).toBe(true)
+  })
+
   it('leaves out variants, games without local play and unknown configs', () => {
     expect(canDeal(cfgs[1], true, 2)).toBe(false)
     expect(canDeal(cfgs[4], false, 2)).toBe(false)
