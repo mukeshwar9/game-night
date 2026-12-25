@@ -290,6 +290,13 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
   const headerRef = useRef(null)
   const headerH = useHeight(headerRef, active)
   const keyboard = useKeyboardInset(active)
+  const stageRef = useRef(null)
+  // The stage outlives the game inside it, so it would open the next game as far
+  // down as the last one was scrolled. A layout effect, so a page that scrolls to
+  // its own caret or board on mount still has the last word.
+  useLayoutEffect(() => {
+    if (stageRef.current) stageRef.current.scrollTop = 0
+  }, [game?.gameType])
 
   const seated = tiles.filter(t => !t.invite)
   const statusOf = (t) => (t.uid ? statusFor?.[t.uid] : undefined)
@@ -365,6 +372,7 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
       {active && <div ref={setConnectionSlot} className="shrink-0" data-connection-slot="" data-testid="shell-connection-slot" />}
 
       <div
+        ref={stageRef}
         className={active ? cn('relative min-h-0 overflow-y-auto overscroll-contain', drawer === 'open' ? 'flex-none h-[max(8rem,24dvh)]' : 'flex-1') : undefined}
         data-testid={active ? 'shell-stage' : undefined}
       >

@@ -22,7 +22,7 @@ const recordToasts = (page) => page.addInitScript(() => {
 })
 
 // Asked for: a member waiting while two others play is told their place in
-// line, below the party's faces, and never that the room is full.
+// line, in view below the party's faces, and never that the room is full.
 async function expectPlaceInLine(page, words) {
   const notice = page.getByTestId('line-place')
   await expect(notice).toHaveText(words)
@@ -77,6 +77,15 @@ test('six friends stay together through a two-player game and BACK TO PARTY', as
       await expect(page.getByTestId('line-place')).toHaveCount(0)
       expect(await roomFullToasts(page)).toEqual([])
     }
+  })
+
+  await test.step('a friend who had scrolled the party screen down still sees their place in the next game', async () => {
+    const fay = players[5].page
+    const scrolled = await fay.getByTestId('shell-stage').evaluate(stage => { stage.scrollTop = stage.scrollHeight; return stage.scrollTop })
+    expect(scrolled).toBeGreaterThan(0)
+    await host.page.getByTestId('party-search').fill('CONNECT FOUR')
+    await host.page.locator('[data-game="connectfour"]').first().click()
+    await expectPlaceInLine(fay, "YOU'RE #4 IN LINE")
   })
 
   expectNoPageErrors(...players)
