@@ -75,8 +75,17 @@ jobs:
       - run: npm ci
 
       # test:rules / test:e2e call the `firebase` CLI directly.
+      # Kept whole between runs, so the version is exact: raise it here and in the key.
+      - name: Cache Firebase CLI
+        uses: actions/cache@v4
+        with:
+          path: ~/.firebase-cli
+          key: firebase-cli-${{ runner.os }}-15.40.0
+
       - name: Install Firebase CLI
-        run: npm install -g firebase-tools@15
+        run: |
+          [ -x ~/.firebase-cli/bin/firebase ] || npm install -g --prefix ~/.firebase-cli firebase-tools@15.40.0
+          echo "$HOME/.firebase-cli/bin" >> "$GITHUB_PATH"
 
       - name: Cache emulator binaries
         uses: actions/cache@v4
@@ -84,8 +93,14 @@ jobs:
           path: ~/.cache/firebase/emulators
           key: firebase-emulators-${{ runner.os }}-15
 
+      # Tests run headless, so the headless shell is enough. The runner image
+      # already has its libraries; apt (20 s, minutes on a slow mirror) is only
+      # for the day an image drops one.
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: |
+          npx playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -name chrome-headless-shell -type f -print -quit)
+          if ldd "$shell" | grep 'not found'; then npx playwright install-deps chromium; fi
 
       - name: Security rules tests
         run: npm run test:rules
