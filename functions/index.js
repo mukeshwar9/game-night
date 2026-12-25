@@ -111,8 +111,21 @@ exports.cleanupStaleGames = onSchedule({ schedule: 'every 1 hours', timeoutSecon
   const cutoff = now - DAY_MS;
   const gamesRef = db.ref('games');
 
+  // What a room owns outside games/ goes first and the room itself last: if the
+  // run crashes part way, the room is still there for the next run to find, so
+  // no record is orphaned. (Party voice: the client directory and the server's
+  // session records.)
+  const deleteRooms = async ids => {
+    await deleteKeys(db.ref('results'), ids);
+    await deleteKeys(db.ref('voice'), ids);
+    await deleteKeys(db.ref('voiceSessions'), ids);
+    await deleteKeys(gamesRef, ids);
+  };
+
   // Rooms with a numeric lastActivityAt at or before the cutoff: all stale.
+  // They are deleted before the next query, which would download them again.
   const idle = await collectKeys(gamesRef, 'lastActivityAt', cutoff, { pick: () => true });
+  await deleteRooms(idle);
   // Legacy rooms without lastActivityAt: stale by createdAt. Rooms lacking both
   // sort first here and are removed too (as before). Crew rooms created long ago
   // but still active are read and skipped.
@@ -120,12 +133,8 @@ exports.cleanupStaleGames = onSchedule({ schedule: 'every 1 hours', timeoutSecon
     includeMissing: true,
     pick: g => typeof g.lastActivityAt !== 'number',
   });
+  await deleteRooms(legacy);
   const deletedGames = new Set([...idle, ...legacy]);
-  await deleteKeys(gamesRef, [...deletedGames]);
-  await deleteKeys(db.ref('results'), [...deletedGames]);
-  // Party voice: the client directory and the server's session records.
-  await deleteKeys(db.ref('voice'), [...deletedGames]);
-  await deleteKeys(db.ref('voiceSessions'), [...deletedGames]);
 
   // Listings are few (the lobby shows at most 100), so read them all and check
   // each one's room status directly.
