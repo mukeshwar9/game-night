@@ -3,7 +3,7 @@
 // when the guest joins; moves wait for the countdown on both phones, which read
 // one server timestamp. Two browser contexts = two uids.
 import { test, expect } from '@playwright/test'
-import { completeOnboarding, createRoom, expectNoPageErrors, newPlayer, onboard, ROOM_URL } from './helpers.js'
+import { completeOnboarding, createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard, ROOM_URL } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
 
 const NS = 'demo-game-night-default-rtdb'
@@ -132,4 +132,82 @@ test('alone in a party: a warm-up while friends arrive, and a clear cue when one
   expectNoPageErrors(alice, bob)
   await alice.context.close()
   await bob.context.close()
+})
+
+// Intent: a friend joining, stepping away or returning never moves what
+// the party lobby's host is aiming at, and NAME IS HERE! covers the title row.
+test('a party lobby stays still as friends join, step away and return', async ({ browser, request }) => {
+  test.setTimeout(180_000)
+  const phone = { viewport: { width: 393, height: 851 }, hasTouch: true, isMobile: true }
+  const players = await Promise.all([1, 2, 3, 4].map(() => newPlayer(browser, phone)))
+  const [host, ...friends] = players
+  // Long names, so that two people away need the line's second row.
+  const names = ['Mighty Otter', 'Brave Gecko', 'Sleepy Panda']
+  const lobby = host.page
+  const banner = lobby.getByTestId('party-arrived')
+  const away = lobby.getByTestId('party-away')
+  const tops = async () => [
+    (await lobby.locator('[data-card]').first().boundingBox()).y,
+    (await lobby.getByTestId('party-group-all').locator('[data-game]').first().boundingBox()).y,
+  ]
+  let url, still
+  const expectStill = () => expect.poll(tops).toEqual(still)
+
+  await onboard(lobby, 'Alice')
+  await lobby.getByTestId('start-party').click()
+  await lobby.waitForURL(ROOM_URL)
+  url = lobby.url()
+
+  await test.step('the banner covers the title row whole, and clearing it moves nothing', async () => {
+    await joinViaInvite(friends[0].page, url, names[0])
+    await expect(banner).toHaveText('MIGHTY OTTER IS HERE!')
+    // A random deal can swap in a card a description line taller, which moves the
+    // list on its own. These three fit two to four people and are one height, so
+    // no deal happens again and only the lobby's own rows are under test.
+    await expect(lobby.locator('[data-card]')).toHaveCount(3)
+    const cards = ['minesweeper', 'dustkick', 'reaction']
+    const seeded = await request.put(`${DB_ORIGIN}/games/${url.split('/').pop()}/vote/cards.json?ns=${NS}`, { headers: { Authorization: 'Bearer owner' }, data: JSON.stringify(cards) })
+    expect(seeded.ok()).toBe(true)
+    await expect.poll(() => lobby.locator('[data-card]').evaluateAll(els => els.map(e => e.dataset.card))).toEqual(cards)
+    // seat-pop scales the banner, so wait for it to settle at full size.
+    await banner.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)))
+    const cover = await banner.boundingBox()
+    const title = await lobby.getByTestId('party-count').locator('..').boundingBox()
+    expect(cover.y).toBeLessThanOrEqual(title.y)
+    expect(cover.y + cover.height).toBeGreaterThanOrEqual(title.y + title.height)
+    still = await tops()
+    await expect(banner).toBeHidden()
+    await expectStill()
+  })
+
+  await test.step('two more friends join', async () => {
+    for (const i of [1, 2]) {
+      await joinViaInvite(friends[i].page, url, names[i])
+      await expect(banner).toBeVisible()
+      await expectStill()
+      await expect(banner).toBeHidden()
+      await expectStill()
+    }
+  })
+
+  await test.step('one friend leaves, then a second', async () => {
+    await friends[0].page.goto('/')
+    await expect(away).toHaveText('MIGHTY OTTER STEPPED AWAY')
+    await expectStill()
+    await friends[1].page.goto('/')
+    await expect(away).toHaveText('MIGHTY OTTER & BRAVE GECKO STEPPED AWAY')
+    await expectStill()
+  })
+
+  await test.step('they return', async () => {
+    await friends[0].page.goto(url)
+    await expect(away).toHaveText('BRAVE GECKO STEPPED AWAY')
+    await expectStill()
+    await friends[1].page.goto(url)
+    await expect(away).toHaveCount(0)
+    await expectStill()
+  })
+
+  expectNoPageErrors(...players)
+  for (const { context } of players) await context.close()
 })
