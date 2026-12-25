@@ -121,14 +121,37 @@ export function ghostsToSweep({ players, status, maxPlayers = PARTY_DEFAULT_MAX,
     .map(([id]) => id)
 }
 
+/**
+ * How many more people can sit down and play, for the invite screen's party
+ * rooms and every link preview.
+ * @param {any} room
+ * @param {{ type?: string, nPlayer?: boolean, maxPlayers?: number }} cfg
+ */
+export function seatsLeft(room, cfg) {
+  if (room.locked) return 0
+  // A party seats latecomers at its next lobby, so a running round leaves its free seats free.
+  if (cfg.nPlayer) {
+    // An away friend keeps that seat, so it is not on offer.
+    if (sizedByItsSeats(room, cfg)) return 0
+    return Math.max(0, effectiveCap(room, cfg) - activePartySeats(room.players).length)
+  }
+  // A party playing a two-player game: latecomers queue, up to the party's cap.
+  if (room.partyRoom) return Math.max(0, effectiveCap(room, cfg) - partyMembers(room, false).length)
+  return ['X', 'O'].filter(seat => !room.players?.[seat]?.playerId).length
+}
+
 // The invite card's "places left" line for an inviteSummary() result.
 export function inviteSeatsLine(invite) {
   if (!invite) return null
   if (invite.party) {
-    if (invite.midJoin && invite.seatsLeft > 0) return `${invite.playerCount}/${invite.capacity} PLAYERS · MATCH IN PROGRESS — JOIN AS A GUESSER NEXT ROUND`
-    if (invite.joinsNextRound && !invite.midJoin) return `${invite.playerCount}/${invite.capacity} PLAYERS · ROUND IN PROGRESS — YOU'LL JOIN NEXT ROUND`
-    if (invite.seatsLeft <= 0) return `${invite.playerCount}/${invite.capacity} PLAYERS · FULL — YOU'LL WATCH`
-    return `${invite.playerCount}/${invite.capacity} PLAYERS · ${invite.seatsLeft} ${invite.seatsLeft === 1 ? 'SEAT' : 'SEATS'} LEFT`
+    const players = `${invite.playerCount}/${invite.capacity} PLAYERS`
+    if (invite.locked) return `${players} · LOCKED — YOU'LL WATCH`
+    // Before the lines that promise a turn: nobody joins a full party later either.
+    if (invite.seatsLeft <= 0) return `${players} · FULL — YOU'LL WATCH`
+    if (invite.joinsLine) return `${players} · TWO PLAY AT A TIME — YOU'LL JOIN THE LINE`
+    if (invite.midJoin) return `${players} · MATCH IN PROGRESS — JOIN AS A GUESSER NEXT ROUND`
+    if (invite.joinsNextRound) return `${players} · ROUND IN PROGRESS — YOU'LL JOIN NEXT ROUND`
+    return `${players} · ${invite.seatsLeft} ${invite.seatsLeft === 1 ? 'SEAT' : 'SEATS'} LEFT`
   }
   if (invite.seatsLeft == null) return null
   if (invite.seatsLeft <= 0) return "ROOM FULL — YOU'LL WATCH"
@@ -136,21 +159,22 @@ export function inviteSeatsLine(invite) {
 }
 
 // Who is in the room and how many places are left — for the invite screen.
+// `party` counts people against the room's size: a party game, or any game a
+// party room plays.
 export function inviteSummary(game, cfg) {
-  const party = !!cfg?.nPlayer
+  const nPlayer = !!cfg?.nPlayer
   const players = game?.players || {}
-  if (party) {
+  if (nPlayer) {
     const order = partyJoinOrder(players)
     const host = players[pickRoomHost(players) ?? order[0]] || null
-    const capacity = cfg.maxPlayers || PARTY_DEFAULT_MAX
-    const count = activePartySeats(players).length
     return {
-      party,
+      party: true,
       hostName: host?.name || null,
       hostAvatar: host?.avatar || null,
-      playerCount: count,
-      capacity,
-      seatsLeft: Math.max(0, capacity - count),
+      playerCount: sizedByItsSeats(game, cfg) ? partyMembers(game, true).length : activePartySeats(players).length,
+      capacity: effectiveCap(game, cfg),
+      seatsLeft: seatsLeft(game, cfg),
+      locked: !!game.locked,
       // Party latecomers are seated at the next lobby, not mid-round —
       // except in games that take a guesser mid-match (registry `midJoin`).
       joinsNextRound: game?.status !== 'waiting',
@@ -158,9 +182,23 @@ export function inviteSummary(game, cfg) {
     }
   }
   const host = players.X || players.O || null
+  if (game?.partyRoom) {
+    return {
+      party: true,
+      hostName: host?.name || null,
+      hostAvatar: host?.avatar || null,
+      playerCount: partyMembers(game, false).length,
+      capacity: effectiveCap(game, cfg),
+      seatsLeft: seatsLeft(game, cfg),
+      locked: !!game.locked,
+      // A guest sits down at once only in the second seat; otherwise they line up.
+      joinsLine: !!players.O,
+      joinsNextRound: false,
+    }
+  }
   const count = (players.X ? 1 : 0) + (players.O ? 1 : 0)
   return {
-    party,
+    party: false,
     hostName: host?.name || null,
     hostAvatar: host?.avatar || null,
     playerCount: count,
