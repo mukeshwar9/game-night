@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import {
   NAME_MAX, isGuestStyleName, validateName, suggestName, suggestNames, initialName,
-  homeGreeting, homeHeadline,
+  homeGreeting, homeHeadline, settledWithin,
 } from './onboardingLogic'
 import { NAME_REJECT_MESSAGES } from './moderationLogic'
 
@@ -111,5 +111,25 @@ describe('homeHeadline', () => {
   it('does not ask a first-time player for another round', () => {
     expect(homeHeadline({ firstVisit: true })).toBe('WHAT DO YOU WANT TO PLAY?')
     expect(homeHeadline({ firstVisit: false })).toBe('READY FOR ANOTHER ROUND?')
+  })
+})
+
+describe('settledWithin', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+
+  it('gives up on a write that is never answered once the time is over', async () => {
+    const seen = vi.fn()
+    settledWithin(new Promise(() => {}), 2000).then(seen)
+    await vi.advanceTimersByTimeAsync(1999)
+    expect(seen).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(seen).toHaveBeenCalledExactlyOnceWith(false)
+  })
+
+  it('answers as soon as the write is saved or refused, and leaves no timer', async () => {
+    await expect(settledWithin(Promise.resolve('saved'), 2000)).resolves.toBe(true)
+    await expect(settledWithin(Promise.reject(new Error('denied')), 2000)).resolves.toBe(true)
+    expect(vi.getTimerCount()).toBe(0)
   })
 })

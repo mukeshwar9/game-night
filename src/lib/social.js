@@ -80,6 +80,10 @@ function localName() {
   try { return localStorage.getItem('playerName') || '' } catch { return '' }
 }
 
+function localAvatar() {
+  try { return localStorage.getItem('playerAvatar') || '' } catch { return '' }
+}
+
 // Never downgrades a chosen local name to a placeholder: a profile read that
 // started before the player typed their name must not overwrite it.
 function mirrorLocal({ displayName, avatar } = {}) {
@@ -133,6 +137,9 @@ export async function ensureProfile() {
     if (betterName && isGuestStyleName(p.displayName)) {
       patch.displayName = betterName.slice(0, 20)
       patch.nameLower = patch.displayName.toLowerCase()
+      // The first-run save writes the name and the look together, so a stored
+      // placeholder means that save never arrived: the look is only here too.
+      if (!googleName && localAvatar()) patch.avatar = localAvatar()
     }
     await update(userRef, patch)
     const merged = { ...p, ...patch }
@@ -142,7 +149,7 @@ export async function ensureProfile() {
   }
 
   const displayName = googleName || chosenLocal || guestName(uid)
-  const avatar = localStorage.getItem('playerAvatar') || defaultAvatarForId(uid)
+  const avatar = localAvatar() || defaultAvatarForId(uid)
   const code = await allocateCode(uid)
   const profile = {
     displayName,

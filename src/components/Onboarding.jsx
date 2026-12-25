@@ -17,7 +17,7 @@ import OpenInBrowserHint from './OpenInBrowserHint'
 import AppleMark from './AppleMark'
 import { configError } from '../lib/firebase'
 import { markOnboarded } from '../lib/onboarding'
-import { NAME_MAX, initialName, suggestName, suggestNames, validateName } from '../lib/onboardingLogic'
+import { NAME_MAX, initialName, settledWithin, suggestName, suggestNames, validateName } from '../lib/onboardingLogic'
 import { sounds } from '../lib/sounds'
 import { inviteSeatsLine } from '../lib/roomLogic'
 import { hostWaitingLine } from '../lib/arrivalLogic'
@@ -25,6 +25,10 @@ import { cn } from '@/lib/utils'
 import { displayNameFor } from '../lib/moderationLogic'
 import { recordFunnel } from '../lib/analytics'
 import LegalLinks from './LegalLinks'
+
+// How long LET'S PLAY waits for the profile save. With no connection the save
+// never answers, but the SDK keeps it and sends it when the connection is back.
+const SAVE_WAIT_MS = 2000
 
 // First-run flow, two steps: NAME, then LOOK. Shown to a brand-new visitor
 // on Home/Games/Online, and to someone opening an invite link (`invite` set:
@@ -131,7 +135,7 @@ export default function Onboarding({ onDone, invite = null }) {
   }
 
   // Offline or rules not deployed: the local copy is enough to play, and
-  // ensureProfile() adopts it the next time the profile is created.
+  // ensureProfile() puts it on the profile at the next start.
   const saveProfile = (finalName) => setProfile({ displayName: finalName, avatar: selectedAvatar })
     .catch(e => console.warn('Profile save failed (proceeding):', e?.message))
 
@@ -156,7 +160,7 @@ export default function Onboarding({ onDone, invite = null }) {
     const finalName = check.ok ? check.name : suggestion
     const finalAvatar = selectedAvatar
     keepLocally(finalName)
-    await saveProfile(finalName)
+    await settledWithin(saveProfile(finalName), SAVE_WAIT_MS)
     sounds.win()
     window.scrollTo(0, 0)
     onDone?.({ name: finalName, avatar: finalAvatar })
