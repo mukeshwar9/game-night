@@ -147,8 +147,11 @@ for (const [type, scene] of Object.entries(SCENES)) {
         const root = document.querySelector('[data-demo-board]') || document.querySelector('.scroll-mt-20') || document.querySelector('.pt-3')?.parentElement
         if (!root) throw new Error('Demo did not load')
         root.setAttribute('data-rule-demo', '')
-        // The capture is instructional: remove transient toast prompts.
-        document.querySelector('[data-sonner-toaster]')?.remove()
+        // Toasts and the offline pill (shown when the emulators are not running) must stay out
+        // of the stills. Hidden, not removed: React removes the toaster itself later, and the
+        // page crashes if the node is already gone.
+        document.head.append(Object.assign(document.createElement('style'), { textContent:
+          '[data-sonner-toaster], .fixed:not([data-rule-demo] *):has(> [role="status"]) { display: none !important }' }))
         return true
       })
       for (const step of scene.setup) await action(step)
@@ -164,7 +167,7 @@ for (const [type, scene] of Object.entries(SCENES)) {
           const root = document.querySelector('[data-rule-demo]')
           let targets = selector ? [...root.querySelectorAll(selector)] : []
           // Keep game context and the active control in frame.
-          if (!targets.length) targets = [...root.children].slice(1)
+          if (!targets.length) targets = [...root.children]
           const active = root.querySelector('[data-rule-target]')
           if (active && active !== root) targets.push(active)
           const boxes = targets.map(e => e.getBoundingClientRect()).filter(b => b.width && b.height)
