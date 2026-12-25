@@ -23,6 +23,8 @@
     /* Wider than the page's column, and still centred on it. */
     margin-inline: calc(50% - var(--arena-w) / 2);
   }
+  /* Full screen covers a party's faces and chat, so it leaves them no room. */
+  [data-focus-stage] .arena-page { --shell-top: 0px; --shell-bottom: 0px; }
   /* One grid for the page's lines and the arena's own. */
   .arena-start, .arena-frame, .arena-line { display: contents; }
   /* The upright stack's space-y utilities are more specific than a class. */
