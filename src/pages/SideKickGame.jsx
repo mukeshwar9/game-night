@@ -14,8 +14,8 @@ import { isRoomCoordinator } from '../lib/coordinator'
 import { defaultAvatarForId } from '../lib/avatarKit'
 import {
   TRACKS, DUST_TRACKS, TRACK_SEED, RACE_MAX, DT, MAXSPD, BOT_NAMES, DUST_BOT_NAMES, CUP_RACES, SYNC_MS,
-  createWorld, applyGhost, receiveKick, receiveLasso, promoteBot, demoteBot, encodeRider, decodeRider, kickKey, parseKick,
-  raceEntry, raceIsDone, raceDecided, decorateRound, rosterOf, isBotId, gridFor, normalizeGrid, roundTrack,
+  createWorld, applyGhost, receiveKick, receiveLasso, promoteBot, demoteBot, encodeRider, changedFields, decodeRider, kickKey, parseKick,
+  raceEntry, raceIsDone, raceDecided, raceCanEnd, decorateRound, rosterOf, isBotId, gridFor, normalizeGrid, roundTrack,
   trackForRace, dustTrackForRace, trackLength, formatRaceTime,
 } from '../lib/sideKickLogic'
 import { lassoKey } from '../lib/dustKickLogic'
@@ -188,19 +188,15 @@ function SideKickRacer({ game, round, mySeat, myStats, statsPath, goAt, phase, d
       }
     }
     if (world.phase === 'done' && n.finalSent) return
-    // Once the round can end (deadline, or 20 s after the first finisher) every phone stops
-    // streaming: the shell ends the round with a transaction on the whole room, and four
-    // writers at 10 Hz would keep it from ever committing.
     const L = live.current
-    const ending = (L.round.endsAt != null && now >= L.round.endsAt) || raceDecided(L.stats, L.round.racers, now, L.round)
-    if (ending) return
+    if (raceCanEnd(L.stats, L.round, now)) return
     for (const r of world.riders) {
       if (!r.local) continue
       const urgent = events.some((e) => (e.t === 'down' && e.to === r.i) || (e.t === 'up' && e.to === r.i) || (e.t === 'finish' && e.to === r.i) || (e.t === 'swing' && e.by === r.i) || (e.t === 'lasso' && e.by === r.i))
       const every = r.done ? 400 : SYNC_MS
       if (urgent || now - (n.last[r.id] || 0) >= every) {
         n.last[r.id] = now
-        write(r.id, encodeRider(r, now))
+        write(r.id, changedFields(encodeRider(r, now), L.stats?.[r.id]))
       }
     }
     if (world.phase === 'done') n.finalSent = true

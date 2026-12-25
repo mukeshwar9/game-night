@@ -70,10 +70,15 @@ DUST KICK, the Wild West version, runs on this same engine with a `dust` rules o
 Nothing new at the transport: the room is the party-room model (`players` keyed by uid) and `RaceShell` runs
 the lobby, READY, the countdown and the results.
 
-- Each phone simulates only its own bike at 60 Hz and writes a ~16-field report of small integers
-  (`encodeRider`) to `round/stats/{round}/{uid}` about every 100 ms, at once on a fall, a remount, a swing
-  or the flag. Other riders are ghosts: placed from the last report, carried forward by its age (at most
-  0.4 s) and eased in. Everything read is re-validated (`decodeRider`), because stats are client-written.
+- Each phone simulates only its own bike at 60 Hz and reports it as small integers (`encodeRider`) to
+  `round/stats/{round}/{uid}` about every 100 ms, at once on a fall, a remount, a swing or the flag. Other
+  riders are ghosts: placed from the last report, carried forward by its age (at most 0.4 s) and eased in.
+  Everything read is re-validated (`decodeRider`), because stats are client-written.
+- A report writes only the fields the room does not hold yet (`changedFields`), about four of its 21. The
+  database checks the room's rules once per field, so whole reports from four riders queue up on the emulator
+  and reach the other phone seconds late.
+- Every phone stops reporting once the race can end (`raceCanEnd`): the round ends in a transaction on the
+  whole room, which cannot commit while others keep writing to it.
 - A kick is judged on the kicker's phone against the ghost it sees and written as `k/{n} = "victim|side"`
   on the kicker's own node. The victim's phone applies the shove, the pip and the stagger
   (`receiveKick`): dropped if the victim is shielded, down or finished (the kicker sees a CLANG) or if the

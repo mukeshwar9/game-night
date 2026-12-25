@@ -213,7 +213,29 @@ test('Side Kick online: both phones race, a kick lands, and a finished race scor
   const bobUid = uidOf(room, 'Bob')
   const rid = room.round.id
 
+  await test.step('each phone reports its own bike and the coordinator reports the bots', async () => {
+    await expect.poll(async () => Object.keys((await readRoom(alice.page.url())).round.stats?.[rid] ?? {}).sort(), { timeout: 20_000 })
+      .toEqual([aliceUid, bobUid, 'bot1', 'bot2'].sort())
+    room = await readRoom(alice.page.url())
+    expect(room.round.track).toBe('meadow')
+    for (const id of [aliceUid, bobUid]) expect(room.round.stats[rid][id].z).toBeGreaterThan(1000)
+  })
+
+  await test.step('every rider on the rail has left the grid on both screens (a rider may already be down at the first car)', async () => {
+    for (const { page } of [alice, bob]) {
+      const dots = page.getByTestId('sidekick-rail').locator('span.rounded-full')
+      await expect(dots).toHaveCount(4)
+      // Chrome folds the inline calc() into a percentage plus pixels, so measure where the dots sit.
+      const offsets = () => dots.evaluateAll((els) => {
+        const rail = els[0].parentElement.getBoundingClientRect()
+        return els.map((el) => Math.round(el.getBoundingClientRect().left - rail.left))
+      })
+      await expect.poll(async () => (await offsets()).every((v) => v > 2), { timeout: 20_000, message: 'rail offsets (px)' }).toBe(true)
+    }
+  })
+
   await test.step('a kick Alice sends to Bob is applied on Bob\'s phone', async () => {
+    // After the steps that need the race still running: on a slow runner the tries below can outlast it.
     // The victim's phone only applies a kick from a rider level with it (its ghost of the kicker
     // must be within a bike length or two), and the first seconds after GO are the only time two
     // real bikes are level: a slower phone (Alice also drives the bots) is left behind within
@@ -242,27 +264,6 @@ test('Side Kick online: both phones race, a kick lands, and a finished race scor
       }
     }
     expect(landed, JSON.stringify(tries)).toBe(true)
-  })
-
-  await test.step('each phone reports its own bike and the coordinator reports the bots', async () => {
-    await expect.poll(async () => Object.keys((await readRoom(alice.page.url())).round.stats?.[rid] ?? {}).sort(), { timeout: 20_000 })
-      .toEqual([aliceUid, bobUid, 'bot1', 'bot2'].sort())
-    room = await readRoom(alice.page.url())
-    expect(room.round.track).toBe('meadow')
-    for (const id of [aliceUid, bobUid]) expect(room.round.stats[rid][id].z).toBeGreaterThan(1000)
-  })
-
-  await test.step('every rider on the rail has left the grid on both screens (a rider may already be down at the first car)', async () => {
-    for (const { page } of [alice, bob]) {
-      const dots = page.getByTestId('sidekick-rail').locator('span.rounded-full')
-      await expect(dots).toHaveCount(4)
-      // Chrome folds the inline calc() into a percentage plus pixels, so measure where the dots sit.
-      const offsets = () => dots.evaluateAll((els) => {
-        const rail = els[0].parentElement.getBoundingClientRect()
-        return els.map((el) => Math.round(el.getBoundingClientRect().left - rail.left))
-      })
-      await expect.poll(async () => (await offsets()).every((v) => v > 2), { timeout: 20_000, message: 'rail offsets (px)' }).toBe(true)
-    }
   })
 
   await test.step('the deadline passes: the road is ranked with the bots in it and the cup has points and a count', async () => {
