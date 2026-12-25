@@ -110,6 +110,19 @@ async function allocateCode(uid) {
   return code
 }
 
+// A listener on your own node makes the SDK answer the get()s that follow (of
+// the node or a child of it) from memory, so boot downloads it once. `ready`
+// resolves on the first answer, denied included; a get() before that still goes
+// to the server. Release it before anything that changes the node server-side.
+export function holdOwnProfile() {
+  const uid = getUid()
+  if (!db || !uid) return { ready: Promise.resolve(), release: () => {} }
+  let answered
+  const ready = new Promise(resolve => { answered = resolve })
+  const off = onValue(ref(db, `users/${uid}`), () => answered(), () => answered())
+  return { ready, release: () => { off(); answered() } }
+}
+
 // Create users/{uid} if missing; otherwise refresh volatile fields and heal any
 // missing ones. Mirrors name/avatar to localStorage so the existing synchronous
 // reads in Home/Game keep working. Safe to call on every boot.

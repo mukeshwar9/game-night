@@ -5,7 +5,7 @@ import { identifyUser } from './track'
 import { setMonitoringUser } from './monitoring'
 import { authReady, onUser, upgradeWithGoogle, upgradeWithApple, signOutToGuest as signOutToGuestFn, consumePendingGuestMerge } from './auth'
 import {
-  ensureProfile, subscribeProfile, setupPresence, subscribeInvites, subscribeRequests,
+  ensureProfile, holdOwnProfile, subscribeProfile, setupPresence, subscribeInvites, subscribeRequests,
   subscribeFriends, subscribePresence,
 } from './social'
 import { syncStatsOnBoot } from './statsSync'
@@ -126,6 +126,7 @@ export function AuthProvider({ children }) {
     let unsubRequests = () => {}
     let unsubFriends = () => {}
     let unsubBlocks = () => {}
+    const ownProfile = holdOwnProfile()
     let presenceUnsubs = []
     const onlineByUid = {}
     const recountOnline = () => {
@@ -135,6 +136,8 @@ export function AuthProvider({ children }) {
     ;(async () => {
       // Tolerate auth providers / DB rules not being set up yet — the app still
       // works as a guest (getPlayerId falls back to a local id).
+      await ownProfile.ready
+      if (cancelled) return
       try { await ensureProfile(); recordAttribution() } catch (e) { console.warn('Profile init skipped:', e?.message) }
       if (cancelled) return
       await syncStatsOnBoot()
@@ -142,6 +145,9 @@ export function AuthProvider({ children }) {
       // Guest -> existing account: fold the guest's server-side progress into it.
       const pending = consumePendingGuestMerge()
       if (shouldMergeGuest(pending, uid, permanentNow)) {
+        // The merge rewrites the node on the server: the re-sync after it must
+        // read it from there, not from memory.
+        ownProfile.release()
         try {
           const res = await mergeGuestAccount(pending.guestIdToken)
           if (res.merged) {
@@ -171,6 +177,8 @@ export function AuthProvider({ children }) {
           applyFont(p.fontFamily)
         }
       })
+      // The subscription now keeps the node in memory itself.
+      ownProfile.release()
       unsubPresence = setupPresence(uid)
       unsubBlocks = startBlockSync()
       unsubInvites = subscribeInvites(list => { if (!cancelled) setInvites(list) })
@@ -196,6 +204,7 @@ export function AuthProvider({ children }) {
     })()
     return () => {
       cancelled = true
+      ownProfile.release()
       unsubProfile(); unsubPresence(); unsubInvites(); unsubRequests()
       unsubFriends(); unsubBlocks(); presenceUnsubs.forEach(u => u()); presenceUnsubs = []
       setInvites([]); setRequestCount(0); setOnlineFriendCount(0)
