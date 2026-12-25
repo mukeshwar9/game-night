@@ -1,8 +1,10 @@
-// First run with a database that stops answering. The SDK leaves such a save
-// pending for good, neither resolved nor rejected, so LET'S PLAY may not depend
-// on it: the player gets into the game, and the name and look they chose reach
-// the profile afterwards, whether the connection comes back or they reopen the
-// page first.
+// Two ways a first run could stay on PICK YOUR LOOK after LET'S PLAY.
+// - The database stops answering. The SDK leaves such a save pending for good,
+//   neither resolved nor rejected, so LET'S PLAY may not depend on it: the
+//   player gets into the game, and the name and look they chose reach the
+//   profile afterwards, whether the connection comes back or they reopen the
+//   page first.
+// - The button moves between press and release, which makes the tap no click.
 import { test, expect } from '@playwright/test'
 import { expectNoPageErrors, newPlayer, uidOf } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
@@ -74,3 +76,27 @@ for (const [when, comeBack] of Object.entries(COMEBACKS)) {
     await player.context.close()
   })
 }
+
+test("LET'S PLAY stays where it is from the first frame of its step", async ({ browser }) => {
+  const player = await newPlayer(browser)
+  const { page } = player
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'WHAT SHOULD WE CALL YOU?' })).toBeVisible()
+
+  const places = await page.evaluate(async () => {
+    const button = (label) => [...document.querySelectorAll('button')].find(b => b.textContent.startsWith(label))
+    button('NEXT').click()
+    const seen = new Set()
+    const until = performance.now() + 500
+    while (performance.now() < until) {
+      await new Promise(requestAnimationFrame)
+      const box = button("LET'S PLAY")?.getBoundingClientRect()
+      if (box) seen.add(`${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)}`)
+    }
+    return [...seen]
+  })
+  expect(places).toHaveLength(1)
+
+  expectNoPageErrors(player)
+  await player.context.close()
+})

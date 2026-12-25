@@ -30,6 +30,11 @@ import LegalLinks from './LegalLinks'
 // never answers, but the SDK keeps it and sends it when the connection is back.
 const SAVE_WAIT_MS = 2000
 
+// For a step's headline only, never for the step itself: scaling the whole step
+// moves its buttons for a quarter of a second, and a tap that starts on a button
+// and ends beside it is not a click.
+const HEADLINE_POP = { animation: 'place-pop 0.25s ease-out' }
+
 // First-run flow, two steps: NAME, then LOOK. Shown to a brand-new visitor
 // on Home/Games/Online, and to someone opening an invite link (`invite` set:
 // { gameId, gameType?, hostName?, hostAvatar?, ...inviteSummary() } — see
@@ -179,12 +184,14 @@ export default function Onboarding({ onDone, invite = null }) {
         {!invite && <StepDots step={step} />}
 
         {step === 'name' && (
-          <section key="name" aria-labelledby={`${ids}-h-name`} className="flex flex-col gap-6 mt-5" style={{ animation: 'place-pop 0.25s ease-out' }}>
+          <section key="name" aria-labelledby={`${ids}-h-name`} className="flex flex-col gap-6 mt-5">
             <AuthErrorBanner />
             {invite ? (
-              <InviteCard invite={invite} cfg={inviteCfg} headingId={`${ids}-h-name`} headingRef={headingRef} />
+              <div style={HEADLINE_POP}>
+                <InviteCard invite={invite} cfg={inviteCfg} headingId={`${ids}-h-name`} headingRef={headingRef} />
+              </div>
             ) : (
-              <p className="font-pixel text-[9px] text-retro-cta tracking-widest leading-relaxed">
+              <p style={HEADLINE_POP} className="font-pixel text-[9px] text-retro-cta tracking-widest leading-relaxed">
                 WELCOME! {gameCount} GAMES · SHARE A LINK · NO ACCOUNT
               </p>
             )}
@@ -195,6 +202,7 @@ export default function Onboarding({ onDone, invite = null }) {
                   id={`${ids}-h-name`}
                   ref={headingRef}
                   tabIndex={-1}
+                  style={HEADLINE_POP}
                   className="font-pixel text-base text-retro-text leading-relaxed outline-none"
                 >
                   WHAT SHOULD WE CALL YOU?
@@ -306,8 +314,8 @@ export default function Onboarding({ onDone, invite = null }) {
         )}
 
         {step === 'look' && (
-          <section key="look" aria-labelledby={`${ids}-h-look`} className="flex flex-col gap-5 mt-5" style={{ animation: 'place-pop 0.25s ease-out' }}>
-            <div className="text-center space-y-2">
+          <section key="look" aria-labelledby={`${ids}-h-look`} className="flex flex-col gap-5 mt-5">
+            <div className="text-center space-y-2" style={HEADLINE_POP}>
               <h1
                 id={`${ids}-h-look`}
                 ref={headingRef}
