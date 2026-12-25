@@ -1,0 +1,66 @@
+/* The square arenas: TRON, SNAKE, SPACE DUEL and PAINT TURF. Upright and on a
+   computer the scores, court, names and controls stack. A phone held sideways
+   is too short for a stack, so there they stand either side of the court. The
+   query is SHORT_LANDSCAPE_QUERY in lib/partyShellLogic.js. */
+.arena-court { width: min(100%, calc(100dvh - 260px)); }
+
+/* The stage carries the swipe listeners. Only the court in it takes a press,
+   except sideways, where thumbs rest beside the court and not on it. */
+.arena-swipe { pointer-events: none; }
+.arena-swipe > .arena-court { pointer-events: auto; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .arena-page {
+    /* 4rem: the header row above and its gaps. */
+    --arena-court: calc(100dvh - 4rem
+      - max(var(--shell-top, 0px), env(safe-area-inset-top, 0px))
+      - max(var(--shell-bottom, 0px), env(safe-area-inset-bottom, 0px), 0.5rem));
+    --arena-w: min(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px), 48rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--arena-court) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto auto auto;
+    gap: 0.25rem 0.75rem;
+    /* Wider than the page's column, and still centred on it. */
+    margin-inline: calc(50% - var(--arena-w) / 2);
+  }
+  /* Full screen covers a party's faces and chat, so it leaves them no room. */
+  [data-focus-stage] .arena-page { --shell-top: 0px; --shell-bottom: 0px; }
+  /* One grid for the page's lines and the arena's own. */
+  .arena-start, .arena-frame, .arena-line { display: contents; }
+  /* The upright stack's space-y utilities are more specific than a class. */
+  .arena-page > *, .arena-start > *, .arena-frame > * { margin-top: 0 !important; }
+
+  .arena-stage { grid-area: 1 / 1 / -1 / -1; }
+  .arena-court { width: var(--arena-court); }
+  /* The start prompt keeps to the court: in a party room the lines beside it
+     stand taller than the court, and the stage grows with them. */
+  .arena-stage > .arena-court + * {
+    inset: 0 calc(50% - var(--arena-court) / 2) auto;
+    height: calc(var(--arena-court) * 0.94);
+    align-items: flex-end;
+  }
+  .arena-swipe { pointer-events: auto; touch-action: none; }
+
+  /* Beside the court. A swipe that starts on a score still steers. */
+  .arena-x, .arena-o { position: relative; z-index: 1; pointer-events: none; text-wrap: balance; }
+  .arena-x { grid-column: 1; justify-self: end; text-align: right; }
+  .arena-o { grid-column: 3; justify-self: start; text-align: left; }
+  .arena-x[data-coachmark] { text-align: left; }
+  .arena-x :is(button, a), .arena-o :is(button, a), :is(button, a).arena-o { pointer-events: auto; }
+  .arena-x.arena-stack { align-items: flex-end; }
+  .arena-o.arena-stack { align-items: flex-start; }
+  /* SNAKE's match score: a column too narrow for it wraps between the counts, never inside one. */
+  .arena-match { flex-wrap: wrap; justify-content: flex-start; gap: 0.25rem 1.25rem; white-space: nowrap; }
+  .arena-r1 { grid-row: 1; }
+  .arena-r2 { grid-row: 2; }
+  /* FORFEIT takes the rows the other side fills, not one more of its own. */
+  .arena-o.arena-r3 { grid-row: 3 / span 3; align-self: start; padding-top: 0; }
+  .arena-r4 { grid-row: 4; }
+  .arena-r5 { grid-row: 5; }
+  .arena-r6 { grid-row: 6; }
+  /* Thumb buttons keep to the edges of the phone. */
+  .arena-x.arena-thumb { justify-self: start; }
+  .arena-o.arena-thumb { justify-self: end; }
+
+  .arena-upright { display: none; }
+}

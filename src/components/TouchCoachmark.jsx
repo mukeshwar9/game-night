@@ -22,7 +22,7 @@ function isCoarsePointer() {
   try { return window.matchMedia('(pointer: coarse)').matches } catch { return false }
 }
 
-export default function TouchCoachmark({ gameKey, gesture = 'tap', text, active }) {
+export default function TouchCoachmark({ gameKey, gesture = 'tap', text, active, className }) {
   const storageKey = `retro-touch-coachmark-${gameKey}`
   // Computed once per mount (lazy initializer) so the mark doesn't vanish
   // mid-countdown the instant the "seen" flag is written to localStorage.
@@ -50,6 +50,7 @@ export default function TouchCoachmark({ gameKey, gesture = 'tap', text, active 
         'flex items-center justify-center gap-2 rounded border border-retro-cta/50',
         'bg-retro-tint-cta/40 px-3 py-2 font-pixel text-[10px] text-retro-cta',
         'animate-pulse',
+        className,
       )}
     >
       <span className="text-base leading-none" aria-hidden="true">{GLYPHS[gesture] || GLYPHS.tap}</span>

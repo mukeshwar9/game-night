@@ -57,9 +57,9 @@ export default function TronDemo() {
     : 'DRAW'
 
   return (
-    <div className="space-y-3">
+    <div className="arena-page space-y-3">
       <DifficultySlider levels={BOT_LEVEL_IDS} value={level} onChange={setLevel} />
-      <div {...startProps}>
+      <div {...startProps} className="arena-start">
       <TronArena
         ref={arenaRef}
         cycles={view.cycles}
@@ -82,7 +82,7 @@ export default function TronDemo() {
         ) : null}
       />
       </div>
-      <p className="text-center font-pixel text-[8px] text-retro-dim">VS COMPUTER<span className="kbd-hint"> · ↑↓←→ · WASD</span></p>
+      <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim">VS COMPUTER<span className="kbd-hint"> · ↑↓←→ · WASD</span></p>
     </div>
   )
 }

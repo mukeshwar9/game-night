@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useRef, useState } from 'react'
 import { SHIP_R, BULLET_R, ROUND_CAP_S, SHIP_MAX_HP, START_FIRE_DELAY, FIRE_COOLDOWN } from '../lib/spaceduelLogic'
 import { cn } from '@/lib/utils'
+import './arenaLandscape.css'
 
 const pct = (n) => `${n * 100}%`
 // Ships and bullets move every frame. Each rides an arena-sized layer moved by
@@ -156,7 +157,7 @@ function TouchButton({ className, onDown, onUp, label, ariaLabel }) {
 function HealthBar({ hp, maxHp, side }) {
   const color = side === 'X' ? 'bg-retro-p1' : 'bg-retro-p2'
   return (
-    <div className="flex gap-0.5">
+    <div className={cn('flex gap-0.5 arena-r2', side === 'X' ? 'arena-x' : 'arena-o')}>
       {Array.from({ length: maxHp }).map((_, i) => (
         <div
           key={i}
@@ -179,26 +180,24 @@ const SpaceduelArena = forwardRef(function SpaceduelArena(
   const showTouch = !!touch && !dim
 
   return (
-    <div className="space-y-2 select-none">
+    <div className="arena-frame space-y-2 select-none">
       {/* Health bars + label */}
-      <div className="flex items-center justify-center gap-4">
+      <div className="arena-line flex items-center justify-center gap-4">
         <HealthBar hp={hpX} maxHp={SHIP_MAX_HP} side="X" />
-        <span className="text-[8px] text-retro-dim tracking-widest font-pixel">SPACE DUEL</span>
+        <span className="arena-upright text-[8px] text-retro-dim tracking-widest font-pixel">SPACE DUEL</span>
         <HealthBar hp={hpO} maxHp={SHIP_MAX_HP} side="O" />
       </div>
 
-      {/* Arena — width is capped by both the container AND the viewport height
-          (min() against a 100dvh-derived budget) so short/landscape phones
-          still see the whole square court instead of it overflowing. */}
+      {/* Court size, and where everything stands on a sideways phone: arenaLandscape.css. */}
       {/* The prompt sits outside the arena so a court shrunk by a landscape phone cannot clip it. */}
-      <div className="relative">
+      <div className="arena-stage relative">
         <div
           ref={ref}
           className={cn(
-            'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
+            'arena-court relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
             dim && 'opacity-60',
           )}
-          style={{ aspectRatio: '1 / 1', width: 'min(100%, calc(100dvh - 260px))' }}
+          style={{ aspectRatio: '1 / 1' }}
         >
           {/* Starfield */}
           {STARS.map(([sx, sy], i) => (
@@ -257,8 +256,8 @@ const SpaceduelArena = forwardRef(function SpaceduelArena(
           (pointerdown/up/cancel) are preserved per-button, so multi-touch
           across both clusters (e.g. rotate + thrust + fire at once) works. */}
       {showTouch && (
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex gap-2">
+        <div className="arena-line flex items-center justify-between gap-3">
+          <div className="arena-x arena-r6 arena-thumb flex gap-2">
             <TouchButton
               className="h-14 w-14 text-base bg-retro-tint-p1/50 border-retro-p1 text-retro-p1"
               ariaLabel="rotate left"
@@ -274,7 +273,7 @@ const SpaceduelArena = forwardRef(function SpaceduelArena(
               onUp={() => touch.setRight(false)}
             />
           </div>
-          <div className="flex gap-2">
+          <div className="arena-o arena-r6 arena-thumb flex gap-2">
             <TouchButton
               className="h-14 w-14 text-[8px] bg-retro-tint-cta/50 border-retro-cta text-retro-cta"
               ariaLabel="thrust"
@@ -295,12 +294,12 @@ const SpaceduelArena = forwardRef(function SpaceduelArena(
       )}
 
       {/* Player labels */}
-      <div className="flex items-center justify-between px-1 font-pixel text-[8px]">
-        <span className="text-retro-p1">{namesX?.toUpperCase()}{mySide === 'X' ? ' (YOU)' : ''}</span>
-        <span className="text-retro-p2">{namesO?.toUpperCase()}{mySide === 'O' ? ' (YOU)' : ''}</span>
+      <div className="arena-line flex items-center justify-between px-1 font-pixel text-[8px]">
+        <span className="arena-x arena-r1 text-retro-p1">{namesX?.toUpperCase()}{mySide === 'X' ? ' (YOU)' : ''}</span>
+        <span className="arena-o arena-r1 text-retro-p2">{namesO?.toUpperCase()}{mySide === 'O' ? ' (YOU)' : ''}</span>
       </div>
-      <p className="text-center font-pixel text-[10px] text-retro-dim leading-relaxed">
-        <span className="kbd-hint">A/D ROTATE · W THRUST · SPACE FIRE</span><span className="touch-hint">ROTATE ◀ ▶ · THRUST · FIRE — BUTTONS BELOW</span>
+      <p className="arena-x arena-r5 text-center font-pixel text-[10px] text-retro-dim leading-relaxed">
+        <span className="kbd-hint">A/D ROTATE · W THRUST · SPACE FIRE</span><span className="touch-hint arena-upright">ROTATE ◀ ▶ · THRUST · FIRE — BUTTONS BELOW</span>
       </p>
     </div>
   )

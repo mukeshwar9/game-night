@@ -1,6 +1,7 @@
 import { forwardRef, memo } from 'react'
 import { GRID } from '../lib/tronLogic'
 import { cn } from '@/lib/utils'
+import './arenaLandscape.css'
 
 // Presentational Tron Light Cycles arena. DOM/CSS grid (no canvas) so it
 // themes like every other board via --c-* vars. Trail cells are colored by
@@ -63,8 +64,8 @@ const TronArena = forwardRef(function TronArena(
   const cellSize = 100 / GRID
 
   return (
-    <div className="space-y-2 select-none">
-      <div className="flex items-center justify-center gap-3 font-pixel">
+    <div className="arena-frame space-y-2 select-none">
+      <div className="arena-upright flex items-center justify-center gap-3 font-pixel">
         <span
           aria-hidden="true"
           className={cn('h-2.5 w-2.5 rounded-full bg-retro-p1', mySide !== 'X' && 'opacity-50')}
@@ -78,18 +79,15 @@ const TronArena = forwardRef(function TronArena(
         />
       </div>
 
-      {/* Arena — width is capped by both the container AND the viewport
-          height (min() against a 100dvh-derived budget) so short/landscape
-          phones still see the whole square arena instead of it overflowing. */}
+      {/* Court size, and where everything stands on a sideways phone: arenaLandscape.css. */}
       {/* The prompt sits outside the arena so a court shrunk by a landscape phone cannot clip it. */}
-      <div className="relative">
+      <div ref={ref} className="arena-stage arena-swipe relative">
         <div
-          ref={ref}
           className={cn(
-            'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
+            'arena-court relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
             dim && 'opacity-60',
           )}
-          style={{ aspectRatio: '1 / 1', cursor: 'none', width: 'min(100%, calc(100dvh - 260px))' }}
+          style={{ aspectRatio: '1 / 1', cursor: 'none' }}
         >
           <TrailGrid trail={trailKey(cycles)} />
 
@@ -127,11 +125,11 @@ const TronArena = forwardRef(function TronArena(
         {!overlay && prompt}
       </div>
 
-      <div className="flex items-center justify-between px-1 font-pixel text-[8px]">
-        <span className="text-retro-p1">{namesX?.toUpperCase()}{mySide === 'X' && namesX?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
-        <span className="text-retro-p2">{namesO?.toUpperCase()}{mySide === 'O' && namesO?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
+      <div className="arena-line flex items-center justify-between px-1 font-pixel text-[8px]">
+        <span className="arena-x arena-r1 text-retro-p1">{namesX?.toUpperCase()}{mySide === 'X' && namesX?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
+        <span className="arena-o arena-r1 text-retro-p2">{namesO?.toUpperCase()}{mySide === 'O' && namesO?.toUpperCase() !== 'YOU' ? ' (YOU)' : ''}</span>
       </div>
-      <p className="text-center font-pixel text-[10px] text-retro-dim leading-relaxed">
+      <p className="arena-x arena-r6 text-center font-pixel text-[10px] text-retro-dim leading-relaxed">
         <span className="kbd-hint">ARROWS / WASD TO STEER</span><span className="touch-hint">SWIPE, OR HOLD + DRAG, TO STEER</span>
       </p>
     </div>

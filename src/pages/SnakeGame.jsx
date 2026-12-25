@@ -409,8 +409,8 @@ export default function SnakeGame({
     : null
 
   return (
-    <div className="space-y-3 [@media(max-height:420px)]:space-y-1.5">
-      <div {...startProps}>
+    <div className="arena-page space-y-3 [@media(max-height:420px)]:space-y-1.5">
+      <div {...startProps} className="arena-start">
       <SnakeArena
         ref={arenaRef}
         snakes={render.snakes}
@@ -430,13 +430,14 @@ export default function SnakeGame({
         gesture="swipe"
         text="SWIPE OR HOLD + DRAG TO STEER"
         active={coachActive}
+        className="arena-x arena-r5"
       />
-      <p className="text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">FIRST TO {WIN_SCORE} ROUND WINS</p>
-      {!opponentOnline && <OfflineNotice label="OPPONENT" />}
+      <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">FIRST TO {WIN_SCORE} ROUND WINS</p>
+      {!opponentOnline && <OfflineNotice label="OPPONENT" className="arena-x arena-r4" />}
       {!proposal && (
         // Kept well clear of the play controls; only turns danger-styled once
         // armed, so a stray tap near the controls can't read as a real forfeit.
-        <div className="text-center pt-6">
+        <div className="arena-o arena-r3 text-center pt-6">
           <button
             onClick={handleForfeit}
             disabled={forfeitBusy}

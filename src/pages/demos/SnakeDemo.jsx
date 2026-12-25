@@ -70,14 +70,14 @@ export default function SnakeDemo() {
   const matchWinner = scoreX >= 3 ? 'X' : scoreO >= 3 ? 'O' : null
 
   return (
-    <div className="space-y-3">
+    <div className="arena-page space-y-3">
       <DifficultySlider levels={BOT_LEVEL_IDS} value={level} onChange={setLevel} />
-      <div className="flex justify-center gap-6 font-pixel text-[10px]">
+      <div className="arena-o arena-r4 arena-match flex justify-center gap-6 font-pixel text-[10px]">
         <span className={cn('text-retro-p1', scoreX >= 3 && 'text-glow-p1')}>YOU {scoreX}</span>
         <span className="text-retro-dim">{SNAKE_WIN} WINS</span>
         <span className={cn('text-retro-p2', scoreO >= 3 && 'text-glow-p2')}>{scoreO} BOT</span>
       </div>
-      <div {...startProps}>
+      <div {...startProps} className="arena-start">
       <SnakeArena
         ref={arenaRef}
         snakes={view.snakes}
@@ -95,14 +95,14 @@ export default function SnakeDemo() {
         ) : null}
       />
       </div>
-      <p className="text-center font-pixel text-[8px] text-retro-dim">FIRST TO {SNAKE_WIN}<span className="kbd-hint"> · ↑↓←→ · WASD</span><span className="touch-hint"> · SWIPE</span></p>
+      <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim">FIRST TO {SNAKE_WIN}<span className="kbd-hint"> · ↑↓←→ · WASD</span><span className="touch-hint"> · SWIPE</span></p>
       {matchWinner && (
-        <p className="text-center font-pixel text-[10px] text-retro-win text-glow-win">
+        <p className="arena-o arena-r5 text-center font-pixel text-[10px] text-retro-win text-glow-win">
           {matchWinner === 'X' ? '🏆 MATCH: YOU' : '🏆 MATCH: BOT'}
         </p>
       )}
       {winner && (
-        <div className="flex justify-center gap-2">
+        <div className="arena-o arena-r6 flex justify-center gap-2">
           {!matchWinner && (
             <button onClick={reset} className="px-4 py-2 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta press">
               NEXT ROUND
