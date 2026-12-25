@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { COURT_W, COURT_H, PUCK_R, clampHold, flingVelocity, sideOf } from '../lib/puckrushLogic'
+import { pointOnCourt } from '../lib/turnedCourtLogic'
 
 // Pointer controls for Puck Rush: press a puck on your half, pull it back, let
 // go. One pointer per side, so two people can play one phone from opposite ends.
@@ -34,8 +35,7 @@ export function usePuckrushControls(tableRef, { sides, flip = false, getPucks, e
     const toCourt = (e) => {
       const rect = el.getBoundingClientRect()
       if (!rect.width || !rect.height) return null
-      const x = ((e.clientX - rect.left) / rect.width) * COURT_W
-      const y = ((e.clientY - rect.top) / rect.height) * COURT_H
+      const { x, y } = pointOnCourt(rect, e.clientX, e.clientY, COURT_W, COURT_H)
       return flip ? { x: COURT_W - x, y: COURT_H - y } : { x, y }
     }
     const down = (e) => {
