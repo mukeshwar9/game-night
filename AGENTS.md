@@ -30,6 +30,14 @@ CI runs every check on every pull request, so a local run only has to cover what
 
 Run one heavy command at a time, and stop dev servers, emulators and browsers when you are done with them.
 
+### Traps agents have hit
+
+- Stopping a process: never `pkill -f <words>` with words that appear in your own command; the shell running it matches and dies (exit 144). Write `pkill -f '[v]ite preview'` or kill the PID. A hook in `.claude/settings.json` refuses the self-matching form.
+- A throwaway script that imports `src/`: run it as `node --import ./scripts/src-imports.mjs <script.mjs>`. Plain `node` fails on the extensionless imports.
+- How-to-play pictures: changing a demo, its board, the logic they import or the theme CSS can leave the stills in `public/rule-media/` stale, which fails CI. `npx vitest run src/lib/ruleMediaLogic.test.js` names them; recapture as in `scripts/rule-media/README.md`, and say so when you report such a change.
+
+The eval that measures these, and any other change to this file, `.claude/` or the tools they name: `evals/agents/README.md`.
+
 ## Environment
 
 Copy `.env.local.example` to `.env.local` and fill in Firebase config values (`VITE_FIREBASE_*`) for a real project, or use `npm run dev:emu` with the committed `.env.emulator`. Optional: `VITE_APPCHECK_SITE_KEY` (App Check), `VITE_TURN_URLS` / `VITE_TURN_USERNAME` / `VITE_TURN_CREDENTIAL` (TURN for WebRTC).

@@ -45,3 +45,6 @@ dev-dist/
 
 dist-e2e/
 dist-lh/
+
+# Trial logs from evals/agents/run.mjs
+evals/agents/results/
