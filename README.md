@@ -264,7 +264,7 @@ npm run sourcemaps:sentry  # after a build: upload source maps to Sentry (opt-in
 
 ## Deploy
 
-GitHub Actions (`.github/workflows/`) run lint, typecheck, unit tests, build, the entry-bundle budget, a dependency audit, the functions tests, and the rules + end-to-end suites on every pull request. `deploy.yml` publishes a preview channel per pull request and the live site on every push to `main` — once these repository secrets exist:
+GitHub Actions (`.github/workflows/`) run lint, typecheck, unit tests, build, the entry-bundle budget, a dependency audit, the functions tests, and the rules + end-to-end suites on every pull request. Six runners share the end-to-end specs, split by the seconds in `tests/e2e/durations.json`; a new spec needs no entry, and `scripts/e2e-shards.mjs` says how to re-record them when the parts drift apart. `deploy.yml` publishes a preview channel per pull request and the live site on every push to `main` — once these repository secrets exist:
 
 - `FIREBASE_SERVICE_ACCOUNT_GAME_NIGHT_91464` (`firebase init hosting:github` creates it)
 - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` (plus optional `VITE_APPCHECK_SITE_KEY` and `VITE_TURN_*`)
