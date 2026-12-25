@@ -17,10 +17,9 @@ const cutTexts = (header) => [...header.querySelectorAll('h1, h1 + p')].filter((
 for (const type of soloGameTypes()) {
   test(`/solo/${type} shows its whole name and line in the header`, async ({ page }) => {
     await page.goto(`/solo/${type}`)
-    // The level menu arrives with the game, so measure once the game is there.
-    const game = page.locator('[data-demo-board]')
-    await expect(game).toBeVisible()
-    await expect(game).not.toContainText('NOW LOADING')
+    // The level menu arrives with the game, so measure once the game is there. Not
+    // toBeVisible: a full-screen stage (Updraft) leaves this box without a size.
+    await expect(page.locator('[data-demo-board]')).not.toContainText('NOW LOADING')
     await page.evaluate(() => document.fonts.ready)
     for (const width of [390, 412]) {
       await page.setViewportSize({ width, height: 844 })
