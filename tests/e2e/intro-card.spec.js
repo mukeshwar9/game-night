@@ -37,11 +37,11 @@ test('Connect Four pass-and-play opens on the card; ? shows the rules, PLAY star
   await player.context.close()
 })
 
-test('the VS AI chip on the Connect Four card goes to the solo page', async ({ browser }) => {
+test('the VS CPU chip on the Connect Four card goes to the solo page', async ({ browser }) => {
   const player = await newPlayer(browser, PHONE)
   const { page } = player
   await page.goto('/local/connectfour')
-  await page.getByTestId('intro-card').getByRole('button', { name: 'VS AI' }).click()
+  await page.getByTestId('intro-card').getByRole('button', { name: 'VS CPU' }).click()
   await expect(page).toHaveURL(/\/solo\/connectfour$/)
   expectNoPageErrors(player)
   await player.context.close()
@@ -53,7 +53,7 @@ test('Mental Math solo opens on the card with the CPU level, PLAY starts the cou
   await page.goto('/solo/math')
   const card = page.getByTestId('intro-card')
   await expect(card.getByText('Solve fastest under pressure.')).toBeVisible()
-  await expect(card.getByRole('group', { name: 'CPU difficulty' })).toBeVisible()
+  await expect(page.getByTestId('level-chip')).toContainText('NORMAL')
   await card.getByRole('button', { name: 'PLAY', exact: true }).click()
   await expect(page.getByText('GET READY!')).toBeVisible()
   expectNoPageErrors(player)

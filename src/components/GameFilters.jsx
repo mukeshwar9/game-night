@@ -1,8 +1,9 @@
 // Catalog facet filters, redesigned: categories keep their chips (jump
 // navigation); the toggleable facets (QUICK / THINKY / SOLO OK / CO-OP) live
-// behind a FILTERS button with a count badge that opens a bottom sheet with
-// real switch rows, a live result count and reset. Previewed on /art-demo;
-// GamePicker adopts it by replacing the chipRow's trailing filters.
+// behind a filter icon with a count badge that opens a bottom sheet with
+// real switch rows, a live result count and reset. In the catalog the icon sits
+// inside the search field, and the sheet also holds the card view (`view`,
+// `onView`), so neither takes a row from the list. Previewed on /art-demo.
 import { useState } from 'react'
 import BottomSheet from './BottomSheet'
 import SwitchRow from './SwitchRow'
@@ -59,7 +60,7 @@ export function ViewTabs({ view, onSelect }) {
   )
 }
 
-export default function FilterButton({ filters, onToggle, onReset, resultCount, sort = 'curated', onSort = () => {} }) {
+export default function FilterButton({ filters, onToggle, onReset, resultCount, sort = 'curated', onSort = () => {}, view, onView, className = '' }) {
   const [open, setOpen] = useState(false)
   const active = countActiveFilters(filters)
   return (
@@ -68,16 +69,20 @@ export default function FilterButton({ filters, onToggle, onReset, resultCount, 
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
+        aria-label={active > 0 ? `Filter and view, ${active} on` : 'Filter and view'}
         className={cn(
-          'shrink-0 min-h-11 px-3.5 inline-flex items-center justify-center gap-1.5 rounded-lg border font-pixel text-[9px] tracking-wider transition press',
-          active > 0
-            ? 'border-retro-cta text-retro-cta bg-retro-tint-cta shadow-neon-cta'
-            : 'border-retro-border text-retro-dim hover:text-retro-text bg-retro-card',
+          'relative shrink-0 min-h-11 min-w-11 inline-flex items-center justify-center rounded transition press',
+          active > 0 ? 'text-retro-cta' : 'text-retro-dim hover:text-retro-text',
+          className,
         )}
       >
-        FILTERS
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <line x1="2" y1="4.5" x2="16" y2="4.5" />
+          <line x1="4.5" y1="9" x2="13.5" y2="9" />
+          <line x1="7" y1="13.5" x2="11" y2="13.5" />
+        </svg>
         {active > 0 && (
-          <span aria-hidden="true" className="min-w-5 h-5 px-1 rounded-full bg-retro-cta text-retro-bg inline-flex items-center justify-center font-pixel text-[8px]">
+          <span aria-hidden="true" className="absolute right-0 top-0 min-w-5 h-5 px-1 rounded-full bg-retro-cta text-retro-bg inline-flex items-center justify-center font-pixel text-[8px]">
             {active}
           </span>
         )}
@@ -95,6 +100,12 @@ export default function FilterButton({ filters, onToggle, onReset, resultCount, 
               ✕
             </button>
           </div>
+          {onView && (
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-pixel text-[8px] text-retro-dim tracking-[0.2em]">SHOW AS</p>
+              <ViewTabs view={view} onSelect={onView} />
+            </div>
+          )}
           <div className="space-y-2">
             <p className="font-pixel text-[8px] text-retro-dim tracking-[0.2em]">SORT BY</p>
             <div className="space-y-2" role="radiogroup" aria-label="Sort games">

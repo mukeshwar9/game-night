@@ -319,6 +319,11 @@ export function memberPresent(game, uid, nPlayer) {
   return !!spec && typeof spec === 'object' && Object.keys(spec).length > 0
 }
 
+/** The winner-stays line as one string, in turn order, marking the reader. */
+export function queueLine(queue, myUid) {
+  return queue.map(q => (q.uid === myUid ? `${q.name} (YOU)` : q.name)).join(' → ')
+}
+
 // --- Seating: queue, winner-stays, party <-> 2P -------------------------------
 
 /** The queue as a list in arrival order. */

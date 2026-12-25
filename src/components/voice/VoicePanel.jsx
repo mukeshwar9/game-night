@@ -14,6 +14,7 @@ import { useAuth } from '../../lib/AuthContext'
 import { hostUidOf } from '../../lib/night'
 import { voiceMembers, voiceErrorText, isVoiceLive as isLive } from '../../lib/voiceLogic'
 import { cn } from '@/lib/utils'
+import BlockedNotice from './BlockedNotice'
 
 // Party voice controls (screens 16, 18–22): the lobby card and the in-game
 // strip, the first-use sheet, the 13+ age check, the mic-blocked fallback, and
@@ -176,13 +177,7 @@ export function VoiceNotice({ state, onAge, onClear }) {
   const code = state.error
   if (!code) return null
   if (code === 'mic-denied') {
-    return (
-      <div className="rounded border border-retro-danger/50 bg-retro-tint-danger p-3 space-y-2" role="status" data-testid="voice-mic-blocked">
-        <p className="font-pixel text-[9px] text-retro-danger">MIC IS BLOCKED</p>
-        <p className="font-mono text-[11px] text-retro-text">You can still hear everyone. To talk, allow the microphone for Game Night in your settings.</p>
-        <button type="button" onClick={onClear} className="min-h-11 w-full border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] rounded">OK</button>
-      </div>
-    )
+    return <BlockedNotice kind="mic" onClear={onClear} testId="voice-mic-blocked" />
   }
   if (code === 'age-required') {
     return (

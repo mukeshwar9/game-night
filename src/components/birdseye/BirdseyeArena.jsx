@@ -204,7 +204,7 @@ export default function BirdseyeArena({
         className="pointer-events-none absolute right-2 top-[76px] w-[36%] min-w-[104px] max-w-[190px] aspect-[17/10] overflow-hidden rounded border-2 border-retro-border bg-retro-deep shadow-lg"
       >
         <canvas ref={pipRef} className="h-full w-full [image-rendering:pixelated]" />
-        <span className="absolute left-1 top-1 font-pixel text-[6px] tracking-wider text-retro-text bg-retro-card/80 rounded px-1 py-0.5">SIDE</span>
+        <span className="absolute left-1 top-1 font-mono font-bold text-[10px] tracking-wider text-retro-text bg-retro-card/80 rounded px-1 py-0.5">SIDE</span>
       </div>
       <div ref={slowRef} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[42%] -translate-x-1/2 font-pixel text-[10px] text-retro-cta text-glow-cta opacity-0 transition-opacity">
         IMPACT ×¼

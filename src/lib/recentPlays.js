@@ -81,7 +81,7 @@ export function formatAgo(ts, now) {
  */
 export function modeLabel(mode, soloRun = false) {
   if (mode === 'solo') return soloRun ? 'solo' : 'vs CPU'
-  if (mode === 'local') return 'same device'
+  if (mode === 'local') return 'one phone'
   return 'online'
 }
 

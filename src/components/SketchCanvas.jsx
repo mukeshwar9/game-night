@@ -321,7 +321,7 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
   }, [gameId])
 
   const toolBtn = (active) => cn(
-    'w-10 h-11 shrink-0 flex items-center justify-center rounded border-2 transition press',
+    'min-w-10 max-w-12 flex-1 h-11 flex items-center justify-center rounded border-2 transition press',
     active ? 'border-retro-cta bg-retro-cta text-retro-bg' : 'border-retro-border text-retro-dim',
   )
 
@@ -384,7 +384,7 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
                 aria-label={`Color swatch ${i + 1}`}
                 aria-pressed={color === i}
                 className={cn(
-                  'w-full h-10 rounded border-2 transition-transform press',
+                  'w-full h-11 rounded border-2 transition-transform press',
                   color === i ? 'border-retro-cta shadow-neon-cta scale-105' : 'border-retro-border',
                 )}
                 style={{ backgroundColor: hex }}
@@ -407,7 +407,7 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
                 aria-pressed={brushSize === size}
                 disabled={tool === 'bucket'}
                 className={cn(
-                  'w-10 h-11 shrink-0 flex items-center justify-center rounded border-2 transition press',
+                  'min-w-10 max-w-12 flex-1 h-11 flex items-center justify-center rounded border-2 transition press',
                   brushSize === size ? 'border-retro-cta shadow-neon-cta' : 'border-retro-border',
                   tool === 'bucket' && 'opacity-40',
                 )}

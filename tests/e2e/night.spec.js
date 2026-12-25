@@ -6,7 +6,7 @@
 // every client's NIGHT scoreboard shows both results. Then the loser rotates
 // out for the waiting player, and the host kicks and locks.
 import { test, expect } from '@playwright/test'
-import { completeOnboarding, createRoom, expectNoPageErrors, newPlayer, onboard } from './helpers.js'
+import { completeOnboarding, createRoom, expectNoPageErrors, newPlayer, onboard, roomMenuPick } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
 
 // Same emulator + namespace as .env.emulator. `Bearer owner` is the RTDB
@@ -97,7 +97,7 @@ test('game night: party match, switch to a 2P game with winner stays, host kick 
   })
 
   await test.step('the host switches the party room to Tic Tac Toe: top two sit, the third queues', async () => {
-    await hana.page.getByRole('button', { name: 'Switch game', exact: true }).click()
+    await roomMenuPick(hana.page, 'SWITCH GAME')
     const sheet = hana.page.getByRole('dialog', { name: 'Play another game' })
     await sheet.getByRole('button', { name: /^BOARD\b/ }).click()
     await sheet.getByRole('button', { name: /^TIC TAC TOE\b/ }).first().click()

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  resultRole, showsWinBurst, classifyLoss, seriesLine, seriesFor, resultMood,
+  resultRole, showsWinBurst, classifyLoss, seriesLine, scoreLine, overallLine, resultMood,
 } from './resultMoodLogic'
 
 const BOXES = ['box', 'boxes']
@@ -66,24 +66,35 @@ describe('seriesLine', () => {
   })
 })
 
-describe('seriesFor', () => {
-  it('uses the room scores mid-match, from the viewer\'s seat', () => {
-    expect(seriesFor({ mySymbol: 'O', scores: { X: 2, O: 1 } })).toBe('1–2 · ONE MORE TO TIE?')
-    expect(seriesFor({ mySymbol: 'X', scores: { X: 2, O: 1 }, headToHead: { myWins: 9, theirWins: 1 } })).toBe('YOU LEAD 2–1')
+describe('scoreLine', () => {
+  it('puts the reader first from both seats, so the two never contradict', () => {
+    expect(scoreLine({ mySymbol: 'O', scores: { X: 2, O: 1 } })).toBe('1–2 · ONE MORE TO TIE?')
+    expect(scoreLine({ mySymbol: 'X', scores: { X: 2, O: 1 } })).toBe('YOU LEAD 2–1')
+    expect(scoreLine({ mySymbol: 'X', scores: { X: 1, O: 3 }, matchOver: true })).toBe('FINAL SCORE 1–3')
+    expect(scoreLine({ mySymbol: 'O', scores: { X: 1, O: 3 }, matchOver: true })).toBe('FINAL SCORE 3–1')
   })
 
-  it('uses the head-to-head record once the match is decided', () => {
-    expect(seriesFor({ mySymbol: 'X', scores: { X: 3, O: 1 }, headToHead: { myWins: 3, theirWins: 2 }, matchOver: true })).toBe('YOU LEAD 3–2')
+  it('names both sides for a spectator', () => {
+    expect(scoreLine({ mySymbol: null, scores: { X: 1, O: 0 }, names: { X: 'Asha', O: 'Ben' } })).toBe('ASHA 1–0 BEN')
+    expect(scoreLine({ mySymbol: null, scores: { X: 0, O: 0 } })).toBeNull()
   })
 
-  it('falls back to the room scores when there is no record yet', () => {
-    expect(seriesFor({ mySymbol: 'X', scores: { X: 3, O: 1 }, headToHead: null, matchOver: true })).toBe('YOU LEAD 3–1')
+  it('has nothing without scores', () => {
+    expect(scoreLine({ mySymbol: 'X', scores: undefined })).toBeNull()
+    expect(scoreLine({ mySymbol: 'X', scores: {} })).toBeNull()
+  })
+})
+
+describe('overallLine', () => {
+  it('names the record so it is not read as the score', () => {
+    expect(overallLine({ myWins: 5, theirWins: 2 })).toBe('Matches against them: you lead 5–2.')
+    expect(overallLine({ myWins: 2, theirWins: 2 })).toBe('Matches against them: level at 2–2.')
+    expect(overallLine({ myWins: 1, theirWins: 4 })).toBe('Matches against them: 1–4.')
   })
 
-  it('has nothing for a spectator or without scores', () => {
-    expect(seriesFor({ mySymbol: null, scores: { X: 1, O: 0 } })).toBeNull()
-    expect(seriesFor({ mySymbol: 'X', scores: undefined })).toBeNull()
-    expect(seriesFor({ mySymbol: 'X', scores: {} })).toBeNull()
+  it('waits for a second match', () => {
+    expect(overallLine(null)).toBeNull()
+    expect(overallLine({ myWins: 1, theirWins: 0 })).toBeNull()
   })
 })
 
@@ -108,7 +119,7 @@ describe('resultMood', () => {
   it('says ROUGH ONE for a blowout, leading with the better overall record', () => {
     const margin = { mine: 5, theirs: 19, total: 36, unit: BOXES }
     expect(resultMood({ winner: 'X', mySymbol: 'O', margin, headToHead: { myWins: 4, theirWins: 1 } })).toMatchObject({
-      mood: 'bigLoss', headline: 'ROUGH ONE.', positive: 'You still lead 4–1 overall.',
+      mood: 'bigLoss', headline: 'ROUGH ONE.', positive: 'You still have more wins overall.',
     })
     expect(resultMood({ winner: 'X', mySymbol: 'O', margin }).positive).toBe('You took 5 boxes.')
   })

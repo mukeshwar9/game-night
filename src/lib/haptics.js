@@ -51,6 +51,11 @@ export const LONG_BUZZ_MS = 100
  *   | { at: number, kind: 'vibrate', duration: number }} HapticStep
  */
 
+// The light tick for picking something or a sheet opening, and how close two of
+// them may come before they are one touch.
+export const TAP_MS = 8
+export const TAP_GAP_MS = 400
+
 /** @param {number} ms */
 function classify(ms) {
   if (ms >= LONG_BUZZ_MS) return /** @type {const} */ ({ kind: 'vibrate', duration: Math.min(ms, MAX_TOTAL_MS) })
@@ -99,6 +104,7 @@ export function planHaptics(pattern) {
  *   loadPlugin?: () => Promise<any>,
  *   schedule?: (fn: () => void, ms: number) => unknown,
  *   enabled?: () => boolean,
+ *   now?: () => number,
  * }} [env]
  */
 export function createHaptic({
@@ -107,6 +113,7 @@ export function createHaptic({
   loadPlugin = () => import('@capacitor/haptics'),
   schedule = (fn, delay) => setTimeout(fn, delay),
   enabled = getHapticsOn,
+  now = () => performance.now(),
 } = {}) {
   /** @type {Promise<any> | null} */
   let plugin = null
@@ -149,13 +156,26 @@ export function createHaptic({
     })
   }
 
-  return { haptic, notify, preload: () => { if (native) load() } }
+  // One tap often does two things (a game card opens its sheet): only the
+  // first of them is felt.
+  let lastTap = -Infinity
+  function tap() {
+    const at = now()
+    if (at - lastTap < TAP_GAP_MS) return
+    lastTap = at
+    haptic(TAP_MS)
+  }
+
+  return { haptic, notify, tap, preload: () => { if (native) load() } }
 }
 
 const instance = createHaptic()
 
 /** Buzz like navigator.vibrate(pattern); a no-op where there is no haptic motor. */
 export const haptic = instance.haptic
+
+/** The light tick for picking a game, a tab or a door, and for a sheet opening. */
+export const tapHaptic = instance.tap
 
 /** A win, a refused move or a loss, as the platform's own notification haptic. */
 export const hapticNotify = instance.notify

@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import GameSwitcher from './GameSwitcher'
 import { getGameConfig } from '@/lib/games'
 import { shareResult } from '@/lib/shareCard'
 import { shareCurrentUrl } from '@/lib/platform'
-import { suggestGames } from '@/lib/gameSuggestions'
 import useBusy from '@/hooks/useBusy'
 import { getHeadToHead } from '@/lib/profile'
-import { resultMood, seriesFor } from '@/lib/resultMoodLogic'
+import { overallLine, resultMood, scoreLine } from '@/lib/resultMoodLogic'
+import { ResultRoomContext } from '@/lib/resultRoomContext'
 import { coPlayerUid } from '@/lib/addFriendLogic'
 import AddFriendButton from './AddFriendButton'
+import ResultCard, { ResultAction } from './ResultCard'
 import { toast } from 'sonner'
 
 const MATCH_WINS = 3
@@ -17,79 +18,19 @@ const MATCH_WINS = 3
 // confetti short before the celebration has had a moment to register.
 const CTA_LOCK_MS = 450
 
-function RetroButton({ onClick, children, busy, busyLabel, locked }) {
+function PrimaryButton({ onClick, children, busy, busyLabel, locked }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={busy || locked}
       className={cn(
-        'min-h-11 px-6 py-3 bg-retro-cta text-retro-bg font-pixel text-xs',
+        'w-full min-h-12 px-4 bg-retro-cta text-retro-bg font-pixel text-xs',
         'rounded transition press disabled:opacity-50',
         !locked && 'hover:shadow-neon-cta',
       )}
     >
       {busy ? busyLabel : children}
-    </button>
-  )
-}
-
-function ShareButton({ onClick, busy, busyLabel = 'BUILDING…', locked }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={busy || locked}
-      className={cn(
-        'min-h-11 px-6 py-2.5 min-w-[6.5rem] border-2 border-retro-border text-retro-text font-pixel text-xs',
-        'rounded transition press disabled:opacity-50',
-        !locked && 'hover:border-retro-p1/50 hover:text-retro-p1',
-      )}
-    >
-      {busy ? busyLabel : 'SHARE'}
-    </button>
-  )
-}
-
-// M-43: primary round-end actions (PLAY AGAIN/NEW MATCH + SHARE) render as a
-// sticky bottom bar independent of board height, so they're always reachable
-// without scrolling. Game.jsx adds matching bottom padding to the page.
-function StickyActionBar({ children }) {
-  // The bar is fixed, so it covers the bottom of the page. The in-flow spacer
-  // reserves its height (solo and pass & play pages have no matching page
-  // padding), and scrolling it into view keeps the result line above the bar.
-  const spacerRef = useRef(null)
-  useEffect(() => {
-    spacerRef.current?.scrollIntoView?.({ block: 'nearest' })
-  }, [])
-  return (
-    <>
-      <div ref={spacerRef} aria-hidden="true" className="h-[calc(4.5rem+env(safe-area-inset-bottom))]" />
-      <div
-        className="glass glass-tx fixed bottom-[var(--shell-bottom,0px)] inset-x-0 z-40 flex justify-center gap-2 flex-wrap
-          bg-retro-bg/95 border-t border-retro-border backdrop-blur-sm
-          px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)_-_var(--shell-bottom,0px)))]"
-      >
-        {children}
-      </div>
-    </>
-  )
-}
-
-// One-tap sportsmanship on the result screen: sends a reaction through the
-// room's emote channel (it floats on the other player's screen).
-function GGButton({ onClick, busy, sent, locked }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={busy || sent || locked}
-      aria-label={sent ? 'Good game sent' : 'Send good game'}
-      className={cn(
-        'min-h-11 px-4 py-2.5 border-2 border-retro-border text-retro-text font-pixel text-xs',
-        'rounded transition press disabled:opacity-50',
-        !sent && !locked && 'hover:border-retro-win/60 hover:text-retro-win',
-        sent && 'text-retro-win border-retro-win/50',
-      )}
-    >
-      {sent ? 'GG SENT' : busy ? 'SENDING…' : '🤝 GG'}
     </button>
   )
 }
@@ -104,22 +45,10 @@ export default function GameStatus({ status, winner, currentTurn, mySymbol, scor
   const opponentUid = mySymbol && players?.[mySymbol === 'X' ? 'O' : 'X']?.playerId || null
   const headToHead = getHeadToHead(opponentUid)
 
-  // The series score is shown to both players on every result: the head-to-
-  // head record once a match is decided, the room's round wins until then.
-  const renderSeries = (isMatchOver) => {
-    const line = seriesFor({ mySymbol, scores, headToHead, matchOver: isMatchOver })
-    if (!line) return null
-    return (
-      <p data-testid="series-line" className="font-pixel text-[9px] text-retro-dim tracking-widest">
-        {line}
-      </p>
-    )
-  }
-
   // "+ ADD AS FRIEND" for the other seat of a room, on a decided round or match.
   const renderAddFriend = () => {
     const other = gameId ? coPlayerUid(players, mySymbol) : null
-    return other ? <AddFriendButton otherUid={other} gameId={gameId} /> : null
+    return other ? <AddFriendButton otherUid={other} gameId={gameId} className="mx-auto block" /> : null
   }
 
   const [startBusy, runStart] = useBusy()
@@ -150,10 +79,6 @@ export default function GameStatus({ status, winner, currentTurn, mySymbol, scor
     const ok = await onGG()
     if (ok !== false) setGgSentFor(finishSignature)
   }, () => toast.error("COULDN'T SEND — CHECK CONNECTION"))
-  const renderGG = () => (onGG && mySymbol
-    ? <GGButton onClick={sendGG} busy={ggBusy} sent={ggSent} locked={ctaLocked} />
-    : null)
-
   const startAgain = (fn) => runStart(fn, () => toast.error("COULDN'T START — CHECK CONNECTION"))
 
   const shareScore = (headline, accentVar) => shareResult({
@@ -170,83 +95,70 @@ export default function GameStatus({ status, winner, currentTurn, mySymbol, scor
     if (!ok) toast.error("COULDN'T BUILD SHARE CARD — TRY AGAIN")
   })
 
-  // One "play something else" row: the suggested games as chips, then SWITCH
-  // GAME (the full picker) as the last chip — they used to be two competing
-  // blocks. Both go through onSwitchGame, same as before.
-  const renderPlayElse = () => {
-    if (!onSwitchGame) return null
-    const suggestions = suggestGames(gameType)
-    return (
-      // One row: three suggestions, then the full switcher — no caption;
-      // the chips say what they do.
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-center gap-2 [&>div]:mt-0 [&>div>button]:min-h-11">
-          {suggestions.map(g => {
-            const Icon = g.Icon
-            return (
-              <button
-                key={g.type}
-                onClick={() => onSwitchGame(g.type)}
-                className="min-h-11 flex items-center gap-1.5 px-3 py-2 border border-retro-border rounded
-                  text-retro-dim hover:border-retro-cta/50 hover:text-retro-text transition press"
-              >
-                <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                  {Icon && <Icon />}
-                </div>
-                <span className="font-pixel text-[9px] whitespace-nowrap">{g.variantOf ? (g.variantLabel || g.label) : g.label}</span>
-              </button>
-            )
-          })}
-          <GameSwitcher currentType={gameType} onSwitch={onSwitchGame} />
-        </div>
-      </div>
-    )
-  }
+  // A party room adds the host's way back to the party, or whose pick is next.
+  const room = useContext(ResultRoomContext)
+  const [partyBusy, runParty] = useBusy()
+  const backToParty = () => runParty(() => room.onBackToParty(), () => toast.error("COULDN'T GO BACK TO THE PARTY — TRY AGAIN"))
+
+  // One quiet row under the primary button. In a party the full game list is
+  // the party screen itself, so BACK TO PARTY takes SWITCH GAME's place.
+  const renderActions = (headline, accentVar) => (
+    <>
+      {onGG && mySymbol && (
+        <ResultAction
+          onClick={sendGG}
+          disabled={ggBusy || ggSent || ctaLocked}
+          aria-label={ggSent ? 'Good game sent' : 'Send good game'}
+          className={ggSent ? 'text-retro-win border-retro-win/50' : undefined}
+        >
+          {ggSent ? 'GG SENT' : ggBusy ? 'SENDING…' : '🤝 GG'}
+        </ResultAction>
+      )}
+      <ResultAction onClick={() => share(headline, accentVar)} disabled={shareBusy || ctaLocked}>
+        {shareBusy ? 'BUILDING…' : 'SHARE'}
+      </ResultAction>
+      {room?.onBackToParty ? (
+        <ResultAction onClick={backToParty} disabled={partyBusy} data-testid="back-to-party">
+          {partyBusy ? 'GOING BACK…' : 'BACK TO PARTY'}
+        </ResultAction>
+      ) : onSwitchGame && (
+        <GameSwitcher currentType={gameType} onSwitch={onSwitchGame} variant="action" />
+      )}
+    </>
+  )
+  const renderExtra = () => (
+    <>
+      {renderAddFriend()}
+      {room?.note && !room.onBackToParty && (
+        <p className="font-pixel text-[9px] text-retro-dim tracking-wider" data-testid="host-picks-next">{room.note}</p>
+      )}
+    </>
+  )
+  const names = { X: players?.X?.name, O: players?.O?.name }
+  const finishId = gameId && finishSignature ? `${gameId}-${gameType}-${finishSignature}` : null
+  const seatAccent = (seat) => (seat === 'X' ? '--c-p1' : seat === 'O' ? '--c-p2' : '--c-cta')
 
   if (matchWinner) {
     const isMatchDraw = matchWinner === 'draw'
     const iWon = !isMatchDraw && matchWinner === mySymbol
-    const winnerName = isMatchDraw ? null : (players?.[matchWinner]?.name || matchWinner)
+    const headline = isMatchDraw ? 'DRAW!' : iWon ? 'YOU WIN!' : `${players?.[matchWinner]?.name || matchWinner} WINS`
     return (
-      <div className="text-center space-y-4">
-        <div className="space-y-2">
-          <p className="font-pixel text-[10px] text-retro-dim tracking-widest">MATCH OVER</p>
-          {/* M-67: entrance animation on the outcome text — keyed by score so
-               it replays on every fresh finish (prefers-reduced-motion neuters
-               it globally via the animation-duration override in index.css). */}
-          <p
-            key={`out-${scoreX}-${scoreO}`}
-            className={cn(
-              'modal-pop font-pixel text-base',
-              isMatchDraw ? 'text-retro-text' : iWon ? 'text-retro-cta text-glow-cta' : 'text-retro-dim',
-            )}
-          >
-            {isMatchDraw ? 'DRAW!' : iWon ? 'YOU WIN!' : `${winnerName} WINS`}
-          </p>
-          <p className="font-mono text-sm text-retro-dim">{scoreX} – {scoreO}</p>
-          {renderSeries(true)}
-          {renderAddFriend()}
-        </div>
-        {renderPlayElse()}
-        <StickyActionBar>
-          {onNewMatch && (
-            <RetroButton
-              onClick={() => startAgain(onNewMatch)}
-              busy={startBusy}
-              busyLabel="STARTING…"
-              locked={ctaLocked}
-            >
-              NEW MATCH
-            </RetroButton>
-          )}
-          {renderGG()}
-          <ShareButton
-            onClick={() => share(isMatchDraw ? 'DRAW!' : iWon ? 'YOU WIN!' : `${winnerName} WINS`, matchWinner === 'X' ? '--c-p1' : matchWinner === 'O' ? '--c-p2' : '--c-cta')}
-            busy={shareBusy}
-            locked={ctaLocked}
-          />
-        </StickyActionBar>
-      </div>
+      <ResultCard
+        key={`match-${scoreX}-${scoreO}`}
+        finishId={finishId}
+        tone={iWon ? 'win' : 'calm'}
+        title={headline}
+        subtitle="MATCH OVER"
+        score={scoreLine({ mySymbol, scores, matchOver: true, names })}
+        note={overallLine(headToHead)}
+        extra={renderExtra()}
+        primary={onNewMatch && (
+          <PrimaryButton onClick={() => startAgain(onNewMatch)} busy={startBusy} busyLabel="STARTING…" locked={ctaLocked}>
+            NEW MATCH
+          </PrimaryButton>
+        )}
+        actions={renderActions(headline, seatAccent(matchWinner))}
+      />
     )
   }
 
@@ -255,65 +167,31 @@ export default function GameStatus({ status, winner, currentTurn, mySymbol, scor
     const iWon = winner === mySymbol
     const winnerLabel = (players?.[winner]?.name || winner || '').toUpperCase()
     const mood = resultMood({ winner, mySymbol, margin, headToHead })
+    // Order & Chaos: both players place both letters, so "X WINS" reads as "the
+    // X letters won"; name the role instead of the seat. Everyone else sees the
+    // winner's name. A loser whose game can say how close it was gets that as
+    // the title (resultMoodLogic.js), with the winner on the line below.
+    const winnerRole = gameType === 'orderchaos' ? (winner === 'X' ? 'ORDER' : 'CHAOS') : winnerLabel
     return (
-      <div className="text-center space-y-4">
-        <p
-          key={`out-${scoreX}-${scoreO}`}
-          className={cn(
-            'modal-pop font-pixel text-base',
-            isDraw
-              ? 'text-retro-text'
-              : iWon
-                ? 'text-retro-cta text-glow-cta'
-                : mood.headline ? 'text-retro-text'
-                  : winner === 'X' ? 'text-retro-p1' : 'text-retro-p2',
-          )}
-        >
-          {/* Order & Chaos: both players place both letters, so "X WINS" reads
-              as "the X letters won" — name the role instead of the seat.
-              Everyone else sees the winner's name, never a bare "GAME OVER".
-              A loser whose game can say how close it was gets that instead
-              (resultMoodLogic.js); no known margin keeps this copy. */}
-          {isDraw ? 'DRAW!' : iWon ? 'YOU WIN!'
-            : mood.headline ? mood.headline
-              : gameType === 'orderchaos' ? (winner === 'X' ? 'ORDER WINS!' : 'CHAOS WINS!')
-                : `${winnerLabel} WINS!`}
-        </p>
-        {!isDraw && !iWon && mySymbol && (
-          <p className="font-pixel text-[9px] text-retro-dim tracking-widest -mt-2">
-            {mood.headline
-              ? `${gameType === 'orderchaos' ? (winner === 'X' ? 'ORDER' : 'CHAOS') : winnerLabel} WINS THIS ROUND${scores ? ` · ${scoreX}–${scoreO}` : ''}`
-              : `YOU LOSE THIS ROUND${scores ? ` · ${scoreX}–${scoreO}` : ''}`}
-          </p>
+      <ResultCard
+        key={`round-${scoreX}-${scoreO}`}
+        finishId={finishId}
+        tone={iWon ? 'win' : 'calm'}
+        title={isDraw ? 'DRAW!' : iWon ? 'YOU WIN!' : mood.headline ?? `${winnerRole} WINS!`}
+        subtitle={mood.headline ? `${winnerRole} WINS THIS ROUND` : null}
+        score={scoreLine({ mySymbol, scores, names })}
+        note={mood.positive}
+        extra={renderExtra()}
+        primary={onPlayAgain && (
+          <PrimaryButton onClick={() => startAgain(onPlayAgain)} busy={startBusy} busyLabel="STARTING…" locked={ctaLocked}>
+            PLAY AGAIN
+          </PrimaryButton>
         )}
-        {mood.positive && (
-          <p data-testid="result-positive" className="font-mono text-xs text-retro-dim">{mood.positive}</p>
+        actions={renderActions(
+          isDraw ? 'DRAW!' : iWon ? 'YOU WIN!' : `${players?.[winner]?.name || winner} WINS`,
+          seatAccent(winner),
         )}
-        {renderSeries(false)}
-        {renderAddFriend()}
-        {renderPlayElse()}
-        <StickyActionBar>
-          {onPlayAgain && (
-            <RetroButton
-              onClick={() => startAgain(onPlayAgain)}
-              busy={startBusy}
-              busyLabel="STARTING…"
-              locked={ctaLocked}
-            >
-              PLAY AGAIN
-            </RetroButton>
-          )}
-          {renderGG()}
-          <ShareButton
-            onClick={() => share(
-              isDraw ? 'DRAW!' : iWon ? 'YOU WIN!' : `${players?.[winner]?.name || winner} WINS`,
-              winner === 'X' ? '--c-p1' : winner === 'O' ? '--c-p2' : '--c-cta',
-            )}
-            busy={shareBusy}
-            locked={ctaLocked}
-          />
-        </StickyActionBar>
-      </div>
+      />
     )
   }
 

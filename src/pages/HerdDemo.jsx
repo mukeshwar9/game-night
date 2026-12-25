@@ -222,7 +222,7 @@ export default function HerdDemo() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between font-pixel text-[9px] text-retro-dim">
-        <span>🐄 HERD MIND · SOLO VS BOTS</span>
+        <span>🐄 HERD MIND · VS CPU</span>
         <span>RND {promptIndex + 1}</span>
       </div>
       {rail}
