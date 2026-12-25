@@ -44,3 +44,42 @@ test('six friends stay together through a two-player game and BACK TO PARTY', as
 
   expectNoPageErrors(...players)
 })
+
+// Asked for: friends who arrive after the room has switched still get in.
+test('two friends who arrive after the switch are kept through BACK TO PARTY', async ({ browser }) => {
+  test.setTimeout(300_000)
+  const players = []
+  const add = async (name) => {
+    const player = { name, ...await newPlayer(browser, { viewport: { width: 390, height: 844 } }) }
+    players.push(player)
+    return player
+  }
+  const host = await add(NAMES[0])
+  await onboard(host.page, host.name)
+  const url = await createRoom(host.page, 'HERD MIND')
+  for (const name of NAMES.slice(1, 3)) await joinViaInvite((await add(name)).page, url, name)
+  await expect(host.page.getByText(/^PLAYERS \(3\)/)).toBeVisible()
+
+  await host.page.getByRole('button', { name: 'SWITCH GAME', exact: true }).click()
+  const sheet = host.page.getByRole('dialog', { name: 'Play another game' })
+  await sheet.getByRole('button', { name: /^BOARD\b/ }).click()
+  await sheet.getByRole('button', { name: /^TIC TAC TOE\b/ }).first().click()
+  await expect(host.page.getByTestId('party-shell')).toBeVisible()
+
+  for (const name of NAMES.slice(3, 5)) {
+    const late = await add(name)
+    await joinViaInvite(late.page, url, name)
+    await expect(late.page.getByTestId('shell-tile').filter({ hasText: 'YOU' })).toHaveCount(1)
+  }
+
+  // A running duel hides BACK TO PARTY, so X takes the top row first.
+  const cell = (page, row, col) => page.getByRole('button', { name: new RegExp(`^Row ${row}, column ${col}, empty`) })
+  for (const [by, row, col] of [[0, 1, 1], [1, 2, 1], [0, 1, 2], [1, 2, 2], [0, 1, 3]]) await cell(players[by].page, row, col).click()
+  await host.page.getByTestId('back-to-party').click()
+  for (const { page } of players) {
+    await expect(page.getByTestId('party-lobby')).toContainText('5 / 5')
+    await expect(page.getByTestId('party-full')).toHaveCount(0)
+  }
+
+  expectNoPageErrors(...players)
+})

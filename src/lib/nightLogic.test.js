@@ -362,9 +362,8 @@ describe('queue + seating', () => {
   })
 
   // Asked for: six people who meet in a party game's own room, switch to a
-  // two-player game and press BACK TO PARTY all stay in. The captain's call on
-  // GAP-5: a party holds four, as before, so no size is saved that would turn
-  // later friends away.
+  // two-player game and press BACK TO PARTY all stay in. A party holds four,
+  // and no size is saved, because a saved size would turn later friends away.
   const roomOf = (count) => party({
     status: 'waiting',
     players: Object.fromEntries(Array.from({ length: count }, (_, i) => [

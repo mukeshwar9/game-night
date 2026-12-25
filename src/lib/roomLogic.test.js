@@ -84,6 +84,15 @@ describe('ghostsToSweep', () => {
     expect(swept).not.toContain('a')
   })
 
+  // Asked for: all six friends stay in. A party from a party game's own room
+  // saves no size, so sweeping one of more than four would only shrink it.
+  it('keeps an away friend in a party of six with no saved size', () => {
+    const players = { ...full, d: seat('d', 5), e: seat('e', 6) }
+    const game = { partyRoom: true, gameType: 'party', status: 'waiting', players }
+    const lobby = { type: 'party', nPlayer: true, maxPlayers: 4 }
+    expect(ghostsToSweep({ players, status: 'waiting', maxPlayers: 6, waiting: 1, now: NOW, game, cfg: lobby })).toEqual([])
+  })
+
   it('does nothing mid-round, with nobody waiting, or with room to spare', () => {
     expect(ghostsToSweep({ players: full, status: 'playing', maxPlayers: 4, waiting: 1, now: NOW })).toEqual([])
     expect(ghostsToSweep({ players: full, status: 'waiting', maxPlayers: 4, waiting: 0, now: NOW })).toEqual([])
