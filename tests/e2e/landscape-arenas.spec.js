@@ -2,7 +2,7 @@
 // with a phone held sideways (the arena was a 49 px square on a Pixel 4a), and
 // stay as they were upright and on a computer.
 import { test, expect } from '@playwright/test'
-import { newPlayer, createRoom, joinViaInvite, completeOnboarding, expectNoPageErrors } from './helpers'
+import { newPlayer, createRoom, joinViaInvite, completeOnboarding, onboard, expectNoPageErrors, ROOM_URL } from './helpers'
 
 // What Chrome leaves of a Pixel 4a's screen on its side, and upright.
 const SIDEWAYS = { viewport: { width: 801, height: 308 }, isMobile: true, hasTouch: true }
@@ -87,6 +87,35 @@ test.describe('phone held sideways', () => {
       const forfeit = await page.getByRole('button', { name: 'FORFEIT ROUND' }).boundingBox()
       expect(forfeit.x).toBeGreaterThanOrEqual(court.x + court.width)
       expect(forfeit.y + forfeit.height).toBeLessThanOrEqual(page.viewportSize().height)
+    }
+    expectNoPageErrors(alice, bob)
+    await alice.context.close()
+    await bob.context.close()
+  })
+
+  // A party keeps its faces above the game and its chat below, which leaves a
+  // court shorter than the lines beside it.
+  test('in a party the start prompt stays in the court and the SPACE DUEL buttons above the chat', async ({ browser }) => {
+    const alice = await newPlayer(browser, SIDEWAYS)
+    const bob = await newPlayer(browser, SIDEWAYS)
+    await onboard(alice.page, 'ALICE')
+    await alice.page.getByTestId('start-party').click()
+    await alice.page.waitForURL(ROOM_URL)
+    await joinViaInvite(bob.page, alice.page.url(), 'BOB')
+    await expect(bob.page.getByTestId('party-lobby')).toBeVisible()
+    await alice.page.getByLabel('Search games').fill('space duel')
+    await alice.page.getByRole('button', { name: 'Play SPACE DUEL' }).click()
+
+    const prompt = bob.page.getByTestId('start-prompt')
+    await expect(prompt).toContainText('TO START', { timeout: 30_000 })
+    const court = await courtOf(bob.page).boundingBox()
+    const box = await prompt.boundingBox()
+    expect(box.y).toBeGreaterThanOrEqual(court.y)
+    expect(box.y + box.height).toBeLessThanOrEqual(court.y + court.height)
+    const chat = await bob.page.getByTestId('shell-footer').boundingBox()
+    for (const name of ['rotate left', 'rotate right', 'thrust', 'fire']) {
+      const button = await bob.page.getByRole('button', { name, exact: true }).boundingBox()
+      expect(button.y + button.height / 2, name).toBeLessThan(chat.y)
     }
     expectNoPageErrors(alice, bob)
     await alice.context.close()
