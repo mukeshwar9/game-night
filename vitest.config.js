@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
@@ -18,5 +19,9 @@ export default defineConfig({
     // Some search-heavy suites (e.g. chompLogic's solver) exceed the 5 s
     // default when the machine is busy running the full suite in parallel.
     testTimeout: 15000,
+    // Vitest's own default, one worker per thread but one, holds 1.3 GB and
+    // every core of an 8-thread computer, so whatever else runs there slows
+    // down or fails on time. CI keeps it; --maxWorkers overrides both.
+    maxWorkers: process.env.CI ? undefined : Math.max(2, Math.floor(availableParallelism() / 4)),
   },
 })
