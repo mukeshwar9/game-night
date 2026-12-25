@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -8,6 +8,9 @@ import { GAME_RULES } from './rules'
 import { mediaHash, sourceHash } from '../../scripts/rule-media/sourceHash.mjs'
 import { staleTypes } from '../../scripts/rule-media/stale.mjs'
 import { SCENES } from '../../scripts/rule-media/scenes.mjs'
+import { installHeldClock } from '../../scripts/rule-media/heldClock.mjs'
+import { certainCells } from '../../scripts/rule-media/mineClues.mjs'
+import { generateBoard, floodReveal } from './minesweeperLogic'
 import { getRuleMedia, lookFor, stepCaption, stepIndex, stillPath } from './ruleMediaLogic'
 
 // games.js pulls in board components that touch `localStorage` at module load.
@@ -111,6 +114,107 @@ describe('expanded capture script', () => {
   it('loads under plain Node and gets as far as opening the browser', () => {
     const run = spawnSync(execPath, ['scripts/rule-media/capture-axi.mjs'], { env: { PATH: '' }, encoding: 'utf8' })
     expect(run.stderr).toContain('spawnSync chrome-devtools-axi ENOENT')
+  })
+})
+
+// Bug: Chimp Test hid its numbers while the script was busy outside the page, so the
+// tap on tile 1 found nothing and its pictures could not be retaken.
+describe('held clock of the timed stills', () => {
+  afterEach(() => { vi.useRealTimers() })
+
+  function openPage() {
+    vi.useFakeTimers()
+    const win = {
+      performance: { now: () => performance.now() },
+      Date: { now: () => Date.now() },
+      setTimeout: (fn, ms) => setTimeout(fn, ms),
+      clearTimeout: id => clearTimeout(id),
+      setInterval: (fn, ms) => setInterval(fn, ms),
+      clearInterval: id => clearInterval(id),
+      requestAnimationFrame: fn => setTimeout(() => fn(performance.now()), 16),
+      cancelAnimationFrame: id => clearTimeout(id),
+    }
+    return { win, clock: installHeldClock(win) }
+  }
+
+  it('gives a running timer only the time spent inside the page', () => {
+    const { win, clock } = openPage()
+    const hideNumbers = vi.fn()
+    const start = win.Date.now()
+    win.setTimeout(hideNumbers, 5000)
+    vi.advanceTimersByTime(400)
+    clock.hold()
+    vi.advanceTimersByTime(60_000)
+    expect(hideNumbers).not.toHaveBeenCalled()
+    clock.run()
+    vi.advanceTimersByTime(4599)
+    expect(hideNumbers).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(hideNumbers).toHaveBeenCalledTimes(1)
+    expect(win.Date.now() - start).toBe(5000)
+  })
+
+  it('stops ticks and frames, and resumes them without a jump in time', () => {
+    const { win, clock } = openPage()
+    const tick = vi.fn()
+    const frames = []
+    win.setInterval(tick, 100)
+    const loop = time => { frames.push(time); win.requestAnimationFrame(loop) }
+    win.requestAnimationFrame(loop)
+    vi.advanceTimersByTime(1000)
+    clock.hold()
+    vi.advanceTimersByTime(60_000)
+    expect(tick).toHaveBeenCalledTimes(10)
+    clock.run()
+    vi.advanceTimersByTime(1000)
+    expect(tick).toHaveBeenCalledTimes(20)
+    const steps = frames.slice(1).map((time, i) => time - frames[i])
+    expect(frames.length).toBeGreaterThan(100)
+    expect(Math.max(...steps)).toBeLessThan(33)
+  })
+
+  it('forgets a timer cleared while held', () => {
+    const { win, clock } = openPage()
+    const late = vi.fn()
+    const id = win.setTimeout(late, 500)
+    clock.hold()
+    win.clearTimeout(id)
+    clock.run()
+    vi.advanceTimersByTime(1000)
+    expect(late).not.toHaveBeenCalled()
+  })
+
+  // Bug: with these held too, every call to the browser tool waited out its 3 second limit.
+  it('leaves a timer set while held running, for the browser tool', () => {
+    const { win, clock } = openPage()
+    const settled = vi.fn()
+    clock.hold()
+    win.setTimeout(settled, 100)
+    vi.advanceTimersByTime(100)
+    expect(settled).toHaveBeenCalledTimes(1)
+  })
+})
+
+// Bug: the Mine Race scene dug the first hidden cell, which could be a mine and end the run.
+describe('mine clues of the Mine Race stills', () => {
+  it('only calls a cell safe or a mine when it is', () => {
+    let dug = 0
+    let found = 0
+    for (let seed = 1; seed <= 60; seed++) {
+      const board = generateBoard(seed)
+      let revealed = new Set(board.opening)
+      for (;;) {
+        const { mines, safe } = certainCells(board.counts.map((count, i) => (revealed.has(i) ? count : null)))
+        expect(mines.filter(i => !board.mines[i]), `seed ${seed} mines`).toEqual([])
+        expect(safe.filter(i => board.mines[i]), `seed ${seed} safe`).toEqual([])
+        found += mines.length
+        if (!safe.length) break
+        revealed = floodReveal(board.counts, board.mines, revealed, safe[0])
+        dug++
+      }
+    }
+    expect(dug).toBeGreaterThan(0)
+    expect(found).toBeGreaterThan(0)
   })
 })
 
