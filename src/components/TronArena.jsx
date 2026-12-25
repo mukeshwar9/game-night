@@ -57,7 +57,7 @@ const TrailGrid = memo(function TrailGrid({ trail }) {
 })
 
 const TronArena = forwardRef(function TronArena(
-  { cycles, mySide, namesX = 'X', namesO = 'O', overlay, dim = false },
+  { cycles, mySide, namesX = 'X', namesO = 'O', overlay, prompt, dim = false },
   ref,
 ) {
   const cellSize = 100 / GRID
@@ -81,46 +81,50 @@ const TronArena = forwardRef(function TronArena(
       {/* Arena — width is capped by both the container AND the viewport
           height (min() against a 100dvh-derived budget) so short/landscape
           phones still see the whole square arena instead of it overflowing. */}
-      <div
-        ref={ref}
-        className={cn(
-          'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
-          dim && 'opacity-60',
-        )}
-        style={{ aspectRatio: '1 / 1', cursor: 'none', width: 'min(100%, calc(100dvh - 260px))' }}
-      >
-        <TrailGrid trail={trailKey(cycles)} />
+      {/* The prompt sits outside the arena so a court shrunk by a landscape phone cannot clip it. */}
+      <div className="relative">
+        <div
+          ref={ref}
+          className={cn(
+            'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
+            dim && 'opacity-60',
+          )}
+          style={{ aspectRatio: '1 / 1', cursor: 'none', width: 'min(100%, calc(100dvh - 260px))' }}
+        >
+          <TrailGrid trail={trailKey(cycles)} />
 
-        {/* Heads — absolutely positioned on top of the trail grid at a
-            (possibly fractional, guest-interpolated) position, colored by
-            side so they stay legible against — and distinguishable from —
-            each other and the trail. */}
-        {['X', 'O'].map(side => {
-          const cycle = cycles?.[side]
-          if (!cycle?.body?.length) return null
-          const seg = cycle.body[0]
-          const className = cycle.alive
-            ? (side === 'X' ? 'bg-retro-p1 shadow-neon-p1' : 'bg-retro-p2 shadow-neon-p2')
-            : (side === 'X' ? 'bg-retro-p1/70' : 'bg-retro-p2/70')
-          return (
-            <div
-              key={side}
-              className={cn('absolute left-0 top-0 z-10', className)}
-              // One cell wide, so translating by multiples of its own size
-              // moves it by cells — no layout per interpolated frame.
-              style={{
-                width: `${cellSize}%`, height: `${cellSize}%`,
-                transform: `translate(${seg.x * 100}%, ${seg.y * 100}%) scale(1.25)`,
-              }}
-            />
-          )
-        })}
+          {/* Heads — absolutely positioned on top of the trail grid at a
+              (possibly fractional, guest-interpolated) position, colored by
+              side so they stay legible against — and distinguishable from —
+              each other and the trail. */}
+          {['X', 'O'].map(side => {
+            const cycle = cycles?.[side]
+            if (!cycle?.body?.length) return null
+            const seg = cycle.body[0]
+            const className = cycle.alive
+              ? (side === 'X' ? 'bg-retro-p1 shadow-neon-p1' : 'bg-retro-p2 shadow-neon-p2')
+              : (side === 'X' ? 'bg-retro-p1/70' : 'bg-retro-p2/70')
+            return (
+              <div
+                key={side}
+                className={cn('absolute left-0 top-0 z-10', className)}
+                // One cell wide, so translating by multiples of its own size
+                // moves it by cells — no layout per interpolated frame.
+                style={{
+                  width: `${cellSize}%`, height: `${cellSize}%`,
+                  transform: `translate(${seg.x * 100}%, ${seg.y * 100}%) scale(1.25)`,
+                }}
+              />
+            )
+          })}
 
-        {overlay && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
-            {overlay}
-          </div>
-        )}
+          {overlay && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
+              {overlay}
+            </div>
+          )}
+        </div>
+        {!overlay && prompt}
       </div>
 
       <div className="flex items-center justify-between px-1 font-pixel text-[8px]">

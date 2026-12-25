@@ -1,6 +1,6 @@
 # Party shell (release 1)
 
-A persistent header of P1–P4 faces and a footer of chat, reactions and the mic/camera, around whatever game a party room is playing. It is the same element across game switches, BACK TO PARTY and the picker.
+A persistent header of up to four faces and a footer of chat, reactions and the mic/camera, around whatever game a party room is playing. It is the same element across game switches, BACK TO PARTY and the picker.
 
 ## Where it lives
 
@@ -24,6 +24,7 @@ An active shell is exactly one screen tall (`100dvh`) and the page never scrolls
 
 ## Behaviour decisions (captain's picks)
 
+- The header draws at most four faces. With more people, the two players (or a party game's turn holder or artist) come first, then you, then join order, and each keeps their own seat number. A party holds four; one that began as a party game's own room has no saved size, so its lobby also keeps everyone already in it.
 - Header has two views, big tiles and a 64 pt face strip, flipped by the player with the toggle at any moment. Nothing switches by itself. The pick is remembered per device (`gn-party-shell-view`). A minimise folds the strip to a 30 pt row of dots for the visit only (a stored fold opens as the strip next time), and the dots row marks any other player whose camera is on with CAMERA ON · TAP TO SEE (your own camera does not count; a short landscape phone, which stays folded, says TURN UPRIGHT TO SEE and the tap does nothing).
 - Exception: a phone turned sideways (`(orientation: landscape) and (max-height: 500px)`) has no height for faces, so it draws the dots row until upright. The stored pick is not changed. Tablets and upright phones use the picked view.
 - Chat drawer: the footer pulls up to three heights, closed (the one-line footer), half open (the last lines and quick phrases on screen, the stage shrinks above them) and open (mostly chat, the game in a short band on top). Only the player moves it: drag the handle, tap it (one step up, from the top it closes), tap the chat line (opens half way) or ✕. A new message never opens it. The height is remembered per device (`gn-party-chat-drawer`). Real-time arenas and races (`realtime` / `race` in the registry) have no half stop, and a room without chat stays closed; there the drawer draws the nearest lower height and the stored pick is not changed. Lines on screen in the drawer count as read. The chat sheet is not used in party rooms any more.

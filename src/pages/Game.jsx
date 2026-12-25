@@ -73,7 +73,7 @@ import { getArrowsMatchEnd } from '../lib/arrowsLogic'
 import { matchTargetFor, isMatchFinish, isCoopGame } from '../lib/matchRules'
 import { LEADERBOARD_ENABLED } from '../lib/features'
 import { haptic, hapticNotify } from '../lib/haptics'
-import { moveFeedbackPlan } from '../lib/motion'
+import { playLanded } from '../lib/moveFeedback'
 import { canFocus, canFocusPage } from '../lib/focusLogic'
 import useFocusMode from '../hooks/useFocusMode'
 import FocusStage, { FocusFrame, FocusSeat } from '../components/FocusStage'
@@ -170,17 +170,6 @@ function LeaveMatchConfirm({ party = false, onConfirm, onCancel }) {
       </div>
     </BottomSheet>
   )
-}
-
-// A move's sound and haptic, timed to the piece: at once for pieces that
-// appear in place, when the disc lands for boards that drop it (registry
-// `landMs`). The mover's own finger gets a light tick at the touch.
-function playLanded(cfg, symbol, { touch = false } = {}) {
-  for (const { at, kind } of moveFeedbackPlan(cfg?.landMs ?? 0, { touch })) {
-    const play = kind === 'touch' ? () => sounds.touch() : () => sounds.move(symbol)
-    if (at) setTimeout(play, at)
-    else play()
-  }
 }
 
 // The invite sheet's party mode: head-count and cap of a party-first room.

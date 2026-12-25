@@ -3,6 +3,7 @@ import { YV_ROW_LENGTHS, YV_CELLS, yvIndexOf, normalizeYvBoard } from '../lib/ya
 import { cn } from '@/lib/utils'
 import { cellLabel } from '../lib/a11yLabels'
 import useTapConfirm from '../hooks/useTapConfirm'
+import './winMark.css'
 
 const HEX_CLIP = 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)'
 
@@ -98,18 +99,25 @@ export default function YavalathBoard({
                       style={{
                         clipPath: HEX_CLIP,
                         background: isWin
-                          ? 'rgb(var(--c-cta))'
+                          ? 'rgb(var(--c-text))'
                           : isLast
                             ? 'rgb(var(--c-cta) / 0.8)'
                             : v ? 'rgb(var(--c-bg))' : 'rgb(var(--c-dim) / 0.75)',
                       }}
                     />
+                    {isWin && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute"
+                        style={{ clipPath: HEX_CLIP, inset: '2.5px', background: 'rgb(var(--c-bg))' }}
+                      />
+                    )}
                     <span
                       aria-hidden="true"
-                      className="absolute"
+                      className={cn('absolute', !isWin && v && winningLine.length > 0 && 'win-faded')}
                       style={{
                         clipPath: HEX_CLIP,
-                        inset: isWin || isLast ? '2.5px' : '1.5px',
+                        inset: isWin ? '4px' : isLast ? '2.5px' : '1.5px',
                         background: v
                           ? (v === 'X' ? 'rgb(var(--c-p1))' : 'rgb(var(--c-p2))')
                           : pending === cell
@@ -120,6 +128,7 @@ export default function YavalathBoard({
                     {v && (
                       <span style={{ animation: 'place-pop 0.2s ease-out' }} className={cn(
                         'relative',
+                        !isWin && winningLine.length > 0 && 'win-faded',
                         v === 'X' ? 'text-retro-bg text-glow-p1' : 'text-retro-bg text-glow-p2',
                       )}>
                         {v}

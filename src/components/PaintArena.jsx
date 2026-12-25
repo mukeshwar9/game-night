@@ -21,7 +21,7 @@ function applyCellClass(el, value, fresh) {
 }
 
 const PaintArena = forwardRef(function PaintArena(
-  { grid, players, timeLeft, mySide, namesX = 'X', namesO = 'O', overlay, dim = false },
+  { grid, players, timeLeft, mySide, namesX = 'X', namesO = 'O', overlay, prompt, dim = false },
   ref,
 ) {
   const cellRefs = useRef(Array(CELL_COUNT).fill(null))
@@ -126,43 +126,47 @@ const PaintArena = forwardRef(function PaintArena(
         </div>
       </div>
 
-      <div
-        ref={ref}
-        className={cn(
-          'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
-          dim && 'opacity-60',
-        )}
-        style={{
-          aspectRatio: `${GRID_W} / ${GRID_H}`,
-          cursor: 'none',
-          width: 'min(100%, calc(100dvh - 260px))',
-        }}
-      >
+      {/* The prompt sits outside the arena so a court shrunk by a landscape phone cannot clip it. */}
+      <div className="relative">
         <div
-          className="grid w-full h-full"
-          style={{ gridTemplateColumns: `repeat(${GRID_W}, 1fr)`, gridTemplateRows: `repeat(${GRID_H}, 1fr)` }}
+          ref={ref}
+          className={cn(
+            'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
+            dim && 'opacity-60',
+          )}
+          style={{
+            aspectRatio: `${GRID_W} / ${GRID_H}`,
+            cursor: 'none',
+            width: 'min(100%, calc(100dvh - 260px))',
+          }}
         >
-          {cellEls}
-        </div>
-
-        {players?.X && (
           <div
-            style={playerStyle(players.X)}
-            className={cn('absolute rounded-sm bg-retro-p1 shadow-neon-p1', slowedX && 'opacity-60 animate-pulse')}
-          />
-        )}
-        {players?.O && (
-          <div
-            style={playerStyle(players.O)}
-            className={cn('absolute rounded-sm bg-retro-p2 shadow-neon-p2', slowedO && 'opacity-60 animate-pulse')}
-          />
-        )}
-
-        {overlay && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
-            {overlay}
+            className="grid w-full h-full"
+            style={{ gridTemplateColumns: `repeat(${GRID_W}, 1fr)`, gridTemplateRows: `repeat(${GRID_H}, 1fr)` }}
+          >
+            {cellEls}
           </div>
-        )}
+
+          {players?.X && (
+            <div
+              style={playerStyle(players.X)}
+              className={cn('absolute rounded-sm bg-retro-p1 shadow-neon-p1', slowedX && 'opacity-60 animate-pulse')}
+            />
+          )}
+          {players?.O && (
+            <div
+              style={playerStyle(players.O)}
+              className={cn('absolute rounded-sm bg-retro-p2 shadow-neon-p2', slowedO && 'opacity-60 animate-pulse')}
+            />
+          )}
+
+          {overlay && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
+              {overlay}
+            </div>
+          )}
+        </div>
+        {!overlay && prompt}
       </div>
 
       <div className="flex items-center justify-between px-1 font-pixel text-[8px]">

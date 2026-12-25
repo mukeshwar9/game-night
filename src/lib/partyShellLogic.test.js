@@ -97,6 +97,51 @@ describe('shellTiles', () => {
     g.players.e = { playerId: 'e', name: 'EV', joinedAt: 5 }
     expect(shellTiles(g, { inLobby: true })).toHaveLength(4)
   })
+  // Asked for: your own face always shows in the party header.
+  const six = () => {
+    const g = party()
+    for (const [i, uid] of ['d', 'e', 'f'].entries()) g.players[uid] = { playerId: uid, name: uid, joinedAt: 4 + i, ...online }
+    return g
+  }
+  it.each([['e', ['a', 'b', 'c', 'e'], [1, 2, 3, 5]], ['f', ['a', 'b', 'c', 'f'], [1, 2, 3, 6]]])(
+    'gives a viewer past the fourth seat (%s) the last tile, under their own number',
+    (myUid, uids, seats) => {
+      const tiles = shellTiles(six(), { myUid })
+      expect(tiles.map(t => t.uid)).toEqual(uids)
+      expect(tiles.map(t => t.seat)).toEqual(seats)
+    },
+  )
+  // docs/PARTY-SHELL.md: the two players' faces carry their X / O and match score.
+  const sixPlaying = (x, o) => {
+    const everyone = six().players
+    return {
+      partyRoom: true, status: 'playing', currentTurn: 'X', scores: { X: 2, O: 1 },
+      players: { X: everyone[x], O: everyone[o] },
+      queue: Object.fromEntries(Object.entries(everyone).filter(([uid]) => uid !== x && uid !== o).map(([uid, p]) => [uid, { ...p, at: p.joinedAt }])),
+    }
+  }
+  it.each([
+    ['d', 'a', 'f', ['a', 'b', 'd', 'f']],
+    ['e', 'f', 'a', ['a', 'b', 'e', 'f']],
+    ['e', 'f', 'd', ['a', 'd', 'e', 'f']],
+  ])('keeps both players, then the viewer %s', (myUid, x, o, uids) => {
+    const tiles = shellTiles(sixPlaying(x, o), { myUid })
+    expect(tiles.map(t => t.uid)).toEqual(uids)
+    expect(tiles.filter(t => t.symbol).map(t => [t.uid, t.symbol, t.score]).sort()).toEqual([[x, 'X', 2], [o, 'O', 1]].sort())
+  })
+  it('keeps a party game turn holder past the fourth seat beside the viewer', () => {
+    const g = { ...six(), status: 'playing', currentTurn: 'e' }
+    expect(shellTiles(g, { myUid: 'f' }).map(t => t.uid)).toEqual(['a', 'b', 'e', 'f'])
+  })
+  it('keeps the artist past the fourth seat beside the viewer', () => {
+    const mark = (_game, uid) => ({ role: uid === 'e' ? 'artist' : null, score: 0 })
+    expect(shellTiles(six(), { myUid: 'f', mark }).map(t => t.uid)).toEqual(['a', 'b', 'e', 'f'])
+  })
+  it('leaves the first four in place for one of them or a spectator', () => {
+    for (const myUid of ['b', 'nobody', null]) {
+      expect(shellTiles(six(), { myUid }).map(t => t.uid)).toEqual(['a', 'b', 'c', 'd'])
+    }
+  })
   it('keeps queued players as watching in a 2P game', () => {
     const g = {
       partyRoom: true, status: 'playing', currentTurn: 'X',

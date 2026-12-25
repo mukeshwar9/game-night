@@ -1,0 +1,9 @@
+/* A finished line. It is drawn from the text and background tokens, never the
+   theme glow (several themes set --glow: 0), and inset so a clipping cell can't
+   cut it off. Everything outside the line steps back. */
+.win-ring {
+  box-shadow:
+    inset 0 0 0 var(--win-edge, 3px) rgb(var(--c-text)),
+    inset 0 0 0 var(--win-band, 6px) rgb(var(--c-bg));
+}
+.win-faded { opacity: .3; }

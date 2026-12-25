@@ -64,6 +64,21 @@ describe('roomPreview', () => {
     expect(roomPreview(room, games).description).toMatch(/^2 seats left ·/)
   })
 
+  it('keeps a party that came in with more than four at its own size', () => {
+    const room = { ...buildPartyRoom(asha), partyCap: 6 }
+    for (let i = 2; i <= 5; i++) room.players[`uid-${i}`] = { ...ben, playerId: `uid-${i}` }
+    expect(roomPreview(room, games).description).toMatch(/^1 seat left ·/)
+  })
+
+  // Asked for: all six friends stay in, so an away friend's seat is not offered.
+  it('offers no away friend\'s seat in a party of six with no saved size', () => {
+    const room = buildPartyRoom(asha)
+    delete room.partyCap
+    for (let i = 2; i <= 6; i++) room.players[`uid-${i}`] = { ...ben, playerId: `uid-${i}` }
+    room.players['uid-6'] = { ...room.players['uid-6'], online: false, offlineAt: 0 }
+    expect(roomPreview(room, games).description).toMatch(/^No seats left ·/)
+  })
+
   it('counts the waiting queue while a party plays a two-player game', () => {
     const room = {
       gameType: 'pong', status: 'playing', partyRoom: true, partyCap: 4, hostUid: 'uid-cara',

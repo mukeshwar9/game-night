@@ -1,5 +1,5 @@
-// Party-first rooms: friends gather in a party (2–4 people), vote on the next
-// game and the host starts one that fits them. A party is an ordinary room
+// Party-first rooms: friends gather in a party, vote on the next game and the
+// host starts one that fits how many are here. A party is an ordinary room
 // (games/{id}) with `partyRoom: true` that starts on the PARTY lobby and
 // returns to it between games; everything room-level that survives switches
 // (night, queue, hostUid, locked, removed, partyCap) keeps working.
@@ -8,19 +8,17 @@
 // @ts-check
 
 import { memberPresent, partyMembers, partyHostUid } from './nightLogic'
+import { PARTY_CAP } from './roomLogic'
 import { searchGames } from './gameSearch'
 
 // Lives in roomLogic so the preview function can use it without the registry
 // that gameSearch pulls in.
 export { effectiveCap } from './roomLogic'
 
-export { partyMembers, partyHostUid }
+export { partyMembers, partyHostUid, PARTY_CAP }
 
 /** The party lobby's pseudo game type (not a catalogue game). */
 export const PARTY_TYPE = 'party'
-
-/** Most people a party holds (captain call D4). */
-export const PARTY_CAP = 4
 
 /**
  * How a game fits a party of `n` people.
@@ -93,6 +91,7 @@ export function partyPresentMembers(game, nPlayer) {
   return partyMembers(game, nPlayer).filter(m => memberPresent(game, m.uid, nPlayer))
 }
 
+/**
 /**
  * Members past the cap, by join order. Two joiners racing each write only
  * their own seat, so both can pass a client-side count; every client sees the

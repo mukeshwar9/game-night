@@ -1,4 +1,4 @@
-// The party shell: a persistent header of P1–P4 tiles and a footer of chat and
+// The party shell: a persistent header of up to four faces and a footer of chat and
 // reactions around the game. Game.jsx mounts it OUTSIDE the gameType-keyed game
 // tree, around both of its render branches, so it survives a game switch, BACK
 // TO PARTY and the picker. Rules live in src/lib/partyShellLogic.js.
@@ -276,7 +276,7 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
     try { localStorage.setItem(CHAT_DRAWER_KEY, pickedDrawer) } catch { /* private mode */ }
   }, [pickedDrawer])
 
-  const tiles = useMemo(() => shellTiles(game, { inLobby, hostUid, mark: getGameConfig(game?.gameType)?.shellMark }), [game, inLobby, hostUid])
+  const tiles = useMemo(() => shellTiles(game, { inLobby, hostUid, myUid, mark: getGameConfig(game?.gameType)?.shellMark }), [game, inLobby, hostUid, myUid])
   const family = isPartyFamily(game)
   // COSY JUMPER hangs a stocking per seat in the wide margins (ChristmasScene).
   useEffect(() => { setFestiveSeats(seatsFromTiles(tiles)) }, [tiles])

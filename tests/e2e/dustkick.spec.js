@@ -27,14 +27,17 @@ test('Dust Kick solo: a cup on the Western trail starts, the pad speaks Western 
   await expect(page.getByTestId('sidekick-arena')).toBeVisible()
 
   await test.step('the setup offers the three trails and no camera choice', async () => {
+    await expect(page.getByTestId('sidekick-go')).toHaveText('RACE')
+    await page.getByTestId('sidekick-change').click()
     for (const name of ['CUP TOUR', 'CANYON', 'PRAIRIE', 'TOWN']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
     await expect(page.getByTestId('sidekick-pref-cam-first')).toHaveCount(0)
     await page.getByRole('button', { name: 'PRAIRIE', exact: true }).click()
     await expect(page.getByRole('button', { name: 'PRAIRIE', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await page.getByRole('button', { name: 'CUP TOUR', exact: true }).click()
+    await page.getByTestId('sidekick-done').click()
   })
 
-  await test.step('START CUP begins on the canyon and the pad is relabelled', async () => {
+  await test.step('RACE begins on the canyon and the pad is relabelled', async () => {
     await page.getByTestId('sidekick-go').click()
     await expect(page.getByTestId('sidekick-count')).toBeVisible()
     await expect(page.getByText('RACE 1 OF 3 · RED CANYON')).toBeVisible()
@@ -60,7 +63,9 @@ test('Dust Kick solo: a cup on the Western trail starts, the pad speaks Western 
   await test.step('the two-button setting swaps the one BUCK for BUCK L and BUCK R', async () => {
     await page.evaluate(() => localStorage.setItem('sidekick-prefs', JSON.stringify({ cam: 'chase', steer: 'touch', kick: 'two' })))
     await page.reload()
+    await page.getByTestId('sidekick-change').click()
     await expect(page.getByTestId('sidekick-pref-kick-two')).toHaveAttribute('aria-pressed', 'true')
+    await page.getByTestId('sidekick-done').click()
     await page.getByTestId('sidekick-go').click()
     await expect(page.getByRole('button', { name: 'BUCK L', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'BUCK R', exact: true })).toBeVisible()

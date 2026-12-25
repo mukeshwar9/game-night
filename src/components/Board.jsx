@@ -11,6 +11,7 @@ export default function Board({ board, onMove, disabled, winningLine = [], lastM
           onClick={onMove}
           disabled={disabled}
           isWinning={winningLine.includes(i)}
+          isFaded={winningLine.length > 0 && !winningLine.includes(i)}
           isLastMove={i === lastMove}
           row={Math.floor(i / cols)}
           col={i % cols}

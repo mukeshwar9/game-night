@@ -386,7 +386,7 @@ export default function useRoomSession(gameId) {
   const [sweepTick, setSweepTick] = useState(0)
   useEffect(() => {
     if (!amSweeper || !cfg || waitingCount === 0) return
-    const ghosts = ghostsToSweep({ players: playersNode, status: 'waiting', maxPlayers: effectiveCap(latestGame.current, cfg), waiting: waitingCount })
+    const ghosts = ghostsToSweep({ players: playersNode, status: 'waiting', maxPlayers: effectiveCap(latestGame.current, cfg), waiting: waitingCount, game: latestGame.current, cfg })
     // Nobody past the grace window yet — check again once someone may be.
     const t = setTimeout(() => setSweepTick(n => n + 1), 15_000)
     for (const uid of ghosts) {

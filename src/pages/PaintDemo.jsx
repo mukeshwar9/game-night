@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import PaintArena from '../components/PaintArena'
+import StartPrompt from '../components/StartPrompt'
+import useFirstTouch from '../hooks/useFirstTouch'
 import { usePaintControls } from '../hooks/usePaintControls'
-import { createState, step, computeAI, getWinner, AI_DIFFICULTIES, MATCH_SECONDS } from '../lib/paintLogic'
+import { createState, step, computeAI, getWinner, AI_DIFFICULTIES } from '../lib/paintLogic'
 import { sounds } from '../lib/sounds'
 import DifficultySlider from '../components/DifficultySlider'
 import useBotDifficulty from '../hooks/useBotDifficulty'
@@ -21,20 +23,17 @@ function viewOf(sim) {
 
 export default function PaintDemo() {
   const arenaRef = useRef(null)
-  const simRef = useRef(null)
   const [level, setLevel] = useBotDifficulty('paint', BOT_LEVEL_IDS)
   const cfg = AI_DIFFICULTIES[level]
-  if (simRef.current == null) simRef.current = freshSim(level)
-  // Placeholder until the first rAF tick paints the real grid/positions —
-  // mirrors TronDemo's/SumoDemo's initial-view-doesn't-read-the-ref pattern
-  // (reading simRef.current inside useState's initializer would be a
-  // render-time ref read, which react-hooks/refs flags).
-  const [view, setView] = useState({ grid: null, players: null, timeLeft: MATCH_SECONDS })
+  const [firstFrame] = useState(() => freshSim(level))
+  const simRef = useRef(firstFrame)
+  const [view, setView] = useState(() => viewOf(firstFrame))
   const [winner, setWinner] = useState(null)
   const { getDir } = usePaintControls(arenaRef, !winner)
+  const { touched, hold, startProps } = useFirstTouch({ enabled: !winner })
 
   useEffect(() => {
-    if (winner) return
+    if (winner || !touched) return
     let raf, last = performance.now(), aiDir = 'left', aiAt = 0, paintCount = 0
     const loop = (now) => {
       raf = requestAnimationFrame(loop)
@@ -65,12 +64,13 @@ export default function PaintDemo() {
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [winner, level]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [winner, touched, level]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const reset = (lvl = level) => {
     simRef.current = freshSim(lvl)
     setView(viewOf(simRef.current))
     setWinner(null)
+    hold()
   }
   const chooseLevel = (next) => {
     if (next === level) return
@@ -83,6 +83,7 @@ export default function PaintDemo() {
   return (
     <div className="space-y-3">
       <DifficultySlider levels={BOT_LEVEL_IDS} value={level} onChange={chooseLevel} />
+      <div {...startProps}>
       <PaintArena
         ref={arenaRef}
         grid={view.grid}
@@ -91,6 +92,7 @@ export default function PaintDemo() {
         mySide="X"
         namesX="YOU"
         namesO="BOT"
+        prompt={!touched && !winner ? <StartPrompt /> : null}
         overlay={winner ? (
           <div className="text-center space-y-2">
             <p className="font-pixel text-base text-retro-win text-glow-win">{resultMsg}</p>
@@ -103,6 +105,7 @@ export default function PaintDemo() {
           </div>
         ) : null}
       />
+      </div>
       <p className="text-center font-pixel text-[8px] text-retro-dim">VS COMPUTER<span className="kbd-hint"> · ↑↓←→ · WASD</span></p>
     </div>
   )

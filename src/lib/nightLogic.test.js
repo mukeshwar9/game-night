@@ -6,6 +6,7 @@ import {
   normalizeQueue, pickTwoSeats, nightSwitchSeating, rotateWinnerStays,
   roomMemberIds, roomHostUid, roomMembers, kickPatch, canTakeSeat, memberPresent, partyHostUid, partyMembers,
 } from './nightLogic'
+import { effectiveCap } from './roomLogic'
 
 // spectator presence: one open connection per uid
 const here = (...uids) => Object.fromEntries(uids.map(u => [u, { k1: { name: u, at: 1 } }]))
@@ -358,6 +359,31 @@ describe('queue + seating', () => {
     expect(out.players.O).toBeUndefined()
     expect(Object.keys(out.queue)).toEqual(['b', 'c'])
     expect(out.status).toBe('waiting')
+  })
+
+  // Asked for: six people who meet in a party game's own room, switch to a
+  // two-player game and press BACK TO PARTY all stay in. A party holds four,
+  // and no size is saved, because a saved size would turn later friends away.
+  const roomOf = (count) => party({
+    status: 'waiting',
+    players: Object.fromEntries(Array.from({ length: count }, (_, i) => [
+      `u${i}`, { name: `P${i}`, playerId: `u${i}`, joinedAt: i + 1, online: true },
+    ])),
+  })
+  const lobbyCfg = { type: 'party', nPlayer: true, maxPlayers: 4 }
+  const toTwoPlayer = (game) => ({ ...game, ...nightSwitchSeating(game, {}, { fromParty: true, toParty: false, now: 1 }), gameType: 'tictactoe' })
+  const backToParty = (game) => ({ ...game, ...nightSwitchSeating(game, {}, { fromParty: false, toParty: true, now: 2 }), gameType: 'party' })
+
+  it.each([[2, 4], [4, 4], [6, 6], [8, 8], [9, 9]])('a room of %i comes back to a lobby that holds %i', (count, cap) => {
+    const lobby = backToParty(toTwoPlayer(roomOf(count)))
+    expect(partyMembers(lobby, true)).toHaveLength(count)
+    expect(effectiveCap(lobby, lobbyCfg)).toBe(cap)
+  })
+
+  it('friends who arrive after the switch still get seats in the room\'s party game', () => {
+    const inTwoPlayer = toTwoPlayer(roomOf(3))
+    expect(inTwoPlayer.partyCap).toBeUndefined()
+    expect(effectiveCap(backToParty(inTwoPlayer), { nPlayer: true, maxPlayers: 8 })).toBe(8)
   })
 })
 

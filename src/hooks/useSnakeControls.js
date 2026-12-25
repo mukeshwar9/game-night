@@ -94,13 +94,15 @@ export function useSnakeControls(arenaRef, enabled = true) {
 
   // Read and clear the pending direction. The caller passes the snake's
   // current direction so we can guard against 180° reversals here too.
-  const getDir = (currentDir) => {
+  // `record: false` is for a round not yet moving: the turn is handed on but a
+  // later press may still reverse it.
+  const getDir = (currentDir, record = true) => {
     const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' }
     const pending = pendingRef.current
     pendingRef.current = null
     if (!pending) return null
     if (currentDir && OPPOSITE[currentDir] === pending) return null
-    currentRef.current = pending
+    if (record) currentRef.current = pending
     return pending
   }
 

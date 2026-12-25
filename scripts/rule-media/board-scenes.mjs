@@ -17,7 +17,8 @@ import path from 'node:path'
 
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:5173'
-const VIEW = { width: 390, height: 844 }
+// 360 wide keeps the biggest board crop (Gomoku) inside the sheet's 340px height cap
+const VIEW = { width: 360, height: 844 }
 export const LOOKS = { light: 'matcha', dark: 'midnight' }
 export const MAX_ATTEMPTS = 8
 
@@ -50,8 +51,8 @@ export async function openDemo(browser, route, theme, seed) {
   await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(1500)
   // a bot that blocks every line never loses; the stills need a win
-  const easy = page.getByRole('button', { name: 'easy', exact: true })
-  if (await easy.count()) await easy.click()
+  const level = page.getByRole('slider', { name: 'CPU difficulty' })
+  if (await level.count()) await level.press('Home')
   const toasts = page.getByRole('button', { name: 'Close toast' })
   for (let i = 0; i < await toasts.count(); i++) await toasts.nth(i).click({ force: true }).catch(() => {})
   return { ctx, page }

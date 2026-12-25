@@ -18,10 +18,10 @@ import { db, auth } from './firebase'
 import { getUid, deleteCurrentUser, prepareAccountDeletion } from './auth'
 import { deletionPatch } from './deleteAccountLogic'
 import { defaultAvatarForId } from './avatars'
+import { CODE_ALPHABET } from './gameLogic'
 
 // ---- Friend codes (pure) ----
-// Unambiguous alphabet — no 0/O, 1/I/L.
-export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+export { CODE_ALPHABET }
 export const CODE_LENGTH = 6
 
 export function randomFriendCode(rand = Math.random) {

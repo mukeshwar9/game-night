@@ -1,4 +1,4 @@
-// The party shell's pure rules: which rooms get it, the P1–P4 tile model, the
+// The party shell's pure rules: which rooms get it, the four-face tile model, the
 // per-device header view, and the footer's last-message ticker.
 // The shell is persistent chrome (header of faces, footer of chat and
 // reactions) that Game.jsx mounts OUTSIDE the gameType-keyed game tree.
@@ -14,7 +14,7 @@ export const SHELL_VIEW_KEY = 'gn-party-shell-view'
 export const SHELL_VIEWS = Object.freeze(['tiles', 'strip', 'mini'])
 export const DEFAULT_SHELL_VIEW = 'tiles'
 
-/** Whether the room gets the shell: a party room (4-player lobby and the games it hosts). */
+/** Whether the room gets the shell: a party room (its lobby and the games it hosts). */
 export function shellActive(game) {
   return !!game && game.partyRoom === true
 }
@@ -89,6 +89,9 @@ export function turnUid(game) {
 
 /**
  * The seat tiles, in stable join order (P1 = first to join), capped at four.
+ * With more than four, the two players of a 2P game (or a party game's turn
+ * holder or artist) come first, then the viewer, so neither face goes missing;
+ * each keeps their own seat number.
  * Empty seats of a not-yet-full lobby become invite tiles; in play the empty
  * seats are left out (a three-person party shows three faces).
  *
@@ -101,15 +104,15 @@ export function turnUid(game) {
  * players (registry `shellMark(game, uid)`: `{ role, score }`) gets those on the
  * same tiles, so its page draws no second row of players.
  * @param {any} game
- * @param {{ inLobby?: boolean, cap?: number, hostUid?: string | null,
+  * @param {{ inLobby?: boolean, cap?: number, hostUid?: string | null, myUid?: string | null,
  *   mark?: ((game: any, uid: string) => { role: string | null, score: number } | null) | null }} [opts]
  * @returns {{ key: string, uid: string | null, name: string, avatar: any, seat: number, online: boolean,
  *   isHost: boolean, turn: boolean, seatState: 'playing' | 'watching' | 'empty', invite: boolean,
  *   symbol: 'X' | 'O' | null, score: number | null, role: string | null }[]}
  */
-export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostUid = null, mark = null } = {}) {
+export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostUid = null, myUid = null, mark = null } = {}) {
   const family = isPartyFamily(game)
-  const members = partyMembers(game, family).slice(0, SHELL_MAX_SEATS)
+  const everyone = partyMembers(game, family)
   const seated = new Set(
     family
       ? Object.values(game?.players || {}).map((p) => /** @type {any} */ (p)?.playerId).filter(Boolean)
@@ -118,15 +121,23 @@ export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostU
   const turn = turnUid(game)
   /** @param {string} uid */
   const symbolOf = (uid) => (family ? null : /** @type {const} */ (['X', 'O']).find((s) => game?.players?.[s]?.playerId === uid) ?? null)
-  const tiles = members.map((m, i) => {
+  /** @param {string} uid */
+  const markOf = (uid) => (family && !inLobby ? mark?.(game, uid) ?? null : null)
+  // Who gets the four tiles: whoever is playing now (their score and turn mark
+  // live there), then the viewer, then join order. They are drawn in join order.
+  /** @param {string} uid */
+  const rank = (uid) => (symbolOf(uid) || uid === turn || markOf(uid)?.role === 'artist' ? 0 : uid === myUid ? 1 : 2)
+  const picked = new Set([...everyone].sort((a, b) => rank(a.uid) - rank(b.uid)).slice(0, SHELL_MAX_SEATS))
+  const members = everyone.filter((m) => picked.has(m))
+  const tiles = members.map((m) => {
     const symbol = symbolOf(m.uid)
-    const marked = family && !inLobby ? mark?.(game, m.uid) ?? null : null
+    const marked = markOf(m.uid)
     return {
     key: m.uid,
     uid: m.uid,
     name: m.name,
     avatar: m.avatar,
-    seat: i + 1,
+    seat: everyone.indexOf(m) + 1,
     online: memberPresent(game, m.uid, family),
     isHost: !!hostUid && m.uid === hostUid,
     turn: !!turn && m.uid === turn,

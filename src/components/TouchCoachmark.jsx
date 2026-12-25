@@ -3,13 +3,13 @@ import { cn } from '@/lib/utils'
 
 // One-time, localStorage-flagged touch-control coachmark for the 5 realtime
 // arena pages (M-49). Each page drives `active` off its OWN independent
-// pre-round display-window state (NOT the host-authoritative sim's
-// `render.countdown`, which the guest seat's tick functions always report as
-// 0 — gating on that would mean the coachmark never reaches the joining/
-// guest player). It teaches the gesture scheme (swipe / drag / tap /
-// buttons) in a single line + glyph, then never shows again for that game on
-// this device. Renders nothing on non-touch (mouse/keyboard) input so
-// desktop players never see it.
+// pre-round display-window state, not the sim's `render.countdown`: the Pong
+// and Sumo guest ticks always report that as 0, so gating on it would mean the
+// coachmark never reaches the joining player, and the touch-to-start pages
+// count down only after both players have touched. It teaches the gesture
+// scheme (swipe / drag / tap / buttons) in a single line + glyph, then never
+// shows again for that game on this device. Renders nothing on non-touch
+// (mouse/keyboard) input so desktop players never see it.
 const GLYPHS = {
   swipe: '↗︎',
   drag: '✋',

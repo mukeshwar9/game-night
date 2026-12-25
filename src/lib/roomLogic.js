@@ -2,9 +2,13 @@
 // party room, whether a latecomer gets a seat, what the invite screen shows,
 // how many people are watching, and the turn/result line read to screen
 // readers. Pure — no DOM/Firebase/React.
+import { partyMembers } from './nightLogic'
 import { isGhost, isSeatOnline } from './presenceLogic'
 
 const PARTY_DEFAULT_MAX = 8
+
+/** Most people a party holds (captain call D4). */
+export const PARTY_CAP = 4
 
 // Seated party players in join order (joinedAt, then uid) — the first is the
 // room's creator. Matches the ordering the party pages use for their host.
@@ -35,16 +39,26 @@ export function activePartySeats(players, now = Date.now()) {
     .map(([id]) => id)
 }
 
+// A lobby with no saved size holding more than a party's four takes its size
+// from the seats, so a freed seat lets nobody in: an away friend keeps it.
+export function sizedByItsSeats(game, cfg) {
+  return !!game?.partyRoom && !game.partyCap && cfg?.type === 'party' && partyMembers(game, true).length > PARTY_CAP
+}
+
 /**
  * The room's effective cap: the game's own maximum, and in a party room never
  * more than its `partyCap`. Counted over seats AND queue (partyMembers).
+ * The party lobby is not a game with its own maximum: `partyCap` alone decides.
+ * A party that began as a party game's own room has none; its lobby keeps
+ * everyone already there, and its games keep their own maximums.
  * @param {any} game
- * @param {{ nPlayer?: boolean, maxPlayers?: number } | null | undefined} cfg
+ * @param {{ type?: string, nPlayer?: boolean, maxPlayers?: number } | null | undefined} cfg
  */
 export function effectiveCap(game, cfg) {
+  if (game?.partyRoom && !game.partyCap && cfg?.type === 'party') return Math.max(PARTY_CAP, partyMembers(game, true).length)
   const own = cfg?.nPlayer ? cfg.maxPlayers || 8 : Infinity
   const cap = game?.partyRoom && typeof game.partyCap === 'number' && game.partyCap > 0 ? game.partyCap : Infinity
-  const out = Math.min(own, cap)
+  const out = cfg?.type === 'party' && Number.isFinite(cap) ? cap : Math.min(own, cap)
   return Number.isFinite(out) ? out : 8
 }
 
@@ -93,9 +107,10 @@ export function midJoinSeatTime(now, game) {
 // full and people are waiting to get in: the seats to remove, longest-gone
 // first — offline past the grace window (isGhost), so they no longer hold a
 // place. Only as many as the waiting players need. A swept player who comes
-// back joins again like any latecomer.
-export function ghostsToSweep({ players, status, maxPlayers = PARTY_DEFAULT_MAX, waiting = 0, now = Date.now() }) {
-  if (status !== 'waiting' || waiting <= 0) return []
+// back joins again like any latecomer. `game` and `cfg` spare a lobby that a
+// sweep would only shrink.
+export function ghostsToSweep({ players, status, maxPlayers = PARTY_DEFAULT_MAX, waiting = 0, now = Date.now(), game, cfg }) {
+  if (status !== 'waiting' || waiting <= 0 || sizedByItsSeats(game, cfg)) return []
   const seats = Object.entries(players || {}).filter(([, p]) => p && typeof p === 'object' && p.playerId)
   const need = seats.length + waiting - maxPlayers
   if (need <= 0) return []

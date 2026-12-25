@@ -161,8 +161,10 @@ export default function ConvergeGame({
   }
 
   const unlock = () => runUnlock(async () => {
-    const result = await commitRound(gameId, r => unlockWord(r, { player: mySymbol }))
-    if (result.committed) setDraft(myLocked || '')
+    // Refill before the write: the box opens at once, and setting this afterwards
+    // would overwrite a new word typed while the write was still in flight.
+    setDraft(myLocked || '')
+    await commitRound(gameId, r => unlockWord(r, { player: mySymbol }))
   }, () => toast.error('CHANGE FAILED — CHECK CONNECTION'))
 
   const advance = () => runAdvance(async () => {

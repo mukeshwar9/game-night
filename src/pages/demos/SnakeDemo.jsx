@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import SnakeArena from '../../components/SnakeArena'
+import StartPrompt from '../../components/StartPrompt'
+import useFirstTouch from '../../hooks/useFirstTouch'
 import { useSnakeControls } from '../../hooks/useSnakeControls'
 import { createState as createSnakeState, tick as snakeTick, computeAI as snakeAI, getWinner as snakeWinner, WIN_SCORE as SNAKE_WIN, TICK_MS as SNAKE_TICK } from '../../lib/snakeLogic'
 import { sounds } from '../../lib/sounds'
@@ -10,20 +12,28 @@ import { BOT_LEVEL_IDS } from '../../lib/botLevels'
 
 // ─── Snake demo (you vs a greedy AI, fully local) ──────────────────────────────
 
+const viewOf = (sim) => ({
+  snakes: sim.snakes,
+  food: sim.food,
+  eatenX: sim.snakes.X.eaten,
+  eatenO: sim.snakes.O.eaten,
+})
+
 export default function SnakeDemo() {
   const arenaRef = useRef(null)
-  const simRef = useRef(null)
-  if (simRef.current === null) simRef.current = createSnakeState()
-  const [view, setView] = useState({ snakes: null, food: null, eatenX: 0, eatenO: 0 })
+  const [firstFrame] = useState(createSnakeState)
+  const simRef = useRef(firstFrame)
+  const [view, setView] = useState(() => viewOf(firstFrame))
   const [winner, setWinner] = useState(null)
   const [round, setRound] = useState(0)
   const [level, setLevel] = useBotDifficulty('snake', BOT_LEVEL_IDS)
   const [scoreX, setScoreX] = useState(0)
   const [scoreO, setScoreO] = useState(0)
   const { getDir } = useSnakeControls(arenaRef, !winner)
+  const { touched, startProps } = useFirstTouch({ enabled: !winner })
 
   useEffect(() => {
-    if (winner) return
+    if (winner || !touched) return
     let timer, aiDir = 'left'
     const loop = () => {
       timer = setTimeout(loop, SNAKE_TICK)
@@ -37,12 +47,7 @@ export default function SnakeDemo() {
         if (e.type === 'eat') sounds.hit()
         else if (e.type === 'die') sounds.miss()
       }
-      setView({
-        snakes: next.snakes,
-        food: next.food,
-        eatenX: next.snakes.X.eaten,
-        eatenO: next.snakes.O.eaten,
-      })
+      setView(viewOf(next))
       const w = snakeWinner(next)
       if (w) {
         setWinner(w)
@@ -53,11 +58,11 @@ export default function SnakeDemo() {
     }
     timer = setTimeout(loop, SNAKE_TICK)
     return () => clearTimeout(timer)
-  }, [winner, round, level]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [winner, touched, round, level]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const reset = () => {
     simRef.current = createSnakeState()
-    setView({ snakes: null, food: null, eatenX: 0, eatenO: 0 })
+    setView(viewOf(simRef.current))
     setWinner(null)
     setRound(n => n + 1)
   }
@@ -72,6 +77,7 @@ export default function SnakeDemo() {
         <span className="text-retro-dim">{SNAKE_WIN} WINS</span>
         <span className={cn('text-retro-p2', scoreO >= 3 && 'text-glow-p2')}>{scoreO} BOT</span>
       </div>
+      <div {...startProps}>
       <SnakeArena
         ref={arenaRef}
         snakes={view.snakes}
@@ -81,12 +87,14 @@ export default function SnakeDemo() {
         mySide="X"
         namesX="YOU"
         namesO="BOT"
+        prompt={!touched && !winner ? <StartPrompt /> : null}
         overlay={winner ? (
           <p className="font-pixel text-base text-retro-cta text-glow-cta">
             {winner === 'X' ? 'YOU WIN!' : winner === 'O' ? 'BOT WINS' : 'DRAW'}
           </p>
         ) : null}
       />
+      </div>
       <p className="text-center font-pixel text-[8px] text-retro-dim">FIRST TO {SNAKE_WIN}<span className="kbd-hint"> · ↑↓←→ · WASD</span><span className="touch-hint"> · SWIPE</span></p>
       {matchWinner && (
         <p className="text-center font-pixel text-[10px] text-retro-win text-glow-win">

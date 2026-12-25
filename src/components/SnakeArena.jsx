@@ -31,7 +31,7 @@ const FoodGrid = memo(function FoodGrid({ foodX, foodY }) {
 })
 
 const SnakeArena = forwardRef(function SnakeArena(
-  { snakes, food, eatenX, eatenO, mySide, namesX = 'X', namesO = 'O', overlay, dim = false },
+  { snakes, food, eatenX, eatenO, mySide, namesX = 'X', namesO = 'O', overlay, prompt, dim = false },
   ref,
 ) {
   const cellSize = 100 / GRID
@@ -52,44 +52,48 @@ const SnakeArena = forwardRef(function SnakeArena(
       {/* Arena — width is capped by both the container AND the viewport
           height (min() against a 100dvh-derived budget) so short/landscape
           phones still see the whole square arena instead of it overflowing. */}
-      <div
-        ref={ref}
-        className={cn(
-          'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
-          dim && 'opacity-60',
-        )}
-        style={{ aspectRatio: '1 / 1', cursor: 'none', width: 'min(100%, calc(100dvh - 260px))' }}
-      >
-        <FoodGrid foodX={food?.x ?? null} foodY={food?.y ?? null} />
+      {/* The prompt sits outside the arena so a court shrunk by a landscape phone cannot clip it. */}
+      <div className="relative">
+        <div
+          ref={ref}
+          className={cn(
+            'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-surface overflow-hidden touch-none',
+            dim && 'opacity-60',
+          )}
+          style={{ aspectRatio: '1 / 1', cursor: 'none', width: 'min(100%, calc(100dvh - 260px))' }}
+        >
+          <FoodGrid foodX={food?.x ?? null} foodY={food?.y ?? null} />
 
-        {['X', 'O'].flatMap(side => {
-          const snake = snakes?.[side]
-          if (!snake) return []
-          return snake.body.map((seg, i) => {
-            const head = i === 0
-            const className = head && snake.alive
-              ? (side === 'X' ? 'bg-retro-p1 shadow-neon-p1' : 'bg-retro-p2 shadow-neon-p2')
-              : (side === 'X' ? 'bg-retro-p1/70' : 'bg-retro-p2/70')
-            return (
-              <div
-                key={`${side}-${i}`}
-                className={cn('absolute left-0 top-0', className)}
-                // One cell wide, so translating by whole multiples of its own
-                // size moves it by cells — no layout per interpolated frame.
-                style={{
-                  width: `${cellSize}%`, height: `${cellSize}%`,
-                  transform: `translate(${seg.x * 100}%, ${seg.y * 100}%)`,
-                }}
-              />
-            )
-          })
-        })}
+          {['X', 'O'].flatMap(side => {
+            const snake = snakes?.[side]
+            if (!snake) return []
+            return snake.body.map((seg, i) => {
+              const head = i === 0
+              const className = head && snake.alive
+                ? (side === 'X' ? 'bg-retro-p1 shadow-neon-p1' : 'bg-retro-p2 shadow-neon-p2')
+                : (side === 'X' ? 'bg-retro-p1/70' : 'bg-retro-p2/70')
+              return (
+                <div
+                  key={`${side}-${i}`}
+                  className={cn('absolute left-0 top-0', className)}
+                  // One cell wide, so translating by whole multiples of its own
+                  // size moves it by cells — no layout per interpolated frame.
+                  style={{
+                    width: `${cellSize}%`, height: `${cellSize}%`,
+                    transform: `translate(${seg.x * 100}%, ${seg.y * 100}%)`,
+                  }}
+                />
+              )
+            })
+          })}
 
-        {overlay && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
-            {overlay}
-          </div>
-        )}
+          {overlay && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
+              {overlay}
+            </div>
+          )}
+        </div>
+        {!overlay && prompt}
       </div>
 
       {/* Player labels */}

@@ -44,11 +44,13 @@ export function cleanName(raw, fallback) {
  * Whether a game can be dealt to `playerCount` people on one phone. `cfg` is the
  * registry entry; `supportsLocal` is `supportsLocalPlay` for it. The generic
  * pass-and-play board seats exactly two; a game with its own page says how many
- * it seats in `localMaxPlayers`. Variant entries (4x4 tic-tac-toe...) are left
+ * it seats in `localMaxPlayers`, and a many-player game how few it can do with
+ * in `minPlayers` (CHAMELEON needs three). Variant entries (4x4 tic-tac-toe...) are left
  * out so one base game cannot be dealt twice.
  */
 export function canDeal(cfg, supportsLocal, playerCount) {
   if (!cfg || !supportsLocal || cfg.variantOf) return false
+  if (cfg.nPlayer && (cfg.minPlayers || 2) > playerCount) return false
   if (playerCount <= 2) return true
   return (cfg.localMaxPlayers || 2) >= playerCount
 }
