@@ -74,21 +74,26 @@ export async function syncStatsOnBoot({ force = false } = {}) {
   if (!force && uid && uid === lastSyncedUid) return
   lastSyncedUid = uid
   if (!db || !uid || !cacheBelongsTo(uid)) return
-  try {
-    const snap = await get(ref(db, `users/${uid}/stats`))
-    const remote = snap.exists() ? snap.val() : null
-    const local = getStats()
-    const { stats, action } = mergeStats(local, remote)
-    if (action === 'pull') setStats(stats)
-    else if (action === 'upload' && stats) await dbSet(ref(db, `users/${uid}/stats`), stats)
-  } catch { /* offline / rules not deployed yet — local stats still work */ }
-
-  try {
-    const matchesSnap = await get(ref(db, `users/${uid}/matches`))
-    const remoteMatches = matchesSnap.exists() ? matchesSnap.val() : null
-    const localMatches = getMatches()
-    const { list, action } = mergeMatches(localMatches, remoteMatches)
-    if (action === 'pull') setMatches(list)
-    else if (action === 'upload') await dbSet(ref(db, `users/${uid}/matches`), list)
-  } catch { /* offline / rules not deployed yet — local matches still work */ }
+  await Promise.all([
+    (async () => {
+      try {
+        const snap = await get(ref(db, `users/${uid}/stats`))
+        const remote = snap.exists() ? snap.val() : null
+        const local = getStats()
+        const { stats, action } = mergeStats(local, remote)
+        if (action === 'pull') setStats(stats)
+        else if (action === 'upload' && stats) await dbSet(ref(db, `users/${uid}/stats`), stats)
+      } catch { /* offline / rules not deployed yet — local stats still work */ }
+    })(),
+    (async () => {
+      try {
+        const matchesSnap = await get(ref(db, `users/${uid}/matches`))
+        const remoteMatches = matchesSnap.exists() ? matchesSnap.val() : null
+        const localMatches = getMatches()
+        const { list, action } = mergeMatches(localMatches, remoteMatches)
+        if (action === 'pull') setMatches(list)
+        else if (action === 'upload') await dbSet(ref(db, `users/${uid}/matches`), list)
+      } catch { /* offline / rules not deployed yet — local matches still work */ }
+    })(),
+  ])
 }
