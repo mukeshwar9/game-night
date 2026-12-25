@@ -3,11 +3,14 @@
 // their face lands on the card; the host starts the winner or breaks a tie.
 // SUGGEST A GAME adds a card and DEAL 3 MORE swaps them. The host keeps the
 // full list below."
+// Intent (steady list): a vote must not move the host's full list, "so a tap
+// opens the game it was aimed at".
 import { test, expect } from '@playwright/test'
 import { completeOnboarding, expectNoPageErrors, newPlayer, onboard, ROOM_URL } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
 
 const NS = 'demo-game-night-default-rtdb'
+const PIXEL_4A = { width: 393, height: 851 }
 
 async function readRoom(request, gameId) {
   const res = await request.get(`${DB_ORIGIN}/games/${gameId}.json?ns=${NS}`, { headers: { Authorization: 'Bearer owner' } })
@@ -28,15 +31,21 @@ async function joinParty(page, url, name) {
 const cards = (page) => page.locator('[data-card]')
 const card = (page, type) => page.locator(`[data-card="${type}"]`)
 const types = (page) => cards(page).evaluateAll(els => els.map(el => el.dataset.card))
+// How far the host's first game sits below the top of the vote. Measured inside
+// the lobby, so neither scrolling nor a line above the vote changes it.
+const listOffset = (page) => page.evaluate(() => {
+  const top = (selector) => document.querySelector(selector).getBoundingClientRect().top
+  return top('[data-testid="party-group-all"] [data-game]') - top('[data-testid="party-vote"]')
+})
 const faces = (page, type) => card(page, type).locator('[data-voter]').evaluateAll(els => els.map(el => el.dataset.voter).sort())
 
 test('three players vote on the next game', async ({ browser, request }) => {
   test.setTimeout(240_000)
-  const alice = await newPlayer(browser)
+  const alice = await newPlayer(browser, { viewport: PIXEL_4A })
   const bob = await newPlayer(browser)
   const carol = await newPlayer(browser)
   const all = [alice, bob, carol]
-  let gameId, dealt
+  let gameId, dealt, restingList
 
   await test.step('a party of three is dealt the same three cards; only the host has the list', async () => {
     await onboard(alice.page, 'Alice')
@@ -58,6 +67,14 @@ test('three players vote on the next game', async ({ browser, request }) => {
     }
     await expect(alice.page.getByTestId('party-group-all')).toBeVisible()
     await expect(alice.page.getByTestId('party-vote-start')).toHaveCount(0)
+    restingList = await listOffset(alice.page)
+  })
+
+  await test.step("a friend's first vote gives the host START and leaves the list where it was", async () => {
+    await card(bob.page, dealt[1]).click()
+    await expect(alice.page.getByTestId('party-vote-start')).toHaveCount(1)
+    await expect.poll(() => faces(alice.page, dealt[1])).toEqual(['Bob'])
+    expect(await listOffset(alice.page)).toBeCloseTo(restingList, 0)
   })
 
   await test.step('faces land on the tapped cards, and three different votes tie', async () => {
@@ -69,6 +86,7 @@ test('three players vote on the next game', async ({ browser, request }) => {
     await expect(alice.page.getByText("IT'S A TIE · PICK ONE")).toBeVisible()
     await expect(alice.page.getByTestId('party-vote-start')).toHaveCount(3)
     await expect(bob.page.getByTestId('party-vote-start')).toHaveCount(0)
+    expect(await listOffset(alice.page)).toBeCloseTo(restingList, 0)
   })
 
   await test.step('a changed vote moves the face and makes a winner', async () => {
@@ -76,6 +94,7 @@ test('three players vote on the next game', async ({ browser, request }) => {
     await expect.poll(() => faces(alice.page, dealt[1])).toEqual(['Bob', 'Carol'])
     await expect.poll(() => faces(alice.page, dealt[2])).toEqual([])
     await expect(alice.page.getByTestId('party-vote-start')).toHaveCount(1)
+    expect(await listOffset(alice.page)).toBeCloseTo(restingList, 0)
   })
 
   await test.step('a player who drops for a moment finds the same cards and votes', async () => {
