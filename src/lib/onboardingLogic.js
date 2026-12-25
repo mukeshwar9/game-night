@@ -81,6 +81,17 @@ export function initialName({ profileName, accountName, suggestion }) {
   return suggestion
 }
 
+// Resolves true once `promise` settles either way, false if `ms` pass first.
+// The promise is left running. For database writes, which stay pending (never
+// rejected) for as long as the phone has no connection.
+export function settledWithin(promise, ms) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), ms)
+    const settle = () => { clearTimeout(timer); resolve(true) }
+    promise.then(settle, settle)
+  })
+}
+
 // Home's greeting line. Someone who has not played anything yet is being met,
 // not welcomed back; once they have, WELCOME BACK is true.
 export function homeGreeting({ name, firstVisit }) {
