@@ -100,7 +100,8 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
                   {card.by.length > 0 && (
                     <span className="block font-mono text-[10px] text-retro-dim truncate">{card.by.map(uid => (uid === myUid ? 'you' : nameOf(uid))).join(', ')} suggested this</span>
                   )}
-                  <span className="flex flex-wrap items-center gap-1 min-h-6" data-testid="party-vote-faces">
+                  {/* As tall as a face with its border, so a card keeps its height when the first one lands. */}
+                  <span className="flex items-center gap-0.5 h-[26px]" data-testid="party-vote-faces">
                     {faces.map(uid => (
                       <span key={uid} data-voter={nameOf(uid)} className="seat-pop inline-flex rounded border border-retro-border bg-retro-surface">
                         <Avatar id={present.find(p => p.uid === uid)?.avatar} size={24} />
@@ -115,21 +116,40 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
         })}
       </ul>
 
-      {canStart && leaders.length > 1 && (
-        <p className="text-center font-pixel text-[9px] tracking-wider text-retro-text">IT&apos;S A TIE · PICK ONE</p>
+      {/* The host's full list is below, so this block is the same height with no
+          vote, one leader or a tie: a vote must not slide another game under a
+          finger that is on its way down. Tied games share the one row. */}
+      {canStart && (
+        <div className="flex flex-col gap-1.5 h-[66px]">
+          <p className="h-3 shrink-0 text-center font-pixel text-[9px] leading-3 tracking-wider text-retro-text">
+            {leaders.length > 1 && <>IT&apos;S A TIE · PICK ONE</>}
+          </p>
+          {leaders.length > 0 ? (
+            // Scrolls sideways when four or more long names tie; the padding keeps the buttons' shadows inside the clip.
+            <div className="-mx-3 shrink-0 grid grid-flow-col auto-cols-[minmax(min-content,1fr)] gap-2 overflow-x-auto no-scrollbar px-3 pb-3">
+              {leaders.map(type => (
+                <button
+                  key={type}
+                  type="button"
+                  data-testid="party-vote-start"
+                  onClick={() => onStart(type)}
+                  disabled={!!starting}
+                  className={cn(
+                    'h-12 px-1.5 bg-retro-cta text-retro-bg font-pixel tracking-wider rounded hover:shadow-neon-cta transition press-card disabled:opacity-50',
+                    leaders.length > 1 ? 'text-[8px] leading-[11px]' : 'text-[10px]',
+                  )}
+                >
+                  {starting === type ? 'STARTING…' : `START ${getGameConfig(type).label}`}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="h-12 flex items-center justify-center rounded bg-retro-border/25 font-pixel text-[8px] tracking-wider text-retro-dim">
+              ONE VOTE AND YOU CAN START
+            </p>
+          )}
+        </div>
       )}
-      {canStart && leaders.map(type => (
-        <button
-          key={type}
-          type="button"
-          data-testid="party-vote-start"
-          onClick={() => onStart(type)}
-          disabled={!!starting}
-          className="w-full min-h-12 bg-retro-cta text-retro-bg font-pixel text-[10px] tracking-wider rounded hover:shadow-neon-cta transition press-card disabled:opacity-50"
-        >
-          {starting === type ? 'STARTING…' : `START ${getGameConfig(type).label}`}
-        </button>
-      ))}
       {!canStart && everyone && (
         <p className="text-center font-mono text-[11px] text-retro-dim">
           {hostName || 'The host'} {leaders.length > 1 ? 'breaks the tie' : 'starts it'}.
