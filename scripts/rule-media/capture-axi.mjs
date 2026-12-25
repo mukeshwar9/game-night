@@ -5,7 +5,6 @@ import { readFileSync, writeFileSync, mkdirSync, statSync, rmSync, renameSync } 
 import path from 'node:path'
 import { sourceFiles, sourceHash, mediaHash } from './sourceHash.mjs'
 import { SCENES, ORIGINAL_TYPES } from './scenes.mjs'
-import { GAME_RULES } from '../../src/lib/rules.js'
 
 const base = process.env.BASE_URL || 'http://127.0.0.1:5173'
 const only = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(',')
@@ -129,6 +128,9 @@ async function action(step) {
 
 axi('open', `${base}/demo`)
 axi('emulate', '--viewport', '390x844x1,mobile,touch')
+// The dev server resolves src/lib's extensionless imports, which plain Node
+// cannot, so the rules come from the page and not from an import up top.
+const GAME_RULES = evaluate(async () => (await import('/src/lib/rules.js')).GAME_RULES)
 manifest.skipped = { ...manifest.skipped }
 manifest.commit = execFileSync('git', ['rev-parse', '--short', 'HEAD']).toString().trim()
 for (const [type, scene] of Object.entries(SCENES)) {
