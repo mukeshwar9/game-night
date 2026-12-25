@@ -28,7 +28,7 @@ jobs:
       - run: npm ci
 
       - name: Lint
-        run: npm run lint
+        run: npm run lint -- --concurrency=auto
 
       - name: Typecheck
         run: npm run typecheck
