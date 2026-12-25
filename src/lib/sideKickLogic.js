@@ -803,6 +803,16 @@ export function encodeRider(r, serverMs) {
   }
 }
 
+/**
+ * The fields of `report` that `node`, the rider's node as the room holds it now, does not have yet.
+ * Only these are written: the database checks the whole room's rules once per field, so whole reports
+ * from four riders at 10 Hz (over 800 checks a second) can queue up and arrive seconds late. Compare
+ * with the room, not with the last report sent, so a refused write or another phone's is put right.
+ */
+export function changedFields(report, node) {
+  return Object.fromEntries(Object.entries(report).filter(([field, value]) => node?.[field] !== value))
+}
+
 const num = (v, lo, hi, d = 0) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? clamp(Number(v), lo, hi) : d)
 
 /** Sanitise a report read from the room. Returns null if there is nothing usable. */
@@ -941,6 +951,14 @@ export function raceDecided(statsById, racers, { now, round }) {
   }
   return first < Infinity && now - first > RACE_END_AFTER_FIRST * 1000
 }
+
+/**
+ * True once any phone may end the round: its deadline passed, or `raceDecided`. Every phone stops
+ * reporting from then on, because the round ends in a transaction on the whole room and riders
+ * still writing at 10 Hz keep it from committing.
+ */
+export const raceCanEnd = (statsById, round, now) => (round?.endsAt != null && now >= round.endsAt)
+  || raceDecided(statsById, round?.racers, { now, round })
 
 /**
  * The shell's `decorate` hook: place everyone (bots included) from the round's

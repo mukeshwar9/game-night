@@ -4,9 +4,9 @@ import {
   REMOUNT_SPD, REMOUNT_SPD_BEHIND, CATCHUP_MAX, SAME_ATTACKER_GUARD, OIL_T, OIL_TOP, BOOST_TOP, BOOST_SECS, BOOST_MIN, BOOST_START,
   CAR_HIT_X, NEAR_MISS_X, NEAR_MISS_FILL, SLIP_Z_MIN, SLIP_Z_MAX, SLIP_FILL, SLIPSTREAM_AFTER, inWake, tryBoost, RACE_END_AFTER_FIRST, RACE_MAX, CUP_POINTS,
   TRACKS, TRACK_IDS, TRACK_ORDER, buildTrack, trackForRace, createWorld, step, tryKick, kickTarget, inReach,
-  applyHit, receiveKick, knockOff, raceShouldEnd, standings, placeOf, cupAward, encodeRider, decodeRider,
+  applyHit, receiveKick, knockOff, raceShouldEnd, standings, placeOf, cupAward, encodeRider, changedFields, decodeRider,
   applyGhost, promoteBot, demoteBot, kickKey, parseKick, raceEntry, raceIsDone, normalizeStats, formatRaceTime,
-  getDifficulty, DIFFICULTY_IDS, isBotId, rosterOf, raceDecided, decorateRound, gridFor, trackLength, normalizeGrid, roundTrack,
+  getDifficulty, DIFFICULTY_IDS, isBotId, rosterOf, raceDecided, raceCanEnd, decorateRound, gridFor, trackLength, normalizeGrid, roundTrack,
 } from './sideKickLogic'
 
 const four = (over = {}) => [
@@ -767,6 +767,30 @@ describe('the wire format', () => {
     expect(d.fin).toBe(0)
     expect(d.at).toBe(0)
   })
+  it('needs only the changed fields to keep the room\'s copy of a whole race exact', () => {
+    const w = createWorld({ riders: four(), phase: 'race' })
+    const room = {}
+    let reports = 0
+    let fields = 0
+    for (let i = 0; i < 40 / DT; i++) {
+      step(w, {}, DT)
+      w.events.length = 0
+      if (i % 6) continue
+      for (const r of w.riders) {
+        const report = JSON.parse(JSON.stringify(encodeRider(r, i))) // as the database stores it: -0 is 0
+        const patch = changedFields(report, room[r.id])
+        room[r.id] = { ...room[r.id], ...patch }
+        expect(room[r.id]).toEqual(report)
+        if (i > 0) { reports++; fields += Object.keys(patch).length }
+      }
+    }
+    expect(fields / reports).toBeLessThan(Object.keys(encodeRider(w.riders[0], 0)).length / 3)
+  })
+  it('puts right a field another phone wrote, and leaves the kicks alone', () => {
+    const report = encodeRider(lab().riders[0], 7)
+    expect(changedFields(report, null)).toEqual(report)
+    expect(changedFields(report, { ...report, fin: 70_000, k: { 1: 'b|1' } })).toEqual({ fin: 0 })
+  })
   it('keeps the kicks map alongside normalised stats', () => {
     const s = normalizeStats({ z: 10, k: { 1: 'b|1' } })
     expect(s.k).toEqual({ 1: 'b|1' })
@@ -909,6 +933,17 @@ describe('the room\'s riders', () => {
     expect(raceDecided({ bot1: { z: 9, fin: 40000 } }, ['a'], { now: goAt + 40000 + 21000, round })).toBe(true)
     expect(raceDecided({ a: { z: 5 } }, ['a'], { now: 1e12, round })).toBe(false)
     expect(raceDecided(null, [], { now: 1e12, round })).toBe(false)
+  })
+  it('tells phones to stop reporting at the deadline, or 20 s after the first finisher', () => {
+    const round = { startedAt: 1000, endsAt: 134_000, racers: ['a', 'b'] }
+    const goAt = 1000 + 3000
+    const riding = { a: { z: 5 }, b: { z: 6 }, bot1: { z: 9 } }
+    expect(raceCanEnd(riding, round, 133_999)).toBe(false)
+    expect(raceCanEnd(riding, round, 134_000)).toBe(true)
+    const botHome = { ...riding, bot1: { z: 9, fin: 70_000 } }
+    expect(raceCanEnd(botHome, round, goAt + 70_000 + RACE_END_AFTER_FIRST * 1000 - 1)).toBe(false)
+    expect(raceCanEnd(botHome, round, goAt + 70_000 + RACE_END_AFTER_FIRST * 1000 + 1)).toBe(true)
+    expect(raceCanEnd(null, { racers: ['a'] }, 1e12)).toBe(false)
   })
   it('places everyone, bots too, and gives each person the points for their place', () => {
     const round = {
