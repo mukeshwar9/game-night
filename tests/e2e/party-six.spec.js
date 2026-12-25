@@ -81,12 +81,15 @@ test('six friends stay together through a two-player game and BACK TO PARTY', as
 
   await test.step('a friend who had scrolled the party screen down still sees their place in the next game', async () => {
     const fay = players[5].page
-    // The party screen fits without scrolling until the host's phone has dealt its three cards.
+    // On a phone this short the party screen needs scrolling once its three cards are dealt.
+    await fay.setViewportSize({ width: 375, height: 667 })
     await expect(fay.locator('[data-card]')).toHaveCount(3)
-    const scrolled = await fay.getByTestId('shell-stage').evaluate(stage => { stage.scrollTop = stage.scrollHeight; return stage.scrollTop })
-    expect(scrolled).toBeGreaterThan(0)
+    const stage = fay.getByTestId('shell-stage')
+    expect(await stage.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop })).toBeGreaterThan(0)
     await host.page.getByTestId('party-search').fill('CONNECT FOUR')
     await host.page.locator('[data-game="connectfour"]').first().click()
+    await expect(fay.getByTestId('line-place')).toBeVisible()
+    expect(await stage.evaluate(el => el.scrollTop)).toBe(0)
     await expectPlaceInLine(fay, "YOU'RE #4 IN LINE")
   })
 
