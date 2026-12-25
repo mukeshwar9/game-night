@@ -171,8 +171,8 @@ function soloPreviewPages() {
 // deleted chunk), each with its static-import closure. Per-game pages, boards
 // and decks (~2.4 MB across ~180 chunks) are cached at runtime the first time
 // they load instead of all being downloaded in the background on the first visit
-// and after every
-// deploy. Filled in generateBundle, read by workbox's manifestTransforms.
+// and after every deploy. Filled in generateBundle, read by workbox's
+// manifestTransforms.
 const SHELL_CHUNKS = /^(index|Games|OnlineLobby|Game|Demo|DailyGame|Profile|Friends|Notes|EmojiLab|Leaderboard|Playground|Onboarding|musicEngine|RulesModal)$/
 const shellFiles = new Set()
 
