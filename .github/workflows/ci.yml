@@ -55,9 +55,16 @@ jobs:
         run: npm --prefix functions ci && npm --prefix functions test
 
   emulator-tests:
-    name: Rules + end-to-end tests (Firebase emulators)
+    name: ${{ matrix.part == 'rules' && 'Rules tests + crates back-out build' || format('Browser tests {0}/6', matrix.part) }}
+    # One runner for the security rules and the back-out build, and six that share
+    # the end-to-end specs, each with its own emulators. One part's failure says
+    # nothing about the others, so all of them report.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [rules, 1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -88,10 +95,13 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Security rules tests
+        if: matrix.part == 'rules'
         run: npm run test:rules
 
+      # scripts/e2e-shards.mjs splits the specs by recorded duration.
       - name: End-to-end tests (production build)
-        run: npm run test:e2e
+        if: matrix.part != 'rules'
+        run: npm run test:e2e -- $(node scripts/e2e-shards.mjs ${{ matrix.part }}/6)
         env:
           E2E_PREVIEW: '1'
           # Serve the production Content-Security-Policy so a blocked request fails a spec.
@@ -101,6 +111,7 @@ jobs:
       # crates scene stays as the back-out for a release: its spec runs on a
       # build with the switch forced off.
       - name: End-to-end tests (crates back-out build, ROW_ROW off)
+        if: matrix.part == 'rules'
         run: npm run test:e2e -- tests/e2e/chopchop-crates.spec.js
         env:
           E2E_PREVIEW: '1'
@@ -111,7 +122,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-results
+          name: playwright-results-${{ matrix.part }}
           path: |
             test-results/
             playwright-report/
