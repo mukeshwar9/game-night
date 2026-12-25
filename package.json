@@ -13,7 +13,7 @@
     "build": "vite build",
     "native:bump": "node scripts/bump-native-version.mjs",
     "rules:media": "node scripts/rule-media.mjs",
-    "lint": "eslint .",
+    "lint": "node scripts/lint.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -p jsconfig.json --noEmit",
