@@ -60,12 +60,17 @@
   .arena-r2 { grid-row: 2; }
   /* FORFEIT takes the rows the other side fills, not one more of its own. */
   .arena-o.arena-r3 { grid-row: 3 / span 3; align-self: start; padding-top: 0; }
+  /* Above a docked button it starts a row higher, or a party's short court has no room for both. */
+  .arena-dock ~ .arena-o.arena-r3 { grid-row-start: 2; }
   .arena-r4 { grid-row: 4; }
   .arena-r5 { grid-row: 5; }
   .arena-r6 { grid-row: 6; }
   /* Thumb buttons keep to the edges of the phone. */
   .arena-x.arena-thumb { justify-self: start; }
   .arena-o.arena-thumb { justify-self: end; }
+  /* Ends where the court does. In a party the lines on the other side can stand
+     taller than the court, and a row would push the button under the chat. */
+  .arena-dock { grid-row: 1 / -1; align-self: start; align-items: flex-end; height: var(--arena-court); }
 
   /* A meter takes the width of its name, which can be three letters. */
   .arena-bar { width: min(100%, 9rem); }
@@ -99,6 +104,11 @@
   }
   .arena-label-near, .arena-label-far { writing-mode: vertical-rl; transform: rotate(180deg); }
   .arena-label-far { top: auto !important; bottom: 54%; }
+  /* On a party's small table the pucks cover them, and the counts beside it say whose end is whose. */
+  .arena-lengthways > .arena-table { container-type: inline-size; }
+  @container (max-width: 150px) {
+    .arena-label-near, .arena-label-far { display: none; }
+  }
   .arena-puck { --tw-rotate: -90deg; }
   .arena-lip { box-shadow: 4px 0 0 rgb(var(--c-structure)); }
 }

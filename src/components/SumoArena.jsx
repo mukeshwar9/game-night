@@ -128,7 +128,7 @@ function Wrestler({ blob, side, opp, lunge, squash }) {
 
 function EdgeBar({ danger, tone, label, end = false }) {
   return (
-    <span className={cn('arena-r1 arena-bar flex flex-col gap-1 min-w-0', end ? 'arena-o items-end text-right' : 'arena-x')}>
+    <span className={cn('arena-r1 arena-bar arena-stack flex flex-col gap-1 min-w-0', end ? 'arena-o items-end text-right' : 'arena-x')}>
       <span className={cn('text-[9px] tracking-widest truncate max-w-full', tone)}>{label}</span>
       <span className="block h-1 w-full bg-retro-border/60 rounded-sm overflow-hidden" aria-hidden="true">
         <span

@@ -125,7 +125,7 @@ export default function SumoDemo() {
       />
       <p className="arena-x arena-r5 text-center font-pixel text-[8px] text-retro-dim">PUSH THE BOT OFF THE DOHYO</p>
       {!over && (
-        <div className="arena-o arena-r6 arena-thumb flex justify-center pt-1">
+        <div className="arena-o arena-dock arena-thumb flex justify-center pt-1">
           <button
             data-sumo-push
             onPointerDown={(e) => { e.preventDefault(); press() }}
@@ -141,7 +141,7 @@ export default function SumoDemo() {
         </div>
       )}
       {winner && (
-        <div className="arena-o arena-r6 arena-thumb flex justify-center">
+        <div className="arena-o arena-dock arena-thumb flex justify-center">
           <button onClick={reset} className="px-4 py-2 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta press">
             PLAY AGAIN
           </button>

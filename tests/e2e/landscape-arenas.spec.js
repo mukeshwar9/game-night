@@ -62,7 +62,8 @@ async function flingMiddlePuck(page, side) {
   const { down, move, up } = await finger(page)
   await down(from.x, from.y)
   await move(pulled.x, pulled.y)
-  await expect.poll(async () => howFar(await middleOf(puck), pulled)).toBeLessThan(3)
+  // The finger is measured across the table's 4 px frame, the puck inside it.
+  await expect.poll(async () => howFar(await middleOf(puck), pulled)).toBeLessThan(5)
   await up()
   await expect.poll(async () => (await middleOf(puck)).x, { intervals: [30] }).toBeGreaterThan(from.x + 10)
 }
@@ -140,7 +141,7 @@ test.describe('phone held sideways', () => {
       await page.goto(`/solo/${type}`)
       const court = await expectBigAndWhole(page, long)
       // Your count stands at your end, the left.
-      const you = await page.getByText(/^YOU/).boundingBox()
+      const you = await page.getByText(/^YOU (\d|·)/).boundingBox()
       const cpu = await page.getByText(/^CPU (\d|·)/).boundingBox()
       expect(you.x + you.width).toBeLessThanOrEqual(court.x)
       expect(cpu.x).toBeGreaterThanOrEqual(court.x + court.width)
@@ -215,6 +216,8 @@ test.describe('phone held sideways', () => {
     expect(court.y + court.height).toBeLessThanOrEqual(chat.y)
     const button = await push.boundingBox()
     expect(button.y + button.height).toBeLessThanOrEqual(chat.y)
+    const forfeit = await bob.page.getByRole('button', { name: 'FORFEIT ROUND' }).boundingBox()
+    expect(forfeit.y + forfeit.height).toBeLessThanOrEqual(button.y)
     expectNoPageErrors(alice, bob)
     await alice.context.close()
     await bob.context.close()

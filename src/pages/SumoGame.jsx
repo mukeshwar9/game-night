@@ -352,7 +352,7 @@ export default function SumoGame({
       />
       <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">SHRINKING PLATFORM · LAST ONE ON WINS · TAP TO PUSH</p>
       {!opponentOnline && <OfflineNotice label="OPPONENT" className="arena-x arena-r4" />}
-      <div className={cn('arena-o arena-r6 arena-thumb flex justify-center pt-1', roundOver && 'invisible')}>
+      <div className={cn('arena-o arena-dock arena-thumb flex justify-center pt-1', roundOver && 'invisible')}>
         <button
           data-sumo-push
           disabled={roundOver}
