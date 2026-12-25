@@ -220,7 +220,6 @@ export default function useRoomSession(gameId) {
         }
         if (cancelled) return
         setLoading(false)
-        if (amPlayer) recordRoom({ id: gameId, gameType: data.gameType })
         listen()
         closeInvite(invited)
         return
@@ -268,8 +267,6 @@ export default function useRoomSession(gameId) {
 
       if (cancelled) return
       setLoading(false)
-      if (mySymbol.current) recordRoom({ id: gameId, gameType: data.gameType })
-
       listen()
       closeInvite(invited)
     }
@@ -323,11 +320,20 @@ export default function useRoomSession(gameId) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     assignSeat(uidSeat)
     try { sessionStorage.setItem(`game-${gameId}`, JSON.stringify({ symbol: uidSeat, name: readName() })) } catch { /* private mode */ }
-    if (uidSeat) recordRoom({ id: gameId, gameType: game.gameType })
     // Keyed on the seat holders, not every snapshot (chat, presence).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [party, seatX, seatO, reseatable, gameId])
   // --- end game night
+
+  // Home's saved room (CONTINUE PLAYING, JUMP BACK IN), written for whoever
+  // holds a seat: on taking one and again on each switch of game, which can
+  // keep every seat as it was. Party seats come from the room itself, as this
+  // client's X/O seat lags a switch into a party game by a render.
+  const seated = party ? partySeated : !!mySeat
+  const roomGame = game?.gameType
+  useEffect(() => {
+    if (seated && isKnownGameType(roomGame)) recordRoom({ id: gameId, gameType: roomGame })
+  }, [seated, roomGame, gameId])
 
   // "Someone opened your link" — the invite screen announces this visitor to
   // the room, anonymously, until they join or leave (useArrivingSignal).
@@ -367,7 +373,6 @@ export default function useRoomSession(gameId) {
     joinPartySeat(gameId, latestGame.current, cfg, { name: readName() || guestName(myId), avatar: readAvatar() })
       .then(joined => {
         if (!joined) return
-        recordRoom({ id: gameId, gameType: game.gameType })
         toast("A SEAT OPENED — YOU'RE IN")
       })
       .finally(() => { partyJoining.current = false })
@@ -492,7 +497,6 @@ export default function useRoomSession(gameId) {
     if (!committed) return false
     assignSeat(seat)
     sessionStorage.setItem(`game-${gameId}`, JSON.stringify({ symbol: seat, name }))
-    recordRoom({ id: gameId, gameType: game.gameType })
     const other = seat === 'X' ? 'O' : 'X'
     const after = game.players?.[other] ? secondSeatUpdates(game) : {}
     if (queueHead === myId) after[`queue/${myId}`] = null // seated: out of the line
@@ -513,10 +517,7 @@ export default function useRoomSession(gameId) {
     partyJoining.current = true
     try {
       const joined = await joinPartySeat(gameId, room, cfg, { name: readName() || guestName(myId), avatar: readAvatar() })
-      if (joined) {
-        recordRoom({ id: gameId, gameType: room.gameType })
-        trackRoomJoined(room.gameType, 'link')
-      }
+      if (joined) trackRoomJoined(room.gameType, 'link')
       return joined
     } finally {
       partyJoining.current = false
