@@ -10,6 +10,10 @@
 import { memberPresent, partyMembers, partyHostUid } from './nightLogic'
 import { searchGames } from './gameSearch'
 
+// Lives in roomLogic so the preview function can use it without the registry
+// that gameSearch pulls in.
+export { effectiveCap } from './roomLogic'
+
 export { partyMembers, partyHostUid }
 
 /** The party lobby's pseudo game type (not a catalogue game). */
@@ -87,19 +91,6 @@ export function filterPartyGroups(groups, query) {
  */
 export function partyPresentMembers(game, nPlayer) {
   return partyMembers(game, nPlayer).filter(m => memberPresent(game, m.uid, nPlayer))
-}
-
-/**
- * The room's effective cap: the game's own maximum, and in a party room never
- * more than its `partyCap`. Counted over seats AND queue (partyMembers).
- * @param {any} game
- * @param {{ nPlayer?: boolean, maxPlayers?: number } | null | undefined} cfg
- */
-export function effectiveCap(game, cfg) {
-  const own = cfg?.nPlayer ? cfg.maxPlayers || 8 : Infinity
-  const cap = game?.partyRoom && typeof game.partyCap === 'number' && game.partyCap > 0 ? game.partyCap : Infinity
-  const out = Math.min(own, cap)
-  return Number.isFinite(out) ? out : 8
 }
 
 /**

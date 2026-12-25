@@ -269,7 +269,7 @@ GitHub Actions (`.github/workflows/`) run lint, typecheck, unit tests, build, th
 - `FIREBASE_SERVICE_ACCOUNT_GAME_NIGHT_91464` (`firebase init hosting:github` creates it)
 - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` (plus optional `VITE_APPCHECK_SITE_KEY` and `VITE_TURN_*`)
 
-Preview-channel domains must be added to Firebase Auth's authorized domains for Google sign-in to work there. Rules and functions are deployed by hand:
+Preview-channel domains must be added to Firebase Auth's authorized domains for Google sign-in to work there. Rules and functions are deployed by hand, except `linkPreview` (the chat card of a `/game/` link), which every Hosting deploy takes with it: run `npm --prefix functions ci` first, on a Blaze-plan project, with an account allowed to deploy functions.
 
 ```bash
 npm run deploy -- --only hosting,database   # guarded manual deploy: refuses a dirty tree or a build without the Firebase config
@@ -289,7 +289,7 @@ The room/invite/presence layer is game-agnostic. A standard board game is:
 1. A logic file in `src/lib/` exporting `getWinner(board)` + move helpers, with a `.test.js`
 2. A board component in `src/components/`, registered as a lazy `BoardComponent` (`lazyWithRetry`)
 3. An icon in `src/components/GameIcons.jsx` and HOW TO PLAY text in `src/lib/rules.js`
-4. One `GAME_TYPES` entry in `src/lib/games.js` — this drives the catalogue, the switcher, `freshGameState()` and the room shell
+4. One `GAME_TYPES` entry in `src/lib/games.js` — this drives the catalogue, the switcher, `freshGameState()` and the room shell. Then `npm run art:og` for the game's chat preview picture
 
 Non-standard turn shapes supply `applyMove()` and `boardProps()`. Variants add `variantOf`. Bespoke flows (`custom: true`) add a lazy `Page`; party games add `nPlayer: true, minPlayers, maxPlayers`; races add `race: true` and build on `RaceShell`. New room keys go in `FIELD_NULLS` (unless they must survive switches) and in `database.rules.json` with a rules test. Full walkthrough: the `add-a-game` skill.
 
