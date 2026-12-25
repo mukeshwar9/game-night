@@ -3431,6 +3431,8 @@ html[data-motion='reduced'][data-theme='cosy-jumper']::after { animation: none; 
 }
 /* The pane's white rim would replace a control's outline. */
 [data-theme^="glass"] .glass.border-retro-edge { border-color: rgb(var(--c-edge)); }
+[data-theme^="glass"] .glass.border-retro-cta { border-color: rgb(var(--c-cta)); }
+[data-theme^="glass"] .glass.border-retro-win { border-color: rgb(var(--c-win)); }
 [data-theme^="glass"] .glass-tx { --glass-a: var(--g-alpha-text); }
 [data-theme^="glass"] .glass-sheet {
   --glass-a: var(--g-alpha-sheet);
