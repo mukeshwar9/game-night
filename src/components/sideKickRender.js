@@ -11,7 +11,7 @@
 
 import { mulberry32 as mulberry } from '../lib/detMath'
 import { buildPalette, readSideKickTokens, css, mx, BLACK, WHITE } from '../lib/sideKickPalette'
-import { SEG, MAXSPD, LANEX, DT, KICK_T, DOWN_T, BOOST_MIN, segAt as trackSegAt, roadY as trackRoadY, kickTarget, inWake } from '../lib/sideKickLogic'
+import { SEG, MAXSPD, LANEX, DT, KICK_T, DOWN_T, BOOST_MIN, segAt as trackSegAt, roadSeg, roadY as trackRoadY, kickTarget, inWake } from '../lib/sideKickLogic'
 import { aimKick } from '../lib/sideKickCockpitLogic'
 import { renderPixels, resolveAvatar } from '../lib/avatarKit'
 import { canvasPixelRatio } from '../lib/platform'
@@ -74,7 +74,8 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
   let riders = []
   let cars = []
   let weeds = []
-  let segs = []
+  // The stretch of road in view, nearest first (filled by render()).
+  const road = []
   let look = null
   let phase = 'race'
   let viewIdx = 0
@@ -415,7 +416,7 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
         rr(g, -38, -134, 76, 16, 3, css(R.paper)); for (const x of [-26, -10, 8, 22]) rr(g, x, -131, 8, 3, 1, css(R.ink, 0.6))
         for (const x of [-44, 20]) { rr(g, x, -88, 24, 30, 2, lg(g, 0, -88, 0, -58, 0, css(mx(R.sky0, P.dkC, 0.3)), 1, css(R.sky1))); limb(g, [x + 12, -88, x + 12, -58], 1.4, css(R.wood)) }
         rr(g, -12, -62, 24, 62, 2, css(mx(R.wood, BLACK, 0.2))); rr(g, -62, -64, 124, 5, 1, css(mx(R.wood, BLACK, 0.1)))
-        for (let x = -60; x < 60; x += 12) rr(g, x, -59, 6, 14, 1, (x / 12) & 1 ? css(R.paper) : css(P.rs[(v * 4) | 0]))
+        for (let x = -60; x < 60; x += 12) rr(g, x, -59, 6, 14, 1, (x / 12) & 1 ? css(R.paper) : css(P.rs[Math.round(v * 3)]))
         for (const x of [-56, 52]) rr(g, x, -62, 4, 62, 1, css(R.wood))
       },
       tower(g) {
@@ -704,9 +705,10 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
       const cam = riders[view], camZ = first ? cam.z - FP_BACK : cam.z - PLAYERZ, camX = (main ? camSm : cam.x) * ROAD, camY = (first ? FP_H : CAMH) + roadY(cam.z) + (main ? cam.susp * (first ? 9 : 5) : 0), sp = cam.speed / MAXSPD, R = P.raw
       backdrop(c, time)
       const bi = Math.max(0, Math.floor(camZ / SEG)), bp = camZ > 0 ? (camZ - bi * SEG) / SEG : 0, F = P.fogTab
-      let x = 0, dx = -(segs[bi].curve * bp), maxy = H, vanX = W / 2
+      for (let n = 0; n < DRAW; n++) road[n] = roadSeg(track, bi + n)
+      let x = 0, dx = -(road[0].curve * bp), maxy = H, vanX = W / 2
       for (let n = 0; n < DRAW; n++) {
-        const s = segs[bi + n]; if (!s) break
+        const s = road[n]
         const cz1 = s.z - camZ, cz2 = cz1 + SEG, X1 = x, X2 = x + dx
         x += dx; dx += s.curve
         if (cz1 <= 30) { s._f = 0; continue }
@@ -736,7 +738,7 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
       c.fillStyle = rg(c, vanX, HORIZ + 4, 4, 190, 0, css(gc, P.dark ? 0.3 : 0.2), 0.5, css(gc, 0.05), 1, css(gc, 0)); c.fillRect(0, HORIZ, W, 200)
       c.globalCompositeOperation = 'source-over'
       const pt = (z, xn) => {
-        const s = segAt(z); if (s._f !== frame) return null
+        const s = road[Math.floor(z / SEG) - bi]; if (!s || s._f !== frame) return null
         const cz = z - camZ; if (cz < 120) return null
         const sc = camd / cz, t = (sc - s._sc1) / (s._sc2 - s._sc1), cx = lerp(s._x1, s._x2, t)
         return { cx, x: cx + sc * xn * ROAD * W / 2, y: lerp(s._y1, s._y2, t), u: sc * W / 2, sc, clip: s._clip, cz }
@@ -750,7 +752,7 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
       }
       // Everything standing on the road, far to near.
       const list = []
-      for (let n = Math.min(DRAW, segs.length - bi) - 1; n >= 0; n--) { const s = segs[bi + n]; for (const q of s.spr) list.push({ z: s.z + SEG / 2, x: q.x, q }) }
+      for (let n = DRAW - 1; n >= 0; n--) { const s = road[n]; for (const q of s.spr) list.push({ z: s.z + SEG / 2, x: q.x, q }) }
       for (const car of cars) if (car.z > camZ && car.z < camZ + DRAW * SEG) list.push({ z: car.z, x: car.x, car })
       for (const w of weeds) if (w.z > camZ && w.z < camZ + DRAW * SEG) list.push({ z: w.z, x: w.x, wd: w })
       for (const r of riders) if (!(first && r === cam)) list.push({ z: r.z, x: r.x, r })
@@ -1069,7 +1071,7 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
     avatarsOn = ui.avatars !== false
     camMode = !dust && ui.camera === 'first' ? 'first' : 'chase'
     reducedNow = !!ui.reduced
-    track = world.track; riders = world.riders; cars = world.cars; weeds = world.weeds || []; segs = track.segs
+    track = world.track; riders = world.riders; cars = world.cars; weeds = world.weeds || []
     phase = world.phase; viewIdx = view; frameDt = dt || DT
     clock += frameDt
     const me = riders[view]

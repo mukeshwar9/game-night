@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { parseThemes } from '../lib/themeContrast'
-import { createWorld, step, DT, MAXSPD, KICK_T, TRACK_ORDER, tryKick, knockOff } from '../lib/sideKickLogic'
+import { createWorld, step, DT, SEG, MAXSPD, KICK_T, TRACK_IDS, TRACK_ORDER, DUST_TRACK_ORDER, tryKick, knockOff } from '../lib/sideKickLogic'
 import { encodeAvatar, randomLook } from '../lib/avatarKit'
 
 // The renderer needs a canvas. This is a recording stand-in (every call is a
@@ -11,6 +11,7 @@ import { encodeAvatar, randomLook } from '../lib/avatarKit'
 const themes = parseThemes(readFileSync(new URL('../index.css', import.meta.url), 'utf8'))
 
 let calls = 0
+let edges = 0 // straight edges only: nearly all of them are road strips
 const texts = []
 const noop = () => { calls++ }
 const gradient = () => ({ addColorStop: noop })
@@ -20,6 +21,7 @@ function makeCtx() {
     get(t, k) {
       if (k in t) return t[k]
       if (k === 'createLinearGradient' || k === 'createRadialGradient') return gradient
+      if (k === 'lineTo') return () => { calls++; edges++ }
       if (k === 'measureText') return () => ({ width: 24 })
       if (k === 'fillText') return (t) => { calls++; texts.push(String(t)) }
       if (k === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
@@ -71,10 +73,10 @@ const looks = () => [11, 29, 47, 83].map((s) => {
   return encodeAvatar({ ...randomLook(rnd), pet: 'none' })
 })
 
-async function rendererFor(themeId) {
+async function rendererFor(themeId, opts) {
   data = themeId
   const { createSideKickRenderer } = await import('./sideKickRender')
-  const r = createSideKickRenderer(makeCanvas())
+  const r = createSideKickRenderer(makeCanvas(), opts)
   r.setAvatars(looks())
   return r
 }
@@ -184,6 +186,34 @@ describe('the road scene', () => {
       for (const rider of world.riders) rider.z = world.track.finish - 200
       for (let i = 0; i < 40; i++) { step(world, {}, DT); world.events.length = 0; r.draw(world, 0, DT, {}) }
     }
+  })
+
+  // From a bug report: in a room, a rider who finished well ahead of a friend rolled off the end of the road about
+  // 11 s later, and every frame from there to the results threw. The friend here never arrives, so the wait is the
+  // longest the rules allow.
+  it.each([
+    ...TRACK_IDS.flatMap((trackId) => [[trackId, 'chase', false], [trackId, 'first', false]]),
+    ...DUST_TRACK_ORDER.map((trackId) => [trackId, 'chase', true]),
+  ])('%s, %s camera: a finished rider sees the road go on until the results', async (trackId, camera, dust) => {
+    const r = await rendererFor('glass', { dust })
+    const crew = riders()
+    crew[1] = { id: 'b', name: 'BBB', local: false }
+    const world = createWorld({ riders: crew, phase: 'race', trackId, dust })
+    const me = world.riders[0]
+    me.z = world.track.finish - MAXSPD
+    me.speed = MAXSPD
+    world.t = 60
+    const edgesDrawn = () => { edges = 0; r.draw(world, 0, DT, { camera }); return edges }
+    const beforeTheLine = edgesDrawn()
+    for (let i = 0; world.phase !== 'done' && i < 40 / DT; i++) {
+      step(world, {}, DT)
+      world.events.length = 0
+      if (i % 30 === 0) expect(edgesDrawn()).toBeGreaterThan(beforeTheLine * 0.8)
+    }
+    expect(world.phase).toBe('done')
+    expect(edgesDrawn()).toBeGreaterThan(beforeTheLine * 0.8)
+    expect(me.z).toBeGreaterThan(world.track.segs.length * SEG)
+    r.dispose()
   })
 
   it('works with plain riders (no avatars), a lone rider and during the countdown', async () => {

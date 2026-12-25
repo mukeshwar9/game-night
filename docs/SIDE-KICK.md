@@ -40,6 +40,9 @@ DUST KICK, the Wild West version, runs on this same engine with a `dust` rules o
   turn; RANDOM ROAD is solo only.
 - A race ends when every person has finished, 20 s after the first rider (a bot counts) crosses the line, or
   at 120 s. The grid for the next race puts last place in front.
+- A finished rider coasts until the results, for longer than the built road lasts. Past its last segment the
+  renderer draws `roadSeg`: flat, straight, the last roadside repeated. Do not lengthen the built road instead;
+  its length feeds the seeded scenery, and phones on different versions would grow different roads.
 - Balance: three pips, one back every 4 s, one lost per hit (a second hit from the same attacker inside 1 s
   shoves but takes no pip). Kick strain builds 0.30 a hit / 0.40 a miss, holds 0.4 s, drains 0.25 a second,
   and a kick that takes it past 1.0 throws the kicker off.

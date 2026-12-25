@@ -217,6 +217,26 @@ export function buildTrack(seed, trackId = 'meadow') {
 }
 
 export const segAt = (track, z) => track.segs[clamp(Math.floor(z / SEG), 0, track.segs.length - 1)]
+
+// The stretch of roadside the run-off repeats. Longer than the view is deep, so nothing is seen
+// twice at once, short enough to start past the finish gate, and a whole number of flag, lamp and
+// kerb-stripe periods so the seam does not show.
+const RUNOFF_LOOP = 192
+
+/**
+ * Segment `i` of the road for drawing, with no last one. A finished rider keeps rolling until the
+ * results, for longer than the built road lasts, so past its end the road goes on flat and straight
+ * between the last roadside again, with nothing on the tarmac. The built road itself must not grow:
+ * its length feeds the seeded scenery, and every phone in a room has to grow the same one.
+ */
+export function roadSeg(track, i) {
+  const { segs } = track
+  if (i < segs.length) return segs[i]
+  const last = segs[segs.length - 1]
+  const from = segs[segs.length - RUNOFF_LOOP + ((i - segs.length) % RUNOFF_LOOP)]
+  return { i, z: i * SEG, y1: last.y2, y2: last.y2, curve: 0, spr: from.spr.filter((q) => Math.abs(q.x) > 1), dark: from.dark }
+}
+
 export const roadY = (track, z) => {
   const s = segAt(track, z)
   return lerp(s.y1, s.y2, clamp((z - s.z) / SEG, 0, 1))
