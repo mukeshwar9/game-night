@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import { isTurned, pointOnCourt, stepOnCourt } from './turnedCourtLogic'
 import { COURT_W, COURT_H } from './airhockeyLogic'
 
-// The AIR HOCKEY table on a Pixel 4a, upright and on its side.
+// The AIR HOCKEY table in browser windows the size of a Pixel 4a, upright and on its side.
 const UPRIGHT = { left: 34, top: 147, width: 323, height: 484.5 }
 const SIDEWAYS = { left: 223.5, top: 64, width: 354, height: 236 }
 const at = (rect, right, down) => pointOnCourt(rect, rect.left + right * rect.width, rect.top + down * rect.height, COURT_W, COURT_H)
