@@ -29,7 +29,8 @@ describe('verifyReveal', () => {
 
   it('returns false when the salt is tampered', async () => {
     const { hash, salt } = await commit('PLATFORM')
-    const badSalt = salt.slice(0, -2) + 'ff'
+    // The salt is random, so any fixed ending would sometimes match its own.
+    const badSalt = salt.slice(0, -1) + (salt.endsWith('0') ? '1' : '0')
     expect(await verifyReveal(hash, 'PLATFORM', badSalt)).toBe(false)
   })
 })
