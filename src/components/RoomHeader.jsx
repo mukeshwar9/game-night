@@ -2,6 +2,7 @@ import { Suspense, useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { lazyWithRetry } from '../lib/lazyWithRetry'
 import { RoomSwitchContext } from '../lib/roomSwitchContext'
+import { cn } from '../lib/utils'
 import BackChevron from './BackChevron'
 import BottomSheet from './BottomSheet'
 import { FocusButton } from './FocusStage'
@@ -23,8 +24,12 @@ export default function RoomHeader({ label, gameId, watching = 0, onHome, onFocu
   const close = () => setOpen(null)
   const leaveMenuFor = (fn) => () => { close(); fn() }
 
+  // `game-header` and `game-room-meta` hand the row to the theme's scene at the
+  // top of the page (Shoreline's white ink on the sea). The party shell (`compact`)
+  // puts its faces up there and lays plain ground behind the room, so the row
+  // keeps the theme's own ink in it.
   return (
-    <div data-typing-hide="" className={`game-header flex items-center gap-1 ${compact ? '-my-1' : ''}`}>
+    <div data-typing-hide="" data-testid="room-header" className={cn('flex items-center gap-1', compact ? '-my-1' : 'game-header')}>
       <Link
         to="/"
         onClick={onHome}
@@ -33,7 +38,7 @@ export default function RoomHeader({ label, gameId, watching = 0, onHome, onFocu
       >
         <BackChevron />
       </Link>
-      <div className="game-room-meta flex-1 min-w-0">
+      <div className={cn('flex-1 min-w-0', !compact && 'game-room-meta')}>
         <p className="font-pixel text-[11px] leading-tight tracking-wider text-retro-text truncate">{label}</p>
         <p className="mt-1 flex items-center gap-2 font-pixel text-[8px] leading-tight tracking-widest text-retro-dim whitespace-nowrap">
           <span>ROOM <span className="text-retro-p1">{gameId}</span></span>
