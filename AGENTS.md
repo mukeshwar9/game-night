@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 npm run dev        # dev server at http://localhost:5173 (uses .env.local — a real project)
 npm run dev:emu    # dev server against the local emulators (.env.emulator, demo- project)
-npm run emulators  # Auth + Realtime Database emulators (Java 21)
+npm run emulators  # Auth + Realtime Database emulators; Java 21 and the CLI come from a shared cache if not installed (scripts/emulator-tools.mjs)
 npm run build      # production build (dist/)
 npm run lint       # ESLint
 npm run typecheck  # tsc over src/lib (files opt in with // @ts-check)
