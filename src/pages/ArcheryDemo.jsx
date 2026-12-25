@@ -48,7 +48,7 @@ function Setup({ local, format, setFormat, onStart }) {
         <p className="relative font-pixel text-sm text-retro-p1 text-glow-p1">NEON RANGE</p>
         <p className="relative mt-2 font-mono text-[11px] leading-relaxed text-retro-dim">Three arrows per end · WA 10-ring + X · draw length is power.</p>
       </div>
-      <label className="flex items-center justify-between gap-2 rounded border border-retro-border bg-retro-card px-3 py-2 font-pixel text-[8px] text-retro-dim">
+      <label className="flex items-center justify-between gap-2 rounded border border-retro-edge bg-retro-card px-3 py-2 font-pixel text-[8px] text-retro-dim">
         RANGE FORMAT
         <select value={format} onChange={e => setFormat(e.target.value)} className="min-h-10 min-w-0 max-w-[62%] bg-retro-deep px-2 text-retro-cta">
           {Object.entries(ARCHERY_FORMATS).map(([id, item]) => <option key={id} value={id}>{item.label} · {item.ends} ENDS</option>)}
@@ -63,12 +63,12 @@ function Setup({ local, format, setFormat, onStart }) {
             ['pro', 'PRO', 'Tighter groups · watch the X ring.'],
             ['robin-hood', 'ROBIN HOOD', 'Elite accuracy · your impact reticle stays hidden.'],
           ].map(([id, title, blurb]) => (
-            <button key={id} onClick={() => onStart({ mode: 'cpu', level: id, format, steady })} className="flex min-h-14 w-full items-center gap-3 rounded border border-retro-border bg-retro-card px-3 py-2 text-left hover:border-retro-cta/60 press-card">
+            <button key={id} onClick={() => onStart({ mode: 'cpu', level: id, format, steady })} className="flex min-h-14 w-full items-center gap-3 rounded border border-retro-edge bg-retro-card px-3 py-2 text-left hover:border-retro-cta press-card">
               <span className="w-24 font-pixel text-[9px] text-retro-cta">{title}</span>
               <span className="font-mono text-[10px] text-retro-dim">{blurb}</span>
             </button>
           ))}
-          <button onClick={() => onStart({ mode: 'score', level: 'rookie', format, steady })} className="flex min-h-14 w-full items-center gap-3 rounded border border-retro-win/50 bg-retro-card px-3 py-2 text-left hover:shadow-neon-win press-card">
+          <button onClick={() => onStart({ mode: 'score', level: 'rookie', format, steady })} className="flex min-h-14 w-full items-center gap-3 rounded border border-retro-win bg-retro-card px-3 py-2 text-left hover:shadow-neon-win press-card">
             <span className="w-24 font-pixel text-[9px] text-retro-win">SCORE ATTACK</span>
             <span className="font-mono text-[10px] text-retro-dim">Solo run · personal best {readSoloBest(BEST_KEY) || '—'} · rank badge.</span>
           </button>
@@ -76,7 +76,7 @@ function Setup({ local, format, setFormat, onStart }) {
             <span>STEADY AIM ASSIST</span>
             <input type="checkbox" checked={steady} onChange={e => setSteady(e.target.checked)} className="h-5 w-5 accent-[rgb(var(--c-win))]" />
           </div>
-          <Link to="/local/archery" className="flex min-h-11 items-center justify-center rounded border border-retro-border px-4 py-2 font-pixel text-[9px] text-retro-dim hover:border-retro-p1/50 hover:text-retro-p1">ONE PHONE →</Link>
+          <Link to="/local/archery" className="flex min-h-11 items-center justify-center rounded border border-retro-edge px-4 py-2 font-pixel text-[9px] text-retro-dim hover:border-retro-p1 hover:text-retro-p1">ONE PHONE →</Link>
         </>
       ) : (
         <>
@@ -89,7 +89,7 @@ function Setup({ local, format, setFormat, onStart }) {
           <div className="space-y-2">
             {Array.from({ length: count }, (_, i) => <label key={i} className="flex items-center gap-2">
               <span className={cn('w-8 text-center font-pixel text-[10px]', SEAT_COLOR[i])}>{['●', '▲', '■', '◆'][i]}</span>
-              <input value={names[i]} onChange={e => setNames(value => value.map((name, j) => j === i ? e.target.value : name))} maxLength={12} aria-label={`Archer ${i + 1} name`} placeholder={`PLAYER ${i + 1}`} className="min-h-11 min-w-0 flex-1 rounded border border-retro-border bg-retro-card px-3 font-mono text-[12px] text-retro-text" />
+              <input value={names[i]} onChange={e => setNames(value => value.map((name, j) => j === i ? e.target.value : name))} maxLength={12} aria-label={`Archer ${i + 1} name`} placeholder={`PLAYER ${i + 1}`} className="min-h-11 min-w-0 flex-1 rounded border border-retro-edge bg-retro-card px-3 font-mono text-[12px] text-retro-text" />
             </label>)}
           </div>
           <button onClick={() => onStart({ mode: 'local', format, steady, names: names.slice(0, count).map((name, i) => (name.trim() || `PLAYER ${i + 1}`).toUpperCase()), gate: true })} className="min-h-12 w-full rounded bg-retro-cta py-3 font-pixel text-xs text-retro-bg">START RANGE</button>
@@ -223,7 +223,7 @@ function OfflineMatch({ setup, onExit }) {
       )}
       {!done && !handoff && (playerTurn || setup.mode === 'local' && current === 'X') && (
         <>
-          <label className="flex items-center justify-between rounded border border-retro-border bg-retro-card px-3 py-2 font-mono text-[11px] text-retro-text">
+          <label className="flex items-center justify-between rounded border border-retro-edge bg-retro-card px-3 py-2 font-mono text-[11px] text-retro-text">
             <span>STEADY AIM <span className="text-retro-dim">· ASSIST</span></span>
             <input type="checkbox" checked={steady} onChange={e => setSteady(e.target.checked)} className="h-5 w-5 accent-[rgb(var(--c-win))]" />
           </label>

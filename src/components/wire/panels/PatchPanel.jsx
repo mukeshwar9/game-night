@@ -51,7 +51,7 @@ export default function PatchPanel({ module, wire, index, onAction, disabled, bu
             onClick={() => pickPlug(plug)}
             className={cn(
               'my-1 rounded border-2 flex items-center justify-center gap-1.5 bg-retro-deep font-pixel text-[9px] text-retro-text hover:border-retro-cta disabled:opacity-40',
-              selected === plug ? 'border-retro-cta shadow-neon-cta' : 'border-retro-border',
+              selected === plug ? 'border-retro-cta shadow-neon-cta' : 'border-retro-edge',
             )}
             style={{ gridColumn: 1, gridRow: plug + 1 }}
           >
@@ -90,8 +90,8 @@ export default function PatchPanel({ module, wire, index, onAction, disabled, bu
               aria-label={`Socket ${socket + 1}, ${at === undefined ? 'empty' : `holds ${letter(at)}`}`}
               onClick={() => pickSocket(socket)}
               className={cn(
-                'my-1 rounded border-2 flex items-center justify-center gap-1.5 bg-retro-deep font-pixel text-[9px] hover:border-retro-cta disabled:hover:border-retro-border',
-                at === undefined ? 'border-retro-border text-retro-dim' : 'border-retro-border text-retro-text',
+                'my-1 rounded border-2 flex items-center justify-center gap-1.5 bg-retro-deep font-pixel text-[9px] hover:border-retro-cta disabled:hover:border-retro-edge',
+                at === undefined ? 'border-retro-edge text-retro-dim' : 'border-retro-edge text-retro-text',
                 selected != null && !(selected in links) && at === undefined && 'border-retro-cta text-retro-cta',
               )}
               style={{ gridColumn: 3, gridRow: socket + 1 }}
@@ -117,7 +117,7 @@ export default function PatchPanel({ module, wire, index, onAction, disabled, bu
         type="button"
         disabled={disabled || busy || !canUnplug}
         onClick={unplug}
-        className="min-h-11 px-4 rounded border-2 border-retro-border bg-retro-deep font-pixel text-[9px] text-retro-text hover:border-retro-cta disabled:opacity-40"
+        className="min-h-11 px-4 rounded border-2 border-retro-edge bg-retro-deep font-pixel text-[9px] text-retro-text hover:border-retro-cta disabled:opacity-40"
       >
         {busy ? 'PATCHING…' : 'UNPLUG'}
       </button>

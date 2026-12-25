@@ -387,7 +387,7 @@ export default function FibbageDemo() {
                 autoCapitalize="off"
                 spellCheck={false}
                 placeholder="YOUR FAKE ANSWER"
-                className="w-full bg-retro-surface border-2 border-retro-border text-retro-text font-pixel text-[11px] text-center uppercase rounded px-3 py-2.5 focus:outline-none focus:border-retro-p1"
+                className="w-full bg-retro-surface border-2 border-retro-edge text-retro-text font-pixel text-[11px] text-center uppercase rounded px-3 py-2.5 focus:outline-none focus:border-retro-p1"
               />
               {inputError && <p className="font-pixel text-[9px] text-retro-p2 text-center">{inputError}</p>}
               <button
@@ -426,7 +426,7 @@ export default function FibbageDemo() {
                   'w-full min-h-11 px-3 py-2.5 font-mono text-[12px] text-left rounded border-2 transition press-card',
                   picked
                     ? 'border-retro-cta text-retro-cta shadow-neon-cta'
-                    : 'border-retro-border text-retro-text hover:border-retro-p1/50',
+                    : 'border-retro-edge text-retro-text hover:border-retro-p1',
                   (isMine || (iVoted && !picked)) && 'opacity-40',
                   isMine && 'cursor-not-allowed',
                 )}

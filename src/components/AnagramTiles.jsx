@@ -77,7 +77,7 @@ export default function AnagramTiles({
           type="button"
           onClick={onShuffle}
           disabled={disabled}
-          className="min-h-10 rounded border border-retro-border px-3 py-2 font-pixel text-[9px] tracking-widest text-retro-dim transition-colors hover:border-retro-cta hover:text-retro-cta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retro-cta disabled:opacity-50"
+          className="min-h-10 rounded border border-retro-edge px-3 py-2 font-pixel text-[9px] tracking-widest text-retro-dim transition-colors hover:border-retro-cta hover:text-retro-cta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retro-cta disabled:opacity-50"
         >
           SHUFFLE
         </button>
@@ -85,7 +85,7 @@ export default function AnagramTiles({
           type="button"
           onClick={() => onRemove('all')}
           disabled={disabled || selectedIndexes.length === 0}
-          className="min-h-10 rounded border border-retro-border px-3 py-2 font-pixel text-[9px] tracking-widest text-retro-dim transition-colors hover:border-retro-p2 hover:text-retro-p2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retro-cta disabled:opacity-50"
+          className="min-h-10 rounded border border-retro-edge px-3 py-2 font-pixel text-[9px] tracking-widest text-retro-dim transition-colors hover:border-retro-p2 hover:text-retro-p2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-retro-cta disabled:opacity-50"
         >
           CLEAR
         </button>

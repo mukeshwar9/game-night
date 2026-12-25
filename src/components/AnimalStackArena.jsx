@@ -209,7 +209,7 @@ export default function AnimalStackArena({
           aria-pressed={fill}
           aria-label={fill ? 'Exit fill screen' : 'Fill screen'}
           title={fill ? 'EXIT FILL' : 'FILL'}
-          className="absolute bottom-2 right-2 z-10 w-9 h-9 flex items-center justify-center rounded border border-retro-border bg-retro-card/85 text-retro-dim hover:text-retro-text font-mono text-base"
+          className="absolute bottom-2 right-2 z-10 w-9 h-9 flex items-center justify-center rounded border border-retro-edge bg-retro-card/85 text-retro-dim hover:text-retro-text font-mono text-base"
         >
           {fill ? '✕' : '⛶'}
         </button>
@@ -222,7 +222,7 @@ export default function AnimalStackArena({
               type="button"
               disabled={!canAct}
               aria-label={label}
-              className="min-h-[60px] flex flex-col items-center justify-center gap-1 border-2 border-retro-border bg-retro-card text-retro-text rounded font-pixel text-[7px] transition press disabled:opacity-35 select-none"
+              className="min-h-[60px] flex flex-col items-center justify-center gap-1 border-2 border-retro-edge bg-retro-card text-retro-text rounded font-pixel text-[7px] transition press disabled:opacity-35 select-none"
               style={{ touchAction: 'none' }}
               {...handlers}
             >

@@ -302,7 +302,7 @@ export default function MinigolfPlay({
           onClick={() => setCard(c => (c ? null : { pos: Math.min(hudPos, holes.length - 1), manual: true }))}
           aria-label="Scorecard"
           title="Scorecard"
-          className="shrink-0 w-9 h-9 grid place-items-center rounded border border-retro-border bg-retro-card text-retro-dim hover:text-retro-text"
+          className="shrink-0 w-9 h-9 grid place-items-center rounded border border-retro-edge bg-retro-card text-retro-dim hover:text-retro-text"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1" /><line x1="3" y1="10" x2="21" y2="10" /><line x1="9" y1="4" x2="9" y2="20" /></svg>
         </button>

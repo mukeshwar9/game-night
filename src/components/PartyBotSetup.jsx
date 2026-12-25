@@ -38,7 +38,7 @@ export default function PartyBotSetup({ title, blurb, botCount, onBotCount, rost
           type="button"
           onClick={() => onBotCount(botCount - 1)}
           disabled={botCount <= minBots}
-          className="w-9 h-9 flex items-center justify-center font-pixel text-sm border border-retro-border text-retro-dim rounded hover:border-retro-p1/50 press disabled:opacity-30 disabled:pointer-events-none"
+          className="w-9 h-9 flex items-center justify-center font-pixel text-sm border border-retro-edge text-retro-dim rounded hover:border-retro-p1 press disabled:opacity-30 disabled:pointer-events-none"
           aria-label="fewer bots"
         >
           −
@@ -51,7 +51,7 @@ export default function PartyBotSetup({ title, blurb, botCount, onBotCount, rost
           type="button"
           onClick={() => onBotCount(botCount + 1)}
           disabled={botCount >= maxBots}
-          className="w-9 h-9 flex items-center justify-center font-pixel text-sm border border-retro-border text-retro-dim rounded hover:border-retro-p1/50 press disabled:opacity-30 disabled:pointer-events-none"
+          className="w-9 h-9 flex items-center justify-center font-pixel text-sm border border-retro-edge text-retro-dim rounded hover:border-retro-p1 press disabled:opacity-30 disabled:pointer-events-none"
           aria-label="more bots"
         >
           +

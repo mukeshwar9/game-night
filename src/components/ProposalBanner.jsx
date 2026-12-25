@@ -54,7 +54,7 @@ export default function ProposalBanner({ proposal, mySymbol, players, opponentOn
           <button
             onClick={() => handle('cancel', onCancel)}
             disabled={busy}
-            className="border border-retro-border text-retro-dim font-pixel text-[10px] px-4 py-2 rounded disabled:opacity-50"
+            className="border border-retro-edge text-retro-dim font-pixel text-[10px] px-4 py-2 rounded disabled:opacity-50"
           >
             {tapped === 'cancel' ? 'CANCELLING…' : 'CANCEL'}
           </button>

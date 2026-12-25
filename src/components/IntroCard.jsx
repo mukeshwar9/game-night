@@ -94,7 +94,7 @@ export default function IntroCard({
                 'min-h-11 px-4 font-pixel text-[9px] rounded border-2 transition press',
                 mode === m.id
                   ? 'border-retro-cta text-retro-cta bg-retro-tint-cta'
-                  : 'border-retro-border text-retro-dim hover:border-retro-cta/50',
+                  : 'border-retro-edge text-retro-dim hover:border-retro-cta',
               )}
             >
               {m.label}

@@ -36,7 +36,7 @@ export default function VariantChooser({ base, variants, onPick, onClose }) {
             className={cn(
               'w-full text-left p-3 rounded border-2 transition press-card',
               'bg-retro-card hover:shadow-neon-cta',
-              i === 0 ? 'border-retro-border hover:border-retro-cta/60' : 'border-retro-cta/40 hover:border-retro-cta',
+              i === 0 ? 'border-retro-edge hover:border-retro-cta' : 'border-retro-cta hover:border-retro-cta',
             )}
           >
             <div className="flex items-center justify-between">

@@ -284,7 +284,7 @@ export default function HunchGame({
               aria-pressed={iHoldSteady}
               className={cn(
                 'min-h-14 px-3 rounded border-2 font-pixel text-[9px] tracking-wider disabled:opacity-40',
-                iHoldSteady ? 'border-retro-p2 bg-retro-tint-p2 text-retro-p2 shadow-neon-p2' : 'border-retro-border text-retro-text hover:border-retro-p2/60',
+                iHoldSteady ? 'border-retro-p2 bg-retro-tint-p2 text-retro-p2 shadow-neon-p2' : 'border-retro-edge text-retro-text hover:border-retro-p2',
               )}
             >{steadying ? 'HOLDING…' : iHoldSteady ? (partnerHoldsSteady ? 'STEADY!' : 'HOLDING ◆') : `STEADY ◆${round.steadies}`}</button>
           </div>

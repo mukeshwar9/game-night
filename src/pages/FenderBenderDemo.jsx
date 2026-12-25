@@ -24,7 +24,7 @@ const blankPts = () => [0, 0, 0, 0]
 
 const chip = (on) => cn(
   'px-3 py-1.5 min-h-9 font-pixel text-[8px] uppercase rounded border-2 transition press flex flex-col items-center gap-0.5',
-  on ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-border text-retro-dim hover:border-retro-p1/50',
+  on ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-edge text-retro-dim hover:border-retro-p1',
 )
 
 export default function FenderBenderDemo({ mode: routeMode } = {}) {

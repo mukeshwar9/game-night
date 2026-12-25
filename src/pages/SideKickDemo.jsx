@@ -66,7 +66,7 @@ function readStoredAvatar() {
 
 const chip = (on) => cn(
   'press min-h-9 rounded border-2 px-2.5 py-1.5 font-pixel text-[8px] uppercase transition',
-  on ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-border text-retro-dim hover:border-retro-p1/50',
+  on ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-edge text-retro-dim hover:border-retro-p1',
 )
 
 /**
@@ -271,7 +271,7 @@ function Demo({ variant }) {
             {result.cupOver
               ? <button type="button" onClick={startCup} data-testid="sidekick-again" className="press min-h-11 rounded bg-retro-cta px-5 py-2.5 font-pixel text-xs text-retro-bg hover:shadow-neon-cta">NEW CUP</button>
               : <button type="button" onClick={() => startRace(cupRef.current)} data-testid="sidekick-again" className="press min-h-11 rounded bg-retro-cta px-5 py-2.5 font-pixel text-xs text-retro-bg hover:shadow-neon-cta">NEXT RACE</button>}
-            <button type="button" onClick={() => { const fresh = blankCup(); cupRef.current = fresh; setCup(fresh); setPhaseBoth('idle'); attract() }} className="press min-h-11 rounded border border-retro-border px-4 py-2.5 font-pixel text-[9px] text-retro-dim hover:border-retro-p1/50">MENU</button>
+            <button type="button" onClick={() => { const fresh = blankCup(); cupRef.current = fresh; setCup(fresh); setPhaseBoth('idle'); attract() }} className="press min-h-11 rounded border border-retro-edge px-4 py-2.5 font-pixel text-[9px] text-retro-dim hover:border-retro-p1">MENU</button>
           </>
         )}
       >

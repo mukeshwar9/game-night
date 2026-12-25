@@ -172,7 +172,7 @@ export default function AirHockeyDemo() {
               'min-h-11 px-4 py-1 font-pixel text-[9px] uppercase rounded border-2 transition press flex flex-col items-center justify-center gap-1',
               difficulty === d
                 ? 'border-retro-cta text-retro-cta shadow-neon-cta'
-                : 'border-retro-border text-retro-dim hover:border-retro-p1/50',
+                : 'border-retro-edge text-retro-dim hover:border-retro-p1',
             )}
           >
             <span>{d}</span>

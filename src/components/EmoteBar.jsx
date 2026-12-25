@@ -21,7 +21,7 @@ import { useMutedMap } from '../lib/mute'
 import useMotionPref from '../hooks/useMotionPref'
 import MotionPrefProvider from './MotionPrefProvider'
 
-const EMOTE_BTN_CLASS = 'glass-emote shrink-0 w-11 h-11 flex items-center justify-center text-base rounded border border-retro-border bg-retro-card hover:border-retro-p1/50 transition-colors'
+const EMOTE_BTN_CLASS = 'glass-emote shrink-0 w-11 h-11 flex items-center justify-center text-base rounded border border-retro-edge bg-retro-card hover:border-retro-p1 transition-colors'
 const EMOTE_TAP_PROPS = {
   whileTap: { scale: 0.82, rotate: -8 },
   whileHover: { scale: 1.06 },
@@ -114,7 +114,7 @@ function EmotePicker({ onPick, onClose, recent }) {
         placeholder="SEARCH…"
         aria-label="Search reactions"
         autoFocus={false}
-        className="shrink-0 w-full px-2.5 py-2 mt-3 rounded border border-retro-border bg-retro-bg text-retro-text font-pixel text-[9px] tracking-widest placeholder:text-retro-dim focus:outline-none focus:border-retro-cta/60"
+        className="shrink-0 w-full px-2.5 py-2 mt-3 rounded border border-retro-edge bg-retro-bg text-retro-text font-pixel text-[9px] tracking-widest placeholder:text-retro-dim focus:outline-none focus:border-retro-cta/60"
       />
       <div className="min-h-0 flex-1 overflow-y-auto pt-3">
         {trimmed ? (
@@ -286,7 +286,7 @@ export default function EmoteBar({ onSend, cooldown, onSendText, textCooldown, q
               data-testid="chat-ticker"
               className={cn(
                 'relative flex-1 min-w-0 min-h-11 flex items-center gap-2 px-2.5 rounded border bg-retro-card text-left transition-colors',
-                unread > 0 ? 'border-retro-p2 bg-retro-tint-p2' : 'border-retro-border',
+                unread > 0 ? 'border-retro-p2 bg-retro-tint-p2' : 'border-retro-edge',
               )}
             >
               <span className="flex-1 min-w-0 truncate font-mono text-[11px] text-retro-text">

@@ -58,7 +58,7 @@ export default function OnePhone() {
                   onClick={() => setParams({ n: String(o.n) })}
                   disabled={tiles[o.n] === 0}
                   data-testid={`one-phone-count-${o.n}`}
-                  className="glass glass-tx min-h-24 flex flex-col items-center justify-center gap-1 bg-retro-card border border-retro-border rounded hover:border-retro-cta/60 transition press-card disabled:opacity-50 disabled:pointer-events-none"
+                  className="glass glass-tx min-h-24 flex flex-col items-center justify-center gap-1 bg-retro-card border border-retro-edge rounded hover:border-retro-cta transition press-card disabled:opacity-50 disabled:pointer-events-none"
                 >
                   <span className="font-pixel text-2xl text-retro-cta text-glow-cta">{o.label}</span>
                   <span className="font-pixel text-[8px] text-retro-text tracking-wider">PLAYERS</span>
@@ -94,7 +94,7 @@ export default function OnePhone() {
                     type="button"
                     onClick={() => navigate('/local/' + g.type)}
                     data-testid={`one-phone-game-${g.type}`}
-                    className="glass glass-tx w-full min-h-16 flex items-center gap-3 bg-retro-card border border-retro-border rounded px-3 py-2 text-left hover:border-retro-cta/60 transition press-card"
+                    className="glass glass-tx w-full min-h-16 flex items-center gap-3 bg-retro-card border border-retro-edge rounded px-3 py-2 text-left hover:border-retro-cta transition press-card"
                   >
                     <span className="shrink-0 w-10 h-10 flex items-center justify-center" aria-hidden="true">
                       {Icon && <Icon />}

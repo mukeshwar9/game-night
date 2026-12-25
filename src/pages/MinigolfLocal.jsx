@@ -32,7 +32,7 @@ function Seg({ options, value, onChange, label }) {
           aria-checked={value === v}
           onClick={() => onChange(v)}
           className={cn(
-            'min-h-11 font-pixel text-[9px] border-r last:border-r-0 border-retro-border transition-colors',
+            'min-h-11 font-pixel text-[9px] border-r last:border-r-0 border-retro-edge transition-colors',
             value === v ? 'bg-retro-tint-cta text-retro-cta' : 'bg-retro-card text-retro-dim hover:text-retro-text',
           )}
         >
@@ -192,7 +192,7 @@ export default function MinigolfLocal({ mode = 'local' }) {
             <Seg label="Players" value={count} onChange={setCount} options={[[2, '2'], [3, '3'], [4, '4']]} />
             <div className="flex flex-col gap-2">
               {Array.from({ length: count }, (_, i) => (
-                <label key={i} className="flex items-center gap-2 rounded border border-retro-border bg-retro-card px-2 py-1.5">
+                <label key={i} className="flex items-center gap-2 rounded border border-retro-edge bg-retro-card px-2 py-1.5">
                   <span className="shrink-0 w-7 h-7 rounded-full grid place-items-center text-xs" style={{ background: seatColor(i), color: 'rgb(var(--c-bg))' }} aria-hidden="true">
                     {SEAT_GLYPHS[i]}
                   </span>
@@ -201,7 +201,7 @@ export default function MinigolfLocal({ mode = 'local' }) {
                     value={names[i]}
                     maxLength={12}
                     onChange={(e) => setNames(n => n.map((v, j) => (j === i ? e.target.value : v)))}
-                    className="flex-1 min-w-0 bg-transparent font-pixel text-[10px] text-retro-text border-b border-dashed border-retro-border py-1.5 focus:outline-none focus:border-retro-cta"
+                    className="flex-1 min-w-0 bg-transparent font-pixel text-[10px] text-retro-text border-b border-dashed border-retro-edge py-1.5 focus:outline-none focus:border-retro-cta"
                   />
                 </label>
               ))}
@@ -262,12 +262,12 @@ export default function MinigolfLocal({ mode = 'local' }) {
         <button type="button" onClick={start} className="min-h-12 bg-retro-cta text-retro-bg font-pixel text-xs rounded hover:shadow-neon-cta press transition">
           PLAY AGAIN
         </button>
-        <button type="button" onClick={() => setPhase('setup')} className="min-h-11 border border-retro-border text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1/50 press">
+        <button type="button" onClick={() => setPhase('setup')} className="min-h-11 border border-retro-edge text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 press">
           {solo ? 'CHANGE MODE / COURSE' : 'CHANGE PLAYERS / COURSE'}
         </button>
         <div className="grid grid-cols-2 gap-2">
-          <Link to="/games" className="min-h-11 grid place-items-center border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text">SWITCH GAME</Link>
-          <Link to="/" className="min-h-11 grid place-items-center border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text">HOME</Link>
+          <Link to="/games" className="min-h-11 grid place-items-center border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text">SWITCH GAME</Link>
+          <Link to="/" className="min-h-11 grid place-items-center border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text">HOME</Link>
         </div>
       </div>
     )

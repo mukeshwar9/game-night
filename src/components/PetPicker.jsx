@@ -118,7 +118,7 @@ export default function PetPicker({ saved, onClose, onEditLook }) {
                   {tryOnLock?.kind === 'arrows'
                     ? <button type="button" onClick={playArrows} className="min-h-9 px-2 rounded bg-retro-cta text-retro-bg font-pixel text-[8px] tracking-wider press">PLAY ARROWS</button>
                     : <button type="button" onClick={unlock} className="min-h-9 px-2 rounded bg-retro-cta text-retro-bg font-pixel text-[8px] tracking-wider press">UNLOCK</button>}
-                  <button type="button" onClick={() => setTryOn(null)} className="min-h-9 px-2 rounded border border-retro-border text-retro-dim font-pixel text-[8px] tracking-wider press">TAKE OFF</button>
+                  <button type="button" onClick={() => setTryOn(null)} className="min-h-9 px-2 rounded border border-retro-edge text-retro-dim font-pixel text-[8px] tracking-wider press">TAKE OFF</button>
                 </div>
               )}
             </div>
@@ -144,7 +144,7 @@ export default function PetPicker({ saved, onClose, onEditLook }) {
                     'relative flex flex-col items-center gap-1.5 px-1 pt-3 pb-2 rounded border-2 transition press',
                     selected && 'border-retro-cta bg-retro-tint-cta shadow-neon-cta',
                     trying && 'border-retro-cta border-dashed',
-                    !selected && !trying && `border-retro-border ${HOVER}`,
+                    !selected && !trying && `border-retro-edge ${HOVER}`,
                   )}
                 >
                   <PetSprite id={p.id} scale={6} label={p.id === 'none' ? 'no pet' : `${p.label.toLowerCase()} pet`} />
@@ -164,7 +164,7 @@ export default function PetPicker({ saved, onClose, onEditLook }) {
           </div>
 
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} disabled={saving} className="min-h-11 px-4 border border-retro-border rounded font-pixel text-[10px] text-retro-dim hover:text-retro-text">
+            <button type="button" onClick={onClose} disabled={saving} className="min-h-11 px-4 border border-retro-edge rounded font-pixel text-[10px] text-retro-dim hover:text-retro-text">
               CANCEL
             </button>
             <button

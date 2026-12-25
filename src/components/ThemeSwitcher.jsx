@@ -54,7 +54,7 @@ export default function ThemeSwitcher() {
         onClick={() => setOpen(v => !v)}
         aria-label="Switch theme"
         title="Switch theme"
-        className="relative p-2 rounded border border-retro-border bg-retro-card text-retro-dim hover:text-retro-text
+        className="relative p-2 rounded border border-retro-edge bg-retro-card text-retro-dim hover:text-retro-text
           press transition-colors flex items-center gap-1
           before:content-[''] before:absolute before:-inset-y-3 before:-inset-x-1"
       >

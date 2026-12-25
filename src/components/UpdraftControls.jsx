@@ -41,7 +41,7 @@ export function TiltButton({ tilt, setTilt }) {
       disabled={busy}
       aria-pressed={tilt}
       className={cn(
-        GLASS, 'min-w-11 min-h-11 px-1 font-pixel text-[10px] leading-tight disabled:opacity-50 press',
+        GLASS, 'border-retro-edge min-w-11 min-h-11 px-1 font-pixel text-[10px] leading-tight disabled:opacity-50 press',
         tilt ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'text-retro-dim',
       )}
     >
@@ -58,7 +58,7 @@ export function LeaveStageButton({ onClick }) {
       onClick={onClick}
       aria-label="Leave full height"
       title="Leave full height"
-      className={cn(GLASS, 'min-w-11 min-h-11 inline-flex items-center justify-center text-retro-dim hover:text-retro-text press')}
+      className={cn(GLASS, 'border-retro-edge min-w-11 min-h-11 inline-flex items-center justify-center text-retro-dim hover:text-retro-text press')}
     >
       <FocusIcon exit />
     </button>

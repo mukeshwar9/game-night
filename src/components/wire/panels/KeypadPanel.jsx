@@ -23,7 +23,7 @@ export default function KeypadPanel({ module, wire, index, onAction, disabled })
           aria-label={`Glyph key ${k + 1}${lit.has(g) ? ', pressed' : ''}${isMirroredGlyph(g) ? ', mirrored' : ''}`}
           className={cn(
             'aspect-square rounded-lg border-2 flex flex-col items-center justify-center gap-1 bg-retro-deep',
-            lit.has(g) ? 'border-retro-win text-retro-win shadow-neon-win' : 'border-retro-border text-retro-text hover:border-retro-cta',
+            lit.has(g) ? 'border-retro-win text-retro-win shadow-neon-win' : 'border-retro-edge text-retro-text hover:border-retro-cta',
           )}
         >
           <WireGlyph id={g} size={many ? 40 : 52} />

@@ -50,7 +50,7 @@ function ShareAction({ gameLabel, headline, sub, accentVar = '--c-cta' }) {
         if (!ok) toast.error("COULDN'T BUILD SHARE CARD — TRY AGAIN")
       }, () => toast.error("COULDN'T BUILD SHARE CARD — TRY AGAIN"))}
       disabled={sharing}
-      className="px-6 py-2.5 min-w-[6.5rem] font-pixel text-xs border-2 border-retro-border text-retro-dim rounded hover:border-retro-cta hover:text-retro-cta transition press disabled:opacity-50"
+      className="px-6 py-2.5 min-w-[6.5rem] font-pixel text-xs border-2 border-retro-edge text-retro-dim rounded hover:border-retro-cta hover:text-retro-cta transition press disabled:opacity-50"
     >
       {sharing ? 'BUILDING…' : 'SHARE'}
     </button>

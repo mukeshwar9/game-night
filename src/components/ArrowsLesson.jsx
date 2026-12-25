@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 
 const BTN = 'min-h-11 px-4 py-2.5 font-pixel text-[10px] rounded transition press'
 const CTA = cn(BTN, 'bg-retro-cta text-retro-bg hover:shadow-neon-cta')
-const SEC = cn(BTN, 'border border-retro-border text-retro-dim hover:border-retro-cta/50 hover:text-retro-text')
+const SEC = cn(BTN, 'border border-retro-edge text-retro-dim hover:border-retro-cta hover:text-retro-text')
 // How long the result line stays up before the next step.
 const BLOCKED_PAUSE_MS = 1500
 const CLEARED_PAUSE_MS = 1300

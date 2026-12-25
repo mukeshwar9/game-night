@@ -37,7 +37,7 @@ export default function ZoomViewport({ children, enabled = true, className, labe
 
   if (!enabled) return <div className={className}>{children}</div>
 
-  const btn = 'min-h-9 min-w-9 px-2 font-pixel text-[9px] rounded border border-retro-border text-retro-dim hover:border-retro-cta/50 hover:text-retro-text transition press disabled:opacity-40 disabled:pointer-events-none'
+  const btn = 'min-h-9 min-w-9 px-2 font-pixel text-[9px] rounded border border-retro-edge text-retro-dim hover:border-retro-cta hover:text-retro-text transition press disabled:opacity-40 disabled:pointer-events-none'
   return (
     <div className={className}>
       <div

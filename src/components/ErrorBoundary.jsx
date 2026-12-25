@@ -64,7 +64,7 @@ export default class ErrorBoundary extends Component {
           </button>
           <a
             href="/"
-            className="min-h-11 flex items-center px-6 py-2.5 border-2 border-retro-border text-retro-text font-pixel text-xs rounded hover:border-retro-p1/50 hover:text-retro-p1 transition press"
+            className="min-h-11 flex items-center px-6 py-2.5 border-2 border-retro-edge text-retro-text font-pixel text-xs rounded hover:border-retro-p1 hover:text-retro-p1 transition press"
           >
             HOME
           </a>

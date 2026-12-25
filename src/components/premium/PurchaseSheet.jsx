@@ -100,7 +100,7 @@ export default function PurchaseSheet({ product }) {
             id="birth-year"
             value={pick}
             onChange={e => setPick(e.target.value)}
-            className="w-full min-h-11 rounded border-2 border-retro-border bg-retro-surface px-3 font-mono text-sm text-retro-text focus:outline-none focus:border-retro-cta"
+            className="w-full min-h-11 rounded border-2 border-retro-edge bg-retro-surface px-3 font-mono text-sm text-retro-text focus:outline-none focus:border-retro-cta"
           >
             <option value="">Choose a year</option>
             {birthYearOptions().map(y => <option key={y} value={y}>{y}</option>)}

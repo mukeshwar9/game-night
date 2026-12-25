@@ -49,7 +49,7 @@ export default function ArrivalMoment({ state, mySeat, players, currentTurn, par
           type="button"
           onClick={swap}
           disabled={busy}
-          className="pointer-events-auto min-h-11 px-4 rounded border-2 border-retro-border bg-retro-card font-pixel text-[9px] tracking-wider text-retro-text press disabled:opacity-50"
+          className="pointer-events-auto min-h-11 px-4 rounded border-2 border-retro-edge bg-retro-card font-pixel text-[9px] tracking-wider text-retro-text press disabled:opacity-50"
         >
           {busy ? 'CHANGING…' : 'CHANGE WHO STARTS'}
         </button>

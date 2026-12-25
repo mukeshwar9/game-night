@@ -217,7 +217,7 @@ export default function BirdseyeArena({
             onPointerUp={peekUp}
             onPointerLeave={peekUp}
             onPointerCancel={peekUp}
-            className="pointer-events-auto min-h-10 px-2.5 rounded border-2 border-retro-border bg-retro-card/90 font-pixel text-[8px] text-retro-text"
+            className="pointer-events-auto min-h-10 px-2.5 rounded border-2 border-retro-edge bg-retro-card/90 font-pixel text-[8px] text-retro-text"
           >
             ◧ PEEK
           </button>

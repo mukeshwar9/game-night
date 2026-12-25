@@ -195,7 +195,7 @@ export default function DiceBoard({
               'flex-1 h-12 rounded border-2 font-pixel text-[11px]',
               'transition duration-100 press',
               disabled
-                ? 'border-retro-border text-retro-dim opacity-50 cursor-default'
+                ? 'border-retro-edge text-retro-dim opacity-50 cursor-default'
                 : 'border-retro-cta text-retro-cta shadow-neon-cta cursor-pointer hover:bg-retro-tint-cta',
             )}
           >
@@ -209,7 +209,7 @@ export default function DiceBoard({
               'flex-1 h-12 rounded border-2 font-pixel text-[11px]',
               'transition duration-100 press',
               disabled || diceTurnScore === 0
-                ? 'border-retro-border text-retro-dim opacity-50 cursor-default'
+                ? 'border-retro-edge text-retro-dim opacity-50 cursor-default'
                 : 'border-retro-win text-retro-win shadow-neon-win cursor-pointer',
             )}
           >

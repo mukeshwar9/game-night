@@ -95,7 +95,7 @@ function SetupSheet({ setup, playerCount, timerScale, saving, onSave, onDone, ch
     'min-h-11 flex-1 rounded border-2 px-1 py-1.5 font-pixel text-[11px] tabular-nums transition press',
     selected
       ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-      : 'border-retro-border bg-retro-surface text-retro-dim hover:border-retro-cta/40',
+      : 'border-retro-edge bg-retro-surface text-retro-dim hover:border-retro-cta',
     saving && 'cursor-not-allowed opacity-60',
   )
   const row = (label, choices, value, field, render, blurb, extraClass) => (
@@ -157,7 +157,7 @@ function WordsRow({ count, mode, warning, onOpen }) {
       <button
         type="button"
         onClick={onOpen}
-        className="w-full min-h-11 rounded border-2 border-retro-border bg-retro-surface px-3 py-2 flex items-center justify-between gap-2 text-left transition press hover:border-retro-cta/40"
+        className="w-full min-h-11 rounded border-2 border-retro-edge bg-retro-surface px-3 py-2 flex items-center justify-between gap-2 text-left transition press hover:border-retro-cta"
         data-testid="sketch-words-row"
       >
         <span className="min-w-0">

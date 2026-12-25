@@ -67,7 +67,7 @@ export default function SketchWordsEditor({ words, turns, saving = false, onSave
             autoCapitalize="off"
             spellCheck={false}
             placeholder="GRANDMA, TUK TUK, THE OFFICE"
-            className="min-h-11 min-w-0 flex-1 resize-none rounded border-2 border-retro-border bg-retro-surface px-2 py-1.5 font-mono text-[12px] text-retro-text placeholder:text-retro-dim focus:border-retro-cta focus:outline-none"
+            className="min-h-11 min-w-0 flex-1 resize-none rounded border-2 border-retro-edge bg-retro-surface px-2 py-1.5 font-mono text-[12px] text-retro-text placeholder:text-retro-dim focus:border-retro-cta focus:outline-none"
           />
           <button
             type="button"
@@ -117,7 +117,7 @@ export default function SketchWordsEditor({ words, turns, saving = false, onSave
                 onClick={() => { if (!on) onSave?.({ mode }) }}
                 className={cn(
                   'w-full min-h-11 rounded border-2 px-3 py-2 text-left transition press',
-                  on ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : 'border-retro-border bg-retro-surface hover:border-retro-cta/40',
+                  on ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : 'border-retro-edge bg-retro-surface hover:border-retro-cta',
                 )}
               >
                 <span className={cn('block font-pixel text-[9px]', on ? 'text-retro-cta' : 'text-retro-text')}>

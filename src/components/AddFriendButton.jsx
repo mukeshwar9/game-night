@@ -66,8 +66,8 @@ export default function AddFriendButton({ otherUid, gameId, className }) {
       onClick={send}
       disabled={busy}
       className={cn(
-        'min-h-11 px-4 py-2.5 border-2 border-retro-border text-retro-text font-pixel text-[10px] tracking-wider',
-        'rounded transition press disabled:opacity-50 hover:border-retro-win/60 hover:text-retro-win',
+        'min-h-11 px-4 py-2.5 border-2 border-retro-edge text-retro-text font-pixel text-[10px] tracking-wider',
+        'rounded transition press disabled:opacity-50 hover:border-retro-win hover:text-retro-win',
         className,
       )}
     >

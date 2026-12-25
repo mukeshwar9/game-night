@@ -68,7 +68,7 @@ export default function PulsePanel({ module, wire, index, onAction, disabled, bu
           disabled={disabled || busy}
           onClick={() => step(-1)}
           aria-label="Previous frequency"
-          className="min-h-11 min-w-11 rounded border-2 border-retro-border bg-retro-deep font-pixel text-[12px] text-retro-text hover:border-retro-cta disabled:opacity-40"
+          className="min-h-11 min-w-11 rounded border-2 border-retro-edge bg-retro-deep font-pixel text-[12px] text-retro-text hover:border-retro-cta disabled:opacity-40"
         >
           ◀
         </button>
@@ -83,7 +83,7 @@ export default function PulsePanel({ module, wire, index, onAction, disabled, bu
           disabled={disabled || busy}
           onClick={() => step(1)}
           aria-label="Next frequency"
-          className="min-h-11 min-w-11 rounded border-2 border-retro-border bg-retro-deep font-pixel text-[12px] text-retro-text hover:border-retro-cta disabled:opacity-40"
+          className="min-h-11 min-w-11 rounded border-2 border-retro-edge bg-retro-deep font-pixel text-[12px] text-retro-text hover:border-retro-cta disabled:opacity-40"
         >
           ▶
         </button>
@@ -92,7 +92,7 @@ export default function PulsePanel({ module, wire, index, onAction, disabled, bu
         type="button"
         disabled={disabled || busy}
         onClick={() => onAction({ mod: index, kind: 'tx', freq })}
-        className="min-h-11 px-6 rounded border-2 border-retro-border bg-retro-deep font-pixel text-[10px] text-retro-text hover:border-retro-cta disabled:opacity-40"
+        className="min-h-11 px-6 rounded border-2 border-retro-edge bg-retro-deep font-pixel text-[10px] text-retro-text hover:border-retro-cta disabled:opacity-40"
       >
         {busy ? 'TRANSMITTING…' : 'TX'}
       </button>

@@ -36,8 +36,8 @@ export default function OrderChaosBoard({ board, onMove, disabled, winningLine =
           !isWin && i === lastMove && 'ring-2 ring-inset ring-retro-cta/70',
           isClickable
             ? currentTurn === 'X'
-              ? 'hover:bg-retro-p1/10 hover:border-retro-p1/40 cursor-pointer'
-              : 'hover:bg-retro-p2/10 hover:border-retro-p2/40 cursor-pointer'
+              ? 'hover:bg-retro-p1/10 hover:border-retro-p1 cursor-pointer'
+              : 'hover:bg-retro-p2/10 hover:border-retro-p2 cursor-pointer'
             : 'cursor-default',
         )}
       >
@@ -111,7 +111,7 @@ export default function OrderChaosBoard({ board, onMove, disabled, winningLine =
                 ? l === 'X'
                   ? 'border-retro-p1 text-retro-p1 shadow-neon-p1'
                   : 'border-retro-p2 text-retro-p2 shadow-neon-p2'
-                : 'border-retro-border text-retro-dim hover:border-retro-cta/50',
+                : 'border-retro-edge text-retro-dim hover:border-retro-cta',
               disabled && 'opacity-50 cursor-default',
             )}
           >

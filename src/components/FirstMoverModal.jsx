@@ -36,7 +36,7 @@ export default function FirstMoverModal({ players, defaultValue = 'X', title = '
               'min-h-11 px-3 font-pixel text-[9px] rounded border-2 transition press truncate',
               goesFirst === opt.id
                 ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-                : 'border-retro-border bg-retro-surface text-retro-dim hover:border-retro-cta/40',
+                : 'border-retro-edge bg-retro-surface text-retro-dim hover:border-retro-cta',
             )}
           >
             {opt.label}
@@ -47,7 +47,7 @@ export default function FirstMoverModal({ players, defaultValue = 'X', title = '
         <button
           onClick={onCancel}
           disabled={busy}
-          className="flex-1 px-4 py-2.5 border border-retro-border text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1/50 transition press disabled:opacity-50"
+          className="flex-1 px-4 py-2.5 border border-retro-edge text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 transition press disabled:opacity-50"
         >
           CANCEL
         </button>

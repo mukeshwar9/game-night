@@ -53,7 +53,7 @@ function Slot({ placed, seat, label, name, target, onPlace, busy }) {
       aria-label={`${name}${target ? ', place here' : ''}`}
       className={cn(
         'min-h-11 flex-1 rounded border-2 border-dashed font-pixel text-[8px] tracking-wider',
-        target ? 'border-retro-cta text-retro-cta bg-retro-tint-cta animate-pulse' : 'border-retro-border text-retro-dim',
+        target ? 'border-retro-cta text-retro-cta bg-retro-tint-cta animate-pulse' : 'border-retro-edge text-retro-dim',
       )}
     >{label}</button>
   )
@@ -307,7 +307,7 @@ export default function DockingGame({
               disabled={readying}
               className={cn(
                 'min-h-11 px-5 rounded font-pixel text-[10px] tracking-wider disabled:opacity-50',
-                round.ready[me] ? 'border-2 border-retro-border text-retro-text' : 'bg-retro-cta text-retro-bg hover:shadow-neon-cta',
+                round.ready[me] ? 'border-2 border-retro-edge text-retro-text' : 'bg-retro-cta text-retro-bg hover:shadow-neon-cta',
               )}
             >{readying ? 'SAVING…' : round.ready[me] ? 'NOT READY' : 'READY TO ROLL'}</button>
           )}
@@ -384,7 +384,7 @@ export default function DockingGame({
                 onClick={() => setAdjust(a => (a === -1 ? 0 : -1))}
                 disabled={round.coolant <= 0 || myDice[pick].v <= 1}
                 aria-pressed={adjust === -1}
-                className={cn('min-h-10 px-3 rounded border-2 font-pixel text-[9px] disabled:opacity-30', adjust === -1 ? 'border-retro-cta text-retro-cta' : 'border-retro-border text-retro-text')}
+                className={cn('min-h-10 px-3 rounded border-2 font-pixel text-[9px] disabled:opacity-30', adjust === -1 ? 'border-retro-cta text-retro-cta' : 'border-retro-edge text-retro-text')}
               >−1</button>
               <span className="font-mono text-[9px] text-retro-dim">coolant nudge</span>
               <button
@@ -392,13 +392,13 @@ export default function DockingGame({
                 onClick={() => setAdjust(a => (a === 1 ? 0 : 1))}
                 disabled={round.coolant <= 0 || myDice[pick].v >= 6}
                 aria-pressed={adjust === 1}
-                className={cn('min-h-10 px-3 rounded border-2 font-pixel text-[9px] disabled:opacity-30', adjust === 1 ? 'border-retro-cta text-retro-cta' : 'border-retro-border text-retro-text')}
+                className={cn('min-h-10 px-3 rounded border-2 font-pixel text-[9px] disabled:opacity-30', adjust === 1 ? 'border-retro-cta text-retro-cta' : 'border-retro-edge text-retro-text')}
               >+1</button>
               <button
                 type="button"
                 onClick={() => place('vent')}
                 disabled={!canTarget('vent') || placing}
-                className="min-h-10 px-3 rounded border-2 border-retro-border font-pixel text-[9px] text-retro-dim disabled:opacity-30"
+                className="min-h-10 px-3 rounded border-2 border-retro-edge font-pixel text-[9px] text-retro-dim disabled:opacity-30"
               >{placing ? 'VENTING…' : 'VENT'}</button>
             </div>
           )}

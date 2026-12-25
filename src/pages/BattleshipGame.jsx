@@ -474,8 +474,8 @@ export default function BattleshipGame({
                       isSelected && !placed
                         ? 'border-retro-cta text-retro-cta shadow-neon-cta'
                         : placed
-                          ? 'border-retro-win/60 text-retro-win opacity-70'
-                          : 'border-retro-border text-retro-text hover:border-retro-p1/50',
+                          ? 'border-retro-win text-retro-win opacity-70'
+                          : 'border-retro-edge text-retro-text hover:border-retro-p1',
                     )}
                   >
                     <span className="font-mono text-[11px] uppercase">{ship}</span>
@@ -508,19 +508,19 @@ export default function BattleshipGame({
               <button
                 onClick={rotateSelected}
                 disabled={!selected}
-                className="flex-1 py-2 font-pixel text-[9px] border border-retro-border text-retro-dim rounded hover:border-retro-p1/50 press disabled:opacity-40"
+                className="flex-1 py-2 font-pixel text-[9px] border border-retro-edge text-retro-dim rounded hover:border-retro-p1 press disabled:opacity-40"
               >
                 ⟳ ROTATE
               </button>
               <button
                 onClick={randomize}
-                className="flex-1 py-2 font-pixel text-[9px] border border-retro-border text-retro-dim rounded hover:border-retro-p1/50 press"
+                className="flex-1 py-2 font-pixel text-[9px] border border-retro-edge text-retro-dim rounded hover:border-retro-p1 press"
               >
                 ⚄ RANDOM
               </button>
               <button
                 onClick={clearDock}
-                className="flex-1 py-2 font-pixel text-[9px] border border-retro-border text-retro-dim rounded hover:border-retro-p2/50 press"
+                className="flex-1 py-2 font-pixel text-[9px] border border-retro-edge text-retro-dim rounded hover:border-retro-p2 press"
               >
                 ✕ CLEAR
               </button>
@@ -671,7 +671,7 @@ export default function BattleshipGame({
         <button
           onClick={handleConcede}
           disabled={conceding}
-          className="w-full py-2 font-pixel text-[9px] border border-retro-border text-retro-dim rounded hover:border-retro-danger hover:text-retro-danger press disabled:opacity-40"
+          className="w-full py-2 font-pixel text-[9px] border border-retro-edge text-retro-dim rounded hover:border-retro-danger hover:text-retro-danger press disabled:opacity-40"
         >
           {conceding ? 'CONCEDING…' : 'CONCEDE THE BATTLE'}
         </button>

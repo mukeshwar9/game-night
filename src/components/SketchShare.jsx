@@ -63,7 +63,7 @@ function SavedFallback({ text, what }) {
   )
 }
 
-const CLOSE_CLS = 'min-h-11 w-full rounded border border-retro-border font-pixel text-[9px] text-retro-dim transition press'
+const CLOSE_CLS = 'min-h-11 w-full rounded border border-retro-edge font-pixel text-[9px] text-retro-dim transition press'
 
 function Viewer({ entry, hearts, showName, setShowName, onShare, shareLabel, sharing, saved, onClose }) {
   const { reduced } = useMotionPref()
@@ -98,7 +98,7 @@ function Viewer({ entry, hearts, showName, setShowName, onShare, shareLabel, sha
               type="button"
               onClick={() => setReplayAt(now())}
               disabled={replayAt != null}
-              className="min-h-11 rounded border border-retro-border font-pixel text-[9px] text-retro-text transition press disabled:opacity-50"
+              className="min-h-11 rounded border border-retro-edge font-pixel text-[9px] text-retro-text transition press disabled:opacity-50"
             >
               ▶ REPLAY
             </button>
@@ -129,7 +129,7 @@ function ShareAllSheet({ count, format, setFormat, showNames, setShowNames, onSh
       disabled={busy}
       className={cn(
         'w-full min-h-11 rounded border-2 px-3 py-2 text-left transition press-card disabled:opacity-60',
-        format === id ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-border',
+        format === id ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-edge',
       )}
     >
       <span className="block font-pixel text-[10px] text-retro-text">{title}</span>

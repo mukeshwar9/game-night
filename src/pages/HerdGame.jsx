@@ -521,7 +521,7 @@ export default function HerdGame({
                 aria-label="Your answer"
                 placeholder="YOUR ANSWER"
                 autoFocus
-                className="w-full bg-retro-surface border-2 border-retro-border text-retro-text font-pixel text-[11px] text-center rounded px-3 py-2.5 focus:outline-none focus:border-retro-p1 disabled:opacity-40"
+                className="w-full bg-retro-surface border-2 border-retro-edge text-retro-text font-pixel text-[11px] text-center rounded px-3 py-2.5 focus:outline-none focus:border-retro-p1 disabled:opacity-40"
               />
               <button
                 onClick={handleSubmitAnswer}

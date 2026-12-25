@@ -292,8 +292,8 @@ export default function BattleshipDemo() {
                     isSelected && !placed
                       ? 'border-retro-cta text-retro-cta shadow-neon-cta'
                       : placed
-                        ? 'border-retro-win/60 text-retro-win opacity-70'
-                        : 'border-retro-border text-retro-text hover:border-retro-p1/50',
+                        ? 'border-retro-win text-retro-win opacity-70'
+                        : 'border-retro-edge text-retro-text hover:border-retro-p1',
                   )}
                 >
                   <span className="font-mono text-[11px] uppercase">{ship}</span>
@@ -326,19 +326,19 @@ export default function BattleshipDemo() {
             <button
               onClick={rotateSelected}
               disabled={!selected}
-              className="flex-1 py-2 font-pixel text-[9px] border border-retro-border text-retro-dim rounded hover:border-retro-p1/50 press disabled:opacity-40"
+              className="flex-1 py-2 font-pixel text-[9px] border border-retro-edge text-retro-dim rounded hover:border-retro-p1 press disabled:opacity-40"
             >
               ⟳ ROTATE
             </button>
             <button
               onClick={() => { setDraft(randomFleet()); setSelected(null); setPlaceError('') }}
-              className="flex-1 py-2 font-pixel text-[9px] border border-retro-border text-retro-dim rounded hover:border-retro-p1/50 press"
+              className="flex-1 py-2 font-pixel text-[9px] border border-retro-edge text-retro-dim rounded hover:border-retro-p1 press"
             >
               ⚄ RANDOM
             </button>
             <button
               onClick={() => { setDraft({}); setSelected('carrier'); setPlaceError('') }}
-              className="flex-1 py-2 font-pixel text-[9px] border border-retro-border text-retro-dim rounded hover:border-retro-p2/50 press"
+              className="flex-1 py-2 font-pixel text-[9px] border border-retro-edge text-retro-dim rounded hover:border-retro-p2 press"
             >
               ✕ CLEAR
             </button>

@@ -122,12 +122,12 @@ export default function FilterButton({ filters, onToggle, onReset, resultCount, 
                       'w-full min-h-11 flex items-center gap-3 px-3 rounded border text-left transition press-card',
                       selected
                         ? 'border-retro-cta bg-retro-tint-cta'
-                        : 'border-retro-border hover:border-retro-cta/50',
+                        : 'border-retro-edge hover:border-retro-cta',
                     )}
                   >
                     <span aria-hidden="true" className={cn(
                       'w-4 h-4 shrink-0 rounded-full border-2 flex items-center justify-center',
-                      selected ? 'border-retro-cta' : 'border-retro-border',
+                      selected ? 'border-retro-cta' : 'border-retro-edge',
                     )}>
                       {selected && <span className="w-1.5 h-1.5 rounded-full bg-retro-cta" />}
                     </span>
@@ -158,8 +158,8 @@ export default function FilterButton({ filters, onToggle, onReset, resultCount, 
               type="button"
               onClick={onReset}
               disabled={active === 0}
-              className="flex-1 min-h-11 px-2 rounded border border-retro-border text-retro-dim font-pixel text-[9px] tracking-wider
-                hover:text-retro-cta hover:border-retro-cta/50 transition press disabled:opacity-40"
+              className="flex-1 min-h-11 px-2 rounded border border-retro-edge text-retro-dim font-pixel text-[9px] tracking-wider
+                hover:text-retro-cta hover:border-retro-cta transition press disabled:opacity-40"
             >
               RESET
             </button>

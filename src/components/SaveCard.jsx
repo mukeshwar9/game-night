@@ -116,7 +116,7 @@ export default function SaveCard({ surface, compact = false, onDismiss, friendCo
                     ? 'border border-retro-text bg-retro-text text-retro-bg'
                     : i === 0
                       ? 'border border-retro-p1 bg-retro-p1 text-retro-bg'
-                      : 'border border-retro-p1/50 bg-retro-card text-retro-p1'
+                      : 'border border-retro-p1 bg-retro-card text-retro-p1'
                 }`}
               >
                 {p === 'apple' ? <AppleMark size={13} /> : <span aria-hidden="true" className="font-pixel text-[10px]">G</span>}

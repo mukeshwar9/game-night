@@ -30,7 +30,7 @@ const Btn = ({ children, onClick, tone = 'cta', disabled, className }) => (
     disabled={disabled}
     className={cn(
       'w-full min-h-12 rounded border-2 px-3 font-pixel text-[10px] tracking-wider press transition disabled:opacity-50',
-      tone === 'cta' ? 'border-retro-cta bg-retro-tint-cta text-retro-cta hover:shadow-neon-cta' : 'border-retro-border bg-retro-card text-retro-text hover:border-retro-p1',
+      tone === 'cta' ? 'border-retro-cta bg-retro-tint-cta text-retro-cta hover:shadow-neon-cta' : 'border-retro-edge bg-retro-card text-retro-text hover:border-retro-p1',
       className,
     )}
   >
@@ -69,10 +69,10 @@ function Setup({ onStart }) {
         <p className="font-pixel text-[9px] text-retro-dim tracking-widest text-center">HOW MANY ARE PLAYING?</p>
         <div className="flex items-center justify-center gap-3">
           <button type="button" aria-label="Fewer players" disabled={count <= CHAMELEON_MIN_PLAYERS} onClick={() => setCount(c => clampLocalCount(c - 1))}
-            className="min-h-11 min-w-11 rounded border-2 border-retro-border font-pixel text-sm text-retro-text press disabled:opacity-40">−</button>
+            className="min-h-11 min-w-11 rounded border-2 border-retro-edge font-pixel text-sm text-retro-text press disabled:opacity-40">−</button>
           <span className="font-pixel text-lg text-retro-cta w-10 text-center" aria-live="polite">{count}</span>
           <button type="button" aria-label="More players" disabled={count >= CHAMELEON_MAX_PLAYERS} onClick={() => setCount(c => clampLocalCount(c + 1))}
-            className="min-h-11 min-w-11 rounded border-2 border-retro-border font-pixel text-sm text-retro-text press disabled:opacity-40">+</button>
+            className="min-h-11 min-w-11 rounded border-2 border-retro-edge font-pixel text-sm text-retro-text press disabled:opacity-40">+</button>
         </div>
       </div>
       <div className="space-y-1.5">
@@ -86,7 +86,7 @@ function Setup({ onStart }) {
             placeholder={`P${i + 1}`}
             aria-label={`Player ${i + 1} name`}
             autoComplete="off"
-            className="w-full min-h-11 rounded border border-retro-border bg-retro-card px-3 font-mono text-sm text-retro-text placeholder:text-retro-dim"
+            className="w-full min-h-11 rounded border border-retro-edge bg-retro-card px-3 font-mono text-sm text-retro-text placeholder:text-retro-dim"
           />
         ))}
       </div>

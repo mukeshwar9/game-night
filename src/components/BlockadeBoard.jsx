@@ -120,8 +120,8 @@ export default function BlockadeBoard({ board, pawns, walls, onMove, disabled, c
               className={cn(
                 'absolute inset-0 rounded-sm transition duration-100 cursor-pointer',
                 currentTurn === 'X'
-                  ? 'bg-retro-p1/10 border border-retro-p1/25 hover:bg-retro-p1/15 hover:border-retro-p1/40'
-                  : 'bg-retro-p2/10 border border-retro-p2/25 hover:bg-retro-p2/15 hover:border-retro-p2/40',
+                  ? 'bg-retro-p1/10 border border-retro-p1/25 hover:bg-retro-p1/15 hover:border-retro-p1'
+                  : 'bg-retro-p2/10 border border-retro-p2/25 hover:bg-retro-p2/15 hover:border-retro-p2',
               )}
             />
           )}
@@ -283,7 +283,7 @@ export default function BlockadeBoard({ board, pawns, walls, onMove, disabled, c
               'px-4 py-2 font-pixel text-[10px] rounded border-2 uppercase transition duration-100 press',
               mode === m
                 ? 'border-retro-cta text-retro-cta shadow-neon-cta'
-                : 'border-retro-border text-retro-dim hover:border-retro-cta/50',
+                : 'border-retro-edge text-retro-dim hover:border-retro-cta',
               disabled && 'opacity-50 cursor-default',
             )}
           >

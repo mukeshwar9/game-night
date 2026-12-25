@@ -379,7 +379,7 @@ export default function PongGame({
       disabled={forfeitBusy}
       className={cn(
         'min-h-10 px-2 font-pixel text-[8px] tracking-wide rounded border transition-colors disabled:opacity-50',
-        forfeitArmed ? 'text-retro-danger border-retro-danger/60' : 'text-retro-dim border-retro-border hover:text-retro-danger',
+        forfeitArmed ? 'text-retro-danger border-retro-danger' : 'text-retro-dim border-retro-edge hover:text-retro-danger',
       )}
     >
       {forfeitBusy ? 'FORFEITING…' : forfeitArmed ? 'TAP AGAIN' : 'FORFEIT'}

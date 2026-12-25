@@ -54,7 +54,7 @@ function ActionButton({ children, onClick, secondary = false }) {
       type={secondary ? 'button' : 'submit'}
       onClick={onClick}
       className={secondary
-        ? 'min-h-11 px-5 py-2.5 border-2 border-retro-border text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 hover:text-retro-p1 transition press'
+        ? 'min-h-11 px-5 py-2.5 border-2 border-retro-edge text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 hover:text-retro-p1 transition press'
         : 'min-h-11 px-5 py-2.5 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta transition press'}
     >
       {children}
@@ -227,7 +227,7 @@ export default function PasswordDemo() {
                   autoComplete="off"
                   spellCheck="false"
                   placeholder={isMyClueTurn ? 'TYPE ONE-WORD CLUE…' : 'TYPE YOUR GUESS…'}
-                  className="min-h-11 min-w-0 flex-1 bg-retro-card border-2 border-retro-border text-retro-text font-mono text-sm rounded px-3 focus:outline-none focus:border-retro-p1 transition-colors placeholder:text-retro-dim/60"
+                  className="min-h-11 min-w-0 flex-1 bg-retro-card border-2 border-retro-edge text-retro-text font-mono text-sm rounded px-3 focus:outline-none focus:border-retro-p1 transition-colors placeholder:text-retro-dim/60"
                 />
                 <ActionButton>{isMyClueTurn ? 'SEND CLUE' : 'GUESS'}</ActionButton>
               </div>

@@ -66,8 +66,8 @@ export default function GomokuBoard({ board, onMove, disabled, winningLine = [],
                     'transition duration-100',
                     isClickable
                       ? currentTurn === 'X'
-                        ? 'hover:bg-retro-p1/10 hover:border-retro-p1/40 cursor-pointer'
-                        : 'hover:bg-retro-p2/10 hover:border-retro-p2/40 cursor-pointer'
+                        ? 'hover:bg-retro-p1/10 hover:border-retro-p1 cursor-pointer'
+                        : 'hover:bg-retro-p2/10 hover:border-retro-p2 cursor-pointer'
                       : 'cursor-default',
                   )}
                 >

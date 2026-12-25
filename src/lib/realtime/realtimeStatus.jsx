@@ -110,7 +110,7 @@ export function RealtimeOverlay({ conn, countdown, retry, gameId, mySymbol, oppo
         <div className="flex flex-wrap justify-center gap-2">
           <button
             onClick={() => setDismissedFor(offlineSince)}
-            className={`${btn} border border-retro-border text-retro-text hover:border-retro-cta`}
+            className={`${btn} border border-retro-edge text-retro-text hover:border-retro-cta`}
           >
             WAIT
           </button>

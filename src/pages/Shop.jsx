@@ -36,7 +36,7 @@ function ItemGrid({ items, access }) {
               type="button"
               onClick={() => (open ? null : openPaywall(item))}
               aria-label={open ? item.label : `${item.label}, locked`}
-              className={cn('w-full rounded border bg-retro-card p-2 text-left space-y-1 transition-colors', open ? 'border-retro-border cursor-default' : 'border-retro-border hover:border-retro-cta/60 press-card')}
+              className={cn('w-full rounded border bg-retro-card p-2 text-left space-y-1 transition-colors', open ? 'border-retro-edge cursor-default' : 'border-retro-edge hover:border-retro-cta press-card')}
             >
               <Preview item={item} />
               <span className="flex items-center justify-between gap-1">

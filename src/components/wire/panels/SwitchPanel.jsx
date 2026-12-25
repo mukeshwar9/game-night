@@ -51,7 +51,7 @@ export default function SwitchPanel({ module, wire, index, onAction, disabled, b
               onClick={() => flip(sw)}
               className={cn(
                 'flex-1 max-w-[4.5rem] min-h-28 rounded border-2 bg-retro-deep flex flex-col items-center justify-between gap-1 py-2 font-pixel text-retro-text hover:border-retro-cta disabled:opacity-40',
-                locked ? 'border-retro-border text-retro-dim' : 'border-retro-border',
+                locked ? 'border-retro-edge text-retro-dim' : 'border-retro-edge',
                 rattle === sw && 'wire-rattle border-retro-p1',
               )}
             >

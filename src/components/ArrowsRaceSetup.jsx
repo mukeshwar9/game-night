@@ -27,7 +27,7 @@ function WhoCard({ title, sub, onClick, busy, busyLabel, disabled }) {
     <button
       onClick={onClick}
       disabled={disabled}
-      className="w-full min-h-16 flex flex-col items-start justify-center gap-0.5 px-3 py-2 border border-retro-border rounded bg-retro-card text-left hover:border-retro-cta/50 press-card transition disabled:opacity-50"
+      className="w-full min-h-16 flex flex-col items-start justify-center gap-0.5 px-3 py-2 border border-retro-edge rounded bg-retro-card text-left hover:border-retro-cta press-card transition disabled:opacity-50"
     >
       <span className="font-pixel text-[10px] text-retro-cta">{busy ? busyLabel : title}</span>
       <span className="font-mono text-[11px] text-retro-dim">{sub}</span>
@@ -100,7 +100,7 @@ export default function ArrowsRaceSetup() {
               aria-pressed={difficulty === id}
               className={cn(
                 'min-h-14 flex flex-col items-start justify-center gap-0.5 px-3 py-2 rounded border text-left transition press',
-                difficulty === id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-border text-retro-dim hover:border-retro-cta/50',
+                difficulty === id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:border-retro-cta',
               )}
             >
               <span className="font-pixel text-[9px]">{ARROWS_DIFFICULTY_INFO[id].label}</span>
@@ -125,7 +125,7 @@ export default function ArrowsRaceSetup() {
               aria-label={`${n} AI racer${n === 1 ? '' : 's'}`}
               className={cn(
                 'min-h-9 min-w-9 rounded border font-pixel text-[10px] transition press',
-                aiCount === n ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-border text-retro-dim hover:border-retro-cta/50',
+                aiCount === n ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:border-retro-cta',
               )}
             >
               {n}

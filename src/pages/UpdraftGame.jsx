@@ -346,7 +346,7 @@ export default function UpdraftGame({
                 aria-pressed={mode === m.id}
                 className={cn(
                   'min-h-11 px-3 rounded border-2 font-pixel text-[10px] disabled:opacity-50',
-                  mode === m.id ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-border text-retro-dim',
+                  mode === m.id ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-edge text-retro-dim',
                 )}
               >{modeBusy && mode !== m.id ? 'SETTING…' : `NEXT: ${m.label}`}</button>
             ))}

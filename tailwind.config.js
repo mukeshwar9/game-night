@@ -28,6 +28,8 @@ export default {
           surface:    'rgb(var(--c-surface) / <alpha-value>)',
           card:       'rgb(var(--c-card) / <alpha-value>)',
           border:     'rgb(var(--c-border) / <alpha-value>)',
+          // Outline of buttons, choices and text boxes; panels use border.
+          edge:       'rgb(var(--c-edge) / <alpha-value>)',
           text:       'rgb(var(--c-text) / <alpha-value>)',
           dim:        'rgb(var(--c-dim) / <alpha-value>)',
           p1:         'rgb(var(--c-p1) / <alpha-value>)',

@@ -352,8 +352,8 @@ export default function HeadsUpGame({ gameId, game, mySeat, players, onSwitchGam
                   'px-2.5 py-1.5 rounded border font-pixel text-[8px] transition',
                   category === c.id
                     ? 'border-retro-cta text-retro-cta bg-retro-tint-cta'
-                    : 'border-retro-border text-retro-dim',
-                  amCoordinator && category !== c.id && 'hover:border-retro-cta/60 hover:text-retro-text',
+                    : 'border-retro-edge text-retro-dim',
+                  amCoordinator && category !== c.id && 'hover:border-retro-cta hover:text-retro-text',
                   !amCoordinator && category !== c.id && 'opacity-60',
                 )}
               >
@@ -491,7 +491,7 @@ export default function HeadsUpGame({ gameId, game, mySeat, players, onSwitchGam
               <button
                 onClick={() => advance('ready')}
                 disabled={advancing}
-                className="px-4 py-2 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
+                className="px-4 py-2 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
               >
                 {advancing ? 'SKIPPING…' : `SKIP ${guesserName}'S TURN`}
               </button>
@@ -574,7 +574,7 @@ export default function HeadsUpGame({ gameId, game, mySeat, players, onSwitchGam
               <button
                 onClick={endTurnNow}
                 disabled={ending}
-                className="px-4 py-2 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
+                className="px-4 py-2 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:border-retro-p2 hover:text-retro-p2 transition press disabled:opacity-40"
               >
                 {ending ? 'ENDING…' : 'END TURN'}
               </button>

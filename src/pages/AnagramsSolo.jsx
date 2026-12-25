@@ -280,7 +280,7 @@ export default function AnagramsSolo() {
             type="button"
             onClick={endRound}
             disabled={!playing}
-            className="min-h-11 rounded border-2 border-retro-border px-4 py-3 font-pixel text-[10px] text-retro-dim transition-colors hover:border-retro-p2 hover:text-retro-p2 disabled:opacity-50"
+            className="min-h-11 rounded border-2 border-retro-edge px-4 py-3 font-pixel text-[10px] text-retro-dim transition-colors hover:border-retro-p2 hover:text-retro-p2 disabled:opacity-50"
           >
             FINISH EARLY
           </button>

@@ -33,7 +33,7 @@ function ActionButton({ children, busy, busyLabel = 'SENDING…', onClick, disab
       onClick={onClick}
       disabled={busy || disabled}
       className={secondary
-        ? 'min-h-11 px-5 py-2.5 border-2 border-retro-border text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 hover:text-retro-p1 transition press disabled:opacity-50'
+        ? 'min-h-11 px-5 py-2.5 border-2 border-retro-edge text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 hover:text-retro-p1 transition press disabled:opacity-50'
         : 'min-h-11 px-5 py-2.5 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta transition press disabled:opacity-50'}
     >
       {busy ? busyLabel : children}
@@ -371,7 +371,7 @@ export default function PasswordGame({
               enterKeyHint="send"
               aria-describedby="password-entry-feedback"
               placeholder={phase === 'clue' ? 'TYPE ONE-WORD CLUE…' : 'TYPE YOUR GUESS…'}
-              className="min-h-11 min-w-0 flex-1 bg-retro-card border-2 border-retro-border text-retro-text font-mono text-sm rounded px-3 focus:outline-none focus:border-retro-p1 transition-colors placeholder:text-retro-dim/60"
+              className="min-h-11 min-w-0 flex-1 bg-retro-card border-2 border-retro-edge text-retro-text font-mono text-sm rounded px-3 focus:outline-none focus:border-retro-p1 transition-colors placeholder:text-retro-dim/60"
             />
             <ActionButton type="submit" busy={busy} busyLabel={phase === 'clue' ? 'SENDING…' : 'CHECKING…'}>
               {phase === 'clue' ? 'SEND CLUE' : 'GUESS'}

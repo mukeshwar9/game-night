@@ -259,7 +259,7 @@ export default function HerdDemo() {
                   enterKeyHint="send"
                   aria-label="Your answer"
                   placeholder="TYPE YOUR ANSWER…"
-                  className="flex-1 min-w-0 bg-retro-deep border border-retro-border rounded px-2 py-1.5 font-mono text-[12px] text-retro-text placeholder:text-retro-dim focus:border-retro-cta focus:outline-none"
+                  className="flex-1 min-w-0 bg-retro-deep border border-retro-edge rounded px-2 py-1.5 font-mono text-[12px] text-retro-text placeholder:text-retro-dim focus:border-retro-cta focus:outline-none"
                 />
                 <button
                   onClick={submit}

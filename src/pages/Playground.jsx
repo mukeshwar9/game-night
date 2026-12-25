@@ -73,13 +73,13 @@ export default function Playground() {
         <div className="flex gap-1.5">
           <button
             onClick={() => setOpenPanel('stats')}
-            className="min-h-11 px-2.5 bg-retro-surface/80 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text transition press"
+            className="min-h-11 px-2.5 bg-retro-surface/80 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text transition press"
           >
             STATS
           </button>
           <button
             onClick={() => setOpenPanel('friends')}
-            className="min-h-11 px-2.5 bg-retro-surface/80 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text transition press"
+            className="min-h-11 px-2.5 bg-retro-surface/80 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text transition press"
           >
             FRIENDS{friendUids?.length > 0 ? ` (${friendUids.length})` : ''}
           </button>

@@ -37,7 +37,7 @@ export default function WiresPanel({ module, wire, index, onAction, disabled, bu
               aria-label={`Wire ${w + 1}, ${wireWords(color)}${gone ? ', cut' : ''}`}
               className={cn(
                 'w-full min-h-11 flex items-center gap-2 px-2 rounded border-2 bg-retro-deep',
-                isPicked ? 'border-retro-cta shadow-neon-cta' : 'border-retro-border',
+                isPicked ? 'border-retro-cta shadow-neon-cta' : 'border-retro-edge',
                 gone && 'opacity-60',
               )}
             >

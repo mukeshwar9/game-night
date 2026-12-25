@@ -330,7 +330,7 @@ export default function LanternsGame({
           type="button"
           onClick={() => setShowDiscards(v => !v)}
           aria-expanded={showDiscards}
-          className="min-h-9 px-3 rounded border border-retro-border font-pixel text-[8px] text-retro-dim tracking-wider hover:text-retro-text"
+          className="min-h-9 px-3 rounded border border-retro-edge font-pixel text-[8px] text-retro-dim tracking-wider hover:text-retro-text"
         >DISCARDS {round.discards.length} {showDiscards ? '▴' : '▾'}</button>
       </div>
       {showDiscards && <Discards round={round} />}
@@ -371,7 +371,7 @@ export default function LanternsGame({
               type="button"
               onClick={() => act({ type: 'discard', slot: pick.slot })}
               disabled={!myTurn || acting || round.clues >= MAX_CLUES}
-              className="min-h-11 rounded border-2 border-retro-border text-retro-text font-pixel text-[10px] tracking-wider hover:border-retro-p1/60 disabled:opacity-40"
+              className="min-h-11 rounded border-2 border-retro-edge text-retro-text font-pixel text-[10px] tracking-wider hover:border-retro-p1 disabled:opacity-40"
             >{acting ? 'DISCARDING…' : 'DISCARD'}</button>
             {!myTurn && <p className="col-span-2 text-center font-mono text-[10px] text-retro-dim">Play or discard on your turn.</p>}
             {myTurn && round.clues >= MAX_CLUES && <p className="col-span-2 text-center font-mono text-[10px] text-retro-dim">Clue tokens are full, so you can&apos;t discard.</p>}

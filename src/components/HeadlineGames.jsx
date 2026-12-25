@@ -26,7 +26,7 @@ export default function HeadlineGames({ heading = 'START WITH ONE OF THESE', cur
                   'glass glass-tx h-full min-h-[104px] flex flex-col items-start gap-1.5 p-2.5 border rounded transition press',
                   isCurrent
                     ? 'border-retro-cta bg-retro-tint-cta'
-                    : 'border-retro-border bg-retro-card hover:border-retro-cta/50',
+                    : 'border-retro-edge bg-retro-card hover:border-retro-cta',
                 )}
               >
                 <span className="relative w-7 h-7 shrink-0 rounded overflow-hidden flex items-center justify-center text-retro-dim" aria-hidden="true">

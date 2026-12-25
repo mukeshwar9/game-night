@@ -344,7 +344,7 @@ function WordGrid({ grid, disabled, onSubmit, lastResult }) {
           enterKeyHint="done"
           aria-label="Type a word"
           placeholder="OR TYPE A WORD…"
-          className="min-w-0 flex-1 min-h-11 rounded border border-retro-border bg-retro-card px-3 font-pixel text-xs tracking-widest text-retro-text placeholder:text-retro-dim placeholder:font-mono placeholder:tracking-normal focus:outline-none focus-visible:ring-2 focus-visible:ring-retro-cta disabled:opacity-50"
+          className="min-w-0 flex-1 min-h-11 rounded border border-retro-edge bg-retro-card px-3 font-pixel text-xs tracking-widest text-retro-text placeholder:text-retro-dim placeholder:font-mono placeholder:tracking-normal focus:outline-none focus-visible:ring-2 focus-visible:ring-retro-cta disabled:opacity-50"
         />
         <button
           type="submit"
@@ -900,7 +900,7 @@ export default function WordHuntGame({
               <button
                 onClick={retryDictionary}
                 disabled={retrying}
-                className="px-4 py-2 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:border-retro-cta hover:text-retro-cta press disabled:opacity-50"
+                className="px-4 py-2 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:border-retro-cta hover:text-retro-cta press disabled:opacity-50"
               >
                 {retrying ? 'RETRYING…' : 'RETRY'}
               </button>
@@ -965,7 +965,7 @@ export default function WordHuntGame({
                 <button
                   onClick={retryDictionary}
                   disabled={retrying}
-                  className="px-4 py-2 border border-retro-border text-retro-dim font-pixel text-[9px] rounded hover:border-retro-cta hover:text-retro-cta press disabled:opacity-50"
+                  className="px-4 py-2 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:border-retro-cta hover:text-retro-cta press disabled:opacity-50"
                 >
                   {retrying ? 'RETRYING…' : 'RETRY'}
                 </button>

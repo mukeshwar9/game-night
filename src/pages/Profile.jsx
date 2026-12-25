@@ -161,7 +161,7 @@ export default function Profile() {
               type="button"
               onClick={openAvatarStudio}
               aria-haspopup="dialog"
-              className="min-h-12 px-3 border border-retro-border rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
+              className="min-h-12 px-3 border border-retro-edge rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
             >
               EDIT AVATAR
             </button>
@@ -171,7 +171,7 @@ export default function Profile() {
                 onClick={openPetPicker}
                 aria-haspopup="dialog"
                 aria-label={pet === 'none' ? 'Pick a pet' : `Pet: ${optionInfo('pet', pet).label}. Change pet`}
-                className="min-h-12 px-3 flex items-center justify-center gap-2 border border-retro-border rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
+                className="min-h-12 px-3 flex items-center justify-center gap-2 border border-retro-edge rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
               >
                 {pet !== 'none' && <PetSprite id={pet} scale={3} />}
                 <span className="truncate">{pet === 'none' ? 'PICK A PET' : optionInfo('pet', pet).label}</span>
@@ -198,7 +198,7 @@ export default function Profile() {
               className={`w-full py-2.5 border font-pixel text-[10px] rounded transition press disabled:opacity-50 ${
                 confirmSignOut
                   ? 'border-retro-p2 bg-retro-p2/10 text-retro-p2'
-                  : 'border-retro-border bg-retro-card text-retro-dim hover:text-retro-text hover:border-retro-p2'
+                  : 'border-retro-edge bg-retro-card text-retro-dim hover:text-retro-text hover:border-retro-p2'
               }`}
             >
               {busy ? 'SIGNING OUT…' : confirmSignOut ? 'TAP AGAIN TO CONFIRM' : 'SIGN OUT'}
@@ -221,7 +221,7 @@ export default function Profile() {
               maxLength={20}
               placeholder="your name"
               aria-label="Display name"
-              className="flex-1 bg-retro-card border border-retro-border rounded px-3 py-2 font-mono text-sm
+              className="flex-1 bg-retro-card border border-retro-edge rounded px-3 py-2 font-mono text-sm
                 text-retro-text placeholder:text-retro-dim focus:outline-none focus:border-retro-p1"
             />
             <button
@@ -242,7 +242,7 @@ export default function Profile() {
             page, which is where adding people happens. */}
         <Link
           to="/friends"
-          className="group flex min-h-14 items-center gap-3 bg-retro-card border border-retro-border rounded px-3 py-2.5 hover:border-retro-cta/50 transition-colors"
+          className="group flex min-h-14 items-center gap-3 bg-retro-card border border-retro-edge rounded px-3 py-2.5 hover:border-retro-cta transition-colors"
         >
           <span className="flex-1 min-w-0">
             <span className="block font-pixel text-[10px] text-retro-dim tracking-wider">FRIEND CODE</span>
@@ -269,7 +269,7 @@ export default function Profile() {
                   <button
                     type="button"
                     onClick={() => unmute(m.uid)}
-                    className="min-h-11 px-4 border border-retro-border text-retro-dim font-pixel text-[10px] rounded
+                    className="min-h-11 px-4 border border-retro-edge text-retro-dim font-pixel text-[10px] rounded
                       hover:text-retro-text hover:border-retro-p1 transition press"
                   >
                     UNBLOCK
@@ -376,7 +376,7 @@ export default function Profile() {
           <PassStatus linkToPass />
           <Link
             to="/shop"
-            className="flex min-h-11 items-center justify-between rounded border border-retro-cta/50 px-3 font-pixel text-[9px] tracking-widest text-retro-cta hover:border-retro-cta transition-colors"
+            className="flex min-h-11 items-center justify-between rounded border border-retro-cta px-3 font-pixel text-[9px] tracking-widest text-retro-cta hover:border-retro-cta transition-colors"
           >
             <span>OPEN THE SHOP</span>
             <span className="text-retro-dim" aria-hidden="true">→</span>
@@ -391,8 +391,8 @@ export default function Profile() {
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="w-full min-h-11 border border-retro-border bg-retro-card text-retro-dim font-pixel text-[10px] rounded
-                hover:text-retro-danger hover:border-retro-danger/60 transition press"
+              className="w-full min-h-11 border border-retro-edge bg-retro-card text-retro-dim font-pixel text-[10px] rounded
+                hover:text-retro-danger hover:border-retro-danger transition press"
             >
               DELETE MY DATA
             </button>
@@ -415,7 +415,7 @@ export default function Profile() {
                   type="button"
                   onClick={() => setConfirmDelete(false)}
                   disabled={deleteBusy}
-                  className="flex-1 min-h-11 border border-retro-border text-retro-text font-pixel text-[10px] rounded transition press disabled:opacity-50"
+                  className="flex-1 min-h-11 border border-retro-edge text-retro-text font-pixel text-[10px] rounded transition press disabled:opacity-50"
                 >
                   CANCEL
                 </button>

@@ -21,7 +21,7 @@ export default function ArrowsPartySettings({ config, disabled = false, busy = f
     'min-h-11 flex-1 rounded border-2 px-2 py-1.5 font-pixel transition press',
     selected
       ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-      : 'border-retro-border bg-retro-surface text-retro-dim hover:border-retro-cta/40',
+      : 'border-retro-edge bg-retro-surface text-retro-dim hover:border-retro-cta',
     blocked && 'cursor-not-allowed opacity-60',
   )
   const patch = (changes) => onChange?.(changes)
@@ -117,7 +117,7 @@ export default function ArrowsPartySettings({ config, disabled = false, busy = f
           'w-full min-h-11 rounded border-2 px-3 py-1.5 text-left font-pixel transition press',
           value.sabotage
             ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-            : 'border-retro-border bg-retro-surface text-retro-dim hover:border-retro-cta/40',
+            : 'border-retro-edge bg-retro-surface text-retro-dim hover:border-retro-cta',
           blocked && 'cursor-not-allowed opacity-60',
         )}
       >

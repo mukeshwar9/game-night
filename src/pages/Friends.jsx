@@ -43,7 +43,7 @@ function PlayerActions({ onBlock, busy, uid, name }) {
         type="button"
         onClick={onBlock}
         disabled={busy}
-        className="min-h-11 px-3 border border-retro-border rounded font-pixel text-[9px] tracking-wider text-retro-dim
+        className="min-h-11 px-3 border border-retro-edge rounded font-pixel text-[9px] tracking-wider text-retro-dim
           hover:text-retro-p2 hover:border-retro-p2 transition-colors press disabled:opacity-50"
       >
         {busy ? 'BLOCKING…' : 'BLOCK'}
@@ -240,14 +240,14 @@ export default function Friends() {
             <div className="flex gap-2 shrink-0">
               <button
                 onClick={copyCode}
-                className="min-h-11 px-3 bg-retro-bg border border-retro-border text-retro-dim font-pixel text-[10px] rounded
+                className="min-h-11 px-3 bg-retro-bg border border-retro-edge text-retro-dim font-pixel text-[10px] rounded
                   hover:text-retro-text hover:border-retro-p1 transition press"
               >
                 COPY
               </button>
               <button
                 onClick={shareCode}
-                className="min-h-11 px-3 bg-retro-bg border border-retro-border text-retro-dim font-pixel text-[10px] rounded
+                className="min-h-11 px-3 bg-retro-bg border border-retro-edge text-retro-dim font-pixel text-[10px] rounded
                   hover:text-retro-text hover:border-retro-p1 transition press"
               >
                 SHARE
@@ -276,7 +276,7 @@ export default function Friends() {
               autoCapitalize="characters"
               autoCorrect="off"
               spellCheck={false}
-              className="flex-1 min-w-0 min-h-11 bg-retro-card border border-retro-border rounded px-3 py-2 font-pixel text-sm tracking-[0.2em]
+              className="flex-1 min-w-0 min-h-11 bg-retro-card border border-retro-edge rounded px-3 py-2 font-pixel text-sm tracking-[0.2em]
                 text-retro-text placeholder:text-retro-dim placeholder:tracking-normal placeholder:font-mono focus:outline-none focus:border-retro-p1"
             />
             <button
@@ -285,7 +285,7 @@ export default function Friends() {
               className={`min-h-11 px-4 font-pixel text-[10px] rounded transition press ${
                 isValidFriendCode(codeInput)
                   ? 'bg-retro-cta text-retro-bg hover:shadow-neon-cta disabled:opacity-60'
-                  : 'bg-transparent border border-retro-border text-retro-dim cursor-default'
+                  : 'bg-transparent border border-retro-edge text-retro-dim cursor-default'
               }`}
             >
               {sending ? 'SENDING…' : 'SEND'}
@@ -314,7 +314,7 @@ export default function Friends() {
                   <button
                     onClick={() => onAccept(r.uid)}
                     disabled={pendingUid === r.uid}
-                    className="min-h-11 px-3 bg-retro-win/20 border border-retro-win/50 text-retro-win font-pixel text-[9px] rounded
+                    className="min-h-11 px-3 bg-retro-win/20 border border-retro-win text-retro-win font-pixel text-[9px] rounded
                       hover:bg-retro-win/30 transition press disabled:opacity-50"
                   >
                     ACCEPT
@@ -463,7 +463,7 @@ export default function Friends() {
                       disabled={busy}
                       aria-label={e.isMe ? 'View your profile' : `Challenge ${displayNameFor(e.displayName, 'friend')} to a game`}
                       className={`w-full flex items-center gap-2.5 bg-retro-card border rounded p-2.5 transition
-                        hover:border-retro-p1/50 press-card disabled:opacity-60                         ${e.isMe ? 'border-retro-cta' : 'border-retro-border'}`}
+                        hover:border-retro-p1 press-card disabled:opacity-60                         ${e.isMe ? 'border-retro-cta' : 'border-retro-edge'}`}
                     >
                       <span className="font-pixel text-[11px] text-retro-dim w-5 text-center shrink-0">{e.rank}</span>
                       <span className="shrink-0"><Avatar id={e.avatar} size={36} /></span>

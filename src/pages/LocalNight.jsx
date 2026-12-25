@@ -38,12 +38,12 @@ function saveNight(night) {
 
 const chip = (on) =>
   `min-h-11 min-w-11 px-3 rounded border font-pixel text-[10px] tracking-wider transition press ${
-    on ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-border bg-retro-card text-retro-dim hover:border-retro-cta/50'}`
+    on ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge bg-retro-card text-retro-dim hover:border-retro-cta'}`
 
 const primaryBtn =
   'w-full min-h-12 rounded border border-retro-cta bg-retro-tint-cta text-retro-cta font-pixel text-[10px] tracking-wider shadow-neon-cta transition press disabled:opacity-40'
 const quietBtn =
-  'min-h-11 px-3 rounded border border-retro-border bg-retro-card text-retro-dim font-pixel text-[9px] tracking-wider transition press hover:border-retro-cta/50'
+  'min-h-11 px-3 rounded border border-retro-edge bg-retro-card text-retro-dim font-pixel text-[9px] tracking-wider transition press hover:border-retro-cta'
 
 function GameIcon({ cfg, size = 28 }) {
   const Icon = cfg.Icon
@@ -152,7 +152,7 @@ function Setup({ onStart }) {
         </div>
         <div className="grid grid-cols-2 gap-2">
           {defaultPlayers(count).map((p, i) => (
-            <label key={p.id} className="flex items-center gap-2 rounded border border-retro-border bg-retro-card px-2 py-1.5">
+            <label key={p.id} className="flex items-center gap-2 rounded border border-retro-edge bg-retro-card px-2 py-1.5">
               <Avatar id={p.avatar} size={24} />
               <input
                 value={names[i]}
@@ -250,7 +250,7 @@ function WhoWon({ night, onPick }) {
             type="button"
             onClick={() => onPick(p.id)}
             data-testid={`night-winner-${p.id}`}
-            className="flex min-h-16 items-center gap-2 rounded border border-retro-border bg-retro-surface px-3 transition press-card hover:border-retro-win/70"
+            className="flex min-h-16 items-center gap-2 rounded border border-retro-edge bg-retro-surface px-3 transition press-card hover:border-retro-win"
           >
             <Avatar id={p.avatar} size={48} />
             <span className="min-w-0 flex-1 truncate text-left font-pixel text-[9px] text-retro-text">{p.name}</span>

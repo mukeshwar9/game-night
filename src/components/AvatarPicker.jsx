@@ -198,7 +198,7 @@ export default function AvatarPicker({ value, onChange, name = '', previewSize =
             <button
               type="button"
               onClick={() => setTryOn(null)}
-              className="shrink-0 min-h-9 px-2 rounded border border-retro-border font-pixel text-[8px] tracking-wider text-retro-dim hover:text-retro-text press"
+              className="shrink-0 min-h-9 px-2 rounded border border-retro-edge font-pixel text-[8px] tracking-wider text-retro-dim hover:text-retro-text press"
             >
               TAKE OFF
             </button>
@@ -248,7 +248,7 @@ export default function AvatarPicker({ value, onChange, name = '', previewSize =
                   onKeyDown={onTabKey}
                   className={cn(
                     'min-h-9 px-2 rounded-full border font-pixel text-[8px] tracking-normal transition',
-                    tab === id ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : `border-retro-border text-retro-dim ${HOVER}`,
+                    tab === id ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : `border-retro-edge text-retro-dim ${HOVER}`,
                   )}
                 >
                   {c.label}
@@ -276,7 +276,7 @@ export default function AvatarPicker({ value, onChange, name = '', previewSize =
                 type="button"
                 onClick={shuffleThisTab}
                 aria-label={`Random ${cat.label.toLowerCase()}`}
-                className="shrink-0 min-h-9 px-2 flex items-center gap-1 rounded border border-retro-border font-pixel text-[8px] tracking-wider text-retro-cta hover:border-retro-cta press"
+                className="shrink-0 min-h-9 px-2 flex items-center gap-1 rounded border border-retro-edge font-pixel text-[8px] tracking-wider text-retro-cta hover:border-retro-cta press"
               >
                 <DieIcon size={12} />
                 RANDOM
@@ -353,7 +353,7 @@ const OptionTile = memo(function OptionTile({ avatar, view, label, ariaLabel, se
         'relative flex flex-col items-center gap-1 p-1 rounded border-2 transition press',
         selected && 'border-retro-cta bg-retro-tint-cta shadow-neon-cta',
         trying && 'border-retro-cta border-dashed',
-        !selected && !trying && `border-retro-border ${HOVER}`,
+        !selected && !trying && `border-retro-edge ${HOVER}`,
       )}
     >
       <Avatar id={avatar} size={48} view={view} />
@@ -398,7 +398,7 @@ function ColourRow({ row, selected, trying, onPick, isLocked, selling }) {
                   'w-8 h-8 rounded-full border-2 block transition press',
                   on && 'border-retro-text ring-2 ring-retro-cta ring-offset-2 ring-offset-retro-bg',
                   trying === c.id && 'border-retro-cta border-dashed',
-                  !on && trying !== c.id && `border-retro-border ${HOVER}`,
+                  !on && trying !== c.id && `border-retro-edge ${HOVER}`,
                 )}
                 style={{ background: swatchBackground(c.id) }}
               />
@@ -434,7 +434,7 @@ function ClassicPanel({ current, onPick }) {
               onClick={() => { sounds.move('X'); onPick(makeAvatar(shape, tone)) }}
               className={cn(
                 'aspect-square flex items-center justify-center rounded border-2 transition press',
-                selected ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : `border-retro-border ${HOVER}`,
+                selected ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : `border-retro-edge ${HOVER}`,
               )}
             >
               <Avatar id={makeAvatar(shape, tone)} size={48} />
@@ -463,7 +463,7 @@ function ClassicPanel({ current, onPick }) {
               <span
                 className={cn(
                   'w-8 h-8 rounded-full border-2 block transition press',
-                  on ? 'border-retro-text ring-2 ring-retro-cta ring-offset-2 ring-offset-retro-bg' : `border-retro-border ${HOVER}`,
+                  on ? 'border-retro-text ring-2 ring-retro-cta ring-offset-2 ring-offset-retro-bg' : `border-retro-edge ${HOVER}`,
                 )}
                 style={{ background: swatchBackground(TONE_TO_RAMP[t]) }}
               />

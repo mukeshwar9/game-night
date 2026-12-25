@@ -260,14 +260,14 @@ const SpaceduelArena = forwardRef(function SpaceduelArena(
         <div className="flex items-center justify-between gap-3">
           <div className="flex gap-2">
             <TouchButton
-              className="h-14 w-14 text-base bg-retro-tint-p1/50 border-retro-p1/60 text-retro-p1"
+              className="h-14 w-14 text-base bg-retro-tint-p1/50 border-retro-p1 text-retro-p1"
               ariaLabel="rotate left"
               label="◀"
               onDown={() => touch.setLeft(true)}
               onUp={() => touch.setLeft(false)}
             />
             <TouchButton
-              className="h-14 w-14 text-base bg-retro-tint-p1/50 border-retro-p1/60 text-retro-p1"
+              className="h-14 w-14 text-base bg-retro-tint-p1/50 border-retro-p1 text-retro-p1"
               ariaLabel="rotate right"
               label="▶"
               onDown={() => touch.setRight(true)}
@@ -276,7 +276,7 @@ const SpaceduelArena = forwardRef(function SpaceduelArena(
           </div>
           <div className="flex gap-2">
             <TouchButton
-              className="h-14 w-14 text-[8px] bg-retro-tint-cta/50 border-retro-cta/60 text-retro-cta"
+              className="h-14 w-14 text-[8px] bg-retro-tint-cta/50 border-retro-cta text-retro-cta"
               ariaLabel="thrust"
               label={(
                 <span className="flex flex-col items-center gap-1 leading-none">
@@ -287,7 +287,7 @@ const SpaceduelArena = forwardRef(function SpaceduelArena(
               onUp={() => touch.setThrust(false)}
             />
             <FireButton
-              className="h-14 w-14 text-[10px] bg-retro-tint-cta/50 border-retro-cta/60 text-retro-cta"
+              className="h-14 w-14 text-[10px] bg-retro-tint-cta/50 border-retro-cta text-retro-cta"
               onFire={() => touch.fire()}
             />
           </div>

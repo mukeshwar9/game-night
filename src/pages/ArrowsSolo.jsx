@@ -66,7 +66,7 @@ const ArrowsRewardSheet = lazy(() => import('../components/ArrowsRewardSheet'))
 
 const BTN = 'min-h-11 px-4 py-2.5 font-pixel text-[10px] rounded transition press'
 const CTA = cn(BTN, 'bg-retro-cta text-retro-bg hover:shadow-neon-cta')
-const SEC = cn(BTN, 'border border-retro-border text-retro-dim hover:border-retro-cta/50 hover:text-retro-text')
+const SEC = cn(BTN, 'border border-retro-edge text-retro-dim hover:border-retro-cta hover:text-retro-text')
 const TUTORIAL_KEY = 'arrows-tutorial-started'
 
 const tutorialStarted = () => { try { return localStorage.getItem(TUTORIAL_KEY) === '1' } catch { return false } }
@@ -110,7 +110,7 @@ function HubCard({ top, main, sub, extra = null, onClick, cta = false, className
       onClick={onClick}
       className={cn(
         'w-full flex flex-col items-start gap-1 px-3 py-3 rounded border text-left transition press-card',
-        cta ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : 'border-retro-border bg-retro-card hover:border-retro-cta/50',
+        cta ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : 'border-retro-edge bg-retro-card hover:border-retro-cta',
         className,
       )}
     >
@@ -412,7 +412,7 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
   const thumbBar = (
     <div className="space-y-1.5 pb-1">
       <div className="flex gap-2">
-        <button onClick={showHint} disabled={!!result} className={cn(THUMB, 'border-retro-border text-retro-text hover:border-retro-cta/50')}>
+        <button onClick={showHint} disabled={!!result} className={cn(THUMB, 'border-retro-edge text-retro-text hover:border-retro-cta')}>
           {bulbIcon}HINT{hints > 0 ? ` ${hints}` : ''}
         </button>
         <button
@@ -421,13 +421,13 @@ function PuzzlePlay({ level, title, subtitle, intro = null, tips = true, onClear
           aria-pressed={routes}
           className={cn(
             THUMB,
-            routes ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-border text-retro-text hover:border-retro-cta/50',
+            routes ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-edge text-retro-text hover:border-retro-cta',
             nudge && !routes && 'ar-nudge border-retro-cta text-retro-cta',
           )}
         >
           {eyeIcon}ROUTES
         </button>
-        <button onClick={onRestart} className={cn(THUMB, 'border-retro-border text-retro-text hover:border-retro-cta/50')}>
+        <button onClick={onRestart} className={cn(THUMB, 'border-retro-edge text-retro-text hover:border-retro-cta')}>
           {redoIcon}RESTART
         </button>
       </div>

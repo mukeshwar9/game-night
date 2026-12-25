@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 
 const TEXT_TOK = ['text-retro-p1', 'text-retro-p2', 'text-retro-p3', 'text-retro-p4']
 const CTA = 'min-h-11 px-6 py-3 bg-retro-cta text-retro-bg font-pixel text-xs rounded transition press disabled:opacity-50 hover:shadow-neon-cta'
-const SEC = 'min-h-11 px-5 py-2.5 border-2 border-retro-border text-retro-text font-pixel text-[10px] rounded transition press hover:border-retro-p1/50 hover:text-retro-p1'
+const SEC = 'min-h-11 px-5 py-2.5 border-2 border-retro-edge text-retro-text font-pixel text-[10px] rounded transition press hover:border-retro-p1 hover:text-retro-p1'
 const SOLO_UIDS = ['you', 'bot']
 
 const TWISTS = [
@@ -37,7 +37,7 @@ function Seg({ options, value, onChange, label }) {
           aria-checked={value === v}
           onClick={() => onChange(v)}
           className={cn(
-            'min-h-11 font-pixel text-[9px] border-r last:border-r-0 border-retro-border transition-colors flex flex-col items-center justify-center gap-0.5',
+            'min-h-11 font-pixel text-[9px] border-r last:border-r-0 border-retro-edge transition-colors flex flex-col items-center justify-center gap-0.5',
             value === v ? 'bg-retro-tint-cta text-retro-cta' : 'bg-retro-card text-retro-dim hover:text-retro-text',
           )}
         >
@@ -54,7 +54,7 @@ function TwistToggles({ twists, onChange }) {
     <div className="space-y-1" role="group" aria-label="Twists">
       <p className="font-pixel text-[8px] text-retro-dim tracking-widest">TWISTS</p>
       {TWISTS.map((t) => (
-        <label key={t.id} className="flex items-center justify-between gap-3 min-h-11 py-1.5 border-b border-retro-border/60 cursor-pointer">
+        <label key={t.id} className="flex items-center justify-between gap-3 min-h-11 py-1.5 border-b border-retro-edge cursor-pointer">
           <span className="min-w-0">
             <span className="block font-pixel text-[9px] text-retro-text">{t.label}</span>
             <span className="block font-mono text-[10px] text-retro-dim leading-snug">{t.blurb}</span>

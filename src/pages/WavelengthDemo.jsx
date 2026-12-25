@@ -523,7 +523,7 @@ export default function WavelengthDemo() {
                       key={word}
                       type="button"
                       onClick={() => { setClueInput(word); setClueError('') }}
-                      className="min-h-8 px-2 py-1 font-pixel text-[8px] border border-retro-border text-retro-text rounded hover:border-retro-cta hover:text-retro-cta press"
+                      className="min-h-8 px-2 py-1 font-pixel text-[8px] border border-retro-edge text-retro-text rounded hover:border-retro-cta hover:text-retro-cta press"
                     >
                       {word}
                     </button>
@@ -541,7 +541,7 @@ export default function WavelengthDemo() {
               autoCapitalize="off"
               spellCheck={false}
               placeholder="ONE WORD…"
-              className="w-full bg-retro-surface border-2 border-retro-border text-retro-text font-pixel text-xs tracking-widest text-center rounded px-3 py-2 focus:outline-none focus:border-retro-p1 uppercase"
+              className="w-full bg-retro-surface border-2 border-retro-edge text-retro-text font-pixel text-xs tracking-widest text-center rounded px-3 py-2 focus:outline-none focus:border-retro-p1 uppercase"
             />
             {clueError && <p className="font-pixel text-[8px] text-retro-p2 text-center">{clueError}</p>}
             <button

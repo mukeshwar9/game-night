@@ -38,7 +38,7 @@ export default function PaywallSheet({ item }) {
           <button
             type="button"
             onClick={() => beginPurchase(`pack-${pack.id}`)}
-            className="w-full min-h-11 px-3 flex items-center justify-between gap-2 rounded border border-retro-border bg-retro-surface text-retro-text font-pixel text-[10px] tracking-wider press transition"
+            className="w-full min-h-11 px-3 flex items-center justify-between gap-2 rounded border border-retro-edge bg-retro-surface text-retro-text font-pixel text-[10px] tracking-wider press transition"
           >
             <span>BUY {pack.label}</span>
             <span>{formatPrice(pack, currency)}</span>

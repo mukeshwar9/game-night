@@ -36,7 +36,7 @@ function FortPicker({ progress, onPick }) {
               data-testid={`birdseye-fort-${f.id}`}
               className={cn(
                 'min-h-14 w-full flex items-center gap-3 p-3 rounded border-2 text-left transition-all active:scale-[0.98]',
-                open ? 'border-retro-border bg-retro-card hover:border-retro-cta/60' : 'border-retro-border/60 bg-retro-surface opacity-60',
+                open ? 'border-retro-edge bg-retro-card hover:border-retro-cta' : 'border-retro-edge bg-retro-surface opacity-60',
               )}
             >
               <span className="font-pixel text-[10px] text-retro-dim w-9 shrink-0">{f.id}</span>
@@ -132,7 +132,7 @@ export default function BirdseyeSolo() {
 
   if (!fort) return <FortPicker progress={progress} onPick={start} />
 
-  const btn = 'min-h-10 px-3 rounded border-2 border-retro-border font-pixel text-[8px] text-retro-text hover:border-retro-cta/60 active:scale-95'
+  const btn = 'min-h-10 px-3 rounded border-2 border-retro-edge font-pixel text-[8px] text-retro-text hover:border-retro-cta active:scale-95'
   const cta = 'min-h-10 px-3 rounded bg-retro-cta text-retro-bg font-pixel text-[9px] hover:shadow-neon-cta active:scale-95'
   const replayRow = (
     <div className="space-y-1.5">

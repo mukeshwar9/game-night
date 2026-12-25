@@ -55,7 +55,7 @@ function WebUpdatePrompt() {
         <button
           onClick={dismiss}
           aria-label="Dismiss update until next visit"
-          className="border border-retro-border text-retro-dim font-pixel text-[10px] px-3 py-1.5 rounded
+          className="border border-retro-edge text-retro-dim font-pixel text-[10px] px-3 py-1.5 rounded
             hover:border-retro-dim transition-colors"
         >
           LATER

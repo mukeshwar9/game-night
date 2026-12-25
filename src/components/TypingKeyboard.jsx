@@ -59,8 +59,8 @@ export default function TypingKeyboard({ onKey, disabled = false, artwork = fals
     'select-none press',
   )
   const normalStyle = disabled
-    ? 'border-retro-border text-retro-border bg-retro-card opacity-50 cursor-not-allowed'
-    : 'border-retro-border text-retro-dim bg-retro-card hover:border-retro-p1/50 hover:text-retro-text cursor-pointer'
+    ? 'border-retro-edge text-retro-border bg-retro-card opacity-50 cursor-not-allowed'
+    : 'border-retro-edge text-retro-dim bg-retro-card hover:border-retro-p1 hover:text-retro-text cursor-pointer'
 
   const mkKey = (label, raw, extra = '') => {
     const visual = cn(

@@ -17,7 +17,7 @@ const TINTS = ['tint-p1', 'tint-p2', 'tint-p3', 'tint-p4', 'tint-cta', 'tint-dan
 
 const REQUIRED_KEYS = [
   'bg', 'surface', 'card', 'border', 'text', 'dim', 'p1', 'p2', 'cta', 'win',
-  'danger', 'tint-p1', 'tint-p2', 'tint-cta', 'tint-danger', 'structure', 'deep', 'skin',
+  'danger', 'tint-p1', 'tint-p2', 'tint-cta', 'tint-danger', 'structure', 'deep', 'skin', 'edge',
 ]
 
 describe('contrastRatio', () => {
@@ -81,14 +81,21 @@ describe('per-theme contrast floors (regression guards, 2026-08 audit)', () => {
         expectFloor('dim', ['bg', 'surface', 'card', 'deep'], 4.5)
       })
 
+      // Intent (design system plan, clear outlines and readable colours):
+      // buttons, choices and text boxes are outlined with --c-edge, a WCAG
+      // 1.4.11 control boundary on every ground a control sits on.
+      it('control outline (edge) vs bg/surface/card >= 3', () => {
+        expectFloor('edge', ['bg', 'surface', 'card'], 3)
+      })
+
       it('danger vs bg/surface/card >= 4.5', () => {
         expectFloor('danger', ['bg', 'surface', 'card'], 4.5)
       })
 
       // Accents double as text (player labels, CTA copy) and as the fill
-      // behind text-retro-bg, so both uses reduce to accent-vs-bg.
-      it('p1/p2/cta/win vs bg >= 4.5', () => {
-        for (const k of ['p1', 'p2', 'cta', 'win']) expectFloor(k, ['bg'], 4.5)
+      // behind text-retro-bg, so both uses need the text floor.
+      it('accent text vs bg/surface/card/deep >= 4.5', () => {
+        for (const k of ['p1', 'p2', 'p3', 'p4', 'cta', 'win']) expectFloor(k, ['bg', 'surface', 'card', 'deep'], 4.5)
       })
 
       // WCAG 1.4.11 non-text contrast: pieces and markers on raised grounds.
@@ -98,8 +105,8 @@ describe('per-theme contrast floors (regression guards, 2026-08 audit)', () => {
         }
       })
 
-      it('each accent vs its own tint >= 3', () => {
-        for (const k of ['p1', 'p2', 'p3', 'p4', 'cta', 'danger']) expectFloor(k, [`tint-${k}`], 3)
+      it('accent text vs its own tint >= 4.5', () => {
+        for (const k of ['p1', 'p2', 'p3', 'p4', 'cta', 'danger']) expectFloor(k, [`tint-${k}`], 4.5)
       })
 
       it('p1 vs p2 separable (contrast >= 2 OR hueGap >= 40 OR saturationGap >= 0.5)', () => {

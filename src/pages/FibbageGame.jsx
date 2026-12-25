@@ -720,7 +720,7 @@ export default function FibbageGame({
                   spellCheck={false}
                   enterKeyHint="send"
                   placeholder="YOUR FAKE ANSWER"
-                  className="min-w-0 flex-1 bg-retro-surface border-2 border-retro-border text-retro-text font-pixel text-[11px] text-center uppercase rounded px-3 py-2.5 focus:outline-none focus:border-retro-p1 disabled:opacity-40"
+                  className="min-w-0 flex-1 bg-retro-surface border-2 border-retro-edge text-retro-text font-pixel text-[11px] text-center uppercase rounded px-3 py-2.5 focus:outline-none focus:border-retro-p1 disabled:opacity-40"
                 />
                 <button
                   onClick={handleSubmitLie}
@@ -760,7 +760,7 @@ export default function FibbageGame({
                   'w-full min-h-11 px-3 py-2.5 font-mono text-[12px] text-left rounded border-2 transition press-card',
                   picked
                     ? 'border-retro-cta text-retro-cta shadow-neon-cta'
-                    : 'border-retro-border text-retro-text hover:border-retro-p1/50',
+                    : 'border-retro-edge text-retro-text hover:border-retro-p1',
                   (isMine || (iVoted && !picked)) && 'opacity-40',
                   isMine && 'cursor-not-allowed',
                 )}
@@ -863,7 +863,7 @@ export default function FibbageGame({
                   <button
                     onClick={handleReady}
                     disabled={iReady || readying}
-                    className="w-full py-2.5 font-pixel text-[10px] border-2 border-retro-border text-retro-dim rounded hover:border-retro-p1 hover:text-retro-p1 transition press disabled:opacity-60"
+                    className="w-full py-2.5 font-pixel text-[10px] border-2 border-retro-edge text-retro-dim rounded hover:border-retro-p1 hover:text-retro-p1 transition press disabled:opacity-60"
                   >
                     {iReady ? `READY ✓ ${readyCount}/${seats.length}` : readying ? 'SENDING…' : 'READY'}
                   </button>

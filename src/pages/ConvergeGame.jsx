@@ -243,7 +243,7 @@ export default function ConvergeGame({
                 type="button"
                 onClick={unlock}
                 disabled={unlocking}
-                className="min-h-11 px-3 rounded border-2 border-retro-border text-retro-text font-pixel text-[9px] hover:border-retro-p1/60 disabled:opacity-50"
+                className="min-h-11 px-3 rounded border-2 border-retro-edge text-retro-text font-pixel text-[9px] hover:border-retro-p1 disabled:opacity-50"
               >{unlocking ? 'CHANGING…' : 'CHANGE'}</button>
             </div>
           ) : (
@@ -263,7 +263,7 @@ export default function ConvergeGame({
                 autoCorrect="off"
                 spellCheck="false"
                 enterKeyHint="send"
-                className="min-w-0 flex-1 min-h-12 px-3 rounded border-2 border-retro-border bg-retro-card font-pixel text-[13px] tracking-wider text-retro-text placeholder:text-retro-dim focus:border-retro-cta focus:outline-none"
+                className="min-w-0 flex-1 min-h-12 px-3 rounded border-2 border-retro-edge bg-retro-card font-pixel text-[13px] tracking-wider text-retro-text placeholder:text-retro-dim focus:border-retro-cta focus:outline-none"
               />
               <button
                 type="submit"

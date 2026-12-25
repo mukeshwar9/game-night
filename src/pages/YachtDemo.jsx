@@ -136,7 +136,7 @@ export default function YachtDemo() {
                 aria-label={`${d} bot, your record ${describeLevelRecord(record[d])}`}
                 className={cn(
                   'px-3 py-1 font-pixel text-[8px] uppercase rounded border-2 transition press flex flex-col items-center gap-0.5 disabled:opacity-60',
-                  level === d ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-border text-retro-dim hover:border-retro-p1/50',
+                  level === d ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-edge text-retro-dim hover:border-retro-p1',
                 )}
               >
                 <span>{d}</span>

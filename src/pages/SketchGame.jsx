@@ -1054,7 +1054,7 @@ export default function SketchGame({
                     key={idx}
                     onClick={() => { setPickingIdx(idx); runPick(() => handlePickWord(idx)) }}
                     disabled={picking}
-                    className="w-full min-h-11 rounded border-2 border-retro-border px-3 py-2 font-mono text-[13px] text-retro-text transition press-card hover:border-retro-p1 disabled:opacity-50"
+                    className="w-full min-h-11 rounded border-2 border-retro-edge px-3 py-2 font-mono text-[13px] text-retro-text transition press-card hover:border-retro-p1 disabled:opacity-50"
                   >
                     {picking && pickingIdx === idx ? 'LOCKING IN…' : (
                       <span className="flex items-center justify-between gap-3">
@@ -1209,7 +1209,7 @@ export default function SketchGame({
                   aria-label="Your guess"
                   maxLength={MAX_GUESS_LEN}
                   placeholder="TYPE YOUR GUESS…"
-                  className="min-h-11 min-w-0 flex-1 rounded border-2 border-retro-border bg-retro-surface px-3 py-2 font-mono text-[12px] text-retro-text focus:border-retro-p1 focus:outline-none"
+                  className="min-h-11 min-w-0 flex-1 rounded border-2 border-retro-edge bg-retro-surface px-3 py-2 font-mono text-[12px] text-retro-text focus:border-retro-p1 focus:outline-none"
                 />
                 <button
                   // keep the keyboard (and this button's place) while tapping GO
@@ -1238,7 +1238,7 @@ export default function SketchGame({
                 type="button"
                 onClick={() => setShowAllGuesses(v => !v)}
                 aria-expanded={showAllGuesses}
-                className="min-h-11 w-full rounded border border-retro-border font-pixel text-[8px] tracking-widest text-retro-dim transition press"
+                className="min-h-11 w-full rounded border border-retro-edge font-pixel text-[8px] tracking-widest text-retro-dim transition press"
               >
                 {showAllGuesses ? 'HIDE' : 'ALL'} GUESSES ({allChatEntries.length})
               </button>
@@ -1259,7 +1259,7 @@ export default function SketchGame({
               <button
                 onClick={() => runEndRound(() => advanceDrawingToReveal())}
                 disabled={endingRound}
-                className="min-h-11 rounded border border-retro-border px-5 py-2 font-pixel text-[9px] text-retro-dim transition press hover:border-retro-p2 hover:text-retro-p2 disabled:opacity-50"
+                className="min-h-11 rounded border border-retro-edge px-5 py-2 font-pixel text-[9px] text-retro-dim transition press hover:border-retro-p2 hover:text-retro-p2 disabled:opacity-50"
               >
                 {endingRound ? 'ENDING…' : 'END ROUND'}
               </button>
@@ -1305,7 +1305,7 @@ export default function SketchGame({
             <button
               type="button"
               onClick={() => setMenuOpen(false)}
-              className="min-h-11 w-full rounded border border-retro-border font-pixel text-[9px] text-retro-dim transition press"
+              className="min-h-11 w-full rounded border border-retro-edge font-pixel text-[9px] text-retro-dim transition press"
             >
               CLOSE
             </button>

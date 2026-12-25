@@ -56,7 +56,7 @@ function Chip({ on, onClick, disabled, children, title, className }) {
       onClick={onClick}
       className={cn(
         'px-3 py-1.5 font-pixel text-[8px] rounded border-2 transition press disabled:opacity-50',
-        on ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-border text-retro-dim hover:border-retro-p1/50',
+        on ? 'border-retro-cta text-retro-cta shadow-neon-cta' : 'border-retro-edge text-retro-dim hover:border-retro-p1',
         className,
       )}
     >
@@ -362,7 +362,7 @@ function BamboozleTable({ mode, config, setConfig }) {
           </button>
           <button
             onClick={backToSetup}
-            className="px-4 py-2.5 border border-retro-border text-retro-text font-pixel text-[9px] rounded hover:border-retro-cta transition press"
+            className="px-4 py-2.5 border border-retro-edge text-retro-text font-pixel text-[9px] rounded hover:border-retro-cta transition press"
           >
             CHANGE SETUP
           </button>

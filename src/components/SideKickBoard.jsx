@@ -84,7 +84,7 @@ export function SideKickHud({ hud, toast, ordinalOf, camera = 'chase', onCamera 
               data-testid="sidekick-cam"
               aria-pressed={camera === 'first'}
               aria-label={camera === 'first' ? 'Camera: first person. Switch to chase camera' : 'Camera: chase. Switch to first person'}
-              className="press pointer-events-auto -my-1 min-h-8 whitespace-nowrap rounded-lg border border-retro-border/70 px-1 pt-0.5 text-[7px] leading-none text-retro-text"
+              className="press pointer-events-auto -my-1 min-h-8 whitespace-nowrap rounded-lg border border-retro-edge px-1 pt-0.5 text-[7px] leading-none text-retro-text"
             >
               {camera === 'first' ? '1ST PERSON' : 'CHASE CAM'}
             </button>
@@ -150,7 +150,7 @@ function TiltGauge({ lean, onCenter }) {
       aria-label="Tilt steering. Tap to centre"
       data-testid="sidekick-tilt"
       onClick={onCenter}
-      className={cn(zoneBtn, 'pointer-events-auto gap-2 rounded-2xl border-retro-border bg-retro-card/80 text-[8px] text-retro-p1 backdrop-blur-sm')}
+      className={cn(zoneBtn, 'pointer-events-auto gap-2 rounded-2xl border-retro-edge bg-retro-card/80 text-[8px] text-retro-p1 backdrop-blur-sm')}
       style={{ width: COCKPIT.steerW * 2 + 6, height: COCKPIT.steerH }}
     >
       <span className="relative block h-2 w-[80%] rounded-full bg-retro-border" aria-hidden="true">
@@ -217,7 +217,7 @@ export function SideKickPad({ bind, hud, enabled = true, className, tilt = null,
         type="button"
         aria-label={dust ? 'SPURS' : 'BOOST'}
         data-testid="sidekick-boost-btn"
-        className={cn(zoneBtn, 'pointer-events-auto h-full w-full gap-1 rounded-full border-retro-border bg-retro-card/90 text-[8px] text-retro-cta backdrop-blur-sm', hud?.boostReady && 'border-retro-cta', hud?.boosting && 'bg-retro-tint-cta', dim)}
+        className={cn(zoneBtn, 'pointer-events-auto h-full w-full gap-1 rounded-full border-retro-edge bg-retro-card/90 text-[8px] text-retro-cta backdrop-blur-sm', hud?.boostReady && 'border-retro-cta', hud?.boosting && 'bg-retro-tint-cta', dim)}
         {...bind.boost}
       >
         <Icon path={ico.boost} size={22} fill />
@@ -234,7 +234,7 @@ export function SideKickPad({ bind, hud, enabled = true, className, tilt = null,
           type="button"
           aria-label={`${kickWord} ${tag}`}
           data-testid={id}
-          className={cn(zoneBtn, 'pointer-events-auto gap-1.5 rounded-2xl border-retro-border bg-retro-card/90 text-[8px] text-retro-p2 backdrop-blur-sm', aimed?.side === side && 'border-retro-cta', hud?.cool && 'opacity-60', risk && 'border-retro-danger text-retro-danger', dim)}
+          className={cn(zoneBtn, 'pointer-events-auto gap-1.5 rounded-2xl border-retro-edge bg-retro-card/90 text-[8px] text-retro-p2 backdrop-blur-sm', aimed?.side === side && 'border-retro-cta', hud?.cool && 'opacity-60', risk && 'border-retro-danger text-retro-danger', dim)}
           style={{ width: COCKPIT.kickPair, height: 76 }}
           {...bind.kick(side)}
         >
@@ -277,7 +277,7 @@ export function SideKickPad({ bind, hud, enabled = true, className, tilt = null,
                 key={label}
                 type="button"
                 aria-label={label}
-                className={cn(zoneBtn, 'pointer-events-auto rounded-2xl border-retro-border bg-retro-card/80 text-retro-p1 backdrop-blur-sm', dim)}
+                className={cn(zoneBtn, 'pointer-events-auto rounded-2xl border-retro-edge bg-retro-card/80 text-retro-p1 backdrop-blur-sm', dim)}
                 style={{ width: COCKPIT.steerW, height: COCKPIT.steerH }}
                 {...bind.steer(side)}
               >

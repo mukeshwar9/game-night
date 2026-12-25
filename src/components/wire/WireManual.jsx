@@ -62,7 +62,7 @@ export default function WireManual({ bomb, tab, onTab, solved }) {
             onClick={() => onTab(i)}
             className={cn(
               'min-h-11 rounded border-2 font-pixel text-[8px] tracking-wider flex items-center justify-center gap-1',
-              active === i ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-border text-retro-dim',
+              active === i ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-edge text-retro-dim',
             )}
           >
             {bomb.modules[i].type !== 'gauge' && solved(i) && <span className="text-retro-win" aria-label="done">✓</span>}

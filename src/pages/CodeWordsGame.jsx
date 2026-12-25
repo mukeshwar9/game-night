@@ -468,7 +468,7 @@ export default function CodeWordsGame({
                           onClick={() => writeLobby(lobbyTeams, { ...lobbySpies, [t]: uid })}
                           disabled={lobbyBusy}
                           aria-label={`Make ${nameOf(uid)} spymaster`}
-                          className="min-w-8 min-h-8 font-pixel text-[9px] text-retro-dim border border-retro-border rounded hover:text-retro-cta hover:border-retro-cta disabled:opacity-40"
+                          className="min-w-8 min-h-8 font-pixel text-[9px] text-retro-dim border border-retro-edge rounded hover:text-retro-cta hover:border-retro-cta disabled:opacity-40"
                         >★</button>
                       )}
                       <button
@@ -478,7 +478,7 @@ export default function CodeWordsGame({
                         }}
                         disabled={lobbyBusy}
                         aria-label={`Move ${nameOf(uid)} to ${TEAM_LABEL[otherTeam(t)]}`}
-                        className="min-w-8 min-h-8 font-pixel text-[9px] text-retro-dim border border-retro-border rounded hover:text-retro-cta hover:border-retro-cta disabled:opacity-40"
+                        className="min-w-8 min-h-8 font-pixel text-[9px] text-retro-dim border border-retro-edge rounded hover:text-retro-cta hover:border-retro-cta disabled:opacity-40"
                       >⇄</button>
                     </span>
                   )}
@@ -649,7 +649,7 @@ export default function CodeWordsGame({
                 'font-mono text-[10px] sm:text-[11px] uppercase leading-tight [overflow-wrap:anywhere]',
                 rev ? FILLED[rev.t]
                   : known ? cn('bg-retro-card border-dashed', OUTLINE[known])
-                    : 'bg-retro-card border-retro-border text-retro-text',
+                    : 'bg-retro-card border-retro-edge text-retro-text',
                 clickable && 'hover:border-retro-cta press',
                 mine && 'ring-2 ring-retro-cta',
                 pending && 'arcade-blink',
@@ -689,7 +689,7 @@ export default function CodeWordsGame({
             spellCheck={false}
             placeholder="ONE-WORD CLUE"
             aria-label="Your one-word clue"
-            className="w-full bg-retro-surface border-2 border-retro-border text-retro-text font-pixel text-[11px] text-center rounded px-3 py-2.5 focus:outline-none focus:border-retro-p1"
+            className="w-full bg-retro-surface border-2 border-retro-edge text-retro-text font-pixel text-[11px] text-center rounded px-3 py-2.5 focus:outline-none focus:border-retro-p1"
           />
           <div className="grid grid-cols-9 gap-1" role="radiogroup" aria-label="How many cards">
             {Array.from({ length: CW_MAX_CLUE_NUMBER }, (_, k) => k + 1).map(n => (
@@ -702,7 +702,7 @@ export default function CodeWordsGame({
                 onClick={() => { setClueNumber(n); setClueErr('') }}
                 className={cn(
                   'h-11 rounded border-2 font-pixel text-[10px] transition press',
-                  clueNumber === n ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-border text-retro-dim',
+                  clueNumber === n ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-edge text-retro-dim',
                 )}
               >{n}</button>
             ))}

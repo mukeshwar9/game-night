@@ -18,7 +18,7 @@ export default function CallSignPanel({ module, index, onAction, disabled, busy 
   }
   const transmit = () => onAction({ mod: index, kind: 'transmit', word })
 
-  const arrow = 'min-h-11 w-full rounded border-2 border-retro-border bg-retro-deep font-pixel text-[10px] text-retro-text hover:border-retro-cta disabled:opacity-40'
+  const arrow = 'min-h-11 w-full rounded border-2 border-retro-edge bg-retro-deep font-pixel text-[10px] text-retro-text hover:border-retro-cta disabled:opacity-40'
 
   return (
     <div className="flex flex-col items-center gap-3">

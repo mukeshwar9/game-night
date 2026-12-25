@@ -46,7 +46,7 @@ export default function ThemePreview({ theme, font, caption, className = '' }) {
         <p className="font-mono text-[9px] text-retro-dim leading-snug">Dim body text for hints and rules.</p>
         <div className="flex gap-1.5">
           <span className="flex-1 rounded border-2 border-retro-cta bg-retro-tint-cta py-1 text-center font-pixel text-[7px] text-retro-cta shadow-neon-cta">PLAY AGAIN</span>
-          <span className="flex-1 rounded border-2 border-retro-border py-1 text-center font-pixel text-[7px] text-retro-dim">SWITCH</span>
+          <span className="flex-1 rounded border-2 border-retro-edge py-1 text-center font-pixel text-[7px] text-retro-dim">SWITCH</span>
         </div>
       </div>
 

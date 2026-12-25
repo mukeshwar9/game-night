@@ -20,8 +20,8 @@ export default function DailyTile() {
   return (
     <Link
       to="/daily"
-      className="glass glass-tx group w-full min-h-14 flex items-center gap-3 bg-retro-card border border-retro-border rounded px-3 py-2.5
-        hover:border-retro-cta/50 transition-colors press-card"
+      className="glass glass-tx group w-full min-h-14 flex items-center gap-3 bg-retro-card border border-retro-edge rounded px-3 py-2.5
+        hover:border-retro-cta transition-colors press-card"
     >
       <span className="flex-1 min-w-0">
         <span className="block font-pixel text-[10px] text-retro-text tracking-wider">DAILY PUZZLE</span>
@@ -48,8 +48,8 @@ export function DailyMemoryTile() {
   return (
     <Link
       to="/daily/memory"
-      className="glass glass-tx group w-full min-h-14 flex items-center gap-3 bg-retro-card border border-retro-border rounded px-3 py-2.5
-        hover:border-retro-cta/50 transition-colors press-card"
+      className="glass glass-tx group w-full min-h-14 flex items-center gap-3 bg-retro-card border border-retro-edge rounded px-3 py-2.5
+        hover:border-retro-cta transition-colors press-card"
     >
       <span className="flex-1 min-w-0">
         <span className="block font-pixel text-[10px] text-retro-text tracking-wider">DAILY MEMORY</span>

@@ -29,7 +29,7 @@ export default function WiresManual({ module }) {
             onClick={() => setCount(n)}
             className={cn(
               'flex-1 min-h-11 rounded border-2 font-pixel text-[9px]',
-              count === n ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-border text-retro-dim',
+              count === n ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-edge text-retro-dim',
             )}
           >{n} WIRES</button>
         ))}

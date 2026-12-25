@@ -629,7 +629,7 @@ export default function SpyfairDemo() {
                     'w-full min-h-11 flex items-center justify-between px-4 py-2.5 rounded border-2 font-mono text-[11px] transition press-card',
                     picked
                       ? 'border-retro-p2 text-retro-p2 shadow-neon-p2 bg-retro-tint-p2'
-                      : 'border-retro-border text-retro-text hover:border-retro-p2/60',
+                      : 'border-retro-edge text-retro-text hover:border-retro-p2',
                     myVoteCast && !picked ? 'opacity-50' : '',
                   )}
                 >
@@ -697,7 +697,7 @@ function LocationGuess({ open, disabled = false, onOpen, onClose, onGuess }) {
           <button
             key={loc.name}
             onClick={() => onGuess(i)}
-            className="px-2 py-1.5 border border-retro-border rounded font-mono text-[9px] text-retro-text hover:border-retro-cta hover:text-retro-cta transition press"
+            className="px-2 py-1.5 border border-retro-edge rounded font-mono text-[9px] text-retro-text hover:border-retro-cta hover:text-retro-cta transition press"
           >
             {loc.name}
           </button>
