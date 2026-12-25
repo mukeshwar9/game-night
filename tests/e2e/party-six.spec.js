@@ -13,7 +13,10 @@ const recordToasts = (page) => page.addInitScript(() => {
   window.toastsSeen = []
   new MutationObserver((records) => {
     for (const node of records.flatMap(r => [...r.addedNodes])) {
-      if (node instanceof Element && node.matches('[data-sonner-toast]')) window.toastsSeen.push(node.textContent)
+      if (!(node instanceof Element)) continue
+      // The first toast arrives inside its list, later ones on their own.
+      const toasts = node.matches('[data-sonner-toast]') ? [node] : node.querySelectorAll('[data-sonner-toast]')
+      for (const toast of toasts) window.toastsSeen.push(toast.textContent)
     }
   }).observe(document, { childList: true, subtree: true })
 })
