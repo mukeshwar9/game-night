@@ -3,7 +3,7 @@
 // invite is offered in the room. When the database gives no answer, the invite
 // screen says so and offers another try, and the guest still gets one seat.
 import { test, expect } from '@playwright/test'
-import { createRoom, databaseLine, expectNoPageErrors, newPlayer, onboard, ROOM_URL, uidOf } from './helpers.js'
+import { createRoom, databaseLine, expectNoPageErrors, newPlayer, onboard, recordToasts, ROOM_URL, toastsSeen, uidOf } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
 
 const NS = 'demo-game-night-default-rtdb'
@@ -103,10 +103,7 @@ test('a room that is gone by the time of JOIN GAME says so', async ({ browser, r
 const ROOMS = {
   'a duel': {
     create: (page) => createRoom(page, 'TIC TAC TOE'),
-    joined: async (guest) => {
-      await expect(guest.getByTestId('arrival-title')).toHaveText("YOU'RE IN!")
-      await expect(guest.getByText('SPECTATING', { exact: true })).toHaveCount(0)
-    },
+    joined: (guest) => expect(guest.getByTestId('arrival-title')).toHaveText("YOU'RE IN!"),
   },
   'a party': {
     create: async (page) => {
@@ -129,12 +126,22 @@ for (const [kind, { create, joined }] of Object.entries(ROOMS)) {
     await onboard(alice.page, 'Alice')
     const roomUrl = await create(alice.page)
     const line = await databaseLine(bob.page)
+    await recordToasts(bob.page)
     await openInvite(bob, roomUrl, 'Bobby')
     const uid = await uidOf(bob.page)
     line.lost = lost
     await join(bob)
     await expect(bob.page.getByRole('alert')).toContainText('CHECK YOUR CONNECTION', { timeout: 8000 })
     return { alice, bob, line, uid, gameId: roomUrl.split('/').pop() }
+  }
+
+  // No SEAT TAKEN or A SEAT OPENED on the way in: those are for someone who
+  // came to watch. Alice's reaction reaches the guest after every answer to the
+  // join, so a toast that such an answer brings has been drawn by then.
+  const expectNoToasts = async (alice, bob) => {
+    await alice.page.getByRole('button', { name: 'Send 😂 reaction' }).click()
+    await expect(bob.page.locator('[data-float-kind="emote"]')).toHaveCount(1)
+    expect(await toastsSeen(bob.page)).toEqual([])
   }
 
   test(`a guest whose JOIN GAME for ${kind} gets no answer is told, and TRY AGAIN seats them once`, async ({ browser, request }) => {
@@ -147,8 +154,7 @@ for (const [kind, { create, joined }] of Object.entries(ROOMS)) {
     await bob.page.getByRole('button', { name: 'TRY AGAIN', exact: true }).click()
     await joined(bob.page)
     await expect.poll(() => guestSeats(request, gameId, uid)).toEqual(['Bob the Second'])
-    // By this one request, not as a watcher a free seat was later found for.
-    await expect(bob.page.getByText('A SEAT OPENED')).toHaveCount(0)
+    await expectNoToasts(alice, bob)
 
     expectNoPageErrors(alice, bob)
     for (const p of [alice, bob]) await p.context.close()
@@ -162,10 +168,10 @@ for (const [kind, { create, joined }] of Object.entries(ROOMS)) {
     line.lost = null
     await line.socket.close()
     await expect(bob.page.getByRole('heading', { name: /YOU.RE INVITED/ })).toBeHidden()
-    await expect(bob.page.getByText('SPECTATING')).toHaveCount(0)
     await expect(alice.page.getByText('Bobby', { exact: true })).toBeVisible()
     expect(await guestSeats(request, gameId, uid)).toEqual(['Bobby'])
     expect(await readNode(request, `games/${gameId}/startsAt`)).toBe(startsAt)
+    await expectNoToasts(alice, bob)
 
     expectNoPageErrors(alice, bob)
     for (const p of [alice, bob]) await p.context.close()

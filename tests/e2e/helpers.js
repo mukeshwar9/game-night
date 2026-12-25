@@ -134,3 +134,18 @@ export async function databaseLine(page) {
   })
   return line
 }
+
+// Keeps the words of every toast a page shows: one that came and went between
+// two checks still counts. Call before the page navigates.
+export const recordToasts = (page) => page.addInitScript(() => {
+  window.toastsSeen = []
+  new MutationObserver((records) => {
+    for (const node of records.flatMap(r => [...r.addedNodes])) {
+      if (!(node instanceof Element)) continue
+      // The first toast arrives inside its list, later ones on their own.
+      const toasts = node.matches('[data-sonner-toast]') ? [node] : node.querySelectorAll('[data-sonner-toast]')
+      for (const toast of toasts) window.toastsSeen.push(toast.textContent)
+    }
+  }).observe(document, { childList: true, subtree: true })
+})
+export const toastsSeen = (page) => page.evaluate(() => window.toastsSeen)
