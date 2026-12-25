@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { execPath } from 'node:process'
 import manifest from './ruleMedia.json'
 import { GAME_RULES } from './rules'
 import { mediaHash } from '../../scripts/rule-media/sourceHash.mjs'
@@ -107,7 +108,7 @@ describe('expanded capture script', () => {
   // Bug: an import only Vite can resolve stopped `npm run rules:media` before it opened a browser.
   // With no PATH the browser command is missing, so a script that loads fails there and writes nothing.
   it('loads under plain Node and gets as far as opening the browser', () => {
-    const run = spawnSync(process.execPath, ['scripts/rule-media/capture-axi.mjs'], { env: { PATH: '' }, encoding: 'utf8' })
+    const run = spawnSync(execPath, ['scripts/rule-media/capture-axi.mjs'], { env: { PATH: '' }, encoding: 'utf8' })
     expect(run.stderr).toContain('spawnSync chrome-devtools-axi ENOENT')
   })
 })
