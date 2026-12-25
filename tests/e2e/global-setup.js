@@ -2,7 +2,9 @@
 // Firebase emulators are not up — otherwise every spec would sit on the
 // CONNECTING… splash until its 60 s timeout.
 import net from 'node:net'
+import process from 'node:process'
 import { DB_PORT, AUTH_PORT } from './emulator.js'
+import { tendEmulator } from './emulator-care.js'
 
 const EMULATORS = [
   { name: 'Realtime Database', host: '127.0.0.1', port: DB_PORT },
@@ -31,4 +33,13 @@ export default async function globalSetup() {
       'or start them with `npm run emulators` before `npx playwright test`.',
     )
   }
+
+  // Playwright calls the returned function when the run ends. SIGINT is its own
+  // way to stop early: it closes the browsers, prints what ran and fails.
+  return tendEmulator({
+    onDead: (error) => {
+      console.error(`\nThe Realtime Database emulator stopped answering (${error.message}). Every remaining test would time out, so the run ends here.\n`)
+      process.kill(process.pid, 'SIGINT')
+    },
+  })
 }
