@@ -101,7 +101,9 @@ jobs:
       # scripts/e2e-shards.mjs splits the specs by recorded duration.
       - name: End-to-end tests (production build)
         if: matrix.part != 'rules'
-        run: npm run test:e2e -- $(node scripts/e2e-shards.mjs ${{ matrix.part }}/6)
+        run: |
+          specs=$(node scripts/e2e-shards.mjs ${{ matrix.part }}/6)
+          npm run test:e2e -- $specs
         env:
           E2E_PREVIEW: '1'
           # Serve the production Content-Security-Policy so a blocked request fails a spec.
