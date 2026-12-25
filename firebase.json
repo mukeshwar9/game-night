@@ -92,7 +92,12 @@
         ]
       }
     ],
+    "trailingSlash": false,
     "rewrites": [
+      {
+        "source": "/game/**",
+        "function": { "functionId": "linkPreview", "region": "us-central1", "pinTag": true }
+      },
       {
         "regex": "^/[^.]*$",
         "destination": "/index.html"

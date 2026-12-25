@@ -1,4 +1,5 @@
-// Guarded production deploy: `npm run deploy` (hosting only) or
+// Guarded production deploy: `npm run deploy` (hosting, with the linkPreview
+// function it pins, so run `npm --prefix functions ci` once) or
 // `npm run deploy -- --only hosting,database` to pass your own Firebase args.
 //
 // Refuses to ship anything that isn't a committed, reproducible build:
