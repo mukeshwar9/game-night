@@ -1,5 +1,5 @@
-// Party-first rooms: friends gather in a party (2–4 people), then the host
-// picks a game that fits how many are here. A party is an ordinary room
+// Party-first rooms: friends gather in a party (2–4 people), vote on the next
+// game and the host starts one that fits them. A party is an ordinary room
 // (games/{id}) with `partyRoom: true` that starts on the PARTY lobby and
 // returns to it between games; everything room-level that survives switches
 // (night, queue, hostUid, locked, removed, partyCap) keeps working.
