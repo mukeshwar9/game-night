@@ -3429,6 +3429,8 @@ html[data-motion='reduced'][data-theme='cosy-jumper']::after { animation: none; 
     0 8px 22px rgb(var(--c-glass-shade) / var(--g-drop));
   text-shadow: 0 0 6px rgb(var(--c-bg) / .8);
 }
+/* The pane's white rim would replace a control's outline. */
+[data-theme^="glass"] .glass.border-retro-edge { border-color: rgb(var(--c-edge)); }
 [data-theme^="glass"] .glass-tx { --glass-a: var(--g-alpha-text); }
 [data-theme^="glass"] .glass-sheet {
   --glass-a: var(--g-alpha-sheet);
