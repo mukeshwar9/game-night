@@ -226,7 +226,7 @@ function NightGame({ type }) {
   return (
     <div className="rounded border border-retro-border bg-retro-card p-2 sm:p-4">
       <p className="pb-2 text-center font-pixel text-[9px] text-retro-dim">
-        {cfg.localBlurb || 'PASS & PLAY · ONE SCREEN, TAKE TURNS'}{cfg.localMaxPlayers ? ` · 2-${cfg.localMaxPlayers} PLAYERS` : ''}
+        {cfg.localBlurb || 'ONE PHONE · TAKE TURNS'}{cfg.localMaxPlayers ? ` · 2-${cfg.localMaxPlayers} PLAYERS` : ''}
       </p>
       <Suspense fallback={<LoadingLine />}>
         {cfg.LocalPage ? (

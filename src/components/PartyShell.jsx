@@ -20,6 +20,7 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import Avatar from './Avatar'
 import { cn } from '@/lib/utils'
 import { memberPresent } from '../lib/nightLogic'
+import { getGameConfig } from '../lib/games'
 import {
   SHELL_VIEW_KEY, SHORT_LANDSCAPE_QUERY, effectiveShellView, isPartyFamily, liveVideoUids, restoredShellView, shellTiles, toggleShellMinimised, toggleShellView,
 } from '../lib/partyShellLogic'
@@ -82,11 +83,20 @@ function stateLabel(tile) {
   return null
 }
 
+const ROLE_WORDS = { artist: ', drawing', solved: ', got it' }
+const tileDetail = (tile) => `${tile.symbol ? `, plays ${tile.symbol}` : ''}${tile.score != null ? `, score ${tile.score}` : ''}${ROLE_WORDS[tile.role] ?? ''}`
+
 function Badges({ tile, status, size }) {
   return (
     <>
+      {tile.role === 'artist' && (
+        <span aria-hidden="true" data-testid="shell-role" className="absolute -bottom-1 -left-1 flex h-4 w-4 items-center justify-center rounded-full border border-retro-border bg-retro-card text-[10px] leading-none">✎</span>
+      )}
+      {tile.role === 'solved' && (
+        <span aria-hidden="true" data-testid="shell-role" className="sketch-check-pop absolute -bottom-1 -left-1 flex h-4 w-4 items-center justify-center rounded-full bg-retro-win text-[10px] font-bold leading-none text-retro-bg">✓</span>
+      )}
       {tile.isHost && (
-        <span className="absolute -top-1 -left-1 px-1 rounded-sm bg-retro-cta text-retro-bg font-pixel text-[6px] leading-[10px]" data-testid="host-badge">HOST</span>
+        <span className="absolute -top-1 -left-1 px-1 rounded-sm bg-retro-cta text-retro-bg font-mono font-bold text-[10px] leading-[12px]" data-testid="host-badge">HOST</span>
       )}
       {status?.inVoice && status.muted && (
         <span className="absolute -bottom-1 -right-1 rounded-full bg-retro-danger text-retro-bg flex items-center justify-center" style={{ width: size, height: size }} data-testid="mute-badge">
@@ -99,16 +109,16 @@ function Badges({ tile, status, size }) {
 
 const SYMBOL_TEXT = { X: 'text-retro-p1', O: 'text-retro-p2' }
 
-/** A 2P player's piece and match score (the room no longer draws player cards). */
+/** A player's score, with their piece in a 2P game (the room draws no other player row). */
 function ScoreChip({ tile, className }) {
-  if (!tile.symbol) return null
+  if (tile.score == null) return null
   return (
     <span
-      className={cn('font-pixel leading-none whitespace-nowrap', SYMBOL_TEXT[tile.symbol], className)}
+      className={cn('font-pixel leading-none whitespace-nowrap', tile.symbol ? SYMBOL_TEXT[tile.symbol] : 'text-retro-text', className)}
       data-testid="shell-score"
       aria-hidden="true"
     >
-      {tile.symbol} · {tile.score}
+      {tile.symbol ? `${tile.symbol} · ` : ''}{tile.score}
     </span>
   )
 }
@@ -147,7 +157,7 @@ function BigTile({ tile, status, me, onPerson }) {
       data-seat-card={tile.uid}
       data-testid="shell-tile"
       onClick={onPerson ? () => onPerson(tile) : undefined}
-      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${tile.symbol ? `, plays ${tile.symbol}, score ${tile.score}` : ''}${label ? `, ${label.toLowerCase()}` : ''}${status?.cameraNote ? `, ${status.cameraNote.toLowerCase()}` : ''}`}
+      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${tileDetail(tile)}${label ? `, ${label.toLowerCase()}` : ''}${status?.cameraNote ? `, ${status.cameraNote.toLowerCase()}` : ''}`}
       className={cn(
         'relative flex-1 min-w-0 min-h-24 py-1 flex flex-col items-center gap-1 px-1 rounded border-2 bg-retro-card transition-colors',
         status?.video ? 'justify-end' : 'justify-center',
@@ -155,18 +165,18 @@ function BigTile({ tile, status, me, onPerson }) {
         ringClass(tile, status),
       )}
     >
-      <span className={cn('absolute top-0.5 right-1 font-pixel text-[6px]', SEAT_TEXT[i])}>P{tile.seat}</span>
+      <span className={cn('absolute top-0.5 right-1 font-mono font-bold text-[10px] leading-none', SEAT_TEXT[i])}>P{tile.seat}</span>
       {status?.video
         ? <span className="absolute inset-0 overflow-hidden rounded-[3px]">{status.video}</span>
         : <span className="relative"><Avatar id={tile.avatar} size={48} /></span>}
       <span className={cn('relative w-full line-clamp-2 [overflow-wrap:anywhere] leading-tight font-pixel text-[7px] text-center', status?.video ? 'mt-auto bg-retro-bg/75 text-retro-text' : 'text-retro-text')}>{me ? 'YOU' : tile.name}</span>
-      {label || !tile.symbol
-        ? <span className="font-pixel text-[6px] text-retro-dim h-2">{label}</span>
-        : <ScoreChip tile={tile} className={cn('relative text-[7px] h-2', status?.video && 'bg-retro-bg/75 px-0.5')} />}
+      {label || tile.score == null
+        ? <span className="font-mono font-bold text-[10px] leading-none text-retro-dim h-2.5">{label}</span>
+        : <ScoreChip tile={tile} className={cn('relative text-[8px] h-2.5', status?.video && 'bg-retro-bg/75 px-0.5')} />}
       {status?.cameraNote && (
         <span
           className={cn(
-            'absolute top-3 inset-x-0.5 mx-auto w-fit max-w-full px-1 rounded-sm font-pixel text-[6px] leading-[9px] text-center',
+            'absolute top-3 inset-x-0.5 mx-auto w-fit max-w-full px-1 rounded-sm font-mono font-bold text-[10px] leading-[11px] text-center',
             status.cameraNoteOwn ? 'bg-retro-win text-retro-bg' : 'bg-retro-bg/85 text-retro-text border border-retro-border',
           )}
           data-testid={status.cameraNoteOwn ? 'camera-audience-own' : 'camera-audience-note'}
@@ -188,7 +198,7 @@ function StripFace({ tile, status, me, onPerson }) {
       data-seat-card={tile.uid}
       data-testid="shell-tile"
       onClick={onPerson ? () => onPerson(tile) : undefined}
-      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${tile.symbol ? `, plays ${tile.symbol}, score ${tile.score}` : ''}${label ? `, ${label.toLowerCase()}` : ''}${status?.cameraNote ? `, ${status.cameraNote.toLowerCase()}` : ''}`}
+      aria-label={`${tile.name}${me ? ' (you)' : ''}, seat ${tile.seat}${tileDetail(tile)}${label ? `, ${label.toLowerCase()}` : ''}${status?.cameraNote ? `, ${status.cameraNote.toLowerCase()}` : ''}`}
       className="relative shrink-0 flex flex-col items-center gap-0.5 w-14"
     >
       <span className={cn('relative rounded border-2 bg-retro-card', tile.online ? SEAT_BORDER[i] : 'border-retro-border opacity-60', ringClass(tile, status))}>
@@ -197,8 +207,8 @@ function StripFace({ tile, status, me, onPerson }) {
           : <Avatar id={tile.avatar} size={24} />}
         <Badges tile={tile} status={status} size={12} />
       </span>
-      <span className="w-full line-clamp-2 [overflow-wrap:anywhere] leading-tight font-pixel text-[6px] text-retro-text text-center">{me ? 'YOU' : tile.name}</span>
-      <ScoreChip tile={tile} className="text-[6px]" />
+      <span className="w-full line-clamp-2 [overflow-wrap:anywhere] leading-tight font-mono font-bold text-[10px] text-retro-text text-center">{me ? 'YOU' : tile.name}</span>
+      <ScoreChip tile={tile} className="text-[8px]" />
     </button>
   )
 }
@@ -211,7 +221,7 @@ function ViewToggle({ view, onToggle, onMinimise }) {
         onClick={onToggle}
         aria-label={view === 'tiles' ? 'Switch to small faces' : 'Switch to big tiles'}
         data-testid="shell-view-toggle"
-        className="min-h-9 min-w-9 flex items-center justify-center rounded border border-retro-border bg-retro-card text-retro-dim press"
+        className="min-h-11 min-w-11 flex items-center justify-center rounded border border-retro-border bg-retro-card text-retro-dim press"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           {view === 'tiles'
@@ -225,7 +235,7 @@ function ViewToggle({ view, onToggle, onMinimise }) {
           onClick={onMinimise}
           aria-label="Minimise the player row"
           data-testid="shell-minimise"
-          className="min-h-9 min-w-9 flex items-center justify-center rounded border border-retro-border bg-retro-card text-retro-dim font-pixel text-[10px] press"
+          className="min-h-11 min-w-11 flex items-center justify-center rounded border border-retro-border bg-retro-card text-retro-dim font-pixel text-[10px] press"
         >
           ▴
         </button>
@@ -266,7 +276,7 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
     try { localStorage.setItem(CHAT_DRAWER_KEY, pickedDrawer) } catch { /* private mode */ }
   }, [pickedDrawer])
 
-  const tiles = useMemo(() => shellTiles(game, { inLobby, hostUid, myUid }), [game, inLobby, hostUid, myUid])
+  const tiles = useMemo(() => shellTiles(game, { inLobby, hostUid, myUid, mark: getGameConfig(game?.gameType)?.shellMark }), [game, inLobby, hostUid, myUid])
   const family = isPartyFamily(game)
   // COSY JUMPER hangs a stocking per seat in the wide margins (ChristmasScene).
   useEffect(() => { setFestiveSeats(seatsFromTiles(tiles)) }, [tiles])
@@ -331,7 +341,7 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
               : (videoUids.length ? 'Show the player row, a camera is on' : 'Show the player row')}
             data-testid="shell-expand"
             data-video={videoUids.length || undefined}
-            className="w-full h-[30px] flex items-center justify-center gap-2"
+            className="w-full min-h-11 flex items-center justify-center gap-2"
           >
             {seated.map(t => (
               <span

@@ -103,7 +103,7 @@ export default function ChopScene({
         <div className={cn('absolute inset-x-2.5 flex items-start justify-between z-10', clock ? 'top-8' : 'top-2.5')}>
           <div>
             <p className="font-pixel text-2xl leading-none tabular-nums [text-shadow:2px_2px_0_rgb(var(--c-card))]" aria-label={`${chops} crates`}>{chops}</p>
-            <p className="mt-1 font-pixel text-[6px] text-retro-dim">CRATES</p>
+            <p className="mt-1 font-mono font-bold text-[10px] text-retro-dim">CRATES</p>
             <p className={cn('mt-1.5 w-max rounded-sm border-2 px-1 py-0.5 font-pixel text-[7px]', streak > 2 ? '' : 'invisible', streak > 9 ? 'border-retro-text bg-retro-cta text-retro-card' : 'border-retro-cta bg-retro-tint-cta text-retro-cta')}>
               STREAK ×{streak}
             </p>
@@ -112,7 +112,7 @@ export default function ChopScene({
             <div className={cn('flex items-center gap-1.5 rounded border-2 py-0.5 pl-0.5 pr-1.5', lead.ahead ? 'border-retro-p1 bg-retro-tint-p1 text-retro-p1' : 'border-retro-p2 bg-retro-tint-p2 text-retro-p2')}>
               <Avatar id={lead.avatar} size={24} className="w-5 h-5 rounded-sm" />
               <span className="font-pixel leading-none">
-                <span className="block text-[5px] text-retro-dim">{lead.label}</span>
+                <span className="block font-mono font-bold text-[10px] text-retro-dim">{lead.label}</span>
                 <span className="block mt-0.5 text-[7px]">{lead.text}</span>
               </span>
             </div>

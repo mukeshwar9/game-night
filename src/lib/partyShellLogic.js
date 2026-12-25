@@ -99,14 +99,17 @@ export function turnUid(game) {
  *
  * In a 2P game inside the party the two players' tiles also carry their
  * `symbol` ('X' / 'O') and match `score`, so the fitted room can drop the
- * page's own player cards; everyone else (and every party game) has null.
+ * page's own player cards; everyone else has null. A party game that marks its
+ * players (registry `shellMark(game, uid)`: `{ role, score }`) gets those on the
+ * same tiles, so its page draws no second row of players.
  * @param {any} game
- * @param {{ inLobby?: boolean, cap?: number, hostUid?: string | null, myUid?: string | null }} [opts]
+  * @param {{ inLobby?: boolean, cap?: number, hostUid?: string | null, myUid?: string | null,
+ *   mark?: ((game: any, uid: string) => { role: string | null, score: number } | null) | null }} [opts]
  * @returns {{ key: string, uid: string | null, name: string, avatar: any, seat: number, online: boolean,
  *   isHost: boolean, turn: boolean, seatState: 'playing' | 'watching' | 'empty', invite: boolean,
- *   symbol: 'X' | 'O' | null, score: number | null }[]}
+ *   symbol: 'X' | 'O' | null, score: number | null, role: string | null }[]}
  */
-export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostUid = null, myUid = null } = {}) {
+export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostUid = null, myUid = null, mark = null } = {}) {
   const family = isPartyFamily(game)
   const everyone = partyMembers(game, family)
   const members = everyone.slice(0, SHELL_MAX_SEATS)
@@ -122,6 +125,7 @@ export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostU
   const symbolOf = (uid) => (family ? null : /** @type {const} */ (['X', 'O']).find((s) => game?.players?.[s]?.playerId === uid) ?? null)
   const tiles = members.map((m) => {
     const symbol = symbolOf(m.uid)
+    const marked = family && !inLobby ? mark?.(game, m.uid) ?? null : null
     return {
     key: m.uid,
     uid: m.uid,
@@ -134,7 +138,8 @@ export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostU
     seatState: /** @type {'playing' | 'watching' | 'empty'} */ (seated.has(m.uid) ? 'playing' : 'watching'),
     invite: false,
     symbol,
-    score: symbol ? (Number(game?.scores?.[symbol]) || 0) : null,
+    score: symbol ? (Number(game?.scores?.[symbol]) || 0) : marked?.score ?? null,
+    role: marked?.role ?? null,
   }
   })
   if (inLobby) {
@@ -142,7 +147,7 @@ export function shellTiles(game, { inLobby = false, cap = SHELL_MAX_SEATS, hostU
     for (let i = 0; i < slots; i++) {
       tiles.push({
         key: `empty-${tiles.length + 1}`, uid: null, name: '', avatar: null,
-        seat: tiles.length + 1, online: false, isHost: false, turn: false, seatState: 'empty', invite: true, symbol: null, score: null,
+        seat: tiles.length + 1, online: false, isHost: false, turn: false, seatState: 'empty', invite: true, symbol: null, score: null, role: null,
       })
     }
   }

@@ -88,3 +88,8 @@ export function homeGreeting({ name, firstVisit }) {
   if (!n) return 'GAME NIGHT'
   return firstVisit ? `HI, ${n}!` : `WELCOME BACK, ${n}`
 }
+
+// Home's big line, met or welcomed back by the same rule as the greeting.
+export function homeHeadline({ firstVisit }) {
+  return firstVisit ? 'WHAT DO YOU WANT TO PLAY?' : 'READY FOR ANOTHER ROUND?'
+}

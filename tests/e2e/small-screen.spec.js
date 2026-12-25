@@ -2,7 +2,7 @@
 // name stays whole on its card, the Chomp poison cell is not clipped, and the
 // Mental Math setup chips keep their text inside the button.
 import { test, expect } from '@playwright/test'
-import { createRoom, onboard } from './helpers.js'
+import { createRoom, onboard, roomMenuPick } from './helpers.js'
 
 test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true })
 
@@ -21,7 +21,7 @@ test('long game names fit in the switch-game sheet without splitting a word', as
   await page.setViewportSize({ width: 411, height: 800 }) // a Pixel 7a
   await onboard(page, 'Alice')
   await createRoom(page, 'TIC TAC TOE')
-  await page.getByRole('button', { name: /^switch game$/i }).first().click()
+  await roomMenuPick(page, 'SWITCH GAME')
   const sheet = page.getByRole('dialog', { name: 'Play another game' })
   for (const name of ['BREAKTHROUGH', 'CONNECT FOUR', 'CHAIN REACTION']) {
     await sheet.getByRole('textbox').first().fill(name.toLowerCase())

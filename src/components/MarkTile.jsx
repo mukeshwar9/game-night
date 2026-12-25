@@ -22,7 +22,7 @@ const SIZES = {
 
 const GLYPH_CORNER = {
   xs: null,
-  sm: 'text-[6px] top-0 right-px',
+  sm: 'text-[8px] top-0 right-px',
   md: 'text-[7px] sm:text-[9px] top-0.5 right-0.5',
   lg: 'text-[7px] sm:text-[9px] top-0.5 right-0.5',
   fluid: 'text-[8px] sm:text-[10px] top-0.5 right-1',

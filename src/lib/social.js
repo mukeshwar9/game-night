@@ -154,7 +154,7 @@ export async function ensureProfile() {
     updatedAt: Date.now(),
   }
   // A transaction, not a blind set: the invite screen can save a typed name
-  // (saveDisplayName) while this first-boot create is still allocating a code,
+  // (setProfile) while this first-boot create is still allocating a code,
   // and that name must survive — fields already on the node win.
   const { snapshot } = await runTransaction(userRef, cur => {
     if (!cur) return profile
@@ -178,16 +178,6 @@ async function mirrorPublic(uid, p) {
   const pub = publicProfile(p)
   if (!pub) return
   try { await set(ref(db, `profiles/${uid}`), pub) } catch { /* retried next boot */ }
-}
-
-// Save a name chosen outside the Profile page (the invite screen). Mirrors to
-// localStorage first so this room join reads it synchronously, then persists
-// it to users/{uid} so ensureProfile never swaps it back for Guest-XXXX.
-export async function saveDisplayName(name) {
-  const trimmed = String(name || '').trim().slice(0, 20)
-  if (!trimmed) return
-  try { localStorage.setItem('playerName', trimmed) } catch { /* quota — ignore */ }
-  await setProfile({ displayName: trimmed })
 }
 
 export async function setProfile({ displayName, avatar, theme, fontFamily } = {}) {

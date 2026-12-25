@@ -8,6 +8,8 @@ import { buildIdFromFiles } from './src/lib/sourcemapLogic.js'
 import { renderContactTokens } from './src/lib/contactLogic.js'
 import { readHostingCsp, withEmulatorOrigins } from './scripts/csp.mjs'
 import { parseAppStoreId, smartBannerContent } from './src/lib/storeLinks.js'
+import { applyPreview, soloPreview } from './src/lib/linkPreviewLogic.js'
+import previewGames from './src/lib/previewGames.json' with { type: 'json' }
 
 // Vite writes the entry <script> and its ~18 <link rel="modulepreload">s
 // before the stylesheet. The stylesheet is the only render-blocking request
@@ -133,6 +135,36 @@ function privateSourcemaps() {
   }
 }
 
+// Chat apps read a shared link's card without running the app, so each
+// /solo/<type> gets its own copy of index.html naming that game. Hosting serves
+// a file before any rewrite, so these cost nothing and load like index.html.
+// Written after the service worker, which must not precache them.
+function soloPreviewPages() {
+  let outDir = 'dist'
+  return {
+    name: 'solo-preview-pages',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    closeBundle: {
+      order: 'post',
+      sequential: true,
+      handler() {
+        const index = path.join(outDir, 'index.html')
+        if (!fs.existsSync(index)) return
+        const html = fs.readFileSync(index, 'utf8')
+        for (const [type, game] of Object.entries(previewGames)) {
+          if (type === 'party') continue
+          const dir = path.join(outDir, 'solo', type)
+          fs.mkdirSync(dir, { recursive: true })
+          fs.writeFileSync(path.join(dir, 'index.html'), applyPreview(html, soloPreview(type, game), `/solo/${type}`))
+        }
+      },
+    },
+  }
+}
+
 // The service worker precaches the app shell only: the entry, its CSS and
 // every route page in App.jsx (plus first-run onboarding) and the lazily
 // imported music engine (so a stale shell never points at a deleted chunk),
@@ -216,7 +248,7 @@ export default defineConfig({
       manifest: {
         name: 'Game Night',
         short_name: 'Game Night',
-        description: '70+ quick games for 2–8 friends, or play the CPU. No account needed.',
+        description: '90+ quick games for 2–8 friends, or play the CPU. No account needed.',
         // Mirror the default theme (MATCHA): theme_color matches --c-cta and the
         // index.html theme-color meta, background_color matches --c-bg, so an
         // installed app's splash is the same light ground the app paints.
@@ -288,5 +320,6 @@ export default defineConfig({
         ],
       },
     }),
+    soloPreviewPages(),
   ],
 })

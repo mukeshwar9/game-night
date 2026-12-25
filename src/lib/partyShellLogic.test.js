@@ -127,6 +127,12 @@ describe('shellTiles', () => {
     expect(tiles.map(t => t.seatState)).toEqual(['playing', 'playing', 'watching'])
     expect(tiles[0].turn).toBe(true)
   })
+  it('carries what a party game marks on its players, never in the lobby', () => {
+    const mark = (_game, uid) => (uid === 'c' ? null : { role: uid === 'a' ? 'artist' : null, score: 30 })
+    const tiles = shellTiles(party({ status: 'playing' }), { mark })
+    expect(tiles.map(t => [t.role, t.score, t.symbol])).toEqual([['artist', 30, null], [null, 30, null], [null, null, null]])
+    expect(shellTiles(party(), { mark, inLobby: true }).every(t => t.score === null && t.role === null)).toBe(true)
+  })
   it('carries the 2P symbol and match score on the two players only', () => {
     const g = {
       partyRoom: true, status: 'playing', currentTurn: 'O',

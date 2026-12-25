@@ -164,7 +164,7 @@ const DartsTable = forwardRef(function DartsTable({
                 </span>
               </div>
               {state.cfg.nerves && (
-                <span className="mt-0.5 block font-pixel text-[6px] text-retro-dim" title="Hand shake">{nervesLabel(f)}</span>
+                <span className="mt-0.5 block font-mono font-bold text-[10px] text-retro-dim" title="Hand shake">{nervesLabel(f)}</span>
               )}
             </div>
           )

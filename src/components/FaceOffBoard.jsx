@@ -35,7 +35,7 @@ const SEAT = {
 
 function Answer({ value, small }) {
   return (
-    <span className={cn('rounded-sm px-1 py-0.5 font-pixel text-retro-card leading-none', small ? 'text-[6px]' : 'text-[8px]', value ? 'bg-retro-win' : 'bg-retro-danger')}>
+    <span className={cn('rounded-sm px-1 py-0.5 text-retro-card leading-none', small ? 'font-mono font-bold text-[10px]' : 'font-pixel text-[8px]', value ? 'bg-retro-win' : 'bg-retro-danger')}>
       {value ? 'YES' : 'NO'}
     </span>
   )
@@ -46,7 +46,7 @@ function Seat({ side, name, secret, left, total, wins, on, mine }) {
   const c = SEAT[side]
   return (
     <div className={cn('relative flex items-center gap-1.5 rounded border-2 px-1.5 py-1 min-w-0', on ? cn(c.border, c.tint) : 'border-retro-border bg-retro-card')}>
-      {on && <span className={cn('absolute -top-2 left-1 rounded-sm px-1 py-px font-pixel text-[6px] text-retro-card', c.fill)}>TURN</span>}
+      {on && <span className={cn('absolute -top-2 left-1 rounded-sm px-1 py-px leading-none font-mono font-bold text-[10px] text-retro-card', c.fill)}>TURN</span>}
       {secret
         ? <Avatar id={secret.avatar} size={48} className="w-8 h-8 rounded-sm" />
         : <span className="w-8 h-8 shrink-0 rounded-sm border-2 border-dashed border-retro-structure grid place-items-center font-pixel text-xs text-retro-dim" aria-hidden="true">?</span>}
@@ -56,7 +56,7 @@ function Seat({ side, name, secret, left, total, wins, on, mine }) {
       </span>
       <span className={cn('font-pixel text-xs text-right leading-none', c.text)} aria-label={`${left} of ${total} faces left`}>
         {left}
-        <span className="block mt-0.5 text-[5px] text-retro-dim">LEFT</span>
+        <span className="block mt-0.5 font-mono font-bold text-[10px] text-retro-dim">LEFT</span>
       </span>
       <span className="absolute inset-x-1 bottom-px h-[3px] bg-retro-text/10" aria-hidden="true">
         <span className={cn('block h-full origin-left', c.fill)} style={{ transform: `scaleX(${1 - (left - 1) / (total - 1)})` }} />
@@ -126,7 +126,7 @@ export default function FaceOffBoard({
                 <Avatar id={f.avatar} size={48} className={cn('block w-full h-auto', isDown && 'invisible')} />
                 {isDown && <span className="absolute inset-x-0 top-[26%] text-center font-pixel text-xs text-retro-structure" aria-hidden="true">×</span>}
                 {yes && <span className="absolute right-0 top-0 border-[5px] border-retro-cta border-l-transparent border-b-transparent" aria-hidden="true" />}
-                <span className={cn('block text-center font-pixel text-[5px] leading-none py-0.5', isDown ? 'text-retro-structure' : 'bg-retro-card border-t border-retro-text text-retro-text')}>
+                <span className={cn('block truncate text-center font-mono font-bold text-[10px] leading-none tracking-tight py-0.5', isDown ? 'text-retro-structure' : 'bg-retro-card border-t border-retro-text text-retro-text')}>
                   {f.name}
                 </span>
               </button>
@@ -173,7 +173,7 @@ export default function FaceOffBoard({
                 aria-pressed={isSel}
                 aria-label={used ? `${q.label} asked, answer ${asked[q.id] ? 'yes' : 'no'}` : q.label}
                 className={cn(
-                  'relative grid place-items-center content-center gap-1 h-10 rounded border font-pixel text-[6px] transition',
+                  'relative grid place-items-center content-center gap-1 h-11 rounded border font-mono font-bold text-[10px] leading-none transition',
                   used ? 'border-retro-border bg-retro-deep text-retro-structure translate-y-0.5 cursor-default'
                     : isSel ? 'border-2 border-retro-cta bg-retro-tint-cta text-retro-cta shadow-[0_3px_0_rgb(var(--c-cta)/0.6)]'
                       : 'border-retro-text bg-retro-card text-retro-text shadow-[0_3px_0_rgb(var(--c-structure))] press disabled:opacity-55',

@@ -52,7 +52,7 @@ function Die({ value, held, rolling, seat, onClick, disabled, index }) {
         {!blank && <Pips value={value} className={held ? seat.fill : 'bg-retro-text'} />}
       </button>
       {held && (
-        <span className={cn('absolute inset-x-0.5 -bottom-4 rounded-sm text-center font-pixel text-[6px] leading-none py-0.5 text-retro-card', seat.fill)}>
+        <span className={cn('absolute inset-x-0.5 -bottom-4 rounded-sm text-center font-mono font-bold text-[10px] leading-none py-0.5 text-retro-card', seat.fill)}>
           HELD
         </span>
       )}
@@ -91,7 +91,7 @@ export function YachtSeats({ seats, turnUid, viewUid, onView }) {
             )}
           >
             {on && (
-              <span className={cn('absolute -top-2 left-1 rounded-sm px-1 py-px font-pixel text-[6px] text-retro-card', c.fill)}>TURN</span>
+              <span className={cn('absolute -top-2 left-1 rounded-sm px-1 py-px leading-none font-mono font-bold text-[10px] text-retro-card', c.fill)}>TURN</span>
             )}
             <Avatar id={s.avatar} size={compact ? 28 : 32} />
             <span className="min-w-0 flex-1 font-mono text-[10px] truncate max-w-full">{s.name}</span>
@@ -164,7 +164,7 @@ export default function YachtBoard({
           <span className="truncate">{b.label}</span>
         </span>
         {best === b.id && !isSel && (
-          <span className="absolute -top-1.5 right-8 rounded-sm border border-retro-cta bg-retro-card px-0.5 text-[6px] text-retro-cta">BEST</span>
+          <span className="absolute -top-1.5 right-8 rounded-sm border border-retro-cta bg-retro-card px-0.5 leading-none font-mono font-bold text-[10px] text-retro-cta">BEST</span>
         )}
         {done
           ? <span className="text-[9px] text-retro-text tabular-nums">{v}</span>
@@ -219,10 +219,10 @@ export default function YachtBoard({
       )}
       <div className="grid grid-cols-2 gap-1.5">
         <div className="space-y-1">
-          <p className="flex justify-between font-pixel text-[6px] text-retro-dim px-0.5"><span>NUMBERS</span><span>ADD THAT FACE</span></p>
+          <p className="flex justify-between whitespace-nowrap font-mono font-bold text-[10px] tracking-tight text-retro-dim px-0.5"><span>NUMBERS</span><span>ADD THAT FACE</span></p>
           {BOXES.slice(0, 6).map(box)}
           <div
-            className={cn('flex items-center gap-1 h-8 rounded border border-dashed px-1.5 font-pixel text-[6px]', totals.bonus ? 'border-retro-win text-retro-win bg-retro-tint-p1' : 'border-retro-structure text-retro-dim')}
+            className={cn('flex items-center gap-1 h-8 rounded border border-dashed px-1.5 font-mono font-bold text-[10px]', totals.bonus ? 'border-retro-win text-retro-win bg-retro-tint-p1' : 'border-retro-structure text-retro-dim')}
             aria-label={`Bonus ${UPPER_BONUS} at ${UPPER_BONUS_AT}: ${Math.min(totals.upper, UPPER_BONUS_AT)} so far`}
           >
             <span className="whitespace-nowrap">BONUS +{UPPER_BONUS}</span>
@@ -233,7 +233,7 @@ export default function YachtBoard({
           </div>
         </div>
         <div className="space-y-1">
-          <p className="font-pixel text-[6px] text-retro-dim px-0.5">COMBOS</p>
+          <p className="font-mono font-bold text-[10px] text-retro-dim px-0.5">COMBOS</p>
           {BOXES.slice(6).map(box)}
         </div>
       </div>

@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 import Avatar from './Avatar'
 import PixelDots from './loading/PixelDots'
 
-export default function PlayerCard({ name, symbol, isActive, isMe, score, online, away = false, avatar, popIn = false, arriving = false }) {
+export default function PlayerCard({ name, symbol, isActive, isMe, score, online, away = false, avatar, popIn = false, arriving = false, compact = false }) {
   const isX = symbol === 'X'
   // Empty O seat pre-game (no name, no avatar) — an inviting open slot,
   // not an error state. X is always filled (creator), so this only ever
@@ -27,7 +27,8 @@ export default function PlayerCard({ name, symbol, isActive, isMe, score, online
   // (ReactionFloats.jsx).
   return (
     <div data-seat-card={symbol} className={cn(
-      'flex items-center gap-2.5 px-3 py-2.5 border-2 rounded transition duration-200',
+      'flex items-center border-2 rounded transition duration-200',
+      compact ? 'gap-2 px-2 py-1' : 'gap-2.5 px-3 py-2.5',
       popIn && 'seat-pop',
       isActive
         ? isX
@@ -38,10 +39,11 @@ export default function PlayerCard({ name, symbol, isActive, isMe, score, online
       {/* Avatar (or symbol fallback) with role chip + presence dot */}
       <div className="relative flex-shrink-0">
         {avatar ? (
-          <Avatar id={avatar} size={36} />
+          <Avatar id={avatar} size={compact ? 28 : 36} />
         ) : (
           <span className={cn(
-            'font-pixel text-base w-9 h-9 flex items-center justify-center rounded',
+            'font-pixel flex items-center justify-center rounded',
+            compact ? 'text-xs w-7 h-7' : 'text-base w-9 h-9',
             isX
               ? 'text-retro-p1 bg-retro-tint-p1 text-glow-p1'
               : 'text-retro-p2 bg-retro-tint-p2 text-glow-p2',

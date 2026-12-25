@@ -21,7 +21,7 @@ export default function AvatarStudioHost() {
   return (
     <Suspense fallback={null}>
       {ui.open === 'look'
-        ? <AvatarStudio saved={saved} name={name} onClose={closeAvatarOverlay} />
+        ? <AvatarStudio saved={saved} name={name} onSaved={ui.onSaved} onClose={closeAvatarOverlay} />
         : <PetPicker saved={saved} onClose={closeAvatarOverlay} onEditLook={openAvatarStudio} />}
     </Suspense>
   )

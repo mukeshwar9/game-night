@@ -24,7 +24,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabi
 // A save from elsewhere (another device) while the studio is open: an untouched
 // draft follows it; edits in progress are kept, with a notice offering the
 // newer saved look instead.
-export default function AvatarStudio({ saved, name, onClose }) {
+export default function AvatarStudio({ saved, name, onSaved, onClose }) {
   const [draft, setDraft] = useState(saved)
   const [base, setBase] = useState(saved)
   const [outsideSave, setOutsideSave] = useState(false)
@@ -95,6 +95,7 @@ export default function AvatarStudio({ saved, name, onClose }) {
       return
     }
     await setProfile({ avatar: draft })
+    onSaved?.(draft)
     toast.success('AVATAR SAVED!')
     onClose()
   }, () => toast.error("COULDN'T SAVE YOUR AVATAR — TRY AGAIN."))

@@ -29,6 +29,7 @@ import {
 } from '../lib/sketchLogic'
 import {
   canvasSide,
+  deltaLine,
   isKeyboardUp,
   faceTiles,
   gotItLabel,
@@ -37,6 +38,7 @@ import {
   galleryFor,
   podium,
 } from '../lib/sketchStageLogic'
+import { shellActive } from '../lib/partyShellLogic'
 import { replayOver } from '../lib/sketchReplayLogic'
 import {
   HEART_HINT_MS,
@@ -76,6 +78,7 @@ import { TimerRing, FaceStrip, Blanks, GuessBubbles, Podium, HeartButton, CrowdF
 import SketchGalleryShare from '../components/SketchShare'
 import { shareFavourite, sharePodium } from '../lib/sketchShareLogic'
 import Avatar from '../components/Avatar'
+import MoreMenuButton from '../components/MoreMenuButton'
 import GameSwitcher from '../components/GameSwitcher'
 import { getStageTyping, setStageTyping } from '../lib/shellBridge'
 import RoundEndPanel from '../components/RoundEndPanel'
@@ -162,7 +165,7 @@ function isCoarsePointer() {
 // The drawing column's size: as wide as the column, but short enough that the
 // faces, the word and the dock (or the guess box) stay on one screen, also with
 // the keyboard up. See canvasSide() in sketchStageLogic.js.
-function useStageSide(role) {
+function useStageSide(role, faces) {
   const stageRef = useRef(null)
   const baselineRef = useRef(0)
   const keyboardUpRef = useRef(false)
@@ -198,6 +201,7 @@ function useStageSide(role) {
         stageTop: Math.max(0, stage.getBoundingClientRect().top + window.scrollY - headerH),
         keyboardUp,
         role,
+        faces,
       })
       setSide(s => (s === next ? s : next))
     }
@@ -224,7 +228,7 @@ function useStageSide(role) {
       mo?.disconnect()
       setStageTyping(false)
     }
-  }, [role])
+  }, [role, faces])
   return [stageRef, side]
 }
 
@@ -301,8 +305,10 @@ export default function SketchGame({
   const [coarsePointer] = useState(isCoarsePointer)
   // Stage screen state: hints, the artist menu, the guess list, the gallery.
   const hints = round?.hints ?? []
+  // A party room's shell already shows every face, with role and score.
+  const inShell = shellActive(game)
   const stageRole = isArtist ? 'artist' : iGuess && !haveIGuessedCorrectly && !amSittingOut ? 'guesser' : 'watcher'
-  const [stageRef, stageSide] = useStageSide(stageRole)
+  const [stageRef, stageSide] = useStageSide(stageRole, !inShell)
   const [menuOpen, setMenuOpen] = useState(false)
   const [hintFlash, setHintFlash] = useState(null)       // n of the newest hint, shown for a moment
   const [showAllGuesses, setShowAllGuesses] = useState(false)
@@ -1016,14 +1022,14 @@ export default function SketchGame({
 
   return (
     <div className="space-y-2" ref={stageRef} data-testid="sketch-stage" data-phase={round.phase} data-role={stageRole}>
-      <FaceStrip
+      {!inShell && <FaceStrip
         tiles={tiles}
         mySeat={mySeat}
         deltas={pointsReady ? revealDeltas : null}
         holdableId={canReportArtist ? round.artist : null}
         onHold={() => setMenuOpen(true)}
         onTap={() => toast('HOLD THE ARTIST’S FACE TO REPORT THE DRAWING', { id: 'sketch-hold-tip' })}
-      />
+      />}
 
       {/* ---- CHOOSING PHASE ---- */}
       {round.phase === 'choosing' && (
@@ -1127,6 +1133,11 @@ export default function SketchGame({
                       {TIER_LABELS[roundEntry.tier]} WORD · POINTS {multiplierLabel(roundEntry.tier)}
                     </p>
                   )}
+                  {inShell && pointsReady && deltaLine(revealDeltas, players, mySeat) && (
+                    <p className="font-pixel text-[9px] leading-snug tracking-wider text-retro-win" data-testid="sketch-deltas">
+                      {deltaLine(revealDeltas, players, mySeat)}
+                    </p>
+                  )}
                   {!round.scored && <p className="font-pixel text-[9px] text-retro-cta arcade-blink">TALLYING…</p>}
                 </>
               )}
@@ -1136,6 +1147,10 @@ export default function SketchGame({
               totalMs={round.phase === 'reveal' ? REVEAL_MS : (round.drawMs ?? DRAW_MS)}
               now={nowMs}
             />
+            {/* No faces row to hold in a party room: the report menu gets a button. */}
+            {inShell && canReportArtist && (
+              <MoreMenuButton onClick={() => setMenuOpen(true)} label="Drawing menu" expanded={menuOpen} />
+            )}
           </div>
 
           <SketchCanvas
@@ -1296,10 +1311,6 @@ export default function SketchGame({
             </button>
           </div>
         </BottomSheet>
-      )}
-
-      {isPlayer && !proposal && onSwitchGame && (
-        <div data-typing-hide=""><GameSwitcher currentType="sketch" onSwitch={onSwitchGame} /></div>
       )}
     </div>
   )

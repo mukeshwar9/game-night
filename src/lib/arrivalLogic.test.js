@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   ARRIVING_TTL_MS, BANNER_MS, COUNTDOWN_MS, arrivalCopy, arrivalProgress, arrivalState, arrivingCount,
-  countdownEligible, hostWaitingLine, inviteShareText, movesBlocked, newcomerName,
+  countdownEligible, hostWaitingLine, inviteShareText, movesBlocked, newcomerName, partyDuelStart,
   steppedAwayLine,
 } from './arrivalLogic'
 
@@ -160,5 +160,35 @@ describe('steppedAwayLine', () => {
   it('says nothing when everyone else is here', () => {
     expect(steppedAwayLine(members, members, 'a')).toBeNull()
     expect(steppedAwayLine(members, [{ uid: 'b' }, { uid: 'c' }], 'a')).toBeNull()
+  })
+})
+
+describe('partyDuelStart', () => {
+  const room = { partyRoom: true, status: 'waiting' }
+  const updates = { status: 'waiting', lobby: true, startsAt: null, players: { X: { name: 'Asha' }, O: { name: 'Ben' } } }
+  const go = (over = {}) => partyDuelStart({ cfg: {}, room, updates, stamp: 'NOW', ...over })
+
+  it('starts a duel at once, with the countdown', () => {
+    expect(go()).toMatchObject({ status: 'playing', lobby: null, startsAt: 'NOW' })
+  })
+  it('starts a game with its own pacing without a countdown', () => {
+    expect(go({ cfg: { custom: true, realtime: true } })).toMatchObject({ status: 'playing', lobby: null, startsAt: null })
+  })
+  it('keeps the waiting room when there is something to set up or someone to wait for', () => {
+    expect(go({ cfg: { lobbySetup: true } })).toBe(updates)
+    expect(go({ cfg: { waitForStart: true } })).toBe(updates)
+    expect(go({ updates: { ...updates, players: { X: { name: 'Asha' } } } }).status).toBe('waiting')
+  })
+  it('leaves party games, plain rooms and a running room alone', () => {
+    expect(go({ cfg: { nPlayer: true } })).toBe(updates)
+    expect(go({ room: { status: 'waiting' } })).toBe(updates)
+    expect(go({ room: { partyRoom: true, status: 'finished' } })).toBe(updates)
+  })
+})
+
+describe('arrivalCopy in a party', () => {
+  it('names the pair, not an arrival', () => {
+    const players = { X: { name: 'Asha' }, O: { name: 'Ben' } }
+    expect(arrivalCopy({ mySeat: 'O', players, currentTurn: 'X', party: true })).toEqual({ title: 'ASHA VS BEN', sub: 'ASHA GOES FIRST' })
   })
 })

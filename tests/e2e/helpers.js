@@ -24,15 +24,20 @@ export async function newPlayer(browser, contextOptions = {}) {
   return { context, page, errors, cspViolations }
 }
 
-// Onboarding's two steps: NAME (pre-filled with a suggestion) → LOOK → the
-// final button (LET'S PLAY on Home, JOIN GAME from an invite link).
+// First run. On Home, two steps: NAME (pre-filled with a suggestion) → LOOK →
+// LET'S PLAY. An invite link (`finalButton` 'JOIN GAME') is one screen: the
+// name, then JOIN GAME.
 export async function completeOnboarding(page, name, finalButton) {
-  await expect(page.getByRole('heading', { name: 'WHAT SHOULD WE CALL YOU?' })).toBeVisible()
+  const invite = finalButton === 'JOIN GAME'
+  const heading = page.getByRole('heading', { name: invite ? /YOU.RE INVITED/ : 'WHAT SHOULD WE CALL YOU?' })
+  await expect(heading).toBeVisible()
   await page.getByRole('textbox', { name: 'Your name' }).fill(name)
-  await page.getByRole('button', { name: /^NEXT: PICK A LOOK/ }).click()
-  await expect(page.getByRole('heading', { name: 'PICK YOUR LOOK' })).toBeVisible()
+  if (!invite) {
+    await page.getByRole('button', { name: /^NEXT: PICK A LOOK/ }).click()
+    await expect(page.getByRole('heading', { name: 'PICK YOUR LOOK' })).toBeVisible()
+  }
   await page.getByRole('button', { name: finalButton, exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'PICK YOUR LOOK' })).toBeHidden()
+  await expect(invite ? heading : page.getByRole('heading', { name: 'PICK YOUR LOOK' })).toBeHidden()
 }
 
 // First visit to `/`: the two-step first-run flow.
@@ -53,12 +58,10 @@ export async function createRoom(page, gameLabel) {
   return page.url()
 }
 
-// A brand-new visitor opening an invite link: YOU'RE INVITED! → name → look → JOIN GAME.
+// A brand-new visitor opening an invite link: YOU'RE INVITED! → name → JOIN GAME.
 export async function joinViaInvite(page, roomUrl, name) {
   await page.goto(roomUrl)
-  await expect(page.getByRole('heading', { name: /YOU.RE INVITED/ })).toBeVisible()
   await completeOnboarding(page, name, 'JOIN GAME')
-  await expect(page.getByRole('heading', { name: /YOU.RE INVITED/ })).toBeHidden()
 }
 
 export function expectNoPageErrors(...players) {
@@ -94,3 +97,25 @@ export async function authOf(page) {
 }
 
 export const uidOf = async (page) => (await authOf(page)).uid
+
+// A solo or one-phone game keeps SWITCH GAME, HOW TO PLAY and SETTINGS behind
+// the ⋯ in its header row, and its CPU level behind the header's level chip.
+export async function openGameMenu(page) {
+  await page.getByRole('button', { name: 'Game menu' }).click()
+  const menu = page.getByRole('dialog', { name: 'Game menu' })
+  await expect(menu).toBeVisible()
+  return menu
+}
+
+export async function openLevel(page) {
+  await page.getByTestId('level-chip').click()
+  const sheet = page.getByRole('dialog', { name: 'CPU difficulty' })
+  await expect(sheet).toBeVisible()
+  return sheet
+}
+
+// The room header keeps the same choices behind its own ⋯.
+export async function roomMenuPick(page, name) {
+  await page.getByRole('button', { name: 'Room menu' }).click()
+  await page.getByRole('dialog', { name: 'Room menu' }).getByRole('button', { name }).click()
+}

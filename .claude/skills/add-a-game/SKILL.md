@@ -23,7 +23,7 @@ Adds a new game to the platform. The room/invite/Firebase/presence layer is enti
    Add an icon component there; it's referenced from the registry entry's `Icon`.
 
 4. **Registry entry — `src/lib/games.js`.**
-   Add one entry to `GAME_TYPES` with `boardSize`, `getMoveIndex`, `getWinner` (or the hooks below), `BoardComponent`, `badge`, `maxWidth`, `desc`, `Icon`. `freshGameState()` derives the initial Firebase state automatically from this entry — you don't hand-write initial state anywhere else. Boards and custom pages are lazy chunks: `const XBoard = lazyWithRetry(() => import('../components/XBoard'))`, and a custom game adds `Page: lazyWithRetry(() => import('../pages/XGame'))` (never import them eagerly — the entry bundle has a CI budget). Also add HOW TO PLAY text in `src/lib/rules.js`, a rule plus rules test for every room key the game writes, and an e2e spec for multi-client flows (see `.claude/rules/adding-a-game-rules.md`). The home-screen grid and the end-of-game "SWITCH GAME" picker both render from the registry via `GamePicker`; no UI file needs a per-game change.
+   Add one entry to `GAME_TYPES` with `boardSize`, `getMoveIndex`, `getWinner` (or the hooks below), `BoardComponent`, `badge`, `maxWidth`, `desc`, `Icon`. `freshGameState()` derives the initial Firebase state automatically from this entry — you don't hand-write initial state anywhere else. Boards and custom pages are lazy chunks: `const XBoard = lazyWithRetry(() => import('../components/XBoard'))`, and a custom game adds `Page: lazyWithRetry(() => import('../pages/XGame'))` (never import them eagerly — the entry bundle has a CI budget). Also add HOW TO PLAY text in `src/lib/rules.js`, a rule plus rules test for every room key the game writes, and an e2e spec for multi-client flows (see `.claude/rules/adding-a-game-rules.md`). The home-screen grid and the end-of-game "SWITCH GAME" picker both render from the registry via `GamePicker`; no UI file needs a per-game change. Then run `npm run art:og`, which writes the game's chat preview picture and `src/lib/previewGames.json`; `npm test` fails without it.
 
 ## `applyMove` / `boardProps` hooks — when the standard shape doesn't fit
 
@@ -36,7 +36,7 @@ For a game breaking the turn-based model entirely (continuous physics, real-time
 
 ## What you get for free, once the game is registered
 
-- **Room/invite/presence/reconnect** — lobby creation, invite links, seat claiming (`runTransaction`), online/offline presence, and seat-reclaim-by-uid on tab close/reopen.
+- **Room/invite/presence/reconnect** — lobby creation, invite links, race-safe seat claiming, online/offline presence, and seat-reclaim-by-uid on tab close/reopen.
 - **Sounds** — move/win sound effects wired through the shared layer.
 - **Scores** — `scores.X`/`scores.O` tracked and incremented automatically on win.
 - **Game switching** — the end-of-game "SWITCH GAME" picker and `handleSwitchGame` remount the whole game tree via `key={game.gameType}`; `freshGameState()` nulls out the previous game's keys.

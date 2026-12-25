@@ -25,7 +25,7 @@ Copy `.env.local.example` to `.env.local` and fill in Firebase config values (`V
 
 ## Architecture
 
-This is a React + Vite PWA. All multiplayer state lives in **Firebase Realtime Database**; `database.rules.json` is the trust boundary. Cloud Functions in `functions/` (Node 22, Blaze plan) run server-side: hourly room cleanup, `creditMatchResults` (writes the leaderboard after re-checking board-game winners), `sendInvitePush` / `sendFriendRequestPush` / `sendJoinedPush`, `cleanupDeletedAccount`, and `moderateChatMessage` / `triageReport` (chat log pruning; TypeSafe Jev moderation and report triage, off until a key is configured) (`functions/README.md`).
+This is a React + Vite PWA. All multiplayer state lives in **Firebase Realtime Database**; `database.rules.json` is the trust boundary. Cloud Functions in `functions/` (Node 22, Blaze plan) run server-side: hourly room cleanup, `creditMatchResults` (writes the leaderboard after re-checking board-game winners), `sendInvitePush` / `sendFriendRequestPush` / `sendJoinedPush`, `cleanupDeletedAccount`, `linkPreview` (chat previews of `/game/` links; a Hosting deploy takes it along), and `moderateChatMessage` / `triageReport` (chat log pruning; TypeSafe Jev moderation and report triage, off until a key is configured) (`functions/README.md`).
 
 ### Layout
 
@@ -68,7 +68,7 @@ Room chat and reactions: `chatLog/{pushId}` and `emotes/{pushId}` (append-only, 
 
 Arrival: the client that fills a turn-based duel's second seat stamps `startsAt` (server time) in the same patch that starts the room; both clients derive the 3·2·1 and the "NAME IS HERE!" banner from it (`arrivalLogic.js`, `useArrival`, `ArrivalMoment`) and moves wait client-side only. A guest on the invite screen writes the anonymous `arriving/{uid}` server timestamp (`useArrivingSignal`) that the waiting host reads as "SOMEONE OPENED YOUR LINK". Both keys are in `FIELD_NULLS`, so a rematch has no countdown.
 
-Party games key `players` by uid instead of X/O. Presence is per connection (`presence/{seat}/conns/{pushId}`, `players/{uid}/conns`); a seat is online if any connection exists (`presenceLogic.js`). Spectators write `spectators/{uid}`. Room-level keys that must **survive switches and NEW MATCH** stay out of `FIELD_NULLS`: `night`, `queue`, `partyRoom`, `hostUid`, `locked`, `timerScale`, `seen/{deck}`, `sealKeys/{uid}`. Per-match keys that reset are in `FIELD_NULLS` (e.g. `nightMark`, `kicked`, `raceResult`, `pieSwap`).
+Party games key `players` by uid instead of X/O. Presence is per connection (`presence/{seat}/conns/{pushId}`, `players/{uid}/conns`); a seat is online if any connection exists (`presenceLogic.js`). Spectators write `spectators/{uid}`. Room-level keys that must **survive switches and NEW MATCH** stay out of `FIELD_NULLS`: `night`, `queue`, `vote` (party lobby's next-game vote, `partyVoteLogic.js`), `partyRoom`, `hostUid`, `locked`, `timerScale`, `seen/{deck}`, `sealKeys/{uid}`. Per-match keys that reset are in `FIELD_NULLS` (e.g. `nightMark`, `kicked`, `raceResult`, `pieSwap`).
 
 Hangwoman has no `board`/`currentTurn`; it stores a `round` sub-node instead (`setter`, `phase`, `wrongCount`, `wordLength`, `commitment`, `guesses`, `reveal`, `result`, `turns`, `wordRule`, `verified` — see `src/pages/HangmanGame.jsx` and `docs/HANGMAN.md`). The room-level `hangwomanAnyWord` house rule is deliberately kept out of `FIELD_NULLS`. The word never touches Firebase until reveal: the setter keeps it in sessionStorage and publishes a salted SHA-256 commitment (`src/lib/commit.js`); the guesser's client verifies the reveal against the commitment and all recorded answers.
 
@@ -78,7 +78,7 @@ Hangwoman has no `board`/`currentTurn`; it stores a `round` sub-node instead (`s
 
 **`gameType` is mutable.** Any player can switch the room to a different game from an end-of-game screen (propose-and-accept in 2P rooms; party rooms can also switch into 2P games with winner-stays seating, see `nightLogic.js`). `freshGameState()` in `src/lib/games.js` is the single source of per-game initial state — used by game creation (`Home.jsx`) and switching; it relies on `null`s to delete the other game's keys. Clients follow automatically: `Game.jsx` remounts the whole game tree via `key={game.gameType}`. Per-game config (board size, move logic, win function, board component, layout width) lives in the `GAME_TYPES` registry in `src/lib/games.js` and is looked up via `getGameConfig(type)` — `Game.jsx` should contain no per-game branches; the few left (Pong, word games, Arrows) are pending registry hooks.
 
-**Firebase read/write conventions** (null-deletes-keys, `''` vs `null`, normalizing sparse reads, transactional seat claims): see `.claude/rules/firebase-rules.md`.
+**Firebase read/write conventions** (null-deletes-keys, `''` vs `null`, normalizing sparse reads, race-safe seat claims): see `.claude/rules/firebase-rules.md`.
 
 ### Player identity
 
@@ -89,7 +89,7 @@ Identity is the **Firebase Auth uid**. Every visitor is signed in **anonymously*
 - `game-{gameId}` — `{ symbol: "X"|"O"|null }` for the current game slot (sessionStorage)
 - `hangwoman-word-{gameId}` — `{ word, salt }`, the setter's secret; tab-local, so a setter who reloads in a new tab loses the word and must concede the round
 
-The creator is always X; the first person to join an open O slot becomes O; everyone else is a spectator (`symbol: null`). Slot claiming uses a Firebase `runTransaction` to prevent races. Player slots also store `avatar`. Reopening the invite link reclaims your seat via the uid. Only room members may write a room; see `database.rules.json` for what non-members (joiners, spectators) may write.
+The creator is always X; the first person to join an open O slot becomes O; everyone else is a spectator (`symbol: null`). A guest takes the second seat and starts the room in one write that the rules refuse once the seat is taken; other seat claims (party, a freed seat, a public-lobby join) use a Firebase `runTransaction`. Player slots also store `avatar`. Reopening the invite link reclaims your seat via the uid. Only room members may write a room; see `database.rules.json` for what non-members (joiners, spectators) may write.
 
 ### Profiles, friends & invites (social layer)
 
@@ -156,7 +156,7 @@ The room/invite/Firebase/presence layer is game-agnostic; `src/lib/games.js`'s `
 
 Enforceable conventions live here — always follow them:
 - `theming-rules.md` — CSS custom properties, hex-hardcoding ban, Tailwind semantic tokens, adding a theme
-- `firebase-rules.md` — null-deletes-keys, `''` vs `null`, normalizing sparse reads, transactional claims
+- `firebase-rules.md` — null-deletes-keys, `''` vs `null`, normalizing sparse reads, race-safe claims
 - `async-busy-rules.md` — the busy-flag convention for async actions
 - `adding-a-game-rules.md` — the registry procedure, `applyMove`/`boardProps` hooks
 - `game-logic-rules.md` — pure logic module placement and test-coverage requirement

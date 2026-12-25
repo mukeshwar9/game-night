@@ -3,7 +3,7 @@
 // and shows the curated strip instead of the full picker. A first-time visitor
 // on Home gets the same strip.
 import { test, expect } from '@playwright/test'
-import { newPlayer, onboard, expectNoPageErrors } from './helpers.js'
+import { newPlayer, onboard, expectNoPageErrors, openGameMenu } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
 
 const NS = 'demo-game-night-default-rtdb'
@@ -16,7 +16,7 @@ test('/play/<game> lands in the game with the headline strip and is attributed',
   const { page } = player
   await page.goto('/play/battleship?utm_source=MetaAds&utm_medium=paid&utm_campaign=e2eplay')
   await expect(page).toHaveURL(/\/solo\/battleship\?utm_source=MetaAds&utm_medium=paid&utm_campaign=e2eplay$/)
-  await expect(page.getByRole('heading', { name: 'PLAY SOLO' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'BATTLESHIP' })).toBeVisible()
   // No onboarding gate on the way in.
   await expect(page.getByRole('heading', { name: 'WHAT SHOULD WE CALL YOU?' })).toHaveCount(0)
 
@@ -40,14 +40,15 @@ test('an unknown /play game falls back to the default headline game', async ({ b
   const player = await newPlayer(browser)
   await player.page.goto('/play/not-a-game')
   await expect(player.page).toHaveURL(/\/solo\/connectfour$/)
-  await expect(player.page.getByRole('heading', { name: 'PLAY SOLO' })).toBeVisible()
+  await expect(player.page.getByRole('heading', { level: 1, name: 'CONNECT FOUR' })).toBeVisible()
   await player.context.close()
 })
 
 test('a plain solo link keeps the game switcher', async ({ browser }) => {
   const player = await newPlayer(browser)
   await player.page.goto('/solo/connectfour')
-  await expect(player.page.getByRole('button', { name: 'SWITCH GAME' })).toBeVisible()
+  const menu = await openGameMenu(player.page)
+  await expect(menu.getByRole('button', { name: 'SWITCH GAME' })).toBeVisible()
   await expect(player.page.getByRole('region', { name: 'Quick games' })).toHaveCount(0)
   await player.context.close()
 })
@@ -59,7 +60,7 @@ test('a first-time visitor sees the headline games on Home', async ({ browser })
   await expect(strip.getByRole('link')).toHaveCount(6)
   await strip.getByRole('link', { name: /DOTS & BOXES/ }).click()
   await expect(player.page).toHaveURL(/\/solo\/dotsandboxes$/)
-  await expect(player.page.getByRole('heading', { name: 'PLAY SOLO' })).toBeVisible()
+  await expect(player.page.getByRole('heading', { level: 1, name: 'DOTS & BOXES' })).toBeVisible()
   await player.page.goto('/')
   // Having played something, the strip gives way to JUMP BACK IN.
   await expect(player.page.getByText('JUMP BACK IN')).toBeVisible()

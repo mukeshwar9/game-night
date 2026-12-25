@@ -143,7 +143,7 @@ export default function ReactionDemo() {
           {phase === 'waiting'   ? "DON'T TAP YET"                       :
            phase === 'too_early' ? 'TAP TO TRY AGAIN'                      :
            phase === 'result'    ? `ROUND ${times.length}/${DEMO_ROUNDS} — TAP FOR NEXT` :
-           phase === 'start'     ? `${DEMO_ROUNDS} ROUNDS · VS BOT`        :
+           phase === 'start'     ? `${DEMO_ROUNDS} ROUNDS · VS CPU`        :
            ''}
         </p>
       </button>
