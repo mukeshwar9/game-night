@@ -198,6 +198,8 @@ test('the studio: one Tab stop per option grid, same-page deep links, and a save
       await expect(page).not.toHaveURL(/#look/)
       await studio.getByRole('button', { name: 'CANCEL' }).click()
       await expect(studio).toBeHidden()
+      // The closed overlay still has a history step back to take, which would undo the next link.
+      await page.waitForFunction(() => !window.history.state?.modalHistory)
     }
     await page.evaluate(() => { location.hash = 'pet' })
     const sheet = page.getByRole('dialog', { name: 'Pick a pet' })
