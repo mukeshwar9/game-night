@@ -136,6 +136,45 @@ describe('join, pull, renegotiate, close', () => {
     assert.deepEqual(await call(db, cf, 'a', { op: 'pull', uids: ['b'], attempt: 'att1' }), { sdp: null, tracks: [] })
   })
 
+  // players wait on sequential database rounds before hearing each other; cost and speed audit
+  test('a video pull reads the sessions once and asks who is blocked, a friend or open to all together', async () => {
+    const db = fakeDb({ ...seed(), friends: { b: { a: { since: 1 } } } })
+    const cf = fakeCf()
+    await call(db, cf, 'a', { op: 'join', sdp: SDP, mid: '0', attempt: 'att1' })
+    await call(db, cf, 'b', { op: 'join', sdp: SDP, mid: '0', attempt: 'att2' })
+    await call(db, cf, 'b', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att2' })
+    const reads = []
+    const held = []
+    // Block, friend and camAll reads stay unanswered until the test releases them.
+    const slow = {
+      ref: (p = '') => {
+        const real = db.ref(p)
+        return {
+          ...real,
+          get: () => {
+            reads.push(p)
+            if (!/^(blocks|friends)\/|\/camAll$/.test(p)) return real.get()
+            return new Promise(resolve => held.push(() => resolve(real.get())))
+          },
+        }
+      },
+    }
+    const pulling = call(slow, cf, 'a', { op: 'pull', uids: ['b'], videoUids: ['b'], attempt: 'att1' })
+    await new Promise(resolve => setImmediate(resolve))
+    assert.deepEqual(reads.filter(p => /^(blocks|friends)\/|\/camAll$/.test(p)).sort(), ['blocks/a/b', 'blocks/b/a', 'friends/b/a', 'voice/ROOM01/b/camAll'])
+    assert.deepEqual(reads.filter(p => p.startsWith('voiceSessions/')), ['voiceSessions/ROOM01'])
+    for (const release of held) release()
+    assert.deepEqual((await pulling).tracks, [{ uid: 'b', mid: '1', kind: 'audio' }, { uid: 'b', mid: '2', kind: 'video' }])
+  })
+
+  test('a pull from someone with no voice session is refused', async () => {
+    const db = fakeDb(seed())
+    const cf = fakeCf()
+    assert.equal(await code(call(db, cf, 'c', { op: 'pull', uids: ['a'], attempt: 'att3' })), 'stale-attempt')
+    await call(db, cf, 'a', { op: 'join', sdp: SDP, mid: '0', attempt: 'att1' })
+    assert.equal(await code(call(db, cf, 'c', { op: 'pull', uids: ['a'], attempt: 'att3' })), 'stale-attempt')
+  })
+
   test('a block in either direction stops the pull on the server', async () => {
     const db = fakeDb({ ...seed(), blocks: { b: { a: { at: 1 } } } })
     const cf = fakeCf()
