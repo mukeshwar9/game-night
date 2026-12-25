@@ -134,7 +134,7 @@ test('alone in a party: a warm-up while friends arrive, and a clear cue when one
   await bob.context.close()
 })
 
-// Intent (GAP-98): a friend joining, stepping away or returning never moves what
+// Intent: a friend joining, stepping away or returning never moves what
 // the party lobby's host is aiming at, and NAME IS HERE! covers the title row.
 test('a party lobby stays still as friends join, step away and return', async ({ browser, request }) => {
   test.setTimeout(180_000)
