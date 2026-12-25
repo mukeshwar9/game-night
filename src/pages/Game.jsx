@@ -67,7 +67,7 @@ import { ResultRoomContext } from '../lib/resultRoomContext'
 import { useResultCardHeight } from '../lib/shellBridge'
 import { recordNightMatch, nightSwitchUpdates, hostUidOf } from '../lib/night'
 import { effectiveCap, partyMembers } from '../lib/partyLogic'
-import { normalizeQueue, queueLine, rotateWinnerStays } from '../lib/nightLogic'
+import { linePlaceNotice, normalizeQueue, queueLine, rotateWinnerStays } from '../lib/nightLogic'
 import { getArrowsMatchEnd } from '../lib/arrowsLogic'
 // Match-end rule, shared with the results Cloud Function (functions/).
 import { matchTargetFor, isMatchFinish, isCoopGame } from '../lib/matchRules'
@@ -999,6 +999,7 @@ export default function Game() {
   const doNewMatch = partyMode ? () => applyNewMatch() : () => propose('newMatch')
 
   const line = normalizeQueue(game.queue)
+  const placeNotice = linePlaceNotice(line, getPlayerId())
   const resultRoom = partyMode || line.length ? {
     onBackToParty: amPartyHost ? () => applySwitchGame(PARTY_LOBBY.type) : null,
     note: partyMode ? `${(partyMembers(game, false).find(m => m.uid === hostUidOf(game))?.name || 'THE HOST').toUpperCase()} PICKS NEXT` : null,
@@ -1225,6 +1226,10 @@ export default function Game() {
         />
 
         {partyMode && isSpectator && <PartyAccessNotice game={game} cfg={cfg} onStartOwn={startOwnParty} busy={creatingRoom} />}
+        {/* SeatOffer says the same to the first in line, with the button. */}
+        {placeNotice && !seatOffer && (
+          <p className="text-center font-pixel text-[10px] text-retro-text tracking-wider" role="status" data-testid="line-place">{placeNotice}</p>
+        )}
 
         {/* Players — hidden on short/landscape real-time viewports (M-05):
             every real-time arena page already renders its own compact

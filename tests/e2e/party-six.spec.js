@@ -7,10 +7,32 @@ import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } fro
 
 const NAMES = ['Asha', 'Ben', 'Caro', 'Dev', 'Eli', 'Fay']
 
+// Keeps the words of every toast a page shows: one that came and went between
+// two checks still counts.
+const recordToasts = (page) => page.addInitScript(() => {
+  window.toastsSeen = []
+  new MutationObserver((records) => {
+    for (const node of records.flatMap(r => [...r.addedNodes])) {
+      if (node instanceof Element && node.matches('[data-sonner-toast]')) window.toastsSeen.push(node.textContent)
+    }
+  }).observe(document, { childList: true, subtree: true })
+})
+
+// Asked for: a member waiting while two others play is told their place in
+// line, below the party's faces, and never that the room is full.
+async function expectPlaceInLine(page, words) {
+  const notice = page.getByTestId('line-place')
+  await expect(notice).toHaveText(words)
+  const faces = await page.getByTestId('shell-header').boundingBox()
+  expect((await notice.boundingBox()).y).toBeGreaterThanOrEqual(faces.y + faces.height)
+}
+const roomFullToasts = (page) => page.evaluate(() => window.toastsSeen.filter(words => /ROOM'S FULL/.test(words)))
+
 test('six friends stay together through a two-player game and BACK TO PARTY', async ({ browser }) => {
   test.setTimeout(300_000)
   const players = []
   for (const name of NAMES) players.push({ name, ...await newPlayer(browser, { viewport: { width: 390, height: 844 } }) })
+  for (const { page } of players) await recordToasts(page)
   const [host, ...guests] = players
   const ownFace = (page) => page.getByTestId('shell-tile').filter({ hasText: 'YOU' })
 
@@ -33,6 +55,15 @@ test('six friends stay together through a two-player game and BACK TO PARTY', as
     }
   })
 
+  await test.step('the four who wait read their place in line', async () => {
+    const [, ben, caro, dev, eli, fay] = players
+    await expectPlaceInLine(caro.page, "YOU'RE NEXT IN LINE")
+    await expectPlaceInLine(dev.page, "YOU'RE #2 IN LINE")
+    await expectPlaceInLine(eli.page, "YOU'RE #3 IN LINE")
+    await expectPlaceInLine(fay.page, "YOU'RE #4 IN LINE")
+    for (const { page } of [host, ben]) await expect(page.getByTestId('line-place')).toHaveCount(0)
+  })
+
   await test.step('BACK TO PARTY keeps all six', async () => {
     await host.page.getByTestId('back-to-party').click()
     for (const { page } of players) {
@@ -40,6 +71,8 @@ test('six friends stay together through a two-player game and BACK TO PARTY', as
       await expect(page.getByTestId('party-lobby')).toContainText('6 / 6')
       await expect(ownFace(page)).toHaveCount(1)
       await expect(page.getByTestId('party-full')).toHaveCount(0)
+      await expect(page.getByTestId('line-place')).toHaveCount(0)
+      expect(await roomFullToasts(page)).toEqual([])
     }
   })
 
@@ -52,6 +85,7 @@ test('two friends who arrive after the switch are kept through BACK TO PARTY', a
   const players = []
   const add = async (name) => {
     const player = { name, ...await newPlayer(browser, { viewport: { width: 390, height: 844 } }) }
+    await recordToasts(player.page)
     players.push(player)
     return player
   }
@@ -67,10 +101,11 @@ test('two friends who arrive after the switch are kept through BACK TO PARTY', a
   await sheet.getByRole('button', { name: /^TIC TAC TOE\b/ }).first().click()
   await expect(host.page.getByTestId('party-shell')).toBeVisible()
 
-  for (const name of NAMES.slice(3, 5)) {
+  for (const [name, words] of [[NAMES[3], "YOU'RE #2 IN LINE"], [NAMES[4], "YOU'RE #3 IN LINE"]]) {
     const late = await add(name)
     await joinViaInvite(late.page, url, name)
     await expect(late.page.getByTestId('shell-tile').filter({ hasText: 'YOU' })).toHaveCount(1)
+    await expectPlaceInLine(late.page, words)
   }
 
   // A friend's own tile shows before the server has their place in line, and a
@@ -85,6 +120,7 @@ test('two friends who arrive after the switch are kept through BACK TO PARTY', a
   for (const { page } of players) {
     await expect(page.getByTestId('party-lobby')).toContainText('5 / 5')
     await expect(page.getByTestId('party-full')).toHaveCount(0)
+    expect(await roomFullToasts(page)).toEqual([])
   }
 
   expectNoPageErrors(...players)
