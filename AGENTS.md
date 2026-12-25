@@ -78,7 +78,7 @@ Hangwoman has no `board`/`currentTurn`; it stores a `round` sub-node instead (`s
 
 **`gameType` is mutable.** Any player can switch the room to a different game from an end-of-game screen (propose-and-accept in 2P rooms; party rooms can also switch into 2P games with winner-stays seating, see `nightLogic.js`). `freshGameState()` in `src/lib/games.js` is the single source of per-game initial state — used by game creation (`Home.jsx`) and switching; it relies on `null`s to delete the other game's keys. Clients follow automatically: `Game.jsx` remounts the whole game tree via `key={game.gameType}`. Per-game config (board size, move logic, win function, board component, layout width) lives in the `GAME_TYPES` registry in `src/lib/games.js` and is looked up via `getGameConfig(type)` — `Game.jsx` should contain no per-game branches; the few left (Pong, word games, Arrows) are pending registry hooks.
 
-**Firebase read/write conventions** (null-deletes-keys, `''` vs `null`, normalizing sparse reads, transactional seat claims): see `.claude/rules/firebase-rules.md`.
+**Firebase read/write conventions** (null-deletes-keys, `''` vs `null`, normalizing sparse reads, race-safe seat claims): see `.claude/rules/firebase-rules.md`.
 
 ### Player identity
 
@@ -89,7 +89,7 @@ Identity is the **Firebase Auth uid**. Every visitor is signed in **anonymously*
 - `game-{gameId}` — `{ symbol: "X"|"O"|null }` for the current game slot (sessionStorage)
 - `hangwoman-word-{gameId}` — `{ word, salt }`, the setter's secret; tab-local, so a setter who reloads in a new tab loses the word and must concede the round
 
-The creator is always X; the first person to join an open O slot becomes O; everyone else is a spectator (`symbol: null`). Slot claiming uses a Firebase `runTransaction` to prevent races. Player slots also store `avatar`. Reopening the invite link reclaims your seat via the uid. Only room members may write a room; see `database.rules.json` for what non-members (joiners, spectators) may write.
+The creator is always X; the first person to join an open O slot becomes O; everyone else is a spectator (`symbol: null`). A guest takes the second seat and starts the room in one write that the rules refuse once the seat is taken; other seat claims (party, a freed seat, a public-lobby join) use a Firebase `runTransaction`. Player slots also store `avatar`. Reopening the invite link reclaims your seat via the uid. Only room members may write a room; see `database.rules.json` for what non-members (joiners, spectators) may write.
 
 ### Profiles, friends & invites (social layer)
 
@@ -156,7 +156,7 @@ The room/invite/Firebase/presence layer is game-agnostic; `src/lib/games.js`'s `
 
 Enforceable conventions live here — always follow them:
 - `theming-rules.md` — CSS custom properties, hex-hardcoding ban, Tailwind semantic tokens, adding a theme
-- `firebase-rules.md` — null-deletes-keys, `''` vs `null`, normalizing sparse reads, transactional claims
+- `firebase-rules.md` — null-deletes-keys, `''` vs `null`, normalizing sparse reads, race-safe claims
 - `async-busy-rules.md` — the busy-flag convention for async actions
 - `adding-a-game-rules.md` — the registry procedure, `applyMove`/`boardProps` hooks
 - `game-logic-rules.md` — pure logic module placement and test-coverage requirement

@@ -51,15 +51,18 @@ test('players pick a character, a premium item is selectable, and rooms draw bot
     roomUrl = await createRoom(page, 'CONNECT FOUR')
   })
 
-  await test.step('Bob shuffles his look and joins', async () => {
+  await test.step('Bob joins, then shuffles his look from the room', async () => {
     const { page } = bob
     await page.goto(roomUrl)
     await page.getByRole('textbox', { name: 'Your name' }).fill('Bobby')
-    await page.getByRole('button', { name: /^NEXT: PICK A LOOK/ }).click()
-    await page.getByRole('button', { name: /^Shuffle/ }).click()
     await page.getByRole('button', { name: 'JOIN GAME', exact: true }).click()
-    await expect(page.getByRole('heading', { name: /YOU.RE INVITED/ })).toBeHidden()
     await expect(alice.page.getByText('Bobby', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'PICK YOUR LOOK', exact: true }).click()
+    const studio = page.getByRole('dialog')
+    await studio.getByRole('button', { name: /^Shuffle/ }).click()
+    await studio.getByRole('button', { name: 'SAVE', exact: true }).click()
+    await expect(studio).toBeHidden()
+    await expect(page.getByTestId('look-offer')).toHaveCount(0)
   })
 
   const gameId = roomUrl.split('/').pop()
@@ -70,6 +73,9 @@ test('players pick a character, a premium item is selectable, and rooms draw bot
     expect(x).toMatch(/^K1[0-9a-z]{23}$/)
     expect(o).toMatch(/^K1[0-9a-z]{23}$/)
     expect(x).not.toBe(o)
+    // The look picked in the room is on Bob's seat and his profile.
+    const bobUid = await readNode(request, `games/${gameId}/players/O/playerId`)
+    await expect.poll(() => readNode(request, `users/${bobUid}/avatar`)).toBe(o)
     const uid = await readNode(request, `games/${gameId}/players/X/playerId`)
     expect(await readNode(request, `users/${uid}/avatar`)).toBe(x)
   })

@@ -36,7 +36,7 @@ For a game breaking the turn-based model entirely (continuous physics, real-time
 
 ## What you get for free, once the game is registered
 
-- **Room/invite/presence/reconnect** — lobby creation, invite links, seat claiming (`runTransaction`), online/offline presence, and seat-reclaim-by-uid on tab close/reopen.
+- **Room/invite/presence/reconnect** — lobby creation, invite links, race-safe seat claiming, online/offline presence, and seat-reclaim-by-uid on tab close/reopen.
 - **Sounds** — move/win sound effects wired through the shared layer.
 - **Scores** — `scores.X`/`scores.O` tracked and incremented automatically on win.
 - **Game switching** — the end-of-game "SWITCH GAME" picker and `handleSwitchGame` remount the whole game tree via `key={game.gameType}`; `freshGameState()` nulls out the previous game's keys.
