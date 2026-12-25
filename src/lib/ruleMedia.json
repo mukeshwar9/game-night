@@ -8686,7 +8686,7 @@
       "assetHash": "ea008dca7ad9"
     }
   },
-  "commit": "aa834aea",
+  "commit": "c041850e",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",
