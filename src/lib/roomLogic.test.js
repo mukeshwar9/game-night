@@ -3,6 +3,7 @@ import {
   activePartySeats, applyPartyJoin, ghostsToSweep, inviteSeatsLine, inviteSummary, isMyTurn, midJoinOffer, midJoinSeatTime, openSeat, partyJoinPlan,
   pickRoomHost, roomAnnouncement, seatedIds, spectatorCount, waitingForLabel,
 } from './roomLogic'
+import { buildPartyRoom, getGameConfig } from './games'
 
 const NOW = 10_000_000
 const seat = (id, joinedAt, extra = {}) => ({ name: id.toUpperCase(), playerId: id, joinedAt, ...extra })
@@ -146,6 +147,53 @@ describe('inviteSummary', () => {
     expect(inviteSummary({ status: 'playing', players }, { nPlayer: true, midJoin: true }).midJoin).toBe(true)
     expect(inviteSummary({ status: 'waiting', players }, { nPlayer: true, midJoin: true }).midJoin).toBe(false)
     expect(inviteSummary({ status: 'finished', players }, { nPlayer: true, midJoin: true }).midJoin).toBe(false)
+  })
+})
+
+// Asked for: a friend invited to a party reads the party's own size and free
+// places, never the game's maximum, nor that the room is full while one is free.
+describe('the invite screen of a party of four', () => {
+  const party = (gameType, over = {}) => ({
+    ...buildPartyRoom({ name: 'Asha', avatar: null, playerId: 'asha', now: 1_000 }), gameType, ...over,
+  })
+  const inSeats = (...ids) => Object.fromEntries(ids.map((id, i) => [id, seat(id, 1_000 + i, { online: true })]))
+  const duel = { X: seat('asha', 1_000), O: seat('ben', 1_001) }
+  const inLine = (...ids) => Object.fromEntries(ids.map((id, i) => [id, { name: id, playerId: id, joinedAt: 2_000 + i, at: 2_000 + i }]))
+  const line = (room) => inviteSeatsLine(inviteSummary(room, getGameConfig(room.gameType)))
+
+  it('counts against the party, not the eight a game of trivia takes', () => {
+    const players = inSeats('asha', 'ben')
+    expect(line(party('trivia', { players }))).toBe('2/4 PLAYERS · 2 SEATS LEFT')
+    expect(line(party('trivia', { players, status: 'playing' }))).toBe("2/4 PLAYERS · ROUND IN PROGRESS — YOU'LL JOIN NEXT ROUND")
+  })
+
+  it('offers a place in line while two of them play a two-player game', () => {
+    const playing = { players: duel, status: 'playing' }
+    expect(line(party('connectfour', playing))).toBe("2/4 PLAYERS · TWO PLAY AT A TIME — YOU'LL JOIN THE LINE")
+    expect(line(party('connectfour', { ...playing, queue: inLine('cara') }))).toBe("3/4 PLAYERS · TWO PLAY AT A TIME — YOU'LL JOIN THE LINE")
+  })
+
+  it('offers the free second seat of a two-player game', () => {
+    expect(line(party('connectfour', { players: { X: duel.X } }))).toBe('1/4 PLAYERS · 3 SEATS LEFT')
+  })
+
+  it('is full at four, whatever it plays', () => {
+    const full = "4/4 PLAYERS · FULL — YOU'LL WATCH"
+    const status = 'playing'
+    expect(line(party('trivia', { status, players: inSeats('asha', 'ben', 'cara', 'dan') }))).toBe(full)
+    expect(line(party('connectfour', { status, players: duel, queue: inLine('cara', 'dan') }))).toBe(full)
+  })
+
+  it('promises no place once the host locked it', () => {
+    const locked = "2/4 PLAYERS · LOCKED — YOU'LL WATCH"
+    expect(line(party('trivia', { locked: true, players: inSeats('asha', 'ben') }))).toBe(locked)
+    expect(line(party('connectfour', { locked: true, players: duel }))).toBe(locked)
+  })
+
+  it('keeps the place of an away friend in a party of six with no saved size', () => {
+    const players = inSeats('asha', 'ben', 'cara', 'dan', 'eli', 'fay')
+    players.fay = { ...players.fay, online: false, offlineAt: 0 }
+    expect(line(party('party', { partyCap: undefined, players }))).toBe("6/6 PLAYERS · FULL — YOU'LL WATCH")
   })
 })
 

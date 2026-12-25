@@ -3,7 +3,7 @@
 // it goes into the built index.html. Pure; the Vite build writes the solo pages
 // with it and the linkPreview function (functions/linkPreview.js) the room ones.
 
-import { activePartySeats, effectiveCap, sizedByItsSeats } from './roomLogic'
+import { seatsLeft } from './roomLogic'
 import { partyMembers, roomHostUid } from './nightLogic'
 import { displayNameFor } from './moderationLogic'
 import { isValidGameId } from './pushRouteLogic'
@@ -45,25 +45,6 @@ export function soloPreview(type, game) {
 }
 
 /**
- * How many more people can sit down and play, as the invite screen counts them.
- * @param {any} room
- * @param {PreviewGame} game
- */
-export function seatsLeft(room, game) {
-  if (room.locked) return 0
-  // A party seats latecomers at its next lobby, so a running round leaves its free seats free.
-  if (game.nPlayer) {
-    const cfg = { ...game, type: room.gameType }
-    // An away friend keeps that seat, so it is not on offer.
-    if (sizedByItsSeats(room, cfg)) return 0
-    return Math.max(0, effectiveCap(room, cfg) - activePartySeats(room.players).length)
-  }
-  // A party playing a two-player game: latecomers queue, up to the party's cap.
-  if (room.partyRoom) return Math.max(0, effectiveCap(room, null) - partyMembers(room, false).length)
-  return ['X', 'O'].filter(seat => !room.players?.[seat]?.playerId).length
-}
-
-/**
  * The card for a room, from the host's display name, the game and the seats
  * left. Nothing else about the room may reach it: anyone holding the link can
  * read it without signing in.
@@ -79,7 +60,7 @@ export function roomPreview(room, games) {
   const hostUid = roomHostUid(room, nPlayer)
   const host = partyMembers(room, nPlayer).find(m => m.uid === hostUid)
   const name = displayNameFor(host?.name, 'A friend')
-  const seats = seatsLeft(room, game)
+  const seats = seatsLeft(room, { ...game, type })
   const seatText = seats === 0 ? 'No seats left' : seats === 1 ? '1 seat left' : `${seats} seats left`
   return {
     title: `${name} invited you to ${type === 'party' ? 'a party' : game.label}`,
