@@ -23,7 +23,6 @@ export const VOICE_MIN_AGE = 13
 export const VOICE_REJOIN_AFTER_MS = 25_000
 /** Callable budget per uid (join, pull, renegotiate, close), per minute. */
 export const VOICE_CALLS_PER_MINUTE = 20
-const DEFAULT_CAP = 4
 
 /** Which seat family a room is in, from the players node's shape. */
 function isPartyFamily(room) {
@@ -43,12 +42,13 @@ export function ageFromBirthYear(year, now = new Date()) {
 
 /**
  * The party's members in join order, capped: everyone past the cap is not in
- * the party for voice either.
+ * the party for voice either. A party with no saved `partyCap` began as a party
+ * game's own room and keeps everyone in it.
  * @param {any} room
  */
 export function voiceMembers(room) {
-  const cap = typeof room?.partyCap === 'number' && room.partyCap > 0 ? room.partyCap : DEFAULT_CAP
-  return partyMembers(room, isPartyFamily(room)).slice(0, cap)
+  const members = partyMembers(room, isPartyFamily(room))
+  return typeof room?.partyCap === 'number' && room.partyCap > 0 ? members.slice(0, room.partyCap) : members
 }
 
 /**

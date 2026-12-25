@@ -2,9 +2,13 @@
 // party room, whether a latecomer gets a seat, what the invite screen shows,
 // how many people are watching, and the turn/result line read to screen
 // readers. Pure — no DOM/Firebase/React.
+import { partyMembers } from './nightLogic'
 import { isGhost, isSeatOnline } from './presenceLogic'
 
 const PARTY_DEFAULT_MAX = 8
+
+/** Most people a party holds (captain call D4). */
+export const PARTY_CAP = 4
 
 // Seated party players in join order (joinedAt, then uid) — the first is the
 // room's creator. Matches the ordering the party pages use for their host.
@@ -38,12 +42,14 @@ export function activePartySeats(players, now = Date.now()) {
 /**
  * The room's effective cap: the game's own maximum, and in a party room never
  * more than its `partyCap`. Counted over seats AND queue (partyMembers).
- * The party lobby is not a game with its own maximum: `partyCap` alone decides,
- * so a party that came in with more than four keeps them all.
+ * The party lobby is not a game with its own maximum: `partyCap` alone decides.
+ * A party that began as a party game's own room has none; its lobby keeps
+ * everyone already there, and its games keep their own maximums.
  * @param {any} game
  * @param {{ type?: string, nPlayer?: boolean, maxPlayers?: number } | null | undefined} cfg
  */
 export function effectiveCap(game, cfg) {
+  if (game?.partyRoom && !game.partyCap && cfg?.type === 'party') return Math.max(PARTY_CAP, partyMembers(game, true).length)
   const own = cfg?.nPlayer ? cfg.maxPlayers || 8 : Infinity
   const cap = game?.partyRoom && typeof game.partyCap === 'number' && game.partyCap > 0 ? game.partyCap : Infinity
   const out = cfg?.type === 'party' && Number.isFinite(cap) ? cap : Math.min(own, cap)

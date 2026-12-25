@@ -1,4 +1,4 @@
-// The party shell: a persistent header of P1–P4 tiles and a footer of chat and
+// The party shell: a persistent header of up to four faces and a footer of chat and
 // reactions around the game. Game.jsx mounts it OUTSIDE the gameType-keyed game
 // tree, around both of its render branches, so it survives a game switch, BACK
 // TO PARTY and the picker. Rules live in src/lib/partyShellLogic.js.
