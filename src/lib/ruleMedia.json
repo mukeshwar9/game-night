@@ -751,19 +751,19 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": -2.1390374331550803,
-              "y": -11.131725417439704,
-              "w": 0,
-              "h": 0
+              "x": 5.882352941176471,
+              "y": 22.46998284734134,
+              "w": 8.823529411764707,
+              "h": 5.660377358490566
             },
-            "w": 234,
+            "w": 218,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 57757,
-        "dark": 45465
+        "light": 56953,
+        "dark": 45277
       },
       "sources": [
         "src/components/BattleshipBoard.jsx",
@@ -805,7 +805,7 @@
         "src/pages/BattleshipDemo.jsx"
       ],
       "sourceHash": "5e4db58b2840",
-      "assetHash": "e2b852151224"
+      "assetHash": "c00f6d2b77f0"
     },
     "blockade": {
       "w": 214,
@@ -7790,7 +7790,7 @@
       "assetHash": "ea008dca7ad9"
     }
   },
-  "commit": "8964244f",
+  "commit": "31301f9f",
   "skipped": {
     "mancala": "No enabled control for cell: [data-testid^=\"pit \"]",
     "snake": "error: \"Error: Cannot read properties of null (reading 'children')\"\ncode: UNKNOWN",
