@@ -199,9 +199,11 @@ export async function openVoiceSession({ gameId, listenOnly = false, onTrack, on
           const offer = await pc.createOffer()
           await pc.setLocalDescription(offer)
           const res = await sfu({ op: 'camOn', sdp: pc.localDescription.sdp, mid: tx.mid, attempt })
+          if (closed) return
           await pc.setRemoteDescription({ type: 'answer', sdp: res.sdp })
           camTx = tx
         } catch (err) {
+          if (closed) return // the player left: nothing failed that they need to hear about
           try { tx.stop() } catch { /* already stopped */ }
           throw err
         }
@@ -213,7 +215,8 @@ export async function openVoiceSession({ gameId, listenOnly = false, onTrack, on
         const tx = camTx
         camTx = null
         try { if (!closed) await sfu({ op: 'camOff', attempt }) } catch { /* the SFU drops it itself */ }
-        if (tx) {
+        // Closing the connection already retired it, and replaceTrack would reject.
+        if (tx && !closed) {
           try { tx.sender.replaceTrack(null) } catch { /* gone */ }
           try { tx.stop() } catch { /* already stopped */ }
         }
@@ -252,9 +255,12 @@ export async function openVoiceSession({ gameId, listenOnly = false, onTrack, on
       closed = true
       clearTimeout(retryTimer)
       camTx = null
-      try { await sfu({ op: 'leave' }) } catch { /* the SFU drops idle tracks itself */ }
+      // The mic must be released as soon as the player leaves voice, not when
+      // the server answers. Still await `leave`, so that a caller who rejoins
+      // after this resolves cannot have the new session wiped by a late leave.
       pc.close()
       mic?.getTracks().forEach(t => t.stop())
+      try { await sfu({ op: 'leave' }) } catch { /* the SFU drops idle tracks itself */ }
     },
   }
 }
