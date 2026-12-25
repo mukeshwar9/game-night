@@ -10,7 +10,8 @@ import { defineConfig, devices } from '@playwright/test'
 // E2E_PREVIEW=1 serves a production build (still --mode emulator) instead of
 // the dev server: closer to what players run, immune to hot reloads from
 // concurrent edits, and fast enough to expose timing races the dev server
-// hides. CI uses it.
+// hides. CI uses it. scripts/e2e-build.mjs skips the build when nothing in it
+// changed since the last run.
 const PORT = Number(process.env.E2E_PORT) || 5190
 const PREVIEW = process.env.E2E_PREVIEW === '1'
 
@@ -31,7 +32,7 @@ export default defineConfig({
   ],
   webServer: {
     command: PREVIEW
-      ? `npx vite build --mode emulator --outDir dist-e2e --emptyOutDir && npx vite preview --outDir dist-e2e --port ${PORT} --strictPort`
+      ? `node scripts/e2e-build.mjs && npx vite preview --outDir dist-e2e --port ${PORT} --strictPort`
       : `npx vite --mode emulator --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     // A placeholder sandbox token so the Paddle checkout landing runs; the spec

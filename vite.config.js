@@ -210,14 +210,16 @@ function gitRelease() {
   try { return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() } catch { return '' }
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   define: { 'import.meta.env.VITE_SENTRY_RELEASE': JSON.stringify(gitRelease()) },
   preview: { headers: previewHeaders },
   resolve: {
     alias: { '@': path.resolve(__dirname, './src') },
   },
   build: {
-    sourcemap: 'hidden',
+    // Nobody reads the maps of a browser-test build, and writing them adds
+    // about 200 MB to the build's peak memory.
+    sourcemap: mode === 'emulator' ? false : 'hidden',
     rolldownOptions: {
       output: {
         // Modules the entry imports statically are needed before first render
@@ -322,4 +324,4 @@ export default defineConfig({
     }),
     soloPreviewPages(),
   ],
-})
+}))
