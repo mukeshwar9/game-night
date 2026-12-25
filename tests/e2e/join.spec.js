@@ -1,8 +1,9 @@
 // One-step join: an invited guest is seated straight from the invite screen,
 // two guests can never both take the last seat, and the look left off the
-// invite is offered in the room.
+// invite is offered in the room. When the database gives no answer, the invite
+// screen says so and offers another try, and the guest still gets one seat.
 import { test, expect } from '@playwright/test'
-import { createRoom, expectNoPageErrors, newPlayer, onboard } from './helpers.js'
+import { createRoom, databaseLine, expectNoPageErrors, newPlayer, onboard, ROOM_URL, uidOf } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
 
 const NS = 'demo-game-night-default-rtdb'
@@ -98,3 +99,75 @@ test('a room that is gone by the time of JOIN GAME says so', async ({ browser, r
   expectNoPageErrors(bob)
   for (const p of [alice, bob]) await p.context.close()
 })
+
+const ROOMS = {
+  'a duel': {
+    create: (page) => createRoom(page, 'TIC TAC TOE'),
+    joined: async (guest) => {
+      await expect(guest.getByTestId('arrival-title')).toHaveText("YOU'RE IN!")
+      await expect(guest.getByText('SPECTATING', { exact: true })).toHaveCount(0)
+    },
+  },
+  'a party': {
+    create: async (page) => {
+      await page.getByTestId('start-party').click()
+      await page.waitForURL(ROOM_URL)
+      return page.url()
+    },
+    joined: (guest) => expect(guest.getByTestId('party-count')).toHaveText('2 / 4'),
+  },
+}
+
+for (const [kind, { create, joined }] of Object.entries(ROOMS)) {
+  const guestSeats = async (request, gameId, uid) => {
+    const players = await readNode(request, `games/${gameId}/players`)
+    return Object.values(players).filter(p => p.playerId === uid).map(p => p.name)
+  }
+
+  const pressWithNoAnswer = async (browser, lost) => {
+    const [alice, bob] = [await newPlayer(browser), await newPlayer(browser)]
+    await onboard(alice.page, 'Alice')
+    const roomUrl = await create(alice.page)
+    const line = await databaseLine(bob.page)
+    await openInvite(bob, roomUrl, 'Bobby')
+    const uid = await uidOf(bob.page)
+    line.lost = lost
+    await join(bob)
+    await expect(bob.page.getByRole('alert')).toContainText('CHECK YOUR CONNECTION', { timeout: 8000 })
+    return { alice, bob, line, uid, gameId: roomUrl.split('/').pop() }
+  }
+
+  test(`a guest whose JOIN GAME for ${kind} gets no answer is told, and TRY AGAIN seats them once`, async ({ browser, request }) => {
+    const { alice, bob, line, uid, gameId } = await pressWithNoAnswer(browser, 'everything')
+    expect(await guestSeats(request, gameId, uid)).toEqual([])
+
+    // A name changed in the meantime is the one the room shows.
+    line.lost = null
+    await bob.page.getByRole('textbox', { name: 'Your name' }).fill('Bob the Second')
+    await bob.page.getByRole('button', { name: 'TRY AGAIN', exact: true }).click()
+    await joined(bob.page)
+    await expect.poll(() => guestSeats(request, gameId, uid)).toEqual(['Bob the Second'])
+    // By this one request, not as a watcher a free seat was later found for.
+    await expect(bob.page.getByText('A SEAT OPENED')).toHaveCount(0)
+
+    expectNoPageErrors(alice, bob)
+    for (const p of [alice, bob]) await p.context.close()
+  })
+
+  test(`a guest who got a seat in ${kind} without hearing of it is let in when the connection is back`, async ({ browser, request }) => {
+    const { alice, bob, line, uid, gameId } = await pressWithNoAnswer(browser, 'answers')
+    expect(await guestSeats(request, gameId, uid)).toEqual(['Bobby'])
+    const startsAt = await readNode(request, `games/${gameId}/startsAt`)
+
+    line.lost = null
+    await line.socket.close()
+    await expect(bob.page.getByRole('heading', { name: /YOU.RE INVITED/ })).toBeHidden()
+    await expect(bob.page.getByText('SPECTATING')).toHaveCount(0)
+    await expect(alice.page.getByText('Bobby', { exact: true })).toBeVisible()
+    expect(await guestSeats(request, gameId, uid)).toEqual(['Bobby'])
+    expect(await readNode(request, `games/${gameId}/startsAt`)).toBe(startsAt)
+
+    expectNoPageErrors(alice, bob)
+    for (const p of [alice, bob]) await p.context.close()
+  })
+}
