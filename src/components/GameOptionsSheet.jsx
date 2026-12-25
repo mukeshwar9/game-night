@@ -4,7 +4,7 @@ import { supportsLocalPlay } from '../lib/games'
 import { localPlayerRange } from '../lib/onePhoneLogic'
 import BottomSheet from './BottomSheet'
 
-// ••• sheet for a catalog card — replaces the old floating VS AI / 2P PASS /
+// ••• sheet for a catalog card — replaces the old floating VS CPU / ONE PHONE /
 // +MODES chip row (M-88), and (per the Home → play funnel fix) is now what a
 // main card tap opens too, instead of silently creating a live Firebase room.
 // Styled on the (dead, now-removed) ModeChooser. `onSolo`/`onLocal` absent
@@ -17,7 +17,7 @@ import BottomSheet from './BottomSheet'
 // emphasis as the real primary action. The sheet is a fork-in-the-road, so it
 // now presents as three intent groups with ONE primary CTA:
 //   1. PLAY WITH A FRIEND  (primary, CTA glow) — the marquee social path
-//   2. RIGHT NOW           (public matchmaking / VS AI / same-device)
+//   2. RIGHT NOW           (public matchmaking / VS CPU / one phone)
 //   3. a quiet utility footer (MORE MODES · RULES) in one row, chip-styled
 // Labels are verb phrases ("play", "practice") instead of mode jargon, and
 // the header carries game meta (players · duration) so rows don't repeat it.
@@ -138,8 +138,8 @@ export default function GameOptionsSheet({ game, onInvite, onPublic, onSolo, onL
                 {showVsAi && (
                   <Row
                     onClick={() => onSolo(game)}
-                    label={game.soloLabel ?? 'PRACTICE VS AI'}
-                    badge={game.soloBadge ?? 'AI'}
+                    label={game.soloLabel ?? 'VS CPU'}
+                    badge={game.soloBadge ?? 'CPU'}
                     disabled={isBusy}
                     blurb={game.soloBlurb ?? 'Start now against the computer.'}
                   />
@@ -147,10 +147,10 @@ export default function GameOptionsSheet({ game, onInvite, onPublic, onSolo, onL
                 {showLocal && (
                   <Row
                     onClick={() => onLocal(game)}
-                    label="SAME DEVICE"
+                    label="ONE PHONE"
                     badge={game.localMaxPlayers ? `${localPlayerRange(game).min}-${game.localMaxPlayers}P` : '2P'}
                     disabled={isBusy}
-                    blurb="Pass one device between turns."
+                    blurb="Pass it between turns."
                   />
                 )}
               </div>

@@ -20,7 +20,7 @@ test.describe('phone fixes', () => {
     const later = await page.getByText(/⏱ (\d+\.\d)s/).innerText()
     expect(later).not.toEqual(first)
     // CPU difficulty hides once the match is under way.
-    await expect(page.getByRole('group', { name: 'CPU difficulty' })).toHaveCount(0)
+    await expect(page.getByTestId('level-chip')).toHaveCount(0)
     await page.locator('main button:has(span[aria-hidden])').filter({ hasText: /^[▲■●◆]/ }).first().tap()
     await expect(page.getByText(/LOCKED IN/)).toBeVisible()
     // The bots answer on their own, so the round always settles and moves on.

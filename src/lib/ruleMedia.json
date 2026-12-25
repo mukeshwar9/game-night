@@ -82,7 +82,7 @@
         "src/lib/soloBotLevels.js",
         "src/pages/demos/AimTrainerDemo.jsx"
       ],
-      "sourceHash": "087be518e655",
+      "sourceHash": "77024e6e64a6",
       "assetHash": "efc32f220e54"
     },
     "airhockey": {
@@ -171,7 +171,7 @@
         "src/lib/sounds.js",
         "src/pages/AirHockeyDemo.jsx"
       ],
-      "sourceHash": "6ac492414628",
+      "sourceHash": "23a9a2f179fd",
       "assetHash": "d04000587bc5"
     },
     "animalstack": {
@@ -273,7 +273,7 @@
         "src/lib/vendor/planck-det.js",
         "src/pages/AnimalStackDemo.jsx"
       ],
-      "sourceHash": "dcb3eae62645",
+      "sourceHash": "ba9f461e8c7e",
       "assetHash": "e19b6953a471",
       "dpr": 1
     },
@@ -366,7 +366,7 @@
         "src/lib/sounds.js",
         "src/pages/ArcheryDemo.jsx"
       ],
-      "sourceHash": "a2053b1a7155",
+      "sourceHash": "937a583c95ba",
       "assetHash": "97abac9dc0cf",
       "dpr": 1
     },
@@ -460,7 +460,7 @@
         "src/lib/sounds.js",
         "src/pages/ArtilleryDemo.jsx"
       ],
-      "sourceHash": "a8017e95ec5d",
+      "sourceHash": "e3e35de0a30d",
       "assetHash": "c2b5e72b62a2"
     },
     "ataxx": {
@@ -643,7 +643,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "8eb6ba7aade5",
+      "sourceHash": "4e93fac4a90d",
       "assetHash": "035b4afdb5db"
     },
     "battleship": {
@@ -743,7 +743,7 @@
         "src/lib/sounds.js",
         "src/pages/BattleshipDemo.jsx"
       ],
-      "sourceHash": "55569723a5a8",
+      "sourceHash": "8344acde545d",
       "assetHash": "2ccf97c3447d"
     },
     "blockade": {
@@ -928,7 +928,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "16990379bbeb",
+      "sourceHash": "7cbdc285c29a",
       "assetHash": "cd6f1128cb5b"
     },
     "breakthrough": {
@@ -1111,7 +1111,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2b2aad2c543c",
+      "sourceHash": "755825048f82",
       "assetHash": "931134a8c4e2"
     },
     "chainreaction": {
@@ -1294,7 +1294,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4dd74254e0ae",
+      "sourceHash": "028783a611b4",
       "assetHash": "0d6bc3b0e8bd"
     },
     "chainreaction6": {
@@ -1477,7 +1477,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4dd74254e0ae",
+      "sourceHash": "028783a611b4",
       "assetHash": "fa90fe2d4a52"
     },
     "checkers": {
@@ -1570,7 +1570,7 @@
         "src/lib/sounds.js",
         "src/pages/CheckersDemo.jsx"
       ],
-      "sourceHash": "a565c2b8ef4b",
+      "sourceHash": "1e21470e5ada",
       "assetHash": "5dcdc7348af4"
     },
     "chimp": {
@@ -1695,7 +1695,7 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "ff5520a24c94",
+      "sourceHash": "545dbc01388f",
       "assetHash": "103d26f2013d",
       "dpr": 1
     },
@@ -1878,7 +1878,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2809481cd496",
+      "sourceHash": "54c5e8018978",
       "assetHash": "f3ba51abac5b"
     },
     "connectfour": {
@@ -2100,7 +2100,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "e96c061c2c8c",
+      "sourceHash": "db4b70534f41",
       "assetHash": "9367ed4f3b36"
     },
     "connectfourpop": {
@@ -2283,7 +2283,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "e96c061c2c8c",
+      "sourceHash": "db4b70534f41",
       "assetHash": "bed30742174a"
     },
     "dice": {
@@ -2464,7 +2464,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "0aaed37b243d",
+      "sourceHash": "4ad5b97aaf22",
       "assetHash": "b432534253dd"
     },
     "dice-big": {
@@ -2645,7 +2645,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "0aaed37b243d",
+      "sourceHash": "4ad5b97aaf22",
       "assetHash": "17ddd605bfc0"
     },
     "dotsandboxes": {
@@ -2828,7 +2828,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "da0756754ee2",
+      "sourceHash": "a892df367cd9",
       "assetHash": "60365c70eb2e"
     },
     "dotsandboxes4": {
@@ -3011,7 +3011,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "da0756754ee2",
+      "sourceHash": "a892df367cd9",
       "assetHash": "9127ac5682af"
     },
     "fibbage": {
@@ -3134,7 +3134,7 @@
         "src/lib/wordDenylist.js",
         "src/pages/FibbageDemo.jsx"
       ],
-      "sourceHash": "2f6514c5a205",
+      "sourceHash": "f50671ccde18",
       "assetHash": "6b6c6c493d15"
     },
     "gomoku": {
@@ -3358,7 +3358,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "e19ca1c58471",
+      "sourceHash": "5c37b96ed009",
       "assetHash": "aa3a760fe599"
     },
     "hangwoman": {
@@ -3475,7 +3475,7 @@
         "src/lib/wordraceLogic.js",
         "src/pages/HangmanDemo.jsx"
       ],
-      "sourceHash": "2b33535fb03a",
+      "sourceHash": "698d47b21bff",
       "assetHash": "b1a0ce636645"
     },
     "herd": {
@@ -3569,7 +3569,7 @@
         "src/lib/wordDenylist.js",
         "src/pages/HerdDemo.jsx"
       ],
-      "sourceHash": "b4a443c79104",
+      "sourceHash": "ac38794b6d1b",
       "assetHash": "beae2c6ee863",
       "dpr": 1
     },
@@ -3756,7 +3756,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "47de1901476c",
+      "sourceHash": "f2a9676e197a",
       "assetHash": "43c9b91a9254"
     },
     "kamisado": {
@@ -3939,7 +3939,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "31c6ab2c225c",
+      "sourceHash": "7d64b6d9751f",
       "assetHash": "e23ebeeb4220"
     },
     "loa": {
@@ -4122,7 +4122,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "87517fb53950",
+      "sourceHash": "c618eeceefcc",
       "assetHash": "751a5e881dd4"
     },
     "numbermemory": {
@@ -4247,7 +4247,7 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "ff5520a24c94",
+      "sourceHash": "545dbc01388f",
       "assetHash": "029a93d33546"
     },
     "onitama": {
@@ -4429,7 +4429,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2479189b6284",
+      "sourceHash": "882d9258a597",
       "assetHash": "48e497060156"
     },
     "orderchaos": {
@@ -4611,7 +4611,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "62902cbff6b9",
+      "sourceHash": "db7c79e2bba8",
       "assetHash": "be8b6f8713a2"
     },
     "pacmac": {
@@ -4706,7 +4706,7 @@
         "src/lib/sounds.js",
         "src/pages/PacmacDemo.jsx"
       ],
-      "sourceHash": "8b65b16bc3f0",
+      "sourceHash": "2b72f55ee217",
       "assetHash": "85a5f0d28b90"
     },
     "paint": {
@@ -4798,7 +4798,7 @@
         "src/lib/sounds.js",
         "src/pages/PaintDemo.jsx"
       ],
-      "sourceHash": "0a2ef4b095af",
+      "sourceHash": "80a9fc9e5442",
       "assetHash": "134c943eff84"
     },
     "pairs": {
@@ -4985,7 +4985,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "249d74de08b5",
+      "sourceHash": "fe9fe1c6f27a",
       "assetHash": "aa481100e150"
     },
     "pairs4": {
@@ -5172,7 +5172,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "249d74de08b5",
+      "sourceHash": "fe9fe1c6f27a",
       "assetHash": "d3827871e017"
     },
     "quarto": {
@@ -5354,7 +5354,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "42eaa82884f1",
+      "sourceHash": "d657294d38d7",
       "assetHash": "3b3321dd9afa"
     },
     "reaction": {
@@ -5439,7 +5439,7 @@
         "src/lib/soloBotLevels.js",
         "src/pages/demos/ReactionDemo.jsx"
       ],
-      "sourceHash": "d5ddf2435e54",
+      "sourceHash": "b0cdbbb78490",
       "assetHash": "57dd61e098a8"
     },
     "reversi": {
@@ -5660,7 +5660,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "28488adaf4c3",
+      "sourceHash": "b0c96ceb53ea",
       "assetHash": "e4312eca918a"
     },
     "sim": {
@@ -5842,7 +5842,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b940b800ceb2",
+      "sourceHash": "1388114a7a71",
       "assetHash": "e772d39b1569"
     },
     "simon": {
@@ -5967,7 +5967,7 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "ff5520a24c94",
+      "sourceHash": "545dbc01388f",
       "assetHash": "2ac1432f3a13"
     },
     "sos": {
@@ -6149,7 +6149,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "90e8b613f4b6",
+      "sourceHash": "38a649a7c760",
       "assetHash": "eb6e07324938"
     },
     "spaceduel": {
@@ -6241,7 +6241,7 @@
         "src/lib/spaceduelLogic.js",
         "src/pages/SpaceduelDemo.jsx"
       ],
-      "sourceHash": "f92d2c712579",
+      "sourceHash": "8eba61bdeaf2",
       "assetHash": "d60fe07117f1"
     },
     "spyfair": {
@@ -6364,7 +6364,7 @@
         "src/lib/wordDenylist.js",
         "src/pages/SpyfairDemo.jsx"
       ],
-      "sourceHash": "f60042637923",
+      "sourceHash": "81da28bbc837",
       "assetHash": "c37acdcb2398"
     },
     "sumo": {
@@ -6457,7 +6457,7 @@
         "src/lib/sumoLogic.js",
         "src/pages/SumoDemo.jsx"
       ],
-      "sourceHash": "dc3bed5d713f",
+      "sourceHash": "4d7358fcc263",
       "assetHash": "f4b9a8130813"
     },
     "tictactoe": {
@@ -6633,7 +6633,7 @@
         "src/lib/wordDenylist.js",
         "src/pages/TriviaDemo.jsx"
       ],
-      "sourceHash": "62971e6b73e0",
+      "sourceHash": "aecf8af516ef",
       "assetHash": "ec34bb9962de"
     },
     "tron": {
@@ -6725,7 +6725,7 @@
         "src/lib/tronLogic.js",
         "src/pages/TronDemo.jsx"
       ],
-      "sourceHash": "5d6c478d9926",
+      "sourceHash": "ffa732227e71",
       "assetHash": "956d74d031aa"
     },
     "typing": {
@@ -6814,7 +6814,7 @@
         "src/lib/typingLogic.js",
         "src/pages/demos/TypingDemo.jsx"
       ],
-      "sourceHash": "c04e35b0885b",
+      "sourceHash": "168b8d722cc0",
       "assetHash": "b058e8494711"
     },
     "ultimatettt": {
@@ -6996,7 +6996,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2c23b2e2cbbe",
+      "sourceHash": "c91a2b8edbb9",
       "assetHash": "16d1cae1a9e1"
     },
     "wavelength": {
@@ -7119,7 +7119,7 @@
         "src/lib/wordDenylist.js",
         "src/pages/WavelengthDemo.jsx"
       ],
-      "sourceHash": "1e60d1f34dff",
+      "sourceHash": "22b662bb5466",
       "assetHash": "4ea12cfb44b7"
     },
     "yavalath": {
@@ -7302,7 +7302,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ebe22997387d",
+      "sourceHash": "f57c34296be0",
       "assetHash": "307b6904ceab"
     }
   },

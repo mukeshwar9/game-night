@@ -3,10 +3,10 @@
 // page, with a name search at the top. Picking a game swaps the board in
 // place; the back gesture closes the popup instead of leaving the page.
 import { test, expect } from '@playwright/test'
-import { newPlayer, expectNoPageErrors } from './helpers.js'
+import { newPlayer, expectNoPageErrors, openGameMenu } from './helpers.js'
 
 const openPicker = async (page) => {
-  await page.getByRole('button', { name: 'SWITCH GAME' }).click()
+  await (await openGameMenu(page)).getByRole('button', { name: 'SWITCH GAME' }).click()
   const sheet = page.getByRole('dialog', { name: 'Play another game' })
   await expect(sheet).toBeVisible()
   return sheet
@@ -16,7 +16,7 @@ test('search filters the solo picker and a pick switches the game', async ({ bro
   const player = await newPlayer(browser)
   const { page } = player
   await page.goto('/solo/tictactoe')
-  await expect(page.getByRole('heading', { name: 'PLAY SOLO' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'TIC TAC TOE' })).toBeVisible()
 
   const sheet = await openPicker(page)
   const search = sheet.getByRole('textbox', { name: 'Search games' })
@@ -50,6 +50,6 @@ test('back closes the solo picker without leaving the page', async ({ browser })
   await page.goBack()
   await expect(sheet).toBeHidden()
   await expect(page).toHaveURL(/\/solo\/connectfour$/)
-  await expect(page.getByRole('heading', { name: 'PLAY SOLO' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'CONNECT FOUR' })).toBeVisible()
   await player.context.close()
 })

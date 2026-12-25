@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 
 // ANIMAL STACK offline modes — no Firebase:
 //   /solo/animalstack  → VS BOT (easy/normal/hard) or CLIMB (height chase)
-//   /local/animalstack → SAME DEVICE pass-and-play for 2-4 players
+//   /local/animalstack → ONE PHONE, pass and play for 2-4 players
 // Every mode runs the same match rules (animalStackLogic.applyOutcome) and the
 // same physics the online room replays.
 
@@ -37,7 +37,7 @@ function SoloPicker({ onStart }) {
   const best = readSoloBest(BEST_KEY) / 10
   return (
     <div className="space-y-2">
-      <p className="font-pixel text-[9px] text-retro-dim tracking-widest text-center">VS BOT · ♥♥♥ EACH · YOU DROP FIRST</p>
+      <p className="font-pixel text-[9px] text-retro-dim tracking-widest text-center">VS CPU · ♥♥♥ EACH · YOU DROP FIRST</p>
       {Object.entries(BOT_LEVELS).map(([id, L]) => (
         <button
           key={id}

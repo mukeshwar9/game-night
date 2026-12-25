@@ -76,7 +76,7 @@ function Setup({ local, format, setFormat, onStart }) {
             <span>STEADY AIM ASSIST</span>
             <input type="checkbox" checked={steady} onChange={e => setSteady(e.target.checked)} className="h-5 w-5 accent-[rgb(var(--c-win))]" />
           </div>
-          <Link to="/local/archery" className="flex min-h-11 items-center justify-center rounded border border-retro-border px-4 py-2 font-pixel text-[9px] text-retro-dim hover:border-retro-p1/50 hover:text-retro-p1">SAME-DEVICE PASS & PLAY →</Link>
+          <Link to="/local/archery" className="flex min-h-11 items-center justify-center rounded border border-retro-border px-4 py-2 font-pixel text-[9px] text-retro-dim hover:border-retro-p1/50 hover:text-retro-p1">ONE PHONE →</Link>
         </>
       ) : (
         <>

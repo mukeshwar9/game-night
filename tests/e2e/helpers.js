@@ -97,3 +97,25 @@ export async function authOf(page) {
 }
 
 export const uidOf = async (page) => (await authOf(page)).uid
+
+// A solo or one-phone game keeps SWITCH GAME, HOW TO PLAY and SETTINGS behind
+// the ⋯ in its header row, and its CPU level behind the header's level chip.
+export async function openGameMenu(page) {
+  await page.getByRole('button', { name: 'Game menu' }).click()
+  const menu = page.getByRole('dialog', { name: 'Game menu' })
+  await expect(menu).toBeVisible()
+  return menu
+}
+
+export async function openLevel(page) {
+  await page.getByTestId('level-chip').click()
+  const sheet = page.getByRole('dialog', { name: 'CPU difficulty' })
+  await expect(sheet).toBeVisible()
+  return sheet
+}
+
+// The room header keeps the same choices behind its own ⋯.
+export async function roomMenuPick(page, name) {
+  await page.getByRole('button', { name: 'Room menu' }).click()
+  await page.getByRole('dialog', { name: 'Room menu' }).getByRole('button', { name }).click()
+}

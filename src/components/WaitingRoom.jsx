@@ -389,7 +389,7 @@ export default function WaitingRoom({ gameId, gameType, game, mySymbol, onSwitch
                 disabled={!isPongHost || matchLengthBusy}
                 onClick={() => setMatchLength(n)}
                 className={cn(
-                  'px-4 py-1.5 font-pixel text-[10px] rounded border-2 transition press',
+                  'min-h-11 min-w-11 px-4 py-1.5 font-pixel text-[10px] rounded border-2 transition press',
                   matchLength === n
                     ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
                     : 'border-retro-border bg-retro-surface text-retro-dim hover:border-retro-cta/40',

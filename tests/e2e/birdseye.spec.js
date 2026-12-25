@@ -6,7 +6,7 @@
 import { test, expect } from '@playwright/test'
 import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } from './helpers.js'
 
-const RESULT = /YOU WIN!|YOU LOSE THIS ROUND|DRAW!/
+const RESULT = /YOU WIN!|WINS!|DRAW!/
 
 // Pull the sling back and down-left of the grab point (a ~35° lob at ~60 % power).
 async function throwBird(page) {
@@ -71,7 +71,7 @@ test('two players alternate three birds each at one fort and the duel ends with 
     if (h.me !== h.rival) {
       const winner = h.me > h.rival ? host : guest, loser = winner === host ? guest : host
       await expect(winner.page.getByText('YOU WIN!')).toBeVisible()
-      await expect(loser.page.getByText('YOU LOSE THIS ROUND')).toBeVisible()
+      await expect(loser.page.getByText(/ WINS!$/)).toBeVisible()
     }
     await expect(host.page.getByRole('button', { name: 'PLAY AGAIN' })).toBeVisible()
   })

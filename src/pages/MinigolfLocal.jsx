@@ -178,7 +178,7 @@ export default function MinigolfLocal({ mode = 'local' }) {
         {solo ? (
           <>
             <Label>MODE</Label>
-            <Seg label="Mode" value={soloKind} onChange={setSoloKind} options={[['par', 'PAR RUN'], ['bot', 'VS BOT']]} />
+            <Seg label="Mode" value={soloKind} onChange={setSoloKind} options={[['par', 'PAR RUN'], ['bot', 'VS CPU']]} />
             {soloKind === 'bot' && (
               <>
                 <Label>BOT</Label>

@@ -5,7 +5,7 @@
 export const FILTER_DEFS = [
   { key: 'quick', label: 'QUICK', blurb: '3 min or less', test: (t) => (t.durationMin ?? Infinity) <= 3 },
   { key: 'thinky', label: 'THINKY', blurb: 'Strategy tag', test: (t) => (t.tags || []).includes('thinky') },
-  { key: 'solo', label: 'SOLO OK', blurb: 'VS AI available', test: (t) => t.solo === true },
+  { key: 'solo', label: 'SOLO OK', blurb: 'VS CPU available', test: (t) => t.solo === true },
   { key: 'coop', label: 'CO-OP', blurb: 'Team up together', test: (t) => t.coop === true },
 ]
 
@@ -33,10 +33,11 @@ export function sortGames(list, sort) {
   return list
 }
 
-// Catalog card views. A stored value that is not one of these (including the
-// retired 'large') falls back to detailed.
+// Catalog card views. Compact rows are the default: big tiles made the list
+// over 12,000 px tall on a phone. A picked view is kept; a stored value that is
+// not one of these (including the retired 'large') falls back to compact.
 export const CATALOG_VIEWS = ['detailed', 'compact', 'mini']
 
 export function readCatalogView(stored) {
-  return CATALOG_VIEWS.includes(stored) ? stored : 'detailed'
+  return CATALOG_VIEWS.includes(stored) ? stored : 'compact'
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   NAME_MAX, isGuestStyleName, validateName, suggestName, suggestNames, initialName,
-  homeGreeting,
+  homeGreeting, homeHeadline,
 } from './onboardingLogic'
 import { NAME_REJECT_MESSAGES } from './moderationLogic'
 
@@ -104,5 +104,12 @@ describe('homeGreeting', () => {
   it('falls back to the title without a name', () => {
     expect(homeGreeting({ name: '', firstVisit: true })).toBe('GAME NIGHT')
     expect(homeGreeting({ name: undefined, firstVisit: false })).toBe('GAME NIGHT')
+  })
+})
+
+describe('homeHeadline', () => {
+  it('does not ask a first-time player for another round', () => {
+    expect(homeHeadline({ firstVisit: true })).toBe('WHAT DO YOU WANT TO PLAY?')
+    expect(homeHeadline({ firstVisit: false })).toBe('READY FOR ANOTHER ROUND?')
   })
 })

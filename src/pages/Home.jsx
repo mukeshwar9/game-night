@@ -23,9 +23,10 @@ import { dismissInvite } from '../lib/social'
 import { partyInviteLine } from '../lib/partyLogic'
 import { defaultAvatarForId } from '../lib/avatarKit'
 import { checkShouldOnboard } from '../lib/onboarding'
-import { homeGreeting } from '../lib/onboardingLogic'
+import { homeGreeting, homeHeadline } from '../lib/onboardingLogic'
 import { parseAppStoreId, playLiveFrom, storeBadgeFor } from '../lib/storeLinks'
 import { isNative } from '../lib/platform'
+import { tapHaptic } from '../lib/haptics'
 import { lazyWithRetry } from '../lib/lazyWithRetry'
 const SeasonCard = lazyWithRetry(() => import('../components/SeasonCard'))
 
@@ -179,20 +180,18 @@ export default function Home() {
 
         <div className="max-w-md mx-auto w-full empty:hidden"><SaveCard surface="home" compact /></div>
 
-        <Suspense fallback={null}><SeasonCard /></Suspense>
-
         <section className="max-w-md mx-auto w-full text-center pt-2">
           <p className="font-pixel text-[10px] text-retro-cta tracking-[0.2em] truncate">
             {homeGreeting({ name: playerName, firstVisit })}
           </p>
           <h1 className="font-pixel text-xl sm:text-2xl text-retro-text text-glow-cta mt-2 tracking-wider">
-            READY FOR ANOTHER ROUND?
+            {homeHeadline({ firstVisit })}
           </h1>
           {/* Party first: friends gather, then the host picks a game that fits
               how many came. A single game for two stays on the GAMES tab. */}
           <button
             type="button"
-            onClick={() => createParty()}
+            onClick={() => { tapHaptic(); createParty() }}
             disabled={!!loading}
             data-testid="start-party"
             className="mt-5 min-h-12 w-full flex flex-col items-center justify-center gap-1 py-2 bg-retro-cta text-retro-bg rounded hover:shadow-neon-cta transition press-card disabled:opacity-60"
@@ -202,6 +201,7 @@ export default function Home() {
           </button>
           <Link
             to="/one-phone"
+            onClick={tapHaptic}
             data-testid="one-phone-door"
             className="mt-2 min-h-12 w-full flex flex-col items-center justify-center gap-1 py-2 border border-retro-cta/50 bg-retro-tint-cta text-retro-text rounded hover:border-retro-cta transition press-card"
           >
@@ -211,6 +211,7 @@ export default function Home() {
           <div className="grid grid-cols-2 gap-2 mt-2">
             <Link
               to="/demo"
+              onClick={tapHaptic}
               className="glass glass-tx min-h-12 flex items-center justify-center border border-retro-border bg-retro-card text-retro-text font-pixel text-[9px] tracking-wider rounded hover:border-retro-cta/60 transition press-card"
             >
               PLAY SOLO
@@ -223,6 +224,9 @@ export default function Home() {
             </button>
           </div>
         </section>
+
+        {/* Below the ways to play: an offer never pushes START A PARTY down. */}
+        <Suspense fallback={null}><SeasonCard /></Suspense>
 
         <section className="max-w-md mx-auto w-full empty:hidden">
           <ContinuePlaying rooms={continueRooms?.filter(r => r.id !== liveParty?.id) ?? null} onDismissed={onRoomDismissed} />
