@@ -32,6 +32,8 @@
 
   .arena-stage { grid-area: 1 / 1 / -1 / -1; }
   .arena-court { width: var(--arena-court); }
+  /* The start prompt after it wraps to the court's width, clear of the lines beside it. */
+  .arena-court + * { inset-inline: calc(50% - var(--arena-court) / 2); }
   .arena-swipe { pointer-events: auto; touch-action: none; }
 
   /* Beside the court. A swipe that starts on a score still steers. */
