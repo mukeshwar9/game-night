@@ -53,8 +53,8 @@ export default function ReversiBoard({ board, onMove, disabled, currentTurn, las
                   'transition duration-100',
                   isClickable
                     ? currentTurn === 'X'
-                      ? 'hover:bg-retro-p1/15 hover:border-retro-p1 cursor-pointer'
-                      : 'hover:bg-retro-p2/15 hover:border-retro-p2 cursor-pointer'
+                      ? 'hover:bg-retro-p1/15 hover:border-retro-p1/40 cursor-pointer'
+                      : 'hover:bg-retro-p2/15 hover:border-retro-p2/40 cursor-pointer'
                     : 'cursor-default',
                   // M-47: persistent marker on the most recently placed disc
                   i === lastMove && 'ring-2 ring-inset ring-retro-cta/70',

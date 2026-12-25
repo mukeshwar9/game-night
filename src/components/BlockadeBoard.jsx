@@ -120,8 +120,8 @@ export default function BlockadeBoard({ board, pawns, walls, onMove, disabled, c
               className={cn(
                 'absolute inset-0 rounded-sm transition duration-100 cursor-pointer',
                 currentTurn === 'X'
-                  ? 'bg-retro-p1/10 border border-retro-p1/25 hover:bg-retro-p1/15 hover:border-retro-p1'
-                  : 'bg-retro-p2/10 border border-retro-p2/25 hover:bg-retro-p2/15 hover:border-retro-p2',
+                  ? 'bg-retro-p1/10 border border-retro-p1/25 hover:bg-retro-p1/15 hover:border-retro-p1/40'
+                  : 'bg-retro-p2/10 border border-retro-p2/25 hover:bg-retro-p2/15 hover:border-retro-p2/40',
               )}
             />
           )}

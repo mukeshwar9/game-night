@@ -33,7 +33,7 @@ function ContinueRow({ room: r, onDismissed }) {
   )
 
   return (
-    <div className="w-full flex items-center gap-1 bg-retro-card border border-retro-border rounded pl-3 pr-1 py-2.5 hover:border-retro-p1 transition-colors">
+    <div className="w-full flex items-center gap-1 bg-retro-card border border-retro-border rounded pl-3 pr-1 py-2.5 hover:border-retro-p1/50 transition-colors">
       <button
         onClick={() => navigate(`/game/${r.id}`)}
         disabled={busy}
