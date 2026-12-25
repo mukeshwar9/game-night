@@ -46,8 +46,12 @@ test('two guessers heart a drawing and it is the CROWD FAVOURITE at the end', as
   })
 
   await test.step('skip ahead to the last drawing of the match (test data only)', async () => {
-    const order = await readRoom(gameId, 'round/order')
-    expect(order).toHaveLength(3)
+    // Ivy's screen shows the words from her own transaction before the server has the round.
+    let order = null
+    await expect.poll(async () => {
+      order = await readRoom(gameId, 'round/order')
+      return order?.length
+    }).toBe(3)
     kaiUid = order[2]
     const res = await fetch(`${DB_ORIGIN}/games/${gameId}/round.json?${NS}`, {
       method: 'PATCH',
