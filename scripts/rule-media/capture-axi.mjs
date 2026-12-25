@@ -5,7 +5,6 @@ import { readFileSync, writeFileSync, mkdirSync, statSync, rmSync, renameSync } 
 import path from 'node:path'
 import { sourceFiles, sourceHash, mediaHash } from './sourceHash.mjs'
 import { SCENES, ORIGINAL_TYPES } from './scenes.mjs'
-import { GAME_RULES } from '../../src/lib/rules.js'
 
 const base = process.env.BASE_URL || 'http://127.0.0.1:5173'
 const only = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(',')
@@ -129,6 +128,9 @@ async function action(step) {
 
 axi('open', `${base}/demo`)
 axi('emulate', '--viewport', '390x844x1,mobile,touch')
+// The dev server resolves src/lib's extensionless imports, which plain Node
+// cannot, so the rules come from the page and not from an import up top.
+const GAME_RULES = evaluate(async () => (await import('/src/lib/rules.js')).GAME_RULES)
 manifest.skipped = { ...manifest.skipped }
 manifest.commit = execFileSync('git', ['rev-parse', '--short', 'HEAD']).toString().trim()
 for (const [type, scene] of Object.entries(SCENES)) {
@@ -145,8 +147,11 @@ for (const [type, scene] of Object.entries(SCENES)) {
         const root = document.querySelector('[data-demo-board]') || document.querySelector('.scroll-mt-20') || document.querySelector('.pt-3')?.parentElement
         if (!root) throw new Error('Demo did not load')
         root.setAttribute('data-rule-demo', '')
-        // The capture is instructional: remove transient toast prompts.
-        document.querySelector('[data-sonner-toaster]')?.remove()
+        // Toasts and the offline pill (shown when the emulators are not running) must stay out
+        // of the stills. Hidden, not removed: React removes the toaster itself later, and the
+        // page crashes if the node is already gone.
+        document.head.append(Object.assign(document.createElement('style'), { textContent:
+          '[data-sonner-toaster], .fixed:not([data-rule-demo] *):has(> [role="status"]) { display: none !important }' }))
         return true
       })
       for (const step of scene.setup) await action(step)
@@ -162,7 +167,7 @@ for (const [type, scene] of Object.entries(SCENES)) {
           const root = document.querySelector('[data-rule-demo]')
           let targets = selector ? [...root.querySelectorAll(selector)] : []
           // Keep game context and the active control in frame.
-          if (!targets.length) targets = [...root.children].slice(1)
+          if (!targets.length) targets = [...root.children]
           const active = root.querySelector('[data-rule-target]')
           if (active && active !== root) targets.push(active)
           const boxes = targets.map(e => e.getBoundingClientRect()).filter(b => b.width && b.height)
