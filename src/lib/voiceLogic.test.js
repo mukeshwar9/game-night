@@ -145,6 +145,11 @@ describe('client helpers', () => {
     expect(voiceErrorText('under-age')).toBe('VOICE IS FOR 13 AND OVER')
     expect(voiceErrorText('weird')).toMatch(/TRY AGAIN/)
   })
+  // Asked for: six friends from a party game's own room stay in the party.
+  it('a party with no saved size keeps all six in voice', () => {
+    const players = Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f'].map((uid, i) => [uid, { name: uid, playerId: uid, joinedAt: i + 1 }]))
+    expect(voiceAccess({ room: party({ partyCap: undefined, players }), uid: 'f' })).toBeNull()
+  })
   it('voiceMembers caps the party', () => {
     expect(voiceMembers(party({ partyCap: 2 })).map(m => m.uid)).toEqual(['a', 'b'])
     expect(voiceMembers(twoP()).map(m => m.uid)).toEqual(['a', 'b', 'c'])

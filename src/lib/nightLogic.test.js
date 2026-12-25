@@ -6,6 +6,7 @@ import {
   normalizeQueue, pickTwoSeats, nightSwitchSeating, rotateWinnerStays,
   roomMemberIds, roomHostUid, roomMembers, kickPatch, canTakeSeat, memberPresent, partyHostUid, partyMembers,
 } from './nightLogic'
+import { effectiveCap } from './roomLogic'
 
 // spectator presence: one open connection per uid
 const here = (...uids) => Object.fromEntries(uids.map(u => [u, { k1: { name: u, at: 1 } }]))
@@ -361,27 +362,29 @@ describe('queue + seating', () => {
   })
 
   // Asked for: six people who meet in a party game's own room, switch to a
-  // two-player game and press BACK TO PARTY all stay in.
-  const roomOf = (count, over = {}) => party({
+  // two-player game and press BACK TO PARTY all stay in. The captain's call on
+  // GAP-5: a party holds four, as before, so no size is saved that would turn
+  // later friends away.
+  const roomOf = (count) => party({
     status: 'waiting',
     players: Object.fromEntries(Array.from({ length: count }, (_, i) => [
       `u${i}`, { name: `P${i}`, playerId: `u${i}`, joinedAt: i + 1, online: true },
     ])),
-    ...over,
   })
-  const toTwoPlayer = (game) => nightSwitchSeating(game, {}, { fromParty: true, toParty: false, now: 1 })
+  const lobbyCfg = { type: 'party', nPlayer: true, maxPlayers: 4 }
+  const toTwoPlayer = (game) => ({ ...game, ...nightSwitchSeating(game, {}, { fromParty: true, toParty: false, now: 1 }), gameType: 'tictactoe' })
+  const backToParty = (game) => ({ ...game, ...nightSwitchSeating(game, {}, { fromParty: false, toParty: true, now: 2 }), gameType: 'party' })
 
-  it.each([[2, 4], [4, 4], [6, 6], [8, 8]])('a room of %i becomes a party that holds %i', (count, cap) => {
-    expect(toTwoPlayer(roomOf(count)).partyCap).toBe(cap)
+  it.each([[2, 4], [4, 4], [6, 6], [8, 8], [9, 9]])('a room of %i comes back to a lobby that holds %i', (count, cap) => {
+    const lobby = backToParty(toTwoPlayer(roomOf(count)))
+    expect(partyMembers(lobby, true)).toHaveLength(count)
+    expect(effectiveCap(lobby, lobbyCfg)).toBe(cap)
   })
 
-  it('a party keeps the size it already has', () => {
-    expect(toTwoPlayer(roomOf(3, { partyRoom: true, partyCap: 6 })).partyCap).toBe(6)
-  })
-
-  it('BACK TO PARTY sizes a room that switched without one', () => {
-    const inTwoPlayer = twoP({ partyRoom: true, queue: Object.fromEntries(['c', 'd', 'e', 'f'].map((uid, i) => [uid, { name: uid, playerId: uid, joinedAt: 3 + i, at: i }])) })
-    expect(nightSwitchSeating(inTwoPlayer, {}, { fromParty: false, toParty: true, now: 1 }).partyCap).toBe(6)
+  it('friends who arrive after the switch still get seats in the room\'s party game', () => {
+    const inTwoPlayer = toTwoPlayer(roomOf(3))
+    expect(inTwoPlayer.partyCap).toBeUndefined()
+    expect(effectiveCap(backToParty(inTwoPlayer), { nPlayer: true, maxPlayers: 8 })).toBe(8)
   })
 })
 
