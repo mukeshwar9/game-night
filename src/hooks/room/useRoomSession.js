@@ -257,7 +257,7 @@ export default function useRoomSession(gameId) {
               // Mark the generic full-room notice as already shown so it doesn't
               // also fire once `game` reflects both seats filled.
               spectatorToastShown.current = true
-              toast("SEAT TAKEN — YOU'RE SPECTATING")
+              if (!data.partyRoom) toast("SEAT TAKEN — YOU'RE SPECTATING")
             }
           } catch { assignSeat(null) }
         } else {
@@ -432,8 +432,11 @@ export default function useRoomSession(gameId) {
 
   // One-time spectator notice — fires only once, when a full 2-seat room
   // resolves us to a spectator (never for the never-seated-but-empty-room case).
+  // Not in a party room: its two seats are not the party's size, and its page
+  // says where a visitor stands (place in line, PARTY FULL) without a toast,
+  // which would cover the faces.
   useEffect(() => {
-    if (!game || spectatorToastShown.current) return
+    if (!game || game.partyRoom || spectatorToastShown.current) return
     if (!mySymbol.current && game.players?.X && game.players?.O) {
       spectatorToastShown.current = true
       toast("ROOM'S FULL — YOU'RE SPECTATING")

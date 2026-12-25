@@ -324,6 +324,13 @@ export function queueLine(queue, myUid) {
   return queue.map(q => (q.uid === myUid ? `${q.name} (YOU)` : q.name)).join(' → ')
 }
 
+/** What a member waiting for a 2P seat is told about their turn; null for anyone not in the line. */
+export function linePlaceNotice(queue, myUid) {
+  const place = queue.findIndex(q => q.uid === myUid) + 1
+  if (!place) return null
+  return place === 1 ? "YOU'RE NEXT IN LINE" : `YOU'RE #${place} IN LINE`
+}
+
 // --- Seating: queue, winner-stays, party <-> 2P -------------------------------
 
 /** The queue as a list in arrival order. */

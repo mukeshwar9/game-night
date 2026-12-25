@@ -3,7 +3,7 @@ import {
   NIGHT_POINTS, DRAW_POINTS,
   normalizeNight, rankStandings, rankByScore, placementPoints, matchWinner2P, matchResult,
   matchSignature, pendingNightResult, addToNight, applyResultToNight, freshNight, nightRecap,
-  normalizeQueue, pickTwoSeats, nightSwitchSeating, rotateWinnerStays,
+  linePlaceNotice, normalizeQueue, pickTwoSeats, nightSwitchSeating, rotateWinnerStays,
   roomMemberIds, roomHostUid, roomMembers, kickPatch, canTakeSeat, memberPresent, partyHostUid, partyMembers,
 } from './nightLogic'
 import { effectiveCap } from './roomLogic'
@@ -240,6 +240,15 @@ describe('queue + seating', () => {
   it('normalizeQueue orders by arrival', () => {
     expect(normalizeQueue({ c: { name: 'Cy', at: 5 }, b: { name: 'Bob', at: 3 } }).map(q => q.uid)).toEqual(['b', 'c'])
     expect(normalizeQueue(null)).toEqual([])
+  })
+
+  // Asked for: a party member waiting for a two-player seat is told they are
+  // next in line; the rest of the line is not told that.
+  it('linePlaceNotice: the first in line is next, the others get their number, a player gets nothing', () => {
+    const line = normalizeQueue({ d: { name: 'Di', at: 9 }, c: { name: 'Cy', at: 5 } })
+    expect(linePlaceNotice(line, 'c')).toBe("YOU'RE NEXT IN LINE")
+    expect(linePlaceNotice(line, 'd')).toBe("YOU'RE #2 IN LINE")
+    expect(linePlaceNotice(line, 'a')).toBeNull()
   })
 
   it('pickTwoSeats: host + next without standings, top two with them', () => {
