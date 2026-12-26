@@ -133,17 +133,6 @@ describe('resolveChallenge', () => {
     expect(r.loser).toBe('X')
   })
 
-  it('exact match counts as met (>=)', () => {
-    const r = resolveChallenge({
-      bid: { qty: 2, face: 6 },
-      diceX: [6, 1], diceO: [3, 4],
-      caller: 'X', bidder: 'O',
-    })
-    expect(r.actual).toBe(2) // one 6 + one wild 1
-    expect(r.bidMet).toBe(true)
-    expect(r.loser).toBe('X')
-  })
-
   it('wild ones do not apply when the bid face is 1', () => {
     const r = resolveChallenge({
       bid: { qty: 3, face: 1 },

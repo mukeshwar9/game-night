@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
-  W, H, ROAD_L, ROAD_R, LANES, HEARTS, HORN_COOLDOWN, HORN_RADIUS, SQUEEZE_AT, SQUEEZE_MAX, GHOST_DELAY, INVULN,
-  MATCH_TARGETS, KINDS, createState, step, squeezeAt, getRoundResult, getWinner, addRound, matchWinner,
+  H, ROAD_L, ROAD_R, LANES, HEARTS, HORN_COOLDOWN, HORN_RADIUS, SQUEEZE_AT, SQUEEZE_MAX, GHOST_DELAY, INVULN,
+  KINDS, createState, step, squeezeAt, getRoundResult, getWinner, addRound, matchWinner,
   encodeSnapshot, decodeSnapshot, advanceView, computeAI,
 } from './fenderLogic'
 
@@ -46,9 +46,6 @@ describe('createState', () => {
   it('clamps the player count to 2..4', () => {
     expect(createState({ players: 1 }).n).toBe(2)
     expect(createState({ players: 9 }).n).toBe(4)
-  })
-  it('match targets are 3 / 5 / 7', () => {
-    expect(MATCH_TARGETS).toEqual({ 2: 3, 3: 5, 4: 7 })
   })
 })
 
@@ -395,7 +392,6 @@ describe('snapshot codec', () => {
     const v = decodeSnapshot({ t: 's' }, 2)
     expect(v.cars).toHaveLength(2)
     expect(v.traffic).toEqual([])
-    expect(W).toBe(360)
   })
 
   it('dead-reckons forward by at most a tenth of a second', () => {

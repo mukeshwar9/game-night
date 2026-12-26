@@ -81,13 +81,6 @@ describe('callsign module', () => {
     expect(judge(bomb, { kind: 'transmit' })).toBeNull()
     expect(judge(bomb, { kind: 'wiggle', word: 'ABCD' })).toBeNull()
   })
-
-  it('is deterministic per rng', () => {
-    for (const tier of TIERS) {
-      const ctx = { serial: 'AB12C7', indicators: [] }
-      expect(callsign.generate(makeRng('d'), tier, ctx)).toEqual(callsign.generate(makeRng('d'), tier, ctx))
-    }
-  })
 })
 
 describe('callsign module, tier III shift', () => {

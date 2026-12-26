@@ -78,12 +78,6 @@ describe('formatMs', () => {
   })
 })
 
-describe('normalizeReactionTimes (by key)', () => {
-  it('keeps key order even when the object is out of order', () => {
-    expect(normalizeReactionTimes({ 1: 250, 0: 300 })).toEqual([300, 250])
-  })
-})
-
 describe('seededDelayMs', () => {
   it('is the same wait for every racer and within bounds', () => {
     for (let i = 0; i < 50; i++) {

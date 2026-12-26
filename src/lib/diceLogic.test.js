@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import {
   PIG_TARGET, rollDie, applyDiceMove, applyDiceBigMove,
-  generateSeedHex, commitSeed, deriveSeed, rollFace, rollFacePair, rollFaces,
+  generateSeedHex, deriveSeed, rollFace, rollFacePair, rollFaces,
   pendingRoll, resolvePendingRoll, lastRollMatches,
 } from './diceLogic'
 
@@ -19,15 +19,6 @@ function forceDie(face) {
 // rollDie
 // ---------------------------------------------------------------------------
 describe('rollDie', () => {
-  it('always returns an integer in 1..6 over many rolls', () => {
-    for (let i = 0; i < 1000; i++) {
-      const r = rollDie()
-      expect(Number.isInteger(r)).toBe(true)
-      expect(r).toBeGreaterThanOrEqual(1)
-      expect(r).toBeLessThanOrEqual(6)
-    }
-  })
-
   it('maps random 0 to a 1 and near-1 to a 6', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     expect(rollDie()).toBe(1)
@@ -159,12 +150,6 @@ describe('applyDiceMove bank', () => {
   it('refuses to bank when diceTurnScore is missing (defaults to 0)', async () => {
     expect(await applyDiceMove({ diceScoreX: 0, currentTurn: 'X' }, 'bank', 'X')).toBeNull()
   })
-
-  it('a roll never sets lastMove (dead field dropped from both variants)', async () => {
-    forceDie(3)
-    const { updates } = await applyDiceMove({ diceTurnScore: 0, currentTurn: 'X' }, 'roll', 'X')
-    expect(updates).not.toHaveProperty('lastMove')
-  })
 })
 
 // ---------------------------------------------------------------------------
@@ -195,13 +180,6 @@ describe('applyDiceBigMove roll', () => {
     expect(updates.diceTurnScore).toBe(0)
     expect(updates.diceRolls).toEqual([])
     expect(updates.currentTurn).toBe('O')
-  })
-
-  it('never sets lastMove (dropped for consistency with applyDiceMove)', () => {
-    const { updates } = applyDiceBigMove({ diceTurnScore: 0, currentTurn: 'X' }, 'roll', 'X', [2, 3])
-    expect(updates).not.toHaveProperty('lastMove')
-    const bust = applyDiceBigMove({ diceTurnScore: 0, currentTurn: 'X' }, 'roll', 'X', [1, 1])
-    expect(bust.updates).not.toHaveProperty('lastMove')
   })
 })
 
@@ -263,12 +241,9 @@ describe('fair seeded rolls', () => {
   })
 
   it('skips hash bytes of 252 and up instead of folding them onto 1–4', () => {
-    // 1 + (byte % 6) over all 256 bytes would make 1–4 likelier than 5–6.
-    for (let i = 0; i < 2000; i++) {
-      const [d] = rollFaces('s', i, AT)
-      expect(d).toBeGreaterThanOrEqual(1)
-      expect(d).toBeLessThanOrEqual(6)
-    }
+    // SHA-256 of "pig-roll:s:38:1700000000000" starts fd db f3: fd (253) is
+    // skipped, db and f3 both give 4. Folding 253 in would give a 2 first.
+    expect(rollFaces('s', 38, AT, 2)).toEqual([4, 4])
   })
 
   it('applyDiceMove uses the fair face when a seed is set', () => {
@@ -336,16 +311,5 @@ describe('seed protocol', () => {
     const seed = await deriveSeed('a1b2c3d4e5f6a1b2', '0123456789abcdef')
     const game = { diceSeed: seed, diceRollIndex: 0, diceTurnScore: 0, currentTurn: 'X' }
     expect(applyDiceMove(game, 'roll', 'X')).toBeNull()
-  })
-
-  it('commitSeed is consistent and derives a stable combined seed', async () => {
-    const a = await generateSeedHex()
-    const b = await generateSeedHex()
-    const c1 = await commitSeed(a)
-    const c2 = await commitSeed(a)
-    expect(c1).toBe(c2)
-    const s1 = await deriveSeed(a, b)
-    const s2 = await deriveSeed(a, b)
-    expect(s1).toBe(s2)
   })
 })

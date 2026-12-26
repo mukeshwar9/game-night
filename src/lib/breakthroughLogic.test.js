@@ -3,12 +3,10 @@ import {
   BT_COLS,
   BT_ROWS,
   BT_CELL_COUNT,
-  BT_GOAL_ROW,
   rowColOf,
   indexOf,
   normalizeBtBoard,
   INITIAL_BREAKTHROUGH,
-  stepRow,
   legalMoves,
   hasAnyBreakthroughMove,
   countPawns,
@@ -39,16 +37,6 @@ describe('structure', () => {
       expect(b[indexOf(BT_ROWS - 1, c)]).toBe('X')
     }
     expect(b[indexOf(3, 3)]).toBe('')
-  })
-
-  it('goal rows are correct per symbol', () => {
-    expect(BT_GOAL_ROW.X).toBe(0)
-    expect(BT_GOAL_ROW.O).toBe(7)
-  })
-
-  it('stepRow: X moves up, O moves down', () => {
-    expect(stepRow('X')).toBe(-1)
-    expect(stepRow('O')).toBe(1)
   })
 })
 

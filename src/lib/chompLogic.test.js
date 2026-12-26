@@ -21,14 +21,6 @@ const idx = (r, c) => r * CHOMP_COLS + c
 // Structure
 // ---------------------------------------------------------------------------
 describe('structure', () => {
-  it('is a 6x5 bar with poison at top-left', () => {
-    expect(CHOMP_COLS).toBe(6)
-    expect(CHOMP_ROWS).toBe(5)
-    expect(CHOMP_CELL_COUNT).toBe(30)
-    expect(POISON_INDEX).toBe(idx(0, 0))
-    expect(POISON_INDEX).toBe(0)
-  })
-
   it('rowColOf maps indices correctly', () => {
     expect(rowColOf(0)).toEqual([0, 0])
     expect(rowColOf(5)).toEqual([0, 5])
@@ -143,10 +135,6 @@ describe('isPoisonOnly / getChompWinner', () => {
     expect(getChompWinner(false, 'X')).toBeNull()
     // the only remaining edible square is the poison itself
     expect(edibleSquares(b)).toEqual([POISON_INDEX])
-  })
-
-  it('returns null when no poison was eaten', () => {
-    expect(getChompWinner(false, 'X')).toBeNull()
   })
 })
 

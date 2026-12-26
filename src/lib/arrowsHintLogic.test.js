@@ -38,10 +38,9 @@ describe('bestHintArrow', () => {
     expect(freedBy(pick)).toBe(Math.max(...free.map(freedBy)))
   })
 
-  it('is stable: lowest index among exact ties, same answer twice', () => {
-    const level = generateArrowsLevel(5, 'easy')
-    const gone = Array(level.arrows.length).fill(false)
-    expect(bestHintArrow(level, gone)).toBe(bestHintArrow(level, gone))
+  it('takes the lowest index among exact ties', () => {
+    const level = { cols: 4, rows: 2, arrows: [{ cells: [[0, 0], [1, 0]], dir: 1 }, { cells: [[0, 1], [1, 1]], dir: 1 }] }
+    expect(bestHintArrow(level, [false, false])).toBe(0)
   })
 
   it('clears every race board by following hints', () => {

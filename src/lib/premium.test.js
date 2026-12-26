@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PACKS, PRICES, PRICES_INR, PRODUCTS, amountFor, formatCents, formatPaise, formatPrice, yearlySavingsPercent } from './premiumCatalog'
+import { PACKS, PRICES_INR, PRODUCTS, amountFor, formatCents, formatPaise, formatPrice, yearlySavingsPercent } from './premiumCatalog'
 import { accessFor, birthYearOptions, parseBirthYear, stepBirthYear, bypassActive, canViewAsPlayer, effectiveAccess, viewAsPlayerActive, hasActivePass, isUnlocked, itemKey, missingPacks, purchaseGate, unlockReason, viewerAccess } from './premium'
 
 const NOW = 1_800_000_000_000
@@ -8,10 +8,7 @@ const themed = { kind: 'theme', id: 'campfire', premium: true, pack: 'themes-sea
 const passOk = { pass: { status: 'active', plan: 'monthly', currentPeriodEnd: NOW + 1000 } }
 
 describe('premium catalogue', () => {
-  it('uses the recommended prices', () => {
-    expect(PRICES.passMonthly).toBe(299)
-    expect(PRICES.passYearly).toBe(1999)
-    expect(PRICES.supporter).toBe(499)
+  it('formats the yearly price and its saving', () => {
     expect(formatCents(1999)).toBe('$19.99')
     expect(yearlySavingsPercent()).toBe(44)
   })

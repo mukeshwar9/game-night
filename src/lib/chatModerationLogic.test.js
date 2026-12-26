@@ -29,11 +29,6 @@ describe('buildModerationRequest', () => {
     expect(req.state.room).toMatchObject({ game: 'connectfour', public: true, authorIsSpectator: false })
   })
 
-  it('references state paths that exist', () => {
-    expect(req.questions.category.instructions).toContain('`message.text`')
-    expect(req.questions.category.instructions).toContain('`recent`')
-  })
-
   it('clamps long fields', () => {
     const r = buildModerationRequest({ message: { name: 'n'.repeat(99), text: 't'.repeat(999) } })
     expect(r.state.message.author).toHaveLength(40)

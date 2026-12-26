@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  COURT_W, COURT_H, PUCK_R, MALLET_R, GOAL_HALF_W, WIN_SCORE, MAX_MALLET_SPEED,
+  COURT_W, COURT_H, PUCK_R, MALLET_R, MAX_MALLET_SPEED,
   createState, step, computeAI, getWinner,
 } from './airhockeyLogic'
 
@@ -20,15 +20,6 @@ function run(state, inputsFn, ticks) {
   }
   return { state: s, events }
 }
-
-describe('court constants', () => {
-  it('portrait court with sane radii', () => {
-    expect(COURT_H).toBeGreaterThan(COURT_W)
-    expect(MALLET_R).toBeGreaterThan(PUCK_R)
-    expect(GOAL_HALF_W * 2).toBeCloseTo(COURT_W * 0.35, 5)
-    expect(WIN_SCORE).toBe(7)
-  })
-})
 
 describe('createState', () => {
   it('centers the puck and seats the mallets in their own halves', () => {

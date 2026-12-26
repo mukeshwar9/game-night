@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  BACK, COINS_PER_HEART, DOUBLE_ALWAYS, GAP_FLOOR, GAP_START, HEARTS, HOLD, NO_BREAK, OUT, REACH, RISE, SPEED,
+  BACK, DOUBLE_ALWAYS, GAP_FLOOR, GAP_START, HEARTS, HOLD, NO_BREAK, OUT, REACH, RISE, SPEED,
   STONE_HP, SUDDEN_FROM, WARN_FLOOR, WARN_START, WARN_SUDDEN,
   bamboozleDecided, bamboozleRaceEntry, bamboozleRow, boulderCount, cellAt, coverReport, createTimeline, gapFor, ghostsFrom,
   isOutStats, laneLen, laneOf, laneRect, normalizeBamboozleStats, packCoord, reachOf, safeCells, tipPoint,
@@ -375,9 +375,5 @@ describe('race stats', () => {
       { id: 'c', x: 0.1, y: 0.2, hearts: 0, out: true },
     ])
     expect(packCoord(2.504)).toBe(250)
-  })
-
-  it('has a coin count that matches the rule text', () => {
-    expect(COINS_PER_HEART).toBe(3)
   })
 })

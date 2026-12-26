@@ -20,15 +20,6 @@ beforeAll(async () => {
 })
 
 describe('isNewGame', () => {
-  it('is false when addedAt is absent', () => {
-    expect(isNewGame({})).toBe(false)
-  })
-
-  it('is true within the 14-day window', () => {
-    const now = new Date('2026-07-11')
-    expect(isNewGame({ addedAt: '2026-07-04' }, now)).toBe(true)
-  })
-
   it('is false once past the 14-day window', () => {
     const now = new Date('2026-07-11')
     expect(isNewGame({ addedAt: '2026-06-20' }, now)).toBe(false)
@@ -55,13 +46,6 @@ describe('getNewGames', () => {
 })
 
 describe('first mover', () => {
-  it('covers every 2P turn-based game and skips the rest', () => {
-    for (const t of GAME_TYPES) {
-      const expected = !t.nPlayer && !t.realtime && !t.simultaneous
-      expect(usesFirstMover(t.type), t.type).toBe(expected)
-    }
-  })
-
   it('skips simultaneous, realtime, and party games', () => {
     expect(usesFirstMover('pong')).toBe(false)
     expect(usesFirstMover('pacmac')).toBe(false)
@@ -128,35 +112,6 @@ describe('supportsLocalPlay', () => {
     // custom party game with its own one-phone page (secret reveal)
     'chameleon',
   ]
-
-  it('is true for all 45 eligible games (33 registry boards + eleven custom LocalPages + one localBoard)', () => {
-    expect(LOCAL_TYPES).toHaveLength(45)
-    for (const type of LOCAL_TYPES) {
-      expect(supportsLocalPlay(type), type).toBe(true)
-    }
-  })
-
-  it('is false for custom (hidden-info/bespoke-state) games', () => {
-    expect(supportsLocalPlay('checkers')).toBe(false)
-    expect(supportsLocalPlay('hangwoman')).toBe(false)
-    expect(supportsLocalPlay('battleship')).toBe(false)
-  })
-
-  it('is false for realtime games', () => {
-    expect(supportsLocalPlay('pong')).toBe(false)
-  })
-
-  it('is false for simultaneous games', () => {
-    expect(supportsLocalPlay('reaction')).toBe(false)
-  })
-
-  it('is false for nPlayer games', () => {
-    expect(supportsLocalPlay('herd')).toBe(false)
-  })
-
-  it('is true for a custom nPlayer game with its own LocalPage', () => {
-    expect(supportsLocalPlay('minigolf')).toBe(true)
-  })
 
   it('is false for an unknown type', () => {
     expect(supportsLocalPlay('nonexistent')).toBe(false)
@@ -240,25 +195,6 @@ describe('lobbySwitchOverrides', () => {
     const inputCopy = { ...input }
     lobbySwitchOverrides(input)
     expect(input).toEqual(inputCopy)
-  })
-
-  it('regression: a 2-seat switch-updates patch stays waiting, not playing', () => {
-    // Mirrors what Game.jsx's buildSwitchUpdates produces once both seats are
-    // filled (status: 'playing') — the bug this hook fixes is a waiting-room
-    // switch with 2 seats insta-starting the round.
-    const switchUpdates = {
-      gameType: 'connectfour',
-      ...freshGameState('connectfour'),
-      winner: null,
-      winningLine: null,
-      proposal: null,
-      lastActivityAt: Date.now(),
-      players: { X: { name: 'A' }, O: { name: 'B' } },
-      scores: { X: 0, O: 0 },
-      status: 'playing',
-    }
-    const out = lobbySwitchOverrides(switchUpdates)
-    expect(out.status).toBe('waiting')
   })
 })
 

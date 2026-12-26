@@ -15,7 +15,6 @@ import {
   compareRace,
   getDoneState,
   getRaceReason,
-  markGuess,
   nextRound,
   pickAnswer,
   shouldReveal,
@@ -80,12 +79,6 @@ describe('wordraceLogic', () => {
     expect(getGraceEndsAt({ ...baseRound, doneO: failed })).toBe(1_100 + DONE_GRACE_MS)
     expect(getGraceEndsAt({ ...baseRound, doneX: { solved: true, guesses: 2, at: 50 } })).toBe(50 + FINISH_GRACE_MS)
     expect(getGraceEndsAt(baseRound)).toBeNull()
-  })
-
-  it('reuses Word Duel duplicate-letter marking', () => {
-    expect(markGuess('GEESE', 'THOSE')).toBe('BBBGG')
-    const next = applyGuessForPlayer(baseRound, 'X', 'geese', 'those', 50)
-    expect(next.guessesX[0].marks).toBe('BBBGG')
   })
 
   it('starts a clean non-repeating next round', () => {

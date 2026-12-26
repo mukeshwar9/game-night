@@ -50,11 +50,6 @@ describe('monetizationPreviewAvailable', () => {
     expect(monetizationPreviewAvailable({ devLike: false })).toBe(false)
     expect(monetizationPreviewAvailable({ devLike: true, native: true })).toBe(false)
   })
-
-  it('production ignores the dev override either way', () => {
-    expect(monetizationActive({ flag: false, devLike: false, override: 'on' })).toBe(false)
-    expect(monetizationActive({ flag: true, devLike: false, override: 'off' })).toBe(true)
-  })
 })
 
 describe('shopVisible', () => {

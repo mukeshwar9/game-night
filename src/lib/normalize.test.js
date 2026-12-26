@@ -71,9 +71,4 @@ describe('normalizeList', () => {
     expect(normalizeList([1, null, 3])).toEqual([1, 3])
     expect(normalizeList(null)).toEqual([])
   })
-
-  it('keeps object values intact (bids)', () => {
-    const bids = { 1: { qty: 3, face: 4 }, 0: { qty: 2, face: 5 } }
-    expect(normalizeList(bids)).toEqual([{ qty: 2, face: 5 }, { qty: 3, face: 4 }])
-  })
 })

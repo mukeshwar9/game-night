@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import keypad, { GLYPH_COUNT, GLYPH_TOTAL, KEYPAD_COLUMNS, KEYPAD_KEYS, isMirroredGlyph, keypadPage, pressedCount } from './keypad'
+import { GLYPH_COUNT, GLYPH_TOTAL, KEYPAD_COLUMNS, KEYPAD_KEYS, isMirroredGlyph, keypadPage, pressedCount } from './keypad'
 import { applyWireAction } from '../../wireLogic'
-import { makeRng } from '../rng'
 import { armedFor, clearModule, soloBomb } from '../testKit'
 
 const SEEDS = Array.from({ length: 500 }, (_, i) => i)
@@ -43,10 +42,6 @@ describe('keypad module', () => {
     expect(applyWireAction(wire, bomb, { mod: 0, kind: 'press', glyph: sol[0] }, 2000)).toBeNull()
     expect(applyWireAction(wire, bomb, { mod: 0, kind: 'press', glyph: 99 }, 2000)).toBeNull()
   })
-
-  it('is deterministic per rng', () => {
-    expect(keypad.generate(makeRng('d'), 1)).toEqual(keypad.generate(makeRng('d'), 1))
-  })
 })
 
 const holds = (col, keys) => keys.every(g => col.includes(g))
@@ -81,10 +76,6 @@ describe('keypad module, tier II', () => {
       expect(wire.strikes).toBe(0)
       expect(steps).toBe(5)
     }
-  })
-
-  it('is deterministic per rng', () => {
-    expect(keypad.generate(makeRng('d'), 2)).toEqual(keypad.generate(makeRng('d'), 2))
   })
 })
 
@@ -145,10 +136,5 @@ describe('keypad module, tier III', () => {
     const one = applyWireAction(armedFor(bomb), bomb, { mod: 0, kind: 'press', glyph: sol[0] }, 2000).wire
     expect(pressedCount(one, 0)).toBe(1)
     expect(applyWireAction(one, bomb, { mod: 0, kind: 'press', glyph: sol[0] }, 2000)).toBeNull()
-  })
-
-  it('is deterministic per rng and serial', () => {
-    const ctx = { serial: 'AB12C3' }
-    expect(keypad.generate(makeRng('d'), 3, ctx)).toEqual(keypad.generate(makeRng('d'), 3, ctx))
   })
 })

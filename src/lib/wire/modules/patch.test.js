@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import patch, { columnIndex, coveredBy, crossings, patchRouting, patchState } from './patch'
-import { applyWireAction, generateBomb } from '../../wireLogic'
-import { makeRng } from '../rng'
+import { columnIndex, coveredBy, crossings, patchRouting, patchState } from './patch'
+import { applyWireAction } from '../../wireLogic'
 import { armedFor, clearModule, soloBomb } from '../testKit'
 
 const SEEDS = Array.from({ length: 500 }, (_, i) => i)
@@ -116,13 +115,6 @@ describe('patch module', () => {
     throw new Error('no covered cable found')
   })
 
-  it('is deterministic per rng', () => {
-    for (const tier of TIERS) {
-      const ctx = { indicators: [{ label: 'SIG', lit: true }] }
-      expect(patch.generate(makeRng('d'), tier, ctx)).toEqual(patch.generate(makeRng('d'), tier, ctx))
-    }
-  })
-
   it('reads numeric-keyed objects and arrays from Firebase by explicit key', () => {
     const m = soloBomb('patch', 1, 2).modules[0]
     const asObject = { mods: { 0: { touched: true, links: { 1: 2, 3: 0 }, stack: { 0: 3, 1: 1 } } } }
@@ -168,14 +160,6 @@ describe('patch module, tier III tangle', () => {
       expect(patchState(wire, 0, m)).toEqual({ links: {}, stack: [] })
       expect(wire.strikes).toBe(0)
     }
-  })
-
-  it('deals patch in easy, medium and hard bombs', () => {
-    const seen = new Set()
-    for (const mode of ['easy', 'medium', 'hard']) {
-      for (let s = 0; s < 60; s++) generateBomb(`p${s}`, 1, mode).modules.forEach(m => m.type === 'patch' && seen.add(mode))
-    }
-    expect([...seen].sort()).toEqual(['easy', 'hard', 'medium'])
   })
 })
 

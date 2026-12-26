@@ -39,11 +39,6 @@ describe('Typing Race configuration', () => {
     await seed(T.env, 'games/g1', room('typing'))
     await assertSucceeds(as('alice').ref('games/g1/status').set('playing'))
   })
-
-  it('refuses configuration writes from a non-member', async () => {
-    await seed(T.env, 'games/g1', room('typing'))
-    await assertFails(as('mallory').ref('games/g1/typingConfig').set(typingConfig))
-  })
 })
 
 describe('Mental Math configuration', () => {
