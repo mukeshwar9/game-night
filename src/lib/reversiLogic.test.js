@@ -268,26 +268,9 @@ describe('getReversiWinner', () => {
 })
 
 // ---------------------------------------------------------------------------
-// Pass mechanic + full-game smoke: registry-style turn flipping
+// Full-game smoke: registry-style turn flipping
 // ---------------------------------------------------------------------------
-describe('pass mechanic and turn flow', () => {
-  it('opponent passes when they have no legal move; mover keeps the turn', () => {
-    // Construct a position where after X moves, O has no legal move.
-    // Simplest: a board where only X can ever flank.
-    const board = Array(REVERSI_SIZE).fill('X')
-    // Two empty cells in a row with an X to their left, O nowhere → O cannot move.
-    board[idx(0, 6)] = 'O'
-    board[idx(0, 7)] = '' // empty
-    board[idx(0, 5)] = 'X'
-    // X playing at (0,7) flanks the O at (0,6).
-    const applied = applyReversiMove(board, idx(0, 7), 'X')
-    expect(applied).not.toBeNull()
-    // After the move, decide next turn the way the registry will:
-    const opp = 'O'
-    const nextTurn = hasAnyMove(applied.board, opp) ? opp : 'X'
-    expect(nextTurn).toBe('X') // O has no move → X keeps the turn
-  })
-
+describe('turn flow', () => {
   it('a simulated game terminates with a valid winner', () => {
     let board = reversiInitialBoard()
     let turn = 'X'

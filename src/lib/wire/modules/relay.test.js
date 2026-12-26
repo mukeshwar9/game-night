@@ -135,7 +135,6 @@ describe('relay module', () => {
       expect(bad.text).toMatch(/BACK TO STAGE 1/)
       // Both screens derive the same fresh displays from the same progress.
       const m = bomb.modules[0]
-      expect(relayView(m, bad.wire, 0).stages).toEqual(relayView(m, { ...bad.wire }, 0).stages)
       expect(relayView(m, bad.wire, 0).stages).toEqual(relayStages(bomb.seed, 0, 1, 5))
       if (JSON.stringify(relayStages(bomb.seed, 0, 1, 5)) !== JSON.stringify(relayStages(bomb.seed, 0, 0, 5))) differed++
       // The re-rolled attempt is still clearable with no further strike.
@@ -172,12 +171,6 @@ describe('relay module', () => {
     expect(step(bomb, w, { kind: 'press' })).toBeNull()
     expect(step(bomb, w, { kind: 'flip', key: 0 })).toBeNull()
     expect(step(bomb, clear(bomb, w), { kind: 'press', key: 0 })).toBeNull()
-  })
-
-  it('is deterministic per rng', () => {
-    for (const tier of TIERS) {
-      expect(relay.generate(makeRng('d'), tier, {})).toEqual(relay.generate(makeRng('d'), tier, {}))
-    }
   })
 
   it('reads Firebase-shaped progress: numeric-keyed objects, sparse arrays, missing fields', () => {

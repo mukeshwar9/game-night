@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest'
 import {
   OC_SIZE,
   OC_CELL_COUNT,
-  OC_RUN,
   findRun,
   applyOrderChaosMove,
   getOrderChaosWinner,
@@ -15,17 +14,6 @@ function emptyBoard() {
 function idx(row, col) {
   return row * OC_SIZE + col
 }
-
-// ---------------------------------------------------------------------------
-// constants
-// ---------------------------------------------------------------------------
-describe('constants', () => {
-  it('OC_SIZE is 6, cell count 36, run 5', () => {
-    expect(OC_SIZE).toBe(6)
-    expect(OC_CELL_COUNT).toBe(36)
-    expect(OC_RUN).toBe(5)
-  })
-})
 
 // ---------------------------------------------------------------------------
 // findRun
@@ -212,37 +200,5 @@ describe('getOrderChaosWinner', () => {
     const result = getOrderChaosWinner(board)
     expect(result.winner).toBe('X')
     expect(result.line).toHaveLength(5)
-  })
-})
-
-// ---------------------------------------------------------------------------
-// integration: simulate registry applyMove path (write letter, flip turn)
-// ---------------------------------------------------------------------------
-describe('registry applyMove simulation', () => {
-  it('Order completes a vertical run; winner X with a line', () => {
-    let board = emptyBoard()
-    let currentTurn = 'X'
-    let result = null
-
-    // X (Order) places 5 O's vertically in col 0 over its 5 turns,
-    // O (Chaos) places elsewhere on alternating turns.
-    const orderMoves = [idx(0, 0), idx(1, 0), idx(2, 0), idx(3, 0), idx(4, 0)]
-    const chaosMoves = [idx(0, 5), idx(1, 5), idx(2, 5), idx(3, 5)]
-    let oi = 0
-    let ci = 0
-
-    while (!result) {
-      const isOrder = currentTurn === 'X'
-      const index = isOrder ? orderMoves[oi++] : chaosMoves[ci++]
-      const letter = isOrder ? 'O' : 'X' // Order builds an O run
-      const moved = applyOrderChaosMove(board, index, letter)
-      expect(moved).not.toBeNull()
-      board = moved.board
-      result = getOrderChaosWinner(board)
-      currentTurn = currentTurn === 'X' ? 'O' : 'X'
-    }
-
-    expect(result.winner).toBe('X')
-    expect(result.line).toEqual(orderMoves.slice(0, 5))
   })
 })

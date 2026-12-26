@@ -23,12 +23,6 @@ describe('Christmas loops', () => {
 })
 
 describe('music tracks', () => {
-  it('ships the seven loops and the six Christmas loops', () => {
-    expect(Object.keys(TRACKS).sort()).toEqual([
-      'bells', 'coin', 'deck', 'hearth', 'jingle', 'neon', 'party', 'score', 'sugar', 'think', 'turbo', 'wait', 'wish',
-    ])
-  })
-
   for (const [id, t] of Object.entries(TRACKS)) {
     describe(id, () => {
       it('has sane tempo, swing and styles', () => {

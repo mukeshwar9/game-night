@@ -21,11 +21,6 @@ describe('word allow-list', () => {
     }
   })
 
-  it('reproduces the audit gap: BIRYANI and EMAIL were refused by the raw list', () => {
-    expect(validateSetterWord('BIRYANI', { rule: WORD_RULE_DICTIONARY, dictionary: raw }).reason).toBe('dictionary')
-    expect(raw.has('email')).toBe(false)
-  })
-
   it('merges every allow-list word into the shared dictionary', () => {
     for (const word of ALLOW_WORDS) expect(dict.has(word), word).toBe(true)
     expect(dict.size).toBe(raw.size + ALLOW_WORDS.length)

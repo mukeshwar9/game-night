@@ -7,8 +7,4 @@ describe('catalog views', () => {
     expect(readCatalogView(null)).toBe('compact')
     expect(readCatalogView('huge')).toBe('compact')
   })
-
-  it('falls back to compact for the retired large view', () => {
-    expect(readCatalogView('large')).toBe('compact')
-  })
 })

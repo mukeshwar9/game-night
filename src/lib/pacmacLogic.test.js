@@ -354,8 +354,9 @@ describe('remote (guest) position reports', () => {
   it('ignores reports while knocked out', () => {
     let s = calm()
     s = withPlayer(s, 'O', { out: 1 })
-    const next = step(s, { O: { x: 11.5, y: 3.5, dir: 'right', want: 'right', life: 0 } }, DT).state
-    expect(next.players.O.out).toBeGreaterThan(0)
+    const next = step(s, { O: { x: 11.5, y: 15.5, dir: 'left', want: 'left', life: 0 } }, DT).state
+    expect(next.players.O.x).toBe(12.5)
+    expect(next.players.O.y).toBe(15.5)
   })
 })
 

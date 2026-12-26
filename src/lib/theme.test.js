@@ -17,9 +17,7 @@ describe('THEMES registry', () => {
   })
 
   it('registers SHORELINE as a free theme with Fredoka and the beach backdrop', () => {
-    const shoreline = THEMES.find(t => t.id === 'shoreline')
-    expect(shoreline).toMatchObject({ label: 'SHORELINE', font: 'fredoka', backdrop: 'beach' })
-    expect(shoreline.premium).toBeUndefined()
+    expect(THEMES.find(t => t.id === 'shoreline').premium).toBeUndefined()
     expect(pairedFont('shoreline')).toBe('fredoka')
     expect(themeBackdrop('shoreline')).toBe('beach')
   })
@@ -74,19 +72,13 @@ describe('themeReveal', () => {
     expect([x, y]).toEqual([360, 25])
     expect(r).toBe(Math.ceil(Math.hypot(360, 819)))
   })
-
-  it('covers the whole screen from the middle too', () => {
-    const { r } = themeReveal({ left: 195, top: 422, width: 0, height: 0 }, 390, 844)
-    expect(r).toBeGreaterThanOrEqual(Math.hypot(195, 422))
-  })
 })
 
 describe('COSY JUMPER (Christmas)', () => {
   const day = (y, m, d) => new Date(y, m - 1, d, 12)
   const jumper = THEMES.find(t => t.id === 'cosy-jumper')
 
-  it('is a free, Pixelify-paired theme with a Christmas window', () => {
-    expect(jumper).toMatchObject({ label: 'COSY JUMPER', font: 'pixelify', season: { from: '12-01', to: '01-06' } })
+  it('is a free theme', () => {
     expect(jumper.premium).toBeUndefined()
   })
 

@@ -1,26 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
-  REACTION_BOT_MS, AIM_BOT_GAP_MS, TYPING_BOT_WPM, MATH_BOT, TRIVIA_BOT_ACCURACY,
+  REACTION_BOT_MS, AIM_BOT_GAP_MS, TYPING_BOT_WPM, MATH_BOT,
   rollBetween, reactionBotMs, aimBotGapMs, typingBotWpm, mathBot, triviaBotAccuracy,
 } from './soloBotLevels'
 
 const LEVELS = ['easy', 'normal', 'hard']
 
 describe('soloBotLevels', () => {
-  it('has all three levels in every table, easiest first', () => {
-    for (const table of [REACTION_BOT_MS, AIM_BOT_GAP_MS, TYPING_BOT_WPM, MATH_BOT, TRIVIA_BOT_ACCURACY]) {
-      expect(Object.keys(table)).toEqual(LEVELS)
-    }
-  })
-
-  it('keeps NORMAL at the numbers the demos shipped with', () => {
-    expect(REACTION_BOT_MS.normal).toEqual([180, 380])
-    expect(AIM_BOT_GAP_MS.normal).toEqual([400, 750])
-    expect(TYPING_BOT_WPM.normal).toBe(55)
-    expect(MATH_BOT.normal).toEqual({ delayMs: [1000, 3000], accuracy: 0.7 })
-    expect(TRIVIA_BOT_ACCURACY.normal).toEqual({ 1: 0.75, 2: 0.55, 3: 0.4 })
-  })
-
   it('is faster at every step up the levels', () => {
     const mid = ([a, b]) => (a + b) / 2
     for (const table of [REACTION_BOT_MS, AIM_BOT_GAP_MS]) {

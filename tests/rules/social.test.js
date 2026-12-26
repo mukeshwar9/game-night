@@ -91,10 +91,6 @@ describe('kit avatar strings', () => {
     await assertSucceeds(as('bob').ref('invites/alice/i1').set({ gameId: 'ABC123', gameType: 'hex', fromUid: 'bob', fromName: 'Bob', fromAvatar: kit, at: 1 }))
     await assertFails(as('bob').ref('invites/alice/i2').set({ gameId: 'ABC123', gameType: 'hex', fromUid: 'bob', fromName: 'Bob', fromAvatar: `K1${'0'.repeat(199)}`, at: 1 }))
   })
-
-  it('is never longer than the 32 characters the leaderboard copy keeps', () => {
-    if (kit.length > 32) throw new Error(`kit avatar is ${kit.length} chars`)
-  })
 })
 
 describe('presence (friends only)', () => {

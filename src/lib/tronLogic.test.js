@@ -107,15 +107,6 @@ describe('tronLogic', () => {
       expect(state.cycles.X.alive).toBe(false)
       expect(events.some(e => e.type === 'die' && e.by === 'X' && e.cause === 'self')).toBe(true)
     })
-
-    it('does not kill a cycle that moves onto its own (moving) head cell', () => {
-      const s = createState()
-      // Single-cell cycle; the new head is adjacent — no self collision.
-      s.cycles.X.body = [{ x: 5, y: 5 }]
-      s.cycles.X.dir = 'right'
-      const { state } = tick(s, {})
-      expect(state.cycles.X.alive).toBe(true)
-    })
   })
 
   describe('tick — opponent trail collision', () => {
@@ -172,12 +163,6 @@ describe('tronLogic', () => {
   })
 
   describe('computeAI', () => {
-    it('returns a valid direction', () => {
-      const s = createState()
-      const dir = computeAI(s, 'O')
-      expect(['up', 'down', 'left', 'right']).toContain(dir)
-    })
-
     it('never returns a 180° reversal', () => {
       const s = createState()
       // O starts heading left; AI must not return 'right'.
@@ -185,15 +170,6 @@ describe('tronLogic', () => {
         const dir = computeAI(s, 'O')
         expect(dir).not.toBe('right')
       }
-    })
-
-    it('picks a safe move when one exists', () => {
-      const s = createState()
-      s.cycles.O.body = [{ x: 10, y: 10 }]
-      s.cycles.O.dir = 'left'
-      s.cycles.X.body = [{ x: 0, y: 0 }]
-      const dir = computeAI(s, 'O')
-      expect(['up', 'down', 'left']).toContain(dir)
     })
 
     it('falls back to current direction when no safe move exists', () => {

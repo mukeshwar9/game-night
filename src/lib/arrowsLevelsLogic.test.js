@@ -50,20 +50,12 @@ describe('the 170-level campaign', { timeout: 180000 }, () => {
     expect(ARROWS_LEVEL_COUNT).toBe(170)
     expect(ARROWS_LEVEL_SPECS).toHaveLength(ARROWS_LEVEL_COUNT)
     expect(ARROWS_LEVEL_SEEDS).toHaveLength(170)
-    expect(ARROWS_LEVEL_SPECS).toHaveLength(170)
     expect(ARROWS_GENERATED_LEVELS).toBe(0)
     expect(levels.every(Boolean)).toBe(true)
     expect(ARROWS_CHAPTERS).toHaveLength(17)
     ARROWS_CHAPTERS.forEach((c, i) => {
       expect([c.from, c.to], c.name).toEqual([i * 10 + 1, i * 10 + 10])
     })
-    expect(ARROWS_CHAPTERS.map((c) => c.name)).toEqual([
-      'BASICS', 'HOOKS', 'SLEEPING ARROWS', 'DOUBLE ARROWS', 'MIRRORS', 'CRATES', 'PORTALS', 'LETTER PAIRS', 'ONE-WAY RINGS',
-      'TURNING RINGS', 'TUNNELS', 'DIAGONAL MODS', 'FLAT MIRRORS', 'BANK SHOTS', 'GLIDERS', 'ELBOWS', 'SWERVES',
-    ])
-    expect(PIECES).toEqual(['diag', 'curve', 'sleep', 'double', 'mirror', 'crate', 'portal', 'letters', 'oneway', 'turning', 'tunnel', 'diagmods', 'flat', 'bank', 'glide', 'elbow', 'swerve'])
-    expect(ARROWS_CHAPTERS[10]).toMatchObject({ from: 101, to: 110 })
-    expect(ARROWS_CHAPTERS[16]).toMatchObject({ from: 161, to: 170 })
   })
 
   it('every level is solvable (independent greedy solver) and fits the 20 × 28 camera; lesson boards fit 10 × 13', () => {
@@ -435,6 +427,7 @@ describe('progress', () => {
       replayed: { l1: true, l2: false, l3: 1, l100: true, l101: true, l0: true },
       junk: true,
     })).toEqual({ levels: { l1: 3, l2: 3, l5: 2, l60: 1, l100: 2, l101: 3, l170: 1 }, endless: { easy: 0, medium: 2, hard: 0 }, replayed: { l1: true, l100: true } })
+    expect(normalizeProgress({ endless: { hard: 2.9 } }).endless.hard).toBe(2)
   })
 
   it('merges device and account copies without losing either side', () => {

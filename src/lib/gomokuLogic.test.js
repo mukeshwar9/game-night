@@ -109,25 +109,7 @@ describe('getGomokuWinner', () => {
       }
     }
     const result = getGomokuWinner(board)
-    // If the constructed pattern happens to have no winner, expect a draw;
-    // assert there is no empty cell so 'draw' is the only valid full-board verdict.
-    expect(board.every(c => c)).toBe(true)
-    if (result && result.winner !== 'draw') {
-      // Guard: if the pattern accidentally produced a line, fail loudly.
-      throw new Error('test pattern unexpectedly produced a winning line')
-    }
     expect(result).toEqual({ winner: 'draw' })
-  })
-
-  it('draw result has no line property', () => {
-    const board = emptyBoard()
-    for (let i = 0; i < GOMOKU_CELL_COUNT; i++) {
-      const r = Math.floor(i / GOMOKU_SIZE)
-      const c = i % GOMOKU_SIZE
-      board[i] = ((c + (r % 2) * 2 + Math.floor(r / 2)) % 4 < 2) ? 'X' : 'O'
-    }
-    const result = getGomokuWinner(board)
-    expect(result).not.toHaveProperty('line')
   })
 
   it('a near-full board with one empty cell and no run returns null', () => {

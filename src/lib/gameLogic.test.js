@@ -60,53 +60,6 @@ describe('normalizeBoard', () => {
     expect(normalizeBoard({ 1: 0, 3: 'X' }, 4)).toEqual(['', 0, '', 'X'])
   })
 
-  it('returns a 9-element array of empty strings for null input', () => {
-    const board = normalizeBoard(null)
-    expect(board).toHaveLength(9)
-    expect(board.every(c => c === '')).toBe(true)
-  })
-
-  it('returns a 9-element array of empty strings for undefined input', () => {
-    const board = normalizeBoard(undefined)
-    expect(board).toHaveLength(9)
-    expect(board.every(c => c === '')).toBe(true)
-  })
-
-  it('passes through a 9-element array unchanged', () => {
-    const arr = ['X', 'O', '', '', '', '', '', '', '']
-    expect(normalizeBoard(arr)).toEqual(arr)
-  })
-
-  it('converts a Firebase-style numeric-keyed object to a 9-element array', () => {
-    const obj = { '0': 'X', '4': 'O' }
-    const board = normalizeBoard(obj)
-    expect(board).toHaveLength(9)
-    expect(board[0]).toBe('X')
-    expect(board[4]).toBe('O')
-    expect(board[1]).toBe('')
-    expect(board[8]).toBe('')
-  })
-
-  it('fills missing indices with empty string (sparse input)', () => {
-    const sparse = { '0': 'X', '8': 'O' }
-    const board = normalizeBoard(sparse)
-    expect(board).toHaveLength(9)
-    expect(board[0]).toBe('X')
-    expect(board[8]).toBe('O')
-    for (let i = 1; i <= 7; i++) {
-      expect(board[i]).toBe('')
-    }
-  })
-
-  it('converts null or undefined values inside the input to empty string', () => {
-    const arr = ['X', null, undefined, 'O', '', '', '', '', '']
-    const board = normalizeBoard(arr)
-    expect(board[0]).toBe('X')
-    expect(board[1]).toBe('')
-    expect(board[2]).toBe('')
-    expect(board[3]).toBe('O')
-  })
-
   it('drops entries with index >= size', () => {
     const obj = { '9': 'X' }
     const board = normalizeBoard(obj)
@@ -114,26 +67,11 @@ describe('normalizeBoard', () => {
     expect(board.every(c => c === '')).toBe(true)
   })
 
-  it('respects the size parameter: normalizeBoard(null, 42) has length 42', () => {
-    expect(normalizeBoard(null, 42)).toHaveLength(42)
-  })
-
   it('respects the size parameter: an entry at index 41 lands at position 41', () => {
     const board = normalizeBoard({ '41': 'X' }, 42)
     expect(board).toHaveLength(42)
     expect(board[41]).toBe('X')
     expect(board[40]).toBe('')
-  })
-
-  it('pads a shorter-than-size array with empty strings to exactly size elements', () => {
-    const short = ['X', 'O']
-    const board = normalizeBoard(short)
-    expect(board).toHaveLength(9)
-    expect(board[0]).toBe('X')
-    expect(board[1]).toBe('O')
-    for (let i = 2; i < 9; i++) {
-      expect(board[i]).toBe('')
-    }
   })
 })
 

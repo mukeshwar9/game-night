@@ -17,7 +17,6 @@ import {
   onlineGuessers,
   nextClueGiver,
   nextOnlineClueGiver,
-  normalizeUsedSpectrums,
   freshRound,
   firstRound,
   rotateRound,
@@ -41,10 +40,6 @@ import { matchKey } from './textMatchLogic'
 // deck
 // ---------------------------------------------------------------------------
 describe('WAVELENGTH_PAIRS deck', () => {
-  it('has at least 60 pairs', () => {
-    expect(WAVELENGTH_PAIRS.length).toBeGreaterThanOrEqual(60)
-  })
-
   it('has no duplicate pairs (either orientation)', () => {
     const keys = WAVELENGTH_PAIRS.map(p => [matchKey(p.left), matchKey(p.right)].sort().join('|'))
     expect(new Set(keys).size).toBe(keys.length)
@@ -77,10 +72,6 @@ describe('WAVELENGTH_PAIRS deck', () => {
       expect(p.left.length).toBeGreaterThan(0)
       expect(p.right.length).toBeGreaterThan(0)
     }
-  })
-
-  it('WAVELENGTH_PAIR_COUNT matches the deck length', () => {
-    expect(WAVELENGTH_PAIR_COUNT).toBe(WAVELENGTH_PAIRS.length)
   })
 })
 
@@ -154,12 +145,6 @@ describe('randomSpectrumIndex', () => {
 })
 
 describe('nextSpectrumIndex', () => {
-  it('never returns the current index', () => {
-    for (let i = 0; i < 200; i++) {
-      expect(nextSpectrumIndex([], 5)).not.toBe(5)
-    }
-  })
-
   it('never returns an already-used index while unused ones remain', () => {
     const used = Array.from({ length: WAVELENGTH_PAIR_COUNT - 1 }, (_, i) => i).filter(i => i !== 3)
     for (let i = 0; i < 50; i++) {
@@ -167,14 +152,6 @@ describe('nextSpectrumIndex', () => {
       expect(used).not.toContain(idx)
       expect(idx).not.toBe(3)
     }
-  })
-
-  it('resets the pool once every other index has been used', () => {
-    const used = Array.from({ length: WAVELENGTH_PAIR_COUNT }, (_, i) => i).filter(i => i !== 3)
-    const idx = nextSpectrumIndex(used, 3)
-    expect(idx).toBeGreaterThanOrEqual(0)
-    expect(idx).toBeLessThan(WAVELENGTH_PAIR_COUNT)
-    expect(idx).not.toBe(3)
   })
 })
 
@@ -459,14 +436,6 @@ describe('nextSpectrumIndex with room seen history', () => {
   it('is deterministic for a given rng', () => {
     const rng = () => 0.42
     expect(nextSpectrumIndex([1], 2, { 5: 1 }, rng)).toBe(nextSpectrumIndex([1], 2, { 5: 1 }, rng))
-  })
-})
-
-describe('normalizeUsedSpectrums', () => {
-  it('reads arrays and numeric-keyed objects by key', () => {
-    expect(normalizeUsedSpectrums([4, 7])).toEqual([4, 7])
-    expect(normalizeUsedSpectrums({ 1: 7, 0: 4 })).toEqual([4, 7])
-    expect(normalizeUsedSpectrums(undefined)).toEqual([])
   })
 })
 

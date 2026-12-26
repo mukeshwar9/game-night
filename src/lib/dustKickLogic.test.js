@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import {
   SEG, MAXSPD, LANEX, DT, PIPS, STAGGER, TRACK_SEED, DUST_TRACKS, DUST_TRACK_ORDER, dustTrackForRace, createWorld, buildTrack, step, tryKick, tryBoost,
-  tryLasso, receiveLasso, receiveKick, applyHit, encodeRider, decodeRider, applyGhost, parseKick, kickKey, roundTrack, trackLength, lassoTarget, segAt, RACE_MAX,
+  tryLasso, receiveLasso, applyHit, encodeRider, decodeRider, applyGhost, parseKick, kickKey, roundTrack, trackLength, lassoTarget, segAt, RACE_MAX,
 } from './sideKickLogic'
 import {
   DUST_ORDER, DUST_KICK_SLOW, SPOOK_T, SPOOK_TOP, KICK_FILL, HAY_FILL, HAY_SURGE_T, LASSO_WIND, LASSO_RANGE_Z, ROPED_T, ROPED_TOP, REEL_T, REEL_TOP,
-  WEED_SLOW, WEED_WOBBLE, ROCK_SLOW, CACTUS_SLOW, LOG_SIGN_SEGS, COILS_PER_RACE, tri, weedAt, lassoKey,
+  WEED_SLOW, WEED_WOBBLE, ROCK_SLOW, LOG_SIGN_SEGS, COILS_PER_RACE, tri, weedAt, lassoKey,
 } from './dustKickLogic'
 
 const four = () => [
@@ -276,7 +276,6 @@ describe('mud, rocks, cactus, logs and tumbleweeds', () => {
     expect(kinds(ev)).toContain('cactus')
     expect(a.pips).toBe(PIPS - 1)
     expect(a.x).toBeLessThan(0.9)
-    expect(CACTUS_SLOW).toBeLessThan(1)
   })
 
   it('a log across two lanes throws the rider off', () => {
@@ -510,7 +509,6 @@ describe('the lasso', () => {
     w.dust = false
     expect(receiveLasso(w, 1, 0)).toBe(false)
     expect(b.roped).toBe(0)
-    expect(receiveKick).toBeTypeOf('function')
   })
 
   it('travels in the report: the roped flag, the lasso action, and a ghost shows the wind-up', () => {

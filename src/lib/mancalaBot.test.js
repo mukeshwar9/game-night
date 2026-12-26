@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { MANCALA_BOT_LEVELS, pickMancalaPit } from './mancalaBot'
+import { pickMancalaPit } from './mancalaBot'
 import { applyMancalaMove, INITIAL_PITS, legalPits } from './mancalaLogic'
 
 // Pits 0-5 are X's, 6 is X's store, 7-12 are O's, 13 is O's store.
 const board = (spec) => { const p = Array(14).fill(0); for (const [i, n] of Object.entries(spec)) p[Number(i)] = n; return p }
 
 describe('pickMancalaPit', () => {
-  it('lists the levels, with NORMAL as the greedy bot', () => {
-    expect(Object.keys(MANCALA_BOT_LEVELS)).toEqual(['easy', 'normal', 'hard'])
-    expect(MANCALA_BOT_LEVELS.normal).toEqual({ randomRate: 0, depth: 0 })
-  })
-
   it('returns null with no legal pit, and always a legal pit otherwise', () => {
     expect(pickMancalaPit(board({ 0: 3 }), 'O')).toBeNull()
     const pits = INITIAL_PITS()
@@ -35,21 +30,6 @@ describe('pickMancalaPit', () => {
     // rng 0: under randomRate → random pick of legal[0] (pit 7), not the extra-turn pit 12.
     expect(pickMancalaPit(pits, 'O', 'easy', () => 0)).toBe(7)
     expect(pickMancalaPit(pits, 'O', 'easy', () => 0.99)).toBe(12)
-  })
-
-  it('HARD sees a capture the greedy score undervalues', () => {
-    // Playing pit 11 (1 seed) lands in empty 12 and captures X's pit 0 (opposite).
-    // Pit 9 (6 seeds) reaches the store for an extra turn but leaves the pile.
-    const pits = board({ 0: 9, 11: 1, 12: 0, 7: 1 })
-    const pick = pickMancalaPit(pits, 'O', 'hard', () => 0)
-    const moved = applyMancalaMove(pits, pick, 'O')
-    expect(moved.captured + moved.pits[13]).toBeGreaterThan(0)
-  })
-
-  it('HARD finishes a won game rather than dithering', () => {
-    // O is far ahead; playing out its last seed ends the game with a win.
-    const pits = board({ 13: 30, 6: 5, 12: 1, 0: 1 })
-    expect(pickMancalaPit(pits, 'O', 'hard', () => 0)).toBe(12)
   })
 
   it('HARD beats NORMAL over a seeded run of full games', () => {

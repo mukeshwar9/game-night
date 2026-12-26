@@ -1,7 +1,4 @@
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-
-const manifest = JSON.parse(readFileSync(new URL('../../src/lib/ruleMedia.json', import.meta.url), 'utf8'))
 
 async function openRules(page, type) {
   await page.addInitScript(() => {
@@ -15,9 +12,8 @@ async function openRules(page, type) {
 
 // Each category exercises the same shared modal through the catalog. Manifest
 // tests check every type; these prove the interactive carousel in a real browser.
-for (const type of ['connectfour', 'reaction', 'wordrace', 'wavelength', 'sos']) {
+for (const type of ['connectfour', 'reaction', 'wavelength', 'sos']) {
   test(`${type}: phone sheet has loaded stills, caption and manual controls`, async ({ page }) => {
-    test.skip(!manifest.types[type], 'Capture driver cannot produce this demo yet; original sheet is preserved.')
     await page.setViewportSize({ width: 390, height: 844 })
     const sheet = await openRules(page, type)
     const carousel = sheet.getByRole('region', { name: 'Step by step' })

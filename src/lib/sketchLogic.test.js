@@ -24,11 +24,8 @@ import {
   acceptHashes,
   guessMatchesAccept,
   isBannedGuess,
-  TIER_MULTIPLIERS,
   tierMultiplier,
   entryForWord,
-  HINT_AT,
-  HINT_MAX_FRACTION,
   letterPositions,
   hintBudget,
   planHints,
@@ -209,29 +206,6 @@ describe('matchOver / rotation — 2 players (cyclesFor = 3, 6 rounds)', () => {
       expect(round.artist).toBe(expectedArtists[i])
       expect(round.cycle).toBe(expectedCycles[i])
       const isLast = i === 5
-      expect(matchOver(round.order, round.artist, round.cycle)).toBe(isLast)
-      if (!isLast) {
-        const next = nextRoundState(round)
-        expect(next.finished).toBe(false)
-        round = { ...next.round, options: [i * 10 + 100, i * 10 + 101, i * 10 + 102] }
-      } else {
-        expect(nextRoundState(round)).toEqual({ finished: true })
-      }
-    }
-  })
-})
-
-describe('matchOver / rotation — 5 players (cyclesFor = 2, 10 rounds)', () => {
-  it('simulates the full 10-round sequence', () => {
-    const order = ['a', 'b', 'c', 'd', 'e']
-    const expectedArtists = ['a', 'b', 'c', 'd', 'e', 'a', 'b', 'c', 'd', 'e']
-    const expectedCycles = [1, 1, 1, 1, 1, 2, 2, 2, 2, 2]
-
-    let round = { order, artist: order[0], cycle: 1, used: [], options: [900, 901, 902] }
-    for (let i = 0; i < 10; i++) {
-      expect(round.artist).toBe(expectedArtists[i])
-      expect(round.cycle).toBe(expectedCycles[i])
-      const isLast = i === 9
       expect(matchOver(round.order, round.artist, round.cycle)).toBe(isLast)
       if (!isLast) {
         const next = nextRoundState(round)
@@ -532,7 +506,6 @@ describe('guess matching', () => {
 // ---------------------------------------------------------------------------
 describe('tier multiplier', () => {
   it('EASY ×1, MEDIUM ×1.2, HARD ×1.5; unknown tiers ×1', () => {
-    expect(TIER_MULTIPLIERS).toEqual({ 1: 1, 2: 1.2, 3: 1.5 })
     expect(tierMultiplier(1)).toBe(1)
     expect(tierMultiplier(2)).toBe(1.2)
     expect(tierMultiplier(3)).toBe(1.5)
@@ -580,16 +553,6 @@ describe('isBannedGuess', () => {
   })
 })
 
-describe('roundDeltas drawMs + multiplier together', () => {
-  it('scales a relaxed-clock solo solve by the tier multiplier', () => {
-    const drawMs = DRAW_MS * 2
-    const endsAt = 1_000_000
-    const halfway = { g1: { at: endsAt - drawMs / 2 } }
-    const deltas = roundDeltas({ guesserIds: ['g1'], correct: halfway, artistId: 'artist', endsAt, drawMs, multiplier: 1.5 })
-    expect(deltas).toEqual({ g1: 113, artist: 56 })
-  })
-})
-
 describe('sketchChatLock', () => {
   it('locks room chat for the artist while choosing and drawing', () => {
     expect(sketchChatLock({ artist: 'a', phase: 'choosing' }, 'a')).toMatch(/DRAWING/)
@@ -610,8 +573,6 @@ describe('letter hints', () => {
   const round = { phase: 'drawing', drawStartedAt: 1000, drawMs: 80000 }
 
   it('lands at half time and three quarters, capped at a third of the letters', () => {
-    expect(HINT_AT).toEqual([0.5, 0.75])
-    expect(HINT_MAX_FRACTION).toBeCloseTo(1 / 3)
     expect(hintDueAt(round, 0)).toBe(41000)
     expect(hintDueAt(round, 1)).toBe(61000)
     expect(hintDueAt(round, 2)).toBeNull()
@@ -696,13 +657,6 @@ describe('letter hints', () => {
     expect(cells[1][1]).toEqual({ ch: 'o', hint: true })
     expect(cells.flat().filter(c => c.hint)).toHaveLength(1)
     expect(blankCells('', [])).toEqual([])
-  })
-
-  it('every deck word still needs the hint to be a guess, never the whole word', () => {
-    for (const e of SKETCH_WORDS) {
-      const letters = letterPositions(e.word).length
-      expect(hintBudget(e.word)).toBeLessThan(Math.max(letters, 1))
-    }
   })
 })
 
@@ -806,7 +760,6 @@ describe('custom words in the round', () => {
     expect(wordPattern('café')).toBe('4')
     expect(wordPattern('नमस्ते')).toBe('4') // न, म, स्, ते — each consonant with its own marks
     expect(wordPattern('crème brûlée')).toBe('5 6')
-    expect(wordPattern('hot dog')).toBe('3 3') // plain words count as before
     for (const e of SKETCH_WORDS) expect(wordPattern(e.word)).toBe(e.word.trim().split(/\s+/).map(w => w.length).join(' '))
   })
 

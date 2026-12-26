@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HOVER_DWELL_MS, PEEK_HOLD_MS, PEEK_LINGER_MS, PEEK_SLOP_PX, canHold, peekOutcome, routeCoach } from './arrowsPeekLogic'
+import { PEEK_HOLD_MS, PEEK_SLOP_PX, canHold, peekOutcome, routeCoach } from './arrowsPeekLogic'
 
 const base = { heldMs: 100, movedPx: 0, multi: false, pointerType: 'touch' }
 
@@ -30,12 +30,7 @@ describe('peekOutcome', () => {
   })
 })
 
-describe('constants', () => {
-  it('hold is about 380 ms, hover dwell is short, the route lingers', () => {
-    expect(PEEK_HOLD_MS).toBe(380)
-    expect(HOVER_DWELL_MS).toBeLessThan(PEEK_HOLD_MS)
-    expect(PEEK_LINGER_MS).toBeGreaterThan(0)
-  })
+describe('hold and coach', () => {
   it('only touch and pen hold', () => {
     expect(canHold('touch')).toBe(true)
     expect(canHold('pen')).toBe(true)

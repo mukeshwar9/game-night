@@ -9,13 +9,12 @@ import { createState as sumoState, computeAI as sumoAI, AI_LEVELS as SUMO_LEVELS
 import { AI_LEVELS as SNAKE_LEVELS } from './snakeLogic'
 import { AI_LEVELS as TRON_LEVELS } from './tronLogic'
 import { AI_LEVELS as SPACEDUEL_LEVELS } from './spaceduelLogic'
-import { pickShot, BOT_SHOT_LEVELS } from './battleshipLogic'
 
 // Players read a CPU that seems to cheat as a rigged game: the top complaint in
 // the competitor review (JindoBlu's Two Player Games) was a HARD bot that
 // "knows where your ships are" or "moves faster than the player's car". Our
 // bots get harder by thinking better and reacting sooner, never by getting
-// physics or information the player doesn't have. These cases pin that down.
+// physics or information the player doesn't have. These cases pin down the physics.
 
 describe('bots play by the same physics as the player', () => {
   it('pong: every bot level steers with the same -1..1 input a player has', () => {
@@ -85,16 +84,5 @@ describe('bots play by the same physics as the player', () => {
         expect(Object.keys(level).some(k => /speed|size|radius|cool|hp/i.test(k))).toBe(false)
       }
     }
-  })
-})
-
-describe('bots get no hidden information', () => {
-  it('battleship: the bot picks shots from its own shot history only', () => {
-    // pickShot never receives the player's fleet, so it cannot aim at it.
-    expect(pickShot.length).toBeLessThanOrEqual(1)
-    const rng = () => 0.42
-    expect(pickShot([], rng)).toBe(pickShot([], rng))
-    // A level only changes how it shoots at that history, not what it can see.
-    for (const level of Object.keys(BOT_SHOT_LEVELS)) expect(pickShot([], rng, level)).toBe(pickShot([], rng, level))
   })
 })

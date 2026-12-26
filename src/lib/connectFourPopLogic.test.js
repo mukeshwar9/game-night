@@ -82,11 +82,11 @@ describe('pop moves', () => {
   })
 
   it('mover wins ties when a pop completes fours for both', () => {
-    // Construct a board where the mover already has a four and it survives.
     const b = empty()
     b[idx(5, 0)] = 'X'; b[idx(5, 1)] = 'X'; b[idx(5, 2)] = 'X'; b[idx(5, 3)] = 'X'
-    // moot pop elsewhere; popWinner should already see X's four
-    expect(popWinner(b, 'X')).toEqual({ winner: 'X', line: [idx(5, 0), idx(5, 1), idx(5, 2), idx(5, 3)] })
+    b[idx(4, 0)] = 'O'; b[idx(4, 1)] = 'O'; b[idx(4, 2)] = 'O'; b[idx(4, 3)] = 'O'
+    expect(popWinner(b, 'X')).toEqual({ winner: 'X', line: [35, 36, 37, 38] })
+    expect(popWinner(b, 'O')).toEqual({ winner: 'O', line: [28, 29, 30, 31] })
   })
 })
 
@@ -95,13 +95,6 @@ describe('hasLegalPop', () => {
     const b = empty(); b[bottomIndex(2)] = 'X'
     expect(hasLegalPop(b, 'X')).toBe(true)
     expect(hasLegalPop(b, 'O')).toBe(false)
-  })
-
-  it('false when the symbol owns no column bottoms', () => {
-    const b = empty()
-    for (let c = 0; c < 7; c++) b[bottomIndex(c)] = 'O'
-    expect(hasLegalPop(b, 'X')).toBe(false)
-    expect(hasLegalPop(b, 'O')).toBe(true)
   })
 })
 

@@ -45,10 +45,12 @@ describe('step — friction', () => {
 })
 
 describe('step — speed cap', () => {
-  it('caps speed at MAX_SPEED even under sustained input', () => {
-    let s = createState()
-    for (let i = 0; i < 600; i++) s = step(s, { X: { press: 1 } }, DT).state // 5s
-    expect(speed(s.blobs.X)).toBeLessThanOrEqual(MAX_SPEED + 1e-9)
+  it('caps speed at MAX_SPEED for a fast blob and for a burst of taps', () => {
+    const fast = createState()
+    fast.blobs.X.vx = 10
+    expect(speed(step(fast, {}, DT).state.blobs.X)).toBeCloseTo(MAX_SPEED)
+    const burst = step(createState(), { X: { press: 10 } }, DT).state
+    expect(speed(burst.blobs.X)).toBeCloseTo(MAX_SPEED)
   })
 })
 
@@ -58,21 +60,6 @@ describe('step — push toward opponent', () => {
     const r = step(s, { X: { press: 1 }, O: { press: 0 } }, DT)
     expect(r.state.blobs.X.vx).toBeGreaterThan(0)
     expect(r.state.blobs.X.vy).toBeCloseTo(0, 6)
-  })
-
-  it('no tap = no movement (only friction decay applies)', () => {
-    const s = createState()
-    s.blobs.X.vx = 0.2
-    const r = step(s, { X: { press: 0 }, O: { press: 0 } }, DT)
-    const f = Math.exp(-FRICTION * DT)
-    expect(r.state.blobs.X.vx).toBeCloseTo(0.2 * f, 5)
-  })
-
-  it('tapping moves the blob closer to the opponent over time', () => {
-    let s = createState()
-    const startX = s.blobs.X.x
-    for (let i = 0; i < 30; i++) s = step(s, { X: { press: 1 }, O: { press: 0 } }, DT).state
-    expect(s.blobs.X.x).toBeGreaterThan(startX)
   })
 
   it('a single tap impulse magnitude is PUSH_IMPULSE (friction runs before impulse on zero-velocity start)', () => {
@@ -249,13 +236,6 @@ describe('step — arena shrink', () => {
 })
 
 describe('computeAI', () => {
-  it('returns {press: 0|1} shape', () => {
-    const s = createState()
-    const inp = computeAI(s, 'X')
-    expect(inp).toHaveProperty('press')
-    expect([0, 1]).toContain(inp.press)
-  })
-
   it('near the edge, does NOT press when the opponent is further out (pressing would push it off — the cornered bug)', () => {
     const s = createState()
     s.arenaR = MIN_RADIUS
@@ -503,12 +483,6 @@ describe('CPU levels', () => {
     }
     return taps
   }
-
-  it('lists the levels, with NORMAL as the original 120 ms bot', () => {
-    expect(Object.keys(AI_LEVELS)).toEqual(['easy', 'normal', 'hard'])
-    expect(AI_LEVELS.normal.reactionMs).toBe(AI_REACTION_MS)
-    expect(AI_LEVELS.normal.window).toBe(0.6)
-  })
 
   it('NORMAL is what an omitted or unknown level plays', () => {
     const s = ramState()

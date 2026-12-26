@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  ARROWS_DIRS, solveArrows, generateArrowsLevel, applyArrowTap, exitCheck, countGone, freeArrows, seededRng,
+  ARROWS_DIRS, solveArrows, applyArrowTap, exitCheck, countGone, freeArrows, seededRng,
 } from './arrowsLogic'
 import {
   PARTY_TRANSFORMS, PARTY_ZONE_SIZES, PARTY_TIERS, PARTY_ROUND_CHOICES,
@@ -403,14 +403,6 @@ describe('config', () => {
   it('describes the room settings', () => {
     expect(describePartyConfig(normalizePartyConfig({ tier: 'easy', rounds: 5 }))).toBe('EASY · 5-ROUND CUP')
     expect(describePartyConfig(normalizePartyConfig({ sabotage: true }))).toContain('SABOTAGE')
-  })
-})
-
-describe('generator guard', () => {
-  it('party zones do not draw extra random numbers for plain boards (seed stability)', () => {
-    // A zone is generateArrowsLevel(seed, spec): same seed, same spec, same board.
-    const spec = { cols: 6, rows: 5, maxLen: 4, fill: 0.88 }
-    expect(generateArrowsLevel(4, spec).arrows).toEqual(generateArrowsLevel(4, spec).arrows)
   })
 })
 

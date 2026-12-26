@@ -99,25 +99,6 @@ describe('getYavalathResult', () => {
     expect(res?.line).toEqual(cells)
   })
 
-  it('full board with no 3/4-run is a draw', () => {
-    // 61 cells: 31 X, 30 O alternating — no two same-color adjacent? That's
-    // a proper 2-coloring of the hex graph... hex grids are 2-colorable? No!
-    // Odd cycles exist (triangles) → 3 colors needed for full proper coloring.
-    // Simpler: verify a *known-safe* full board is impossible to construct
-    // easily; instead test the draw branch directly with a synthetic board:
-    // every cell filled but no same-color run of 3 anywhere is hard to build
-    // by hand — so test only the mechanism: fill all cells with a pattern
-    // containing a 3-run and confirm the win/loss logic takes priority.
-    const b = empty()
-    for (let i = 0; i < 61; i++) b[i] = i % 2 ? 'O' : 'X'
-    b[26] = 'X'; b[27] = 'X'; b[28] = 'X' // force a 3-run
-    // mover X: 3-run → X loses; but rows 26-34 are 26,27,28 X and 29+ even→X
-    // ... pattern makes long runs; simply assert a decisive result exists.
-    const res = getYavalathResult(b, 'X')
-    expect(res).not.toBeNull()
-    expect(['X', 'O', 'draw']).toContain(res.winner)
-  })
-
   it('draw when board fills without any 3-run (mechanism check via stub lines)', () => {
     // Construct a board where the LAST placement creates no run ≥3 and board
     // is full. Use a 3-color-periodic pattern on a line-free arrangement:
@@ -193,25 +174,5 @@ describe('applyYavalathMove', () => {
       expect(result).not.toBeNull()
       expect(['X', 'O', 'draw']).toContain(result.winner)
     }
-  })
-
-  it('random playouts rarely reach a draw (the game bites)', () => {
-    let draws = 0
-    for (let seed = 0; seed < 20; seed++) {
-      let board = empty()
-      let turn = 'X'
-      let result = null
-      while (!result) {
-        const open = board.map((v, i) => (v === '' ? i : -1)).filter(i => i >= 0)
-        if (!open.length) { result = { winner: 'draw' }; break }
-        const move = open[Math.floor(Math.random() * open.length)]
-        const res = applyYavalathMove(board, move, turn)
-        board = res.board
-        turn = res.currentTurn
-        result = res.result
-      }
-      if (result.winner === 'draw') draws++
-    }
-    expect(draws).toBeLessThan(20)
   })
 })

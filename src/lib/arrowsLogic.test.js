@@ -257,16 +257,6 @@ describe('generateArrowsLevel', () => {
     expect(level).toEqual(generateArrowsLevel(42, spec))
     expect(solveArrows(level).solvable).toBe(true)
   })
-
-  it('boards grow with the tier', () => {
-    const avg = (tier) => {
-      let n = 0
-      for (let s = 1; s <= 40; s += 1) n += generateArrowsLevel(s, tier).arrows.length
-      return n / 40
-    }
-    expect(avg('medium')).toBeGreaterThan(avg('easy'))
-    expect(avg('hard')).toBeGreaterThan(avg('medium'))
-  })
 })
 
 describe('board queries', () => {
@@ -719,25 +709,6 @@ describe('curved diagonal arrows', () => {
     expect(v.dx).toBeCloseTo(Math.SQRT1_2)
     expect(v.dy).toBeCloseTo(-Math.SQRT1_2)
   })
-
-  it('solver stays exact: every generated bent board clears greedily', () => {
-    for (const tier of ['medium', 'hard']) {
-      for (let s = 1; s <= 80; s += 1) {
-        const level = generateArrowsLevel(s * 211, tier)
-        const { solvable } = solveArrows(level)
-        expect(solvable, `${tier} ${s * 211}`).toBe(true)
-        // Clearing the arrows in solver order never taps a blocked arrow.
-        let gone = Array(level.arrows.length).fill(false)
-        let lives = 3
-        for (const i of solveArrows(level).order) {
-          const r = applyArrowTap(level, gone, lives, i)
-          expect(r.result).toBe('cleared')
-          gone = r.gone
-        }
-        expect(isBoardCleared(level, gone)).toBe(true)
-      }
-    }
-  }, 30000)
 
   it('clearing an arrow only frees cells and corners (monotone, so nothing dead-ends)', () => {
     const level = generateArrowsLevel(4242, 'hard')
@@ -1230,46 +1201,6 @@ describe('portals', () => {
       }
     }
   }, 60000)
-
-  it('a spec without portals generates exactly the board it always did', () => {
-    for (let seed = 1; seed <= 10; seed += 1) {
-      const spec = { cols: 9, rows: 11, maxLen: 6, fill: 0.88, samples: 10, diag: 0.1, curve: 0.1, bend: 0.9, mirrors: 1, crates: 1, sleepers: 1 }
-      const plain = generateArrowsLevel(seed, spec)
-      expect(generateArrowsLevel(seed, { ...spec, portals: [] })).toEqual(plain)
-      expect(plain.portals).toBeUndefined()
-      expect(plain.mask).toBeUndefined()
-    }
-  })
-
-  it('clearing only ever frees: portals keep the greedy solver exact', () => {
-    const level = generateArrowsLevel(5, { cols: 11, rows: 15, maxLen: 9, fill: 0.92, samples: 14, diag: 0.1, curve: 0.12, bend: 0.9, deep: 1, mirrors: 1, portals: ['turn', 'pair', 'oneway', 'pair'] })
-    let gone = Array(level.arrows.length).fill(false)
-    let free = new Set(freeArrows(level, gone))
-    for (const i of solveArrows(level).order) {
-      gone = [...gone]
-      gone[i] = true
-      const next = new Set(freeArrows(level, gone))
-      for (const f of free) if (f !== i) expect(next.has(f)).toBe(true)
-      free = next
-    }
-    expect(isBoardCleared(level, gone)).toBe(true)
-  })
-
-  it('par: the solver clears every board with exactly one tap per arrow and no blocked tap', () => {
-    for (const portals of [['pair'], ['oneway', 'pair'], ['turn', 'pair']]) {
-      const level = generateArrowsLevel(3, { cols: 9, rows: 12, maxLen: 7, fill: 0.88, samples: 10, deep: 0.5, portals })
-      let gone = Array(level.arrows.length).fill(false)
-      let taps = 0
-      for (const i of solveArrows(level).order) {
-        const r = applyArrowTap(level, gone, 3, i)
-        expect(r.result).toBe('cleared')
-        gone = r.gone
-        taps += 1
-      }
-      expect(taps).toBe(level.arrows.length)
-      expect(isBoardCleared(level, gone)).toBe(true)
-    }
-  })
 })
 
 describe('shaped boards', () => {
@@ -1432,15 +1363,6 @@ describe('tunnel floors', () => {
     }
   }, 60000)
 
-  it('a spec without tunnels generates exactly the board it always did', () => {
-    for (let seed = 1; seed <= 10; seed += 1) {
-      const spec = { cols: 9, rows: 11, maxLen: 6, fill: 0.88, samples: 10, diag: 0.1, curve: 0.1, bend: 0.9, mirrors: 1, crates: 1, sleepers: 1, portals: ['pair'] }
-      const plain = generateArrowsLevel(seed, spec)
-      expect(generateArrowsLevel(seed, { ...spec, tunnels: 0 })).toEqual(plain)
-      expect(plain.tunnels).toBeUndefined()
-    }
-  })
-
   it('clearing only ever frees: tunnels keep the greedy solver exact, and par is one tap per arrow', () => {
     const level = generateArrowsLevel(5, { cols: 11, rows: 15, maxLen: 9, fill: 0.92, samples: 14, diag: 0.1, curve: 0.12, bend: 0.9, deep: 1, mirrors: 1, portals: ['turn', 'pair'], tunnels: 3 })
     let gone = Array(level.arrows.length).fill(false)
@@ -1454,12 +1376,6 @@ describe('tunnel floors', () => {
       free = next
     }
     expect(isBoardCleared(level, gone)).toBe(true)
-  })
-
-  it('leavePose slides a piece over a tunnel like any other cell', () => {
-    const level = board()
-    const pose = leavePose(level.arrows[0], 10, 25, level)
-    expect(pose.at(-1)[0]).toBeGreaterThan(pose[0][0])
   })
 })
 

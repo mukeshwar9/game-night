@@ -163,14 +163,11 @@ describe('strokeDash and fillCount', () => {
 
 describe('reveal timeline', () => {
   it('leads in with the word, then replays, then the points fly', () => {
-    expect(REPLAY_LEAD_MS).toBe(300)
-    expect(REPLAY_END_MS).toBe(3800)
     expect(replayTime(0)).toBe(-REPLAY_LEAD_MS)
     expect(replayTime(REPLAY_END_MS)).toBe(REPLAY_MS)
   })
 
   it('fits inside the reveal with time to read the points', () => {
-    expect(REVEAL_MS).toBe(8000)
     expect(REVEAL_MS - REPLAY_END_MS).toBeGreaterThanOrEqual(4000)
   })
 

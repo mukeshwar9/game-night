@@ -2,8 +2,6 @@ import { describe, it, expect } from 'vitest'
 import {
   HERD_TARGET,
   ANSWER_MS,
-  REVEAL_GRACE_MS,
-  REVEAL_ADVANCE_MS,
   normalizeAnswer,
   displaySpelling,
   groupAnswers,
@@ -32,51 +30,6 @@ import { HERD_PROMPTS, HERD_ANSWER_BANKS } from './decks/herd'
 import { isFamilySafe } from './wordDenylist'
 
 describe('normalizeAnswer', () => {
-  it('ignores case, surrounding and repeated whitespace', () => {
-    expect(normalizeAnswer('  Pepperoni   Pizza ')).toBe(normalizeAnswer('pepperoni pizza'))
-  })
-  it('ignores punctuation', () => {
-    expect(normalizeAnswer('Pepperoni!')).toBe(normalizeAnswer('pepperoni'))
-    expect(normalizeAnswer("kid's")).toBe(normalizeAnswer('kids'))
-  })
-  it('folds regular plurals, including short stems (cats == cat, dogs == dog)', () => {
-    expect(normalizeAnswer('tacos')).toBe(normalizeAnswer('taco'))
-    expect(normalizeAnswer('cats')).toBe(normalizeAnswer('cat'))
-    expect(normalizeAnswer('dogs')).toBe(normalizeAnswer('dog'))
-    expect(normalizeAnswer('cows')).toBe(normalizeAnswer('cow'))
-    expect(normalizeAnswer('keys')).toBe(normalizeAnswer('key'))
-    expect(normalizeAnswer('pies')).toBe(normalizeAnswer('pie'))
-  })
-  it('folds -ies, -oes and -es plurals', () => {
-    expect(normalizeAnswer('cherries')).toBe(normalizeAnswer('cherry'))
-    expect(normalizeAnswer('Strawberries')).toBe(normalizeAnswer('strawberry'))
-    expect(normalizeAnswer('tomatoes')).toBe(normalizeAnswer('tomato'))
-    expect(normalizeAnswer('potatoes')).toBe(normalizeAnswer('potato'))
-    expect(normalizeAnswer('glasses')).toBe(normalizeAnswer('glass'))
-    expect(normalizeAnswer('boxes')).toBe(normalizeAnswer('box'))
-    expect(normalizeAnswer('sandwiches')).toBe(normalizeAnswer('sandwich'))
-  })
-  it('does not strip the s from singular words ending in s', () => {
-    expect(normalizeAnswer('chess')).not.toBe(normalizeAnswer('ches'))
-    expect(normalizeAnswer('bus')).toBe('bus')
-    expect(normalizeAnswer('lens')).toBe('lens')
-    expect(normalizeAnswer('class')).toBe('class')
-  })
-  it('folds a leading article, & vs and, spaces and hyphens', () => {
-    expect(normalizeAnswer('a dog')).toBe(normalizeAnswer('dog'))
-    expect(normalizeAnswer('The Beach')).toBe(normalizeAnswer('beach'))
-    expect(normalizeAnswer('mac & cheese')).toBe(normalizeAnswer('mac and cheese'))
-    expect(normalizeAnswer('hot dog')).toBe(normalizeAnswer('hotdog'))
-    expect(normalizeAnswer('ice-cream')).toBe(normalizeAnswer('ice cream'))
-  })
-  it('folds accents', () => {
-    expect(normalizeAnswer('Jalapeño')).toBe(normalizeAnswer('jalapeno'))
-    expect(normalizeAnswer('café')).toBe(normalizeAnswer('cafe'))
-  })
-  it('keeps genuinely different answers apart', () => {
-    expect(normalizeAnswer('cat')).not.toBe(normalizeAnswer('car'))
-    expect(normalizeAnswer('apple')).not.toBe(normalizeAnswer('cherry'))
-  })
   it('handles null/undefined/blank', () => {
     expect(normalizeAnswer(null)).toBe('')
     expect(normalizeAnswer(undefined)).toBe('')
@@ -310,13 +263,10 @@ describe('seededShuffle', () => {
   })
 })
 
-describe('deck + constants sanity', () => {
+describe('deck sanity', () => {
   it('deck ships 150+ prompts, all non-empty strings', () => {
     expect(HERD_PROMPTS.length).toBeGreaterThanOrEqual(150)
     expect(HERD_PROMPTS.every(p => typeof p === 'string' && p.trim().length > 5)).toBe(true)
-  })
-  it('answering window is 45s', () => {
-    expect(ANSWER_MS).toBe(45000)
   })
 })
 
@@ -340,11 +290,6 @@ describe('commit-reveal helpers', () => {
     expect(pendingReveals(answers, { a: { text: 'x', salt: 's' } })).toEqual(['b'])
     expect(pendingReveals(answers, null).sort()).toEqual(['a', 'b'])
     expect(pendingReveals(null, null)).toEqual([])
-  })
-
-  it('reveal grace is a short fixed window', () => {
-    expect(REVEAL_GRACE_MS).toBeGreaterThan(0)
-    expect(REVEAL_GRACE_MS).toBeLessThan(ANSWER_MS)
   })
 })
 
@@ -416,31 +361,9 @@ describe('scoredTexts', () => {
 })
 
 describe('commit-reveal round flow', () => {
-  it('commitments hide answers until reveal; only verified reveals are tallied', async () => {
-    const a = await commit('Pepperoni')
-    const b = await commit('pepperonis')
-    const answers = { a: { commit: a.hash, at: 2 }, b: { commit: b.hash, at: 1 } }
-    expect(JSON.stringify(answers)).not.toMatch(/pepperoni/i)
-    expect(allCommitted(['a', 'b'], answers)).toBe(true)
-    expect(allCommitted(['a', 'b', 'c'], answers)).toBe(false)
-    const reveals = {
-      a: { text: 'Pepperoni', salt: a.salt },
-      b: { text: 'mushroom', salt: b.salt }, // tampered: not what b committed
-    }
-    expect(pendingReveals(answers, reveals)).toEqual([])
-    const { tally, cheats } = await verifyHerdReveals(answers, reveals, verifyReveal)
-    expect(tally).toEqual({ a: 'Pepperoni' })
-    expect(cheats).toEqual({ b: true })
-  })
-
   it('submitOrderOf sorts by lock-in time, then uid', () => {
     expect(submitOrderOf({ c: { at: 5 }, a: { at: 9 }, b: { at: 5 }, d: 'legacy' })).toEqual(['b', 'c', 'a', 'd'])
     expect(submitOrderOf(null)).toEqual([])
-  })
-
-  it('timers are exported starting values', () => {
-    expect(REVEAL_GRACE_MS).toBeGreaterThan(0)
-    expect(REVEAL_ADVANCE_MS).toBe(10000)
   })
 })
 

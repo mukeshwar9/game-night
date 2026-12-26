@@ -168,7 +168,6 @@ describe('cameraTransform (DOM boards)', () => {
     const cam = { x: 100, y: 50, w: 150, h: 100 }
     // A content point p lands at k·p + t; the camera corner must land at 0.
     expect(cameraTransform(cam, domFit, 300)).toBe('translate(-200px, -100px) scale(2)')
-    expect(100 * 2 - 200).toBe(0)
   })
 
   it('works for a padded fit too', () => {

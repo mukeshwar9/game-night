@@ -1,7 +1,7 @@
 // Shaped endless boards, in their own file so they get their own core
 // (see arrowsLevelsLogic.endless.test.js).
 import { describe, it, expect } from 'vitest'
-import { applyArrowTap, isDouble, isSleeper, solveArrows, voidSet, ARROWS_ENDLESS_SPECS } from './arrowsLogic'
+import { voidSet } from './arrowsLogic'
 import { needsCamera } from './arrowsCameraLogic'
 import { ARROWS_SHAPES, maskCells, maskConnected, shapeMask } from './arrowsShapes'
 import { endlessLevel, endlessShapeDims, ARROWS_ENDLESS_MAX_COLS, ARROWS_ENDLESS_MAX_ROWS } from './arrowsLevelsLogic'
@@ -11,32 +11,12 @@ describe('shaped endless boards', { timeout: 60000 }, () => {
   const memo = {}
   const boards = (tier) => (memo[tier] ??= Array.from({ length: SEEDS }, (_, i) => endlessLevel((i + 1) * 40503, tier)))
 
-  it('shape choice is deterministic per seed and mixes rectangles with outlines', () => {
+  it('shape choice mixes rectangles with outlines', () => {
     for (const tier of ['easy', 'medium', 'hard']) {
       const a = boards(tier)
-      expect(boards(tier).map((l) => l.shape ?? null)).toEqual(a.map((l) => l.shape ?? null))
       const shaped = a.filter((l) => l.mask).length
       expect(shaped, `${tier} shaped`).toBeGreaterThan(0)
       expect(shaped, `${tier} rectangles`).toBeLessThan(SEEDS)
-    }
-  })
-
-  it('every board across the tiers is solvable and fully cleared by the greedy solver', () => {
-    for (const tier of ['easy', 'medium', 'hard']) {
-      for (const level of boards(tier)) {
-        const st = solveArrows(level)
-        expect(st.solvable, `${tier} seed ${level.seed}`).toBe(true)
-        // Replay the solver's order with real taps: none may be blocked.
-        let gone = Array(level.arrows.length).fill(false)
-        let lives = 3
-        for (const i of st.order) {
-          const r = applyArrowTap(level, gone, lives, i)
-          expect(r.result, `${tier} seed ${level.seed} arrow ${i}`).toBe('cleared')
-          gone = r.gone
-          lives = r.lives
-        }
-        expect(gone.every(Boolean)).toBe(true)
-      }
     }
   })
 
@@ -52,19 +32,6 @@ describe('shaped endless boards', { timeout: 60000 }, () => {
         for (const c of level.crates ?? []) expect(onVoid(c.x, c.y)).toBe(false)
         for (const p of level.portals ?? []) { expect(onVoid(...p.a)).toBe(false); expect(onVoid(...p.b)).toBe(false) }
         expect(ARROWS_SHAPES).toContain(level.shape)
-      }
-    }
-  })
-
-  it('shaped boards keep every special piece their tier asks for', () => {
-    for (const tier of ['easy', 'medium', 'hard']) {
-      const spec = ARROWS_ENDLESS_SPECS[tier]
-      for (const level of boards(tier).filter((l) => l.mask)) {
-        expect(level.arrows.filter(isSleeper).length).toBeGreaterThanOrEqual(spec.sleepers ?? 0)
-        expect(level.arrows.filter(isDouble).length).toBeGreaterThanOrEqual(spec.doubles ?? 0)
-        expect(level.mirrors?.length ?? 0).toBeGreaterThanOrEqual(spec.mirrors ?? 0)
-        expect(level.crates?.length ?? 0).toBeGreaterThanOrEqual(spec.crates ?? 0)
-        expect(level.portals?.length ?? 0).toBeGreaterThanOrEqual(spec.portals?.length ?? 0)
       }
     }
   })

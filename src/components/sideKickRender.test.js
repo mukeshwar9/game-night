@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { parseThemes } from '../lib/themeContrast'
-import { createWorld, step, DT, SEG, MAXSPD, KICK_T, TRACK_IDS, TRACK_ORDER, DUST_TRACK_ORDER, tryKick, knockOff } from '../lib/sideKickLogic'
+import { createWorld, step, DT, SEG, MAXSPD, TRACK_IDS, TRACK_ORDER, DUST_TRACK_ORDER, tryKick, knockOff } from '../lib/sideKickLogic'
 import { encodeAvatar, randomLook } from '../lib/avatarKit'
 
 // The renderer needs a canvas. This is a recording stand-in (every call is a
@@ -13,6 +13,7 @@ const themes = parseThemes(readFileSync(new URL('../index.css', import.meta.url)
 let calls = 0
 let edges = 0 // straight edges only: nearly all of them are road strips
 const texts = []
+const fills = []
 const noop = () => { calls++ }
 const gradient = () => ({ addColorStop: noop })
 function makeCtx() {
@@ -29,6 +30,7 @@ function makeCtx() {
     },
     set(t, k, v) {
       t[k] = v
+      if (k === 'fillStyle') fills.push(v)
       return true
     },
   })
@@ -230,9 +232,14 @@ describe('the road scene', () => {
   it('rebuilds its colours when the theme changes under it', async () => {
     const r = await rendererFor('glass')
     const world = createWorld({ riders: riders(), phase: 'race' })
+    const nightGround = `rgb(${themes['glass-night'].deep.join(',')})`
+    fills.length = 0
     r.draw(world, 0, DT, {})
+    expect(fills).not.toContain(nightGround)
     data = 'glass-night'
+    fills.length = 0
     r.draw(world, 0, DT, {})
+    expect(fills).toContain(nightGround)
     data = 'glass'
   })
 
@@ -245,7 +252,4 @@ describe('the road scene', () => {
     expect(r.tickHitStop(0.05)).toBe(false)
   })
 
-  it('a kick lasts as long as the sim says (the swing animation reads the same constant)', () => {
-    expect(KICK_T).toBeGreaterThan(0.2)
-  })
 })

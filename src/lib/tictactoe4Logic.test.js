@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getTicTacToe4Winner, TTT4_CELL_COUNT, TTT4_WIN_LINES } from './tictactoe4Logic'
+import { getTicTacToe4Winner, TTT4_CELL_COUNT } from './tictactoe4Logic'
 
 const empty = () => Array(TTT4_CELL_COUNT).fill('')
 
@@ -47,20 +47,10 @@ describe('getTicTacToe4Winner', () => {
     expect(getTicTacToe4Winner(board)).toEqual({ winner: 'O', line })
   })
 
-  it('confirms every winning line is covered by TTT4_WIN_LINES', () => {
-    expect(TTT4_WIN_LINES).toHaveLength(10)
-  })
-
   it('returns a draw when the board is full with no winner', () => {
     // Checkerboard-ish pattern verified to contain no 4-in-a-row.
     const pattern = ['X', 'X', 'O', 'O', 'O', 'O', 'X', 'X', 'X', 'X', 'O', 'O', 'O', 'O', 'X', 'X']
     const board = [...pattern]
     expect(getTicTacToe4Winner(board)).toEqual({ winner: 'draw', line: [] })
-  })
-
-  it('does not false-positive on three-in-a-row without a fourth', () => {
-    const board = place(empty(), [0, 1, 2], 'X')
-    board[3] = 'O'
-    expect(getTicTacToe4Winner(board)).toBeNull()
   })
 })

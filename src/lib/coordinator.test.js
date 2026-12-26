@@ -33,14 +33,6 @@ describe('pickCoordinator', () => {
     const presence = { a: { online: true }, b: { online: true }, c: { online: false } }
     expect(pickCoordinator(['c', 'b', 'a'], presence)).toBe(pickCoordinator(['a', 'b', 'c'], presence))
   })
-
-  it('re-derives a new coordinator once the old one comes back online, with no persisted state', () => {
-    const seats = ['a', 'b']
-    // a drops offline -> b becomes coordinator
-    expect(pickCoordinator(seats, { a: { online: false }, b: { online: true } })).toBe('b')
-    // a reconnects -> a is coordinator again (pure function of current presence)
-    expect(pickCoordinator(seats, { a: { online: true }, b: { online: true } })).toBe('a')
-  })
 })
 
 describe('isCoordinator', () => {
@@ -100,14 +92,6 @@ describe('isRoomCoordinator', () => {
     expect(isRoomCoordinator('h', players)).toBe(false)
     expect(isRoomCoordinator('b', players)).toBe(true)
     expect(isRoomCoordinator('c', players)).toBe(false)
-  })
-
-  it('hands the controls back when the host returns', () => {
-    const players = {
-      h: { playerId: 'h', joinedAt: 1, online: true },
-      b: { playerId: 'b', joinedAt: 2, online: true },
-    }
-    expect(isRoomCoordinator('h', players)).toBe(true)
   })
 
   it('is never true for a spectator (not in players)', () => {

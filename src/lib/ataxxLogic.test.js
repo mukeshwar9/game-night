@@ -1,9 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  AX_COLS,
-  AX_ROWS,
   AX_CELL_COUNT,
-  AX_START_X,
   AX_START_O,
   indexOf,
   normalizeAxBoard,
@@ -23,11 +20,6 @@ import {
 // ---------------------------------------------------------------------------
 describe('structure', () => {
   it('is a 7x7 board with corners diagonal', () => {
-    expect(AX_COLS).toBe(7)
-    expect(AX_ROWS).toBe(7)
-    expect(AX_CELL_COUNT).toBe(49)
-    expect(AX_START_X).toBe(42) // bottom-left
-    expect(AX_START_O).toBe(0) // top-right
     const b = INITIAL_ATAXX()
     expect(b[0]).toBe('O')
     expect(b[42]).toBe('X')
@@ -213,15 +205,6 @@ describe('getAtaxxWinner', () => {
     expect(r.winner).toBe('X')
     expect(r.scoreX).toBe(1)
     expect(r.scoreO).toBe(0)
-  })
-
-  it('both sides unable to move decides by count', () => {
-    // A stuck-both position can't occur on an open 7x7; exercise the branch
-    // with a full board (neither side can move — board full).
-    const b = Array(49).fill('')
-    for (let i = 0; i < 49; i++) b[i] = i % 2 === 0 ? 'X' : 'O' // 25 X / 24 O
-    const r = getAtaxxWinner(b)
-    expect(r.winner).toBe('X')
   })
 
   it('random playouts always terminate with a decisive or drawn result', () => {

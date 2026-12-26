@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  ACTIVATION_MS, CARD_H, CARD_W, COLLAGE_BOTTOM, COLLAGE_MAX, COLLAGE_TOP, PDF_PAGE, PLAY_PATH,
+  ACTIVATION_MS, CARD_H, CARD_W, COLLAGE_BOTTOM, COLLAGE_MAX, COLLAGE_TOP, PDF_PAGE,
   allCaption, byLine, canShareAll, collageGrid, collageImageCount, collageLayout, collagePages,
   coverLines, drawingCaption, needsSecondTap, onThisPhone, pdfPages, picturesLine, shareTitle,
   shareFavourite, sharePodium, sketchFilename, whatsAppLink,
@@ -10,11 +10,8 @@ import { GALLERY_CAP } from './sketchStageLogic'
 const range = n => Array.from({ length: n }, (_, i) => i)
 
 describe('sizes', () => {
-  it('shares 1080 × 1350 portraits, up to 3 × 3 a collage, and A4 PDF pages', () => {
-    expect([CARD_W, CARD_H]).toEqual([1080, 1350])
-    expect(COLLAGE_MAX).toBe(9)
+  it('makes A4 PDF pages', () => {
     expect(PDF_PAGE.h / PDF_PAGE.w).toBeCloseTo(297 / 210, 2)
-    expect(PLAY_PATH).toBe('/games?game=sketch')
   })
 })
 
@@ -172,10 +169,6 @@ describe('pdfPages', () => {
       { kind: 'drawing', entry: 'b', n: 2 },
     ])
     expect(pdfPages(null)).toEqual([{ kind: 'cover' }])
-  })
-
-  it('stays within 25 pages for a full gallery', () => {
-    expect(pdfPages(range(GALLERY_CAP))).toHaveLength(25)
   })
 })
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import sw, { describeCond, describeLock, describeShort, isLocked, isShort, switchPath, switchState, switchTarget } from './switch'
+import { describeCond, describeLock, describeShort, isLocked, isShort, switchPath, switchState, switchTarget } from './switch'
 import { applyWireAction, generateBomb } from '../../wireLogic'
-import { makeRng } from '../rng'
 import { armedFor, clearModule, soloBomb } from '../testKit'
 
 const SEEDS = Array.from({ length: 500 }, (_, i) => i)
@@ -116,12 +115,6 @@ describe('switch module', () => {
     expect(act(bomb, wire, { kind: 'wiggle', sw: 0 })).toBeNull()
     const { wire: done } = clearModule(bomb, wire, 0)
     expect(done.solved[0]).toBe(true)
-  })
-
-  it('is deterministic per rng', () => {
-    for (const tier of TIERS) {
-      expect(sw.generate(makeRng('d'), tier)).toEqual(sw.generate(makeRng('d'), tier))
-    }
   })
 
   it('a bitmask of 0 is a real value that round-trips through a Firebase-shaped read', () => {

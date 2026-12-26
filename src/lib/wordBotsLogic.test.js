@@ -106,9 +106,12 @@ describe('pickWordleGuess', () => {
   })
 
   it('never repeats a word it already tried', () => {
-    const history = [row('crane', 'crane'.replace('e', 'y'))]
-    const g = pickWordleGuess({ pool, history, recall: 1, random: seeded(2) })
-    expect(g).not.toBe('crane')
+    // With no recall the bot probes the pool; CRANE keeps its own greens, so only "tried" rules it out.
+    const history = [row('crane', 'crate')]
+    const picks = [0, 0.34, 0.67].map((r) => pickWordleGuess({
+      pool: ['crane', 'crate', 'craze'], history, skill: 0, recall: 0, random: () => r,
+    }))
+    expect(new Set(picks)).toEqual(new Set(['crate', 'craze']))
   })
 
   it('searches the full guess list when the setter picked a non-answer word', () => {

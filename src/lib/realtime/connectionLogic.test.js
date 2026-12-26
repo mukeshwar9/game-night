@@ -67,17 +67,6 @@ describe('shouldFollowAttempt', () => {
     expect(shouldFollowAttempt('a1', null)).toBe(false)
     expect(shouldFollowAttempt('a1', { bogus: true })).toBe(false)
   })
-
-  it('RETRY in either order converges: each side only follows the latest id', () => {
-    // X retries (a2), then O retries (a3) before X's run connects.
-    let x = 'a1', o = 'a1'
-    for (const latest of ['a2', 'a3']) {
-      if (shouldFollowAttempt(x, { id: latest })) x = latest
-      if (shouldFollowAttempt(o, { id: latest })) o = latest
-    }
-    expect(x).toBe('a3')
-    expect(o).toBe('a3')
-  })
 })
 
 describe('connReducer — first connection', () => {

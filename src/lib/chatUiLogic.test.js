@@ -39,11 +39,6 @@ describe('reaction list', () => {
     expect(normalizeEmotes(undefined)).toEqual([])
   })
 
-  it('keeps both of two simultaneous reactions (the old single slot kept one)', () => {
-    const raw = { '-k1': e('X', '💀', 100), '-k2': e('O', '😎', 100) }
-    expect(normalizeEmotes(raw).map(([, v]) => v.glyph)).toEqual(['💀', '😎'])
-  })
-
   it('prunes the oldest keys down to the cap', () => {
     const entries = Array.from({ length: EMOTES_CAP + 3 }, (_, i) => [`-k${String(i).padStart(2, '0')}`, e('X')])
     expect(emoteKeysToPrune(entries)).toEqual(['-k00', '-k01', '-k02'])

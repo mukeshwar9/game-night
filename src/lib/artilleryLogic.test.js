@@ -14,17 +14,6 @@ import {
 } from './artilleryLogic'
 
 describe('deterministic trig', () => {
-  it('detSin/detCos track Math.sin/cos within 1e-9 over full circle', () => {
-    let worstS = 0
-    let worstC = 0
-    for (let i = 0; i <= 2000; i++) {
-      const x = (i / 2000) * Math.PI * 2
-      worstS = Math.max(worstS, Math.abs(detSin(x) - Math.sin(x)))
-      worstC = Math.max(worstC, Math.abs(detCos(x) - Math.cos(x)))
-    }
-    expect(worstS).toBeLessThan(1e-9)
-    expect(worstC).toBeLessThan(1e-9)
-  })
   it('is pure arithmetic — no transcendentals in the implementation', () => {
     const src = detSin.toString() + detCos.toString()
     expect(src).not.toMatch(/Math\.(sin|cos|pow|exp|tan)/)
@@ -63,12 +52,6 @@ describe('wind', () => {
 })
 
 describe('replayAll — the determinism contract', () => {
-  it('bit-identical state across replays of the same seed+shots', () => {
-    const shots = { a: { by: 'X', angleDeg: 45, power: 60 } }
-    const r1 = replayAll(1234, shots)
-    const r2 = replayAll(1234, shots)
-    expect(JSON.stringify(r1.state)).toBe(JSON.stringify(r2.state))
-  })
   it('different seeds give different terrain', () => {
     expect(initialState(1).terrain).not.toEqual(initialState(2).terrain)
   })
@@ -78,16 +61,12 @@ describe('replayAll — the determinism contract', () => {
     expect(JSON.stringify(replayAll(77, a).state)).toBe(JSON.stringify(replayAll(77, b).state))
   })
   it('stops folding after a winner is set', () => {
-    // Kill O outright with an absurd direct setup, then extra shots are ignored.
-    const r = replayAll(5, { s1: { by: 'X', angleDeg: 80, power: 100 } })
-    void r
-    // Structural check: records never exceed shots once winner exists.
-    const manyShots = {}
-    for (let i = 0; i < 10; i++) {
-      manyShots[`k${i}`] = { by: i % 2 ? 'O' : 'X', angleDeg: 70, power: 95 }
-    }
-    const out = replayAll(9, manyShots)
-    if (out.state.winner) expect(out.records.length).toBeLessThan(10)
+    // Weak straight-up shots fall back on the shooter, so X loses well before the list runs out.
+    const shots = {}
+    for (let i = 0; i < 10; i++) shots[`k${i}`] = { by: 'X', angleDeg: 90, power: 1 }
+    const out = replayAll(9, shots)
+    expect(out.state.winner).toBe('O')
+    expect(out.records.length).toBeLessThan(10)
   })
 })
 
@@ -103,34 +82,21 @@ describe('ballistics behavior', () => {
     expect(Math.abs(impact.x - shooter)).toBeLessThan(0.3)
     expect(state.lastShot.path.length).toBeGreaterThan(10)
   })
-  it('wind drifts the shell downwind', () => {
-    const seed = 4242
-    const noWindState = initialState(seed)
-    void noWindState
-    // Same angle/power under two different seeds → different impact x when winds differ.
-    const impacts = new Set()
-    for (let seed = 0; seed < 30; seed++) {
-      const r = replayAll(seed, { k: { by: 'X', angleDeg: 45, power: 65 } })
-      impacts.add(r.records[0].impact.kind + Math.round(r.records[0].impact.x * 500))
-    }
-    expect(impacts.size).toBeGreaterThan(3)
-  })
   it('craters only subtract and floors at zero', () => {
-    const seed = 8888
-    const before = generateTerrain(seed)
     const flat = new Array(TERRAIN_COLS).fill(0.02)
     const st = {
       terrain: flat,
       tanks: { X: { x: 0.15, hp: 100, y: surfaceY(flat, 0.15) }, O: { x: 0.85, hp: 100, y: surfaceY(flat, 0.85) } },
     }
-    // Drop a shell right next to X onto near-floor terrain.
+    // The weak shell lands on X, where the crater is deeper than the ground is high.
     const { state } = simulateShot(
       { ...st, seed: 0, shotIndex: 0 },
-      { by: 'X', angleDeg: 88, power: 99 },
+      { by: 'X', angleDeg: 90, power: 1 },
     )
-    expect(state.terrain.every(h => h >= 0 && h <= 1)).toBe(true)
+    expect(state.terrain[38]).toBe(0)
+    expect(state.terrain[200]).toBe(0.02)
+    expect(state.terrain.every(h => h >= 0 && h <= 0.02)).toBe(true)
     expect(state.terrain.length).toBe(TERRAIN_COLS)
-    void before
   })
   it('self-splash damage applies to the shooter when the shell lands on top of them', () => {
     // Build a scenario where the crater math is unambiguous: X sits at

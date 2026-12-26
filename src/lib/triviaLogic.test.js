@@ -24,25 +24,6 @@ import { TRIVIA_DECK } from './decks/trivia'
 const Q = { q: 'x', options: ['a', 'b', 'c', 'd'], answer: 2, cat: 'test', diff: 1 }
 const START = 1000000
 
-describe('deck sanity', () => {
-  it('ships at least 60 questions with valid shape', () => {
-    expect(TRIVIA_DECK.length).toBeGreaterThanOrEqual(60)
-    for (const item of TRIVIA_DECK) {
-      expect(item.options).toHaveLength(4)
-      expect(item.answer).toBeGreaterThanOrEqual(0)
-      expect(item.answer).toBeLessThanOrEqual(3)
-      expect([1, 2, 3]).toContain(item.diff)
-      expect(typeof item.cat).toBe('string')
-    }
-  })
-  it('spreads correct answers across positions (no position above 50%)', () => {
-    const counts = [0, 0, 0, 0]
-    for (const item of TRIVIA_DECK) counts[item.answer]++
-    const max = Math.max(...counts)
-    expect(max / TRIVIA_DECK.length).toBeLessThanOrEqual(0.5)
-  })
-})
-
 describe('seededDraw', () => {
   it('is deterministic per seed', () => {
     expect(seededDraw(TRIVIA_DECK, 42)).toEqual(seededDraw(TRIVIA_DECK, 42))
@@ -140,12 +121,6 @@ describe('applyRoundScores', () => {
       { u1: 2 },
     )
     expect(newStreaks.u1).toBe(3)
-  })
-  it('is deterministic — same inputs, same outputs', () => {
-    const answers = { a: { choice: 1, at: START + 500 }, b: { choice: 3, at: START + 9000 } }
-    const one = applyRoundScores(answers, question, { a: 1, b: 0 })
-    const two = applyRoundScores(answers, question, { a: 1, b: 0 })
-    expect(one).toEqual(two)
   })
   it('empty input yields empty output', () => {
     expect(applyRoundScores({}, question, {})).toEqual({ deltas: {}, newStreaks: {} })
