@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { ref, remove, runTransaction, set } from 'firebase/database'
 import { toast } from 'sonner'
 import Avatar from './Avatar'
@@ -14,6 +14,9 @@ const FAILED = "COULDN'T REACH THE PARTY — TRY AGAIN"
 // Presence drops for a moment when a phone locks or the room remounts after a
 // game. Dealing for that smaller party would swap cards, and lose their votes.
 const AWAY_SETTLE_MS = 3000
+// A refused deal rolls its local write back, so the table needs dealing again at
+// once. Without this pause the host's phone retries many times a second.
+const REFUSED_PAUSE_MS = 10_000
 
 // The vote on the next game: everyone present taps a card and their face lands
 // on it; the host starts the leader, or picks among tied ones.
@@ -31,12 +34,19 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
 
   // Only the host deals on its own, so phones never race to fill the table.
   const needsDeal = canStart && !!refreshDeal(game.vote, GAME_TYPES, n)
+  const dealAgainAt = useRef(0)
   useEffect(() => {
     if (!needsDeal) return
-    const deal = () => runTransaction(ref(db, `games/${gameId}/vote`), cur => refreshDeal(cur, GAME_TYPES, n) ?? undefined)
-      .catch(() => toast.error(FAILED))
-    if (everyoneHere) { deal(); return }
-    const timer = setTimeout(deal, AWAY_SETTLE_MS)
+    const deal = () => {
+      // set before the write: the rollback of a refusal can re-run this effect before the rejection lands
+      dealAgainAt.current = Date.now() + REFUSED_PAUSE_MS
+      runTransaction(ref(db, `games/${gameId}/vote`), cur => refreshDeal(cur, GAME_TYPES, n) ?? undefined)
+        .then(() => { dealAgainAt.current = 0 })
+        .catch(() => toast.error(FAILED))
+    }
+    const wait = Math.max(everyoneHere ? 0 : AWAY_SETTLE_MS, dealAgainAt.current - Date.now())
+    if (wait <= 0) { deal(); return }
+    const timer = setTimeout(deal, wait)
     return () => clearTimeout(timer)
   }, [needsDeal, everyoneHere, gameId, n])
 
