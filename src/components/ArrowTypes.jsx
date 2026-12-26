@@ -2,7 +2,7 @@ import { useState } from 'react'
 import ArrowsBoard from './ArrowsBoard'
 import ArrowsLesson from './ArrowsLesson'
 import { ARROWS_LESSONS, lessonLevel } from '../lib/arrowsLessonsLogic'
-import { isLevelUnlocked } from '../lib/arrowsLevelsLogic'
+import { isLevelUnlocked } from '../lib/arrowsProgressLogic'
 import { readArrowsProgress } from '../lib/arrowsProgress'
 import { cn } from '@/lib/utils'
 

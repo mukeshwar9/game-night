@@ -2,9 +2,10 @@ import { useSyncExternalStore } from 'react'
 
 // Total Arrows campaign stars, `totalStars(readArrowsProgress())`, for the avatar
 // gate. Refreshed when another tab saves progress (storage event) and when the
-// window regains focus. The progress and level modules are loaded on demand so the
-// avatar pickers (which the onboarding screen pulls in eagerly) do not drag the
-// level generator into the entry bundle; until they load the count reads 0.
+// window regains focus. The progress modules are loaded on demand so the
+// avatar pickers (which the onboarding screen pulls in eagerly) do not drag them
+// into the entry bundle; until they load the count reads 0. Take only the
+// progress modules here: the level module carries every baked campaign board.
 // A progress save in THIS tab does not fire `storage`; the focus refresh covers a
 // return from the Arrows page.
 
@@ -16,7 +17,7 @@ async function refresh() {
   try {
     const [{ readArrowsProgress }, { totalStars }] = await Promise.all([
       import('../lib/arrowsProgress'),
-      import('../lib/arrowsLevelsLogic'),
+      import('../lib/arrowsProgressLogic'),
     ])
     const next = totalStars(readArrowsProgress())
     if (next !== stars) {
