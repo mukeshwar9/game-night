@@ -19,7 +19,9 @@
 import fs from 'node:fs'
 import { Worker } from 'node:worker_threads'
 import { availableParallelism } from 'node:os'
-import { ARROWS_CHAPTERS, ARROWS_LEVEL_SEEDS, ARROWS_LEVEL_SPECS } from '../src/lib/arrowsLevelsLogic.js'
+import { ARROWS_CHAPTERS, ARROWS_LEVEL_SEEDS, arrowsLevelSpecs } from '../src/lib/arrowsLevelsLogic.js'
+
+const ARROWS_LEVEL_SPECS = arrowsLevelSpecs()
 
 const TRIES = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a)) ?? 300)
 const WRITE = process.argv.includes('--write')

@@ -19,7 +19,7 @@ import {
   ARROWS_MATCH_TARGET,
   ARROWS_MAX_ROUNDS,
 } from '../lib/arrowsLogic'
-import { ARROWS_TWIST_TIPS, newTwist } from '../lib/arrowsLevelsLogic'
+import { ARROWS_TWIST_TIPS, newTwist } from '../lib/arrowsTwistLogic'
 import { markTwistSeen, readSeenTwists } from '../lib/arrowsProgress'
 import { sounds } from '../lib/sounds'
 import { clearCue } from '../lib/arrowsSoundLogic'
