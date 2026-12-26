@@ -1810,7 +1810,7 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "a1481a214e6e",
+      "sourceHash": "7f790c205ad2",
       "assetHash": "aa8c04463131"
     },
     "chomp": {
@@ -4494,7 +4494,7 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "a1481a214e6e",
+      "sourceHash": "7f790c205ad2",
       "assetHash": "3607b201a389"
     },
     "onitama": {
@@ -5290,7 +5290,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "dcd589bbae00",
+      "sourceHash": "76d7bfe96880",
       "assetHash": "d190914c0e06"
     },
     "pairs4": {
@@ -5486,7 +5486,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "dcd589bbae00",
+      "sourceHash": "76d7bfe96880",
       "assetHash": "185fa133fe74"
     },
     "quarto": {
@@ -6323,7 +6323,7 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "a1481a214e6e",
+      "sourceHash": "7f790c205ad2",
       "assetHash": "08fdf7c69fa9"
     },
     "sos": {
