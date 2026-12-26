@@ -178,3 +178,33 @@ test('three players vote on the next game', async ({ browser, request }) => {
   expectNoPageErrors(...all)
   for (const p of all) await p.context.close()
 })
+
+// Intent (speed hunt): a deal the database refuses is not retried in a tight loop.
+test('a refused deal waits before it tries again, and deals once it can', async ({ browser, request }) => {
+  const host = await newPlayer(browser)
+  const friend = await newPlayer(browser)
+  let writes = 0
+  host.page.on('websocket', (ws) => ws.on('framesent', ({ payload }) => {
+    if (/"a":"p".*\/vote"/.test(String(payload))) writes += 1
+  }))
+  await onboard(host.page, 'Alice')
+  await host.page.getByTestId('start-party').click()
+  await host.page.waitForURL(ROOM_URL)
+  const gameId = host.page.url().split('/').pop()
+  await joinParty(friend.page, host.page.url(), 'Bob')
+  await expect(cards(host.page)).toHaveCount(3)
+
+  // The rules take a vote only in a party room: without the mark every deal is refused.
+  const room = (data) => request.patch(`${DB_ORIGIN}/games/${gameId}.json?ns=${NS}`, { headers: { Authorization: 'Bearer owner' }, data })
+  writes = 0
+  expect((await room({ partyRoom: null, vote: null })).ok()).toBe(true)
+  await expect.poll(() => writes).toBeGreaterThan(0)
+  await host.page.waitForTimeout(3000)
+  expect(writes).toBeLessThan(3)
+
+  expect((await room({ partyRoom: true })).ok()).toBe(true)
+  await expect(cards(host.page)).toHaveCount(3, { timeout: 20_000 })
+
+  expectNoPageErrors(host, friend)
+  for (const { context } of [host, friend]) await context.close()
+})
