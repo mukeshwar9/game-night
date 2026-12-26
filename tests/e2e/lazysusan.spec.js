@@ -107,3 +107,29 @@ test('Lazy Susan: one shared plate, a claim is final, first to the target ends i
   await alice.context.close()
   await bob.context.close()
 })
+
+// Intent (speed hunt): the still parts of the plate are not repainted every frame.
+test('Lazy Susan: the porcelain is painted once, and again only when the theme changes', async ({ page }) => {
+  // The porcelain is the one gradient lit from (-26, -34), so it counts repaints of the plate.
+  await page.addInitScript(() => {
+    window.__porcelain = 0
+    const radial = CanvasRenderingContext2D.prototype.createRadialGradient
+    CanvasRenderingContext2D.prototype.createRadialGradient = function (...args) {
+      if (args[0] === -26 && args[1] === -34) window.__porcelain += 1
+      return radial.apply(this, args)
+    }
+  })
+  await page.goto('/solo/lazysusan')
+  await page.getByRole('button', { name: 'START', exact: true }).click()
+  await expect(arena(page)).toBeVisible()
+  const porcelainInOneSecond = () => page.evaluate(() => new Promise((done) => {
+    const before = window.__porcelain
+    setTimeout(() => done(window.__porcelain - before), 1000)
+  }))
+  await expect.poll(() => page.evaluate(() => window.__porcelain)).toBeGreaterThan(0)
+  await expect.poll(porcelainInOneSecond).toBe(0)
+
+  const painted = await page.evaluate(() => window.__porcelain)
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'midnight'))
+  await expect.poll(() => page.evaluate(() => window.__porcelain)).toBeGreaterThan(painted)
+})
