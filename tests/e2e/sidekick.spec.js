@@ -309,3 +309,30 @@ test('Side Kick online: both phones race, a kick lands, and a finished race scor
   await alice.context.close()
   await bob.context.close()
 })
+
+// Intent (speed hunt): the lens vignette never turns, so its gradient is not filled again every frame.
+test('Side Kick: the soft light is painted once, and again only when the theme changes', async ({ page }) => {
+  // The vignette is the one gradient from 150 to 340 scene units, so it counts repaints.
+  await page.addInitScript(() => {
+    window.__vignette = 0
+    const radial = CanvasRenderingContext2D.prototype.createRadialGradient
+    CanvasRenderingContext2D.prototype.createRadialGradient = function (...args) {
+      if (args[2] === 150 && args[5] === 340) window.__vignette += 1
+      return radial.apply(this, args)
+    }
+  })
+  await page.setViewportSize({ width: 412, height: 915 })
+  await page.goto('/solo/sidekick')
+  await page.getByTestId('sidekick-go').click()
+  const vignettesInOneSecond = () => page.evaluate(() => new Promise((done) => {
+    const before = window.__vignette
+    setTimeout(() => done(window.__vignette - before), 1000)
+  }))
+  await expect.poll(() => page.evaluate(() => window.__vignette)).toBeGreaterThan(0)
+  // Speed deepens the vignette by fading the one layer, not by painting it again.
+  await expect.poll(vignettesInOneSecond, { timeout: 20_000 }).toBe(0)
+
+  const painted = await page.evaluate(() => window.__vignette)
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'midnight'))
+  await expect.poll(() => page.evaluate(() => window.__vignette)).toBeGreaterThan(painted)
+})

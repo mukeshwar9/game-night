@@ -23,6 +23,8 @@ const YS = 250
 const ROAD = 2000
 const CAMH = 1000
 const DRAW = 150
+// How far into the fog each slice of road is, in steps of the palette's fog table.
+const FOG_STEP = Array.from({ length: DRAW }, (_, n) => Math.round((1 - Math.exp(-Math.pow(n / DRAW, 2) * 3.2)) * 24))
 const CAMD = 1 / Math.tan((100 / 2) * Math.PI / 180)
 const PLAYERZ = CAMH * CAMD
 // First person: the camera sits at the rider's eyes, low and a little behind the bike's z so a rider
@@ -113,6 +115,25 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
       return s
     }
     const put = (c, s) => c.drawImage(s.cv, s.x0, s.y0, s.w, s.h)
+    // The camera's usual zoom in each view, and how far the painted sky reaches above the horizon.
+    const lens = () => camMode === 'first' ? 1.015 : 1.06
+    const SKY_UP = 230
+    // Large soft light (sky, sun glow, lens) is painted once at the canvas's own pixel size and copied
+    // pixel for pixel. The camera's roll is a few degrees at most, so these layers stay level and only
+    // their centre follows it; a gradient fill or a turned image costs about fifteen times as much.
+    function soft(c, key, w, h, paint) {
+      const k = c.canvas.width / W, id = `soft-${key}@${k}${camMode}`
+      let cv = sprCache.get(id)
+      if (!cv) { cv = document.createElement('canvas'); cv.width = Math.ceil(w * k); cv.height = Math.ceil(h * k); const g = cv.getContext('2d'); g.scale(k, k); paint(g); sprCache.set(id, cv); cv.addEventListener('contextrestored', () => sprCache.delete(id)) }
+      return cv
+    }
+    // Copies a soft layer with its corner at (x, y) of the scene, moved by the anchor point (ax, ay).
+    function lay(c, cv, ax = 0, ay = 0, x = 0, y = 0) {
+      const m = c.getTransform(), k = c.canvas.width / W
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0)
+      c.drawImage(cv, Math.round(m.a * ax + m.c * ay + m.e + x * k), Math.round(m.b * ax + m.d * ay + m.f + y * k)); c.restore()
+    }
+    function layFull(c, cv) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, 0, 0); c.restore() }
     const dot = (raw) => sprite('dot' + raw.map(Math.round).join('_'), -16, -16, 16, 16, (g) => { g.fillStyle = rg(g, 0, 0, 0, 16, 0, css(raw, 1), 0.45, css(raw, 0.55), 1, css(raw, 0)); g.fillRect(-16, -16, 32, 32) })
 
   // ── Player avatars: real avatar-kit sprites, stood up with a darker side for thickness.
@@ -570,6 +591,9 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
     }
     const BOX = { pine: [-56, -172, 46, 12], tree: [-80, -146, 56, 14], bush: [-52, -50, 40, 10], chev: [-42, -120, 40, 8], lamp: [-72, -206, 72, 8], board: [-90, -168, 72, 12], house: [-110, -260, 70, 14], car: [-92, -130, 70, 16] }
     const UNITS = { bike: 5.4, car: 6.5, pine: 13, tree: 12, bush: 9, tuft: 6, flag: 6.5, chev: 8, lamp: 9, board: 11, house: 14 }
+    // How far each kind of scenery reaches above its foot, in its own units.
+    const TALL = { tuft: 32, flag: 162 }
+    for (const box of [BOX, DUSTBOX]) for (const kind of Object.keys(box)) TALL[kind] = -box[kind][1]
     function staticSprite(kind, v) { const b = BOX[kind]; return sprite(kind + v, b[0], b[1], b[2], b[3], (g) => PAINT[kind](g, v)) }
     function carSprite(car) { const b = BOX.car; return sprite('car' + car.col + (car.van ? 'v' : 's'), b[0], b[1], b[2], b[3], (g) => paintCar(g, P.rc[car.col], car.van)) }
     // Things that move on their own: cloth, grass.
@@ -640,19 +664,31 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
       for (let x = 0; x <= W; x += 6) { const u = (x + off) * f; c.lineTo(x, base - amp * (0.5 + 0.34 * Math.sin(u) + 0.16 * Math.sin(u * 2.7 + 1.3))) }
       c.lineTo(W, HORIZ + 2); c.closePath(); c.fillStyle = lg(c, 0, base - amp, 0, HORIZ, 0, P.dark ? css(a) : li(a, 0.3), 1, da(a, 0.12)); c.fill()
     }
+    // The sky is laid flat with its horizon on the scene's, and runs past it both ways, so a rolled or
+    // shaken view never uncovers a gap.
+    function paintSky(c, fill) {
+      const cv = soft(c, 'sky', W, SKY_UP + 40, (g) => { g.translate(0, SKY_UP - HORIZ * lens()); g.scale(lens(), lens()); g.fillStyle = fill(g); g.fillRect(0, -SKY_UP, W, SKY_UP * 3) })
+      const m = c.getTransform()
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0)
+      c.drawImage(cv, 0, Math.min(0, Math.round(m.b * (W / 2) + m.d * HORIZ + m.f - SKY_UP * c.canvas.width / W))); c.restore()
+    }
+    // An additive round glow centred on (x, y), radius r, cut off below `floor`.
+    function glow(c, x, y, r, floor, fill) {
+      const cv = soft(c, `glow${r}`, r * 2, Math.min(r * 2, floor - y + r), (g) => { g.fillStyle = fill(g, r); g.fillRect(0, 0, r * 2, r * 2) })
+      c.globalCompositeOperation = 'lighter'; lay(c, cv, x, y, -r, -r); c.globalCompositeOperation = 'source-over'
+    }
     function backdrop(c, time) {
       if (dust) return dustBackdrop(c, time)
       const R = P.raw
-      c.fillStyle = P.dark ? lg(c, 0, 0, 0, HORIZ, 0, P.sky0, 0.6, css(mx(R.sky0, R.sky1, 0.35)), 1, P.sky1) : lg(c, 0, 0, 0, HORIZ, 0, da(R.sky0, 0.22), 0.4, P.sky0, 0.8, P.sky1, 1, css(mx(R.sky1, P.sunC, 0.45)))
-      c.fillRect(0, 0, W, HORIZ + 2)
+      paintSky(c, (g) => P.dark ? lg(g, 0, 0, 0, HORIZ, 0, P.sky0, 0.6, css(mx(R.sky0, R.sky1, 0.35)), 1, P.sky1) : lg(g, 0, 0, 0, HORIZ, 0, da(R.sky0, 0.22), 0.4, P.sky0, 0.8, P.sky1, 1, css(mx(R.sky1, P.sunC, 0.45))))
       const sx = 262 - ((skyOff * 0.05) % 40 + 40) % 40
       if (P.dark) {
         for (const s of stars) { c.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(time * 1.3 + s[3])); circ(c, s[0], s[1], s[2], P.paper) } c.globalAlpha = 1
-        c.globalCompositeOperation = 'lighter'; c.fillStyle = rg(c, sx, HORIZ - 66, 20, 150, 0, css(P.t.p2, 0.5), 1, css(P.t.p2, 0)); c.fillRect(0, 0, W, HORIZ + 2); c.globalCompositeOperation = 'source-over'
+        glow(c, sx, HORIZ - 66, 150, HORIZ + 2, (g, r) => rg(g, r, r, 20, r, 0, css(P.t.p2, 0.5), 1, css(P.t.p2, 0)))
         circ(c, sx, HORIZ - 66, 52, lg(c, 0, HORIZ - 118, 0, HORIZ - 14, 0, P.sun0, 1, P.sun1))
         for (let i = 0; i < 6; i++) { c.fillStyle = css(mx(R.sky0, R.sky1, 0.45 + i * 0.09)); c.fillRect(sx - 56, HORIZ - 72 + i * 11, 112, 1.5 + i * 1.1) }
       } else {
-        c.globalCompositeOperation = 'lighter'; c.fillStyle = rg(c, sx, 60, 8, 170, 0, css(P.sunC, 0.6), 0.25, css(P.sunC, 0.18), 1, css(P.sunC, 0)); c.fillRect(0, 0, W, HORIZ + 2); c.globalCompositeOperation = 'source-over'
+        glow(c, sx, 60, 170, HORIZ + 2, (g, r) => rg(g, r, r, 8, r, 0, css(P.sunC, 0.6), 0.25, css(P.sunC, 0.18), 1, css(P.sunC, 0)))
         circ(c, sx, 60, 22, rg(c, sx, 60, 4, 22, 0, WHITE_CSS, 0.7, css(mx(P.sunC, [255, 255, 255], 0.5)), 1, css(P.sunC, 0.9)))
       }
       for (let i = 0; i < 6; i++) {
@@ -680,10 +716,9 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
     }
     function dustBackdrop(c, time) {
       const R = P.raw
-      c.fillStyle = lg(c, 0, 0, 0, HORIZ, 0, P.sky0, 0.55, css(mx(R.sky0, R.sky1, 0.55)), 1, P.sky1)
-      c.fillRect(0, 0, W, HORIZ + 2)
+      paintSky(c, (g) => lg(g, 0, 0, 0, HORIZ, 0, P.sky0, 0.55, css(mx(R.sky0, R.sky1, 0.55)), 1, P.sky1))
       const sx = 238 - ((skyOff * 0.05) % 30 + 30) % 30, sy = HORIZ - 40
-      c.globalCompositeOperation = 'lighter'; c.fillStyle = rg(c, sx, sy, 6, 190, 0, css(R.sun0, P.dark ? 0.45 : 0.5), 0.4, css(R.sun1, 0.16), 1, css(R.sun1, 0)); c.fillRect(0, 0, W, HORIZ + 2); c.globalCompositeOperation = 'source-over'
+      glow(c, sx, sy, 190, HORIZ + 2, (g, r) => rg(g, r, r, 6, r, 0, css(R.sun0, P.dark ? 0.45 : 0.5), 0.4, css(R.sun1, 0.16), 1, css(R.sun1, 0)))
       circ(c, sx, sy, 30, lg(c, 0, sy - 30, 0, sy + 30, 0, css(R.sun0), 1, css(R.sun1)))
       if (P.dark) for (const s of stars) { c.globalAlpha = 0.25 + 0.4 * Math.abs(Math.sin(time * 1.3 + s[3])); circ(c, s[0], s[1], s[2], P.paper) }
       c.globalAlpha = 1
@@ -698,6 +733,63 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
       c.fillStyle = lg(c, 0, HORIZ - 14, 0, HORIZ + 3, 0, css(R.fog, 0), 1, css(R.fog, 0.55)); c.fillRect(0, HORIZ - 14, W, 17)
       c.fillStyle = P.grassA; c.fillRect(0, HORIZ, W, H - HORIZ)
     }
+    // The road, one layer at a time. Slices of one fog step share a colour, so each layer is painted a
+    // fog step at a time: the plain slices as one long strip, the darker ones on top of it in one path.
+    const seen = []
+    // Adds the band between road positions l0 and l1 over slices a..b as one closed outline.
+    function band(c, a, b, l0, l1, lift) {
+      let g = seen[a]
+      c.moveTo(g.x1 + g.w1 * l0, g.y1)
+      for (let i = a; i <= b; i++) { g = seen[i]; if (i > a) c.lineTo(g.x1 + g.w1 * l0, g.y1); c.lineTo(g.x2 + g.w2 * l0, g.y2 - (i === b ? lift : 0)) }
+      for (let i = b; i >= a; i--) { g = seen[i]; c.lineTo(g.x2 + g.w2 * l1, g.y2 - (i === b ? lift : 0)); c.lineTo(g.x1 + g.w1 * l1, g.y1) }
+      c.closePath()
+    }
+    // Calls fn(first, last, q) for each run of slices with one fog step.
+    function eachFog(count, fn) {
+      for (let a = 0; a < count;) { let b = a; while (b + 1 < count && seen[b + 1].q === seen[a].q) b++; fn(a, b, seen[a].q); a = b + 1 }
+    }
+    // The dark slices of a..b, neighbours joined, as one path. False when there are none.
+    function darkPath(c, a, b, spans) {
+      let any = false
+      for (let i = a; i <= b; i++) {
+        if (!seen[i].dark) continue
+        let e = i; while (e < b && seen[e + 1].dark) e++
+        if (!any) { c.beginPath(); any = true }
+        for (let k = 0; k < spans.length; k += 2) band(c, i, e, spans[k], spans[k + 1], 0)
+        i = e
+      }
+      return any
+    }
+    function paintRoad(c, count, F) {
+      eachFog(count, (a, b, q) => {
+        c.fillStyle = F.grassA[q]; c.fillRect(0, seen[b].y2 - 1, W, seen[a].y1 - seen[b].y2 + 1)
+        c.fillStyle = F.grassB[q]
+        for (let i = a; i <= b; i++) { if (!seen[i].dark) continue; let e = i; while (e < b && seen[e + 1].dark) e++; c.fillRect(0, seen[e].y2, W, seen[i].y1 - seen[e].y2); i = e }
+      })
+      const layer = (l, plain, dark) => eachFog(count, (a, b, q) => {
+        c.beginPath(); band(c, a, b, -l, l, 1); c.fillStyle = plain[q]; c.fill()
+        if (dark && darkPath(c, a, b, [-l, l])) { c.fillStyle = dark[q]; c.fill() }
+      })
+      layer(1.3, F.dirt)
+      layer(1.09, F.kerbB, F.kerbA)
+      layer(1, F.roadB, F.roadA)
+      // Tyre wear fades out with distance, four slices at a time.
+      for (let a = 0; a < count && seen[a].n < 60;) {
+        const step = seen[a].n >> 2
+        let b = a; while (b + 1 < count && seen[b + 1].n >> 2 === step) b++
+        c.beginPath()
+        for (const l of LANEX) for (const o of [-0.09, 0.09]) band(c, a, b, l + o - 0.04, l + o + 0.04, 0)
+        c.fillStyle = css(P.dark ? BLACK : P.dkC, 0.1 * (1 - (step * 4 + 1.5) / 60)); c.fill()
+        a = b + 1
+      }
+      if (dust) return
+      eachFog(count, (a, b, q) => {
+        c.beginPath(); band(c, a, b, -0.967, -0.943, 1); band(c, a, b, 0.943, 0.967, 1); c.fillStyle = F.edge[q]; c.fill()
+        if (darkPath(c, a, b, [-0.514, -0.486, 0.486, 0.514])) { c.fillStyle = F.lane[q]; c.fill() }
+        if (darkPath(c, a, b, [-0.014, 0.014])) { c.fillStyle = F.center[q]; c.fill() }
+      })
+    }
+    const lensView = (g) => { g.translate(W / 2, H * 0.66); g.scale(lens(), lens()); g.translate(-W / 2, -H * 0.66) }
     const me0Aim = () => aimKick({ riders }, riders[viewIdx])
     function render(c, view, time, main) {
       frame++; tags.length = 0; marks.length = 0
@@ -706,7 +798,7 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
       backdrop(c, time)
       const bi = Math.max(0, Math.floor(camZ / SEG)), bp = camZ > 0 ? (camZ - bi * SEG) / SEG : 0, F = P.fogTab
       for (let n = 0; n < DRAW; n++) road[n] = roadSeg(track, bi + n)
-      let x = 0, dx = -(road[0].curve * bp), maxy = H, vanX = W / 2
+      let x = 0, dx = -(road[0].curve * bp), maxy = H, vanX = W / 2, count = 0
       for (let n = 0; n < DRAW; n++) {
         const s = road[n]
         const cz1 = s.z - camZ, cz2 = cz1 + SEG, X1 = x, X2 = x + dx
@@ -719,23 +811,15 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
         if (n === 90) vanX = x2
         if (y2 >= maxy || y2 >= y1) continue
         if (y1 > maxy) { const t = (maxy - y2) / (y1 - y2); x1 = lerp(x2, x1, t); w1 = lerp(w2, w1, t); y1 = maxy }
-        const q = Math.round((1 - Math.exp(-Math.pow(n / DRAW, 2) * 3.2)) * 24), yb = y1, yt = y2 - 1
-        const strip = (l0, l1, col) => poly(c, [x1 + w1 * l0, yb, x1 + w1 * l1, yb, x2 + w2 * l1, yt, x2 + w2 * l0, yt], col)
-        c.fillStyle = F[s.dark ? 'grassB' : 'grassA'][q]; c.fillRect(0, yt, W, yb - yt)
-        strip(-1.3, 1.3, F.dirt[q])
-        strip(-1.09, 1.09, F[s.dark ? 'kerbA' : 'kerbB'][q])
-        strip(-1, 1, F[s.dark ? 'roadA' : 'roadB'][q])
-        if (n < 60) { const wear = css(P.dark ? BLACK : P.dkC, 0.1 * (1 - n / 60)); for (const l of LANEX) for (const o of [-0.09, 0.09]) poly(c, [x1 + w1 * (l + o - 0.04), yb, x1 + w1 * (l + o + 0.04), yb, x2 + w2 * (l + o + 0.04), y2, x2 + w2 * (l + o - 0.04), y2], wear) }
-        if (!dust) {
-          strip(-0.967, -0.943, F.edge[q]); strip(0.943, 0.967, F.edge[q])
-          if (s.dark) { strip(-0.514, -0.486, F.lane[q]); strip(0.486, 0.514, F.lane[q]); strip(-0.014, 0.014, F.center[q]) }
-        }
+        const g = seen[count] || (seen[count] = {})
+        g.n = n; g.q = FOG_STEP[n]; g.dark = s.dark; g.x1 = x1; g.w1 = w1; g.y1 = y1; g.x2 = x2; g.w2 = w2; g.y2 = y2; count++
         maxy = y2
       }
+      paintRoad(c, count, F)
       // The low sun (or the neon horizon) glances off the tarmac.
-      c.globalCompositeOperation = 'lighter'
       const gc = P.dark ? P.t.p2 : P.sunC
-      c.fillStyle = rg(c, vanX, HORIZ + 4, 4, 190, 0, css(gc, P.dark ? 0.3 : 0.2), 0.5, css(gc, 0.05), 1, css(gc, 0)); c.fillRect(0, HORIZ, W, 200)
+      c.globalCompositeOperation = 'lighter'
+      lay(c, soft(c, 'glance', 380, 194, (g) => { g.fillStyle = rg(g, 190, 4, 4, 190, 0, css(gc, P.dark ? 0.3 : 0.2), 0.5, css(gc, 0.05), 1, css(gc, 0)); g.fillRect(0, 0, 380, 194) }), vanX, HORIZ, -190, 0)
       c.globalCompositeOperation = 'source-over'
       const pt = (z, xn) => {
         const s = road[Math.floor(z / SEG) - bi]; if (!s || s._f !== frame) return null
@@ -764,6 +848,8 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
         const cx = p.cx, sy = p.y, unit = p.u, px = p.x, sc = p.sc
         if (px < -220 || px > W + 220) continue
         const far = clamp((p.cz / (DRAW * SEG) - 0.45) * 2.2, 0, 0.8)
+        // Scenery wholly behind the brow of a hill is out of sight.
+        if (o.q && sy > p.clip + 1 && TALL[o.q.k] && sy - unit * ((dust && DUSTUNITS[o.q.k]) || UNITS[o.q.k]) * TALL[o.q.k] > p.clip) continue
         c.save()
         if (sy > p.clip + 1) { c.beginPath(); c.rect(0, 0, W, p.clip); c.clip() }
         if (o.w) {
@@ -835,9 +921,11 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
         if (aim.target && aim.target._sf === frame) marks.push({ x: aim.target._sx, y: aim.target._sy, k: aim.target._k, side: aim.side, zz: 1 })
       }
       // Lens: a little light leak from the sun side, and a vignette that tightens with speed.
-      if (!P.dark) { c.globalCompositeOperation = 'lighter'; c.fillStyle = lg(c, W, 0, W * 0.3, H * 0.6, 0, css(P.sunC, 0.16), 1, css(P.sunC, 0)); c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over' }
+      if (!P.dark) { c.globalCompositeOperation = 'lighter'; layFull(c, soft(c, 'leak', W, H, (g) => { lensView(g); g.fillStyle = lg(g, W, 0, W * 0.3, H * 0.6, 0, css(P.sunC, 0.16), 1, css(P.sunC, 0)); g.fillRect(0, 0, W, H) })); c.globalCompositeOperation = 'source-over' }
       const vc = P.dark ? BLACK : P.dkC, va = 0.2 + (main ? Math.max(0, sp - 0.8) * 1.2 : 0)
-      c.fillStyle = rg(c, W / 2, HORIZ + 70, 150, 340, 0, css(vc, 0), 1, css(vc, va)); c.fillRect(0, 0, W, H)
+      c.globalAlpha = va
+      layFull(c, soft(c, 'vignette', W, H, (g) => { lensView(g); g.fillStyle = rg(g, W / 2, HORIZ + 70, 150, 340, 0, css(vc, 0), 1, css(vc)); g.fillRect(0, 0, W, H) }))
+      c.globalAlpha = 1
     }
     function softShadow2(c, x, y, w, h) { const col = P.dark ? BLACK : P.dkC; c.save(); c.translate(x, y); c.scale(1, h / w); c.fillStyle = rg(c, 0, 0, w * 0.2, w, 0, css(col, 0.4), 1, css(col, 0)); c.beginPath(); c.arc(0, 0, w, 0, 7); c.fill(); c.restore() }
     // Two small rear warnings, one on each edge: a rider closing from behind on that side lights it in their
