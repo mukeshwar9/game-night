@@ -121,3 +121,30 @@ test('Steady Hand pass and play: the phone changes hands after three darts', asy
   // The seat that is not up reads "N points" with no ", up".
   await expect(page.getByLabel(/: \d+ points$/)).toHaveCount(1)
 })
+
+// Intent (speed hunt): a resting wall and board are not repainted every frame.
+test('Steady Hand: a resting wall is painted once, and again only when it changes size', async ({ page }) => {
+  // The wall spotlight and the vignette are the radial gradients of an idle frame.
+  await page.addInitScript(() => {
+    window.__lit = 0
+    const radial = CanvasRenderingContext2D.prototype.createRadialGradient
+    CanvasRenderingContext2D.prototype.createRadialGradient = function (...args) {
+      window.__lit += 1
+      return radial.apply(this, args)
+    }
+  })
+  await page.setViewportSize({ width: 412, height: 915 })
+  await page.goto('/solo/darts')
+  await page.getByRole('radio', { name: 'ONE BUTTON' }).click()
+  await page.getByRole('button', { name: 'START', exact: true }).click()
+  await expect(page.getByRole('button', { name: /^THROW$/ })).toBeEnabled()
+  const litInOneSecond = () => page.evaluate(() => new Promise((done) => {
+    const before = window.__lit
+    setTimeout(() => done(window.__lit - before), 1000)
+  }))
+  await expect.poll(litInOneSecond, { timeout: 20_000 }).toBe(0)
+
+  const painted = await page.evaluate(() => window.__lit)
+  await page.setViewportSize({ width: 360, height: 640 })
+  await expect.poll(() => page.evaluate(() => window.__lit)).toBeGreaterThan(painted)
+})
