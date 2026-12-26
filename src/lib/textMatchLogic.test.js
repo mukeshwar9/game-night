@@ -16,6 +16,7 @@ describe('singularize', () => {
     expect(singularize('cows')).toBe('cow')
     expect(singularize('keys')).toBe('key')
     expect(singularize('emus')).toBe('emu')
+    expect(singularize('pies')).toBe('pie')
     expect(singularize('cherries')).toBe('cherry')
     expect(singularize('strawberries')).toBe('strawberry')
     expect(singularize('tomatoes')).toBe('tomato')

@@ -53,10 +53,6 @@ describe('arrivalState', () => {
     expect(arrivalState({ startsAt: t0, now: t0 + BANNER_MS - 1 })?.showBanner).toBe(true)
     expect(arrivalState({ startsAt: t0, now: t0 + BANNER_MS })?.showBanner).toBe(false)
   })
-  it('keeps the whole beat within three seconds', () => {
-    expect(COUNTDOWN_MS).toBeLessThanOrEqual(3000)
-    expect(BANNER_MS).toBeLessThanOrEqual(COUNTDOWN_MS)
-  })
 })
 
 describe('movesBlocked', () => {

@@ -64,7 +64,12 @@ describe('config', () => {
 
 describe('the timetable', () => {
   it('is the same for everyone with the same seed and config', () => {
-    for (let i = 0; i < 60; i++) expect(entryAt(31337, FLIP, i)).toEqual(entryAt(31337, FLIP, i))
+    const first = Array.from({ length: 60 }, (_, i) => entryAt(31337, FLIP, i))
+    // Push the first timetable out of the cache so it is generated afresh.
+    for (let seed = 100; seed < 107; seed++) entryAt(seed, FLIP, 0)
+    const again = Array.from({ length: 60 }, (_, i) => entryAt(31337, FLIP, i))
+    expect(again[0]).not.toBe(first[0])
+    expect(again).toEqual(first)
     const a = Array.from({ length: 40 }, (_, i) => entryAt(5, GOLD, i).id)
     const b = Array.from({ length: 40 }, (_, i) => entryAt(6, GOLD, i).id)
     expect(a).not.toEqual(b)

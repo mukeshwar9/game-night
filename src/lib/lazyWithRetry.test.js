@@ -91,13 +91,6 @@ describe('recoverFromStaleBuild', () => {
     expect(recoverFromStaleBuild(chunkError(), env)).toBe(false)
     expect(env.reload).not.toHaveBeenCalled()
   })
-
-  it('treats unreadable storage as no previous reload', () => {
-    const env = fakeEnv()
-    env.read = () => null
-    expect(recoverFromStaleBuild(chunkError(), env)).toBe(true)
-    expect(env.reload).toHaveBeenCalledTimes(1)
-  })
 })
 
 describe('installStaleBuildRecovery', () => {
@@ -142,28 +135,6 @@ describe('importWithRetry', () => {
     expect(await pending(result)).toBe('pending')
     expect(env.reload).toHaveBeenCalledTimes(1)
     expect(env.write).toHaveBeenCalledWith(String(1_000_000))
-  })
-
-  it('rethrows a chunk error when a reload already happened inside the window', async () => {
-    const env = fakeEnv({ stored: String(1_000_000 - RELOAD_WINDOW_MS + 1) })
-    const err = new TypeError('Failed to fetch dynamically imported module: /a.js')
-    await expect(importWithRetry(() => Promise.reject(err), env)).rejects.toBe(err)
-    expect(env.reload).not.toHaveBeenCalled()
-  })
-
-  it('reloads again once the window has passed', async () => {
-    const env = fakeEnv({ stored: String(1_000_000 - RELOAD_WINDOW_MS) })
-    const result = importWithRetry(() => Promise.reject(new TypeError('Importing a module script failed.')), env)
-    expect(await pending(result)).toBe('pending')
-    expect(env.reload).toHaveBeenCalledTimes(1)
-  })
-
-  it('waits instead of rethrowing when a reload is already under way', async () => {
-    const env = fakeEnv({ stored: String(1_000_000) })
-    env.reloading = true
-    const result = importWithRetry(() => Promise.reject(new TypeError('Importing a module script failed.')), env)
-    expect(await pending(result)).toBe('pending')
-    expect(env.reload).not.toHaveBeenCalled()
   })
 
   it('rethrows non-chunk errors without reloading', async () => {

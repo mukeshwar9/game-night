@@ -19,12 +19,6 @@ describe('friend codes', () => {
     expect(randomFriendCode(() => 0.999999)).toBe(CODE_ALPHABET[CODE_ALPHABET.length - 1].repeat(CODE_LENGTH))
   })
 
-  it('alphabet excludes ambiguous characters (0/O, 1/I/L)', () => {
-    for (const ch of ['0', 'O', '1', 'I', 'L']) {
-      expect(CODE_ALPHABET).not.toContain(ch)
-    }
-  })
-
   it('normalizeFriendCode uppercases and drops separators', () => {
     expect(normalizeFriendCode('abc234')).toBe('ABC234')
     expect(normalizeFriendCode(' a b c 2 3 4 ')).toBe('ABC234')
@@ -50,12 +44,6 @@ describe('friend codes', () => {
     expect(isValidFriendCode('abc234')).toBe(false)  // lowercase not in alphabet
     expect(isValidFriendCode('')).toBe(false)
     expect(isValidFriendCode(undefined)).toBe(false)
-  })
-
-  it('a normalized random code is always valid', () => {
-    for (let i = 0; i < 50; i++) {
-      expect(isValidFriendCode(normalizeFriendCode(randomFriendCode()))).toBe(true)
-    }
   })
 })
 

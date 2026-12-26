@@ -5,7 +5,7 @@ import {
   racePhase, raceGoAt, rankRace, placementPoints, raceWinners, buildRaceResult,
   applyRaceFinish, matchChampions, canEndRace, allReady, rosterForStart, ordinal,
   normalizeRaceResult, seededFraction, newRaceSeed, isMatchOver,
-  startRaceRound, toggleRaceReady, finishRaceRound, tiedIds, raceChampions, cupRacesFor, CUP_RACES_BY_GAME, isBotRacer,
+  startRaceRound, toggleRaceReady, finishRaceRound, tiedIds, raceChampions, cupRacesFor, isBotRacer,
 } from './raceLogic'
 
 const seat = (id, joinedAt, online = true) => ({ name: id.toUpperCase(), playerId: id, joinedAt, online })
@@ -152,10 +152,6 @@ describe('points and winners', () => {
 
   it('tied racers score the same', () => {
     expect(placementPoints({ a: 1, b: 1, c: 3 }, {}, 3)).toEqual({ a: 2, b: 2, c: 0 })
-  })
-
-  it('a 2-player race is winner 1, loser 0', () => {
-    expect(placementPoints({ a: 1, b: 2 }, {}, 2)).toEqual({ a: 1, b: 0 })
   })
 
   it('winners are rank-1 finishers only', () => {
@@ -362,7 +358,6 @@ describe('cup races (SIDE KICK)', () => {
   const decorate = (r) => ({ points: { a: 3, b: 2, c: 1 }, grid: ['a', 'b', 'c', 'bot1'], seen: Object.keys(r.stats).length })
 
   it('knows which games run a cup', () => {
-    expect(CUP_RACES_BY_GAME).toEqual({ sidekick: 3, dustkick: 3 })
     expect(cupRacesFor('dustkick')).toBe(3)
     expect(cupRacesFor('sidekick')).toBe(3)
     expect(cupRacesFor('chopchop')).toBe(0)
@@ -397,16 +392,6 @@ describe('cup races (SIDE KICK)', () => {
     expect(fin.winner).toBe('a')
     expect(fin.status).toBe('finished')
     expect(isMatchOver(fin)).toBe(false)
-  })
-
-  it('a cup race with the decided hook receives the clock and the round', () => {
-    const live = startRaceRound(cupRoom(), params)
-    live.round.stats = { r1: { a: { v: 9, done: true } } }
-    let seen = null
-    const decidedBy = (stats, racers, { now, round }) => { seen = { now, racers, id: round.id }; return true }
-    const fin = finishRaceRound(live, { gameType: 'sidekick', roundId: 'r1', now: 2500, entryOf, isDone, decidedBy })
-    expect(fin.status).toBe('finished')
-    expect(seen).toEqual({ now: 2500, racers: ['a', 'b', 'c'], id: 'r1' })
   })
 
   it('the third race ends the match and refuses another start', () => {

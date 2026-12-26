@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  BLACKOUT_EVERY_MS, BLACKOUT_MS, MODIFIERS, SHIPPED_MODIFIERS, SWAP_BANNER_MS, isBlackout, isSwapBanner, isSwapped, roleOf, SHORT_FUSE_PENALTY_MS, SHORT_FUSE_URGENT_MS, STRIKE_PENALTY_MS, URGENT_MS,
+  MODIFIERS, SHIPPED_MODIFIERS, isBlackout, isSwapBanner, isSwapped, roleOf, SHORT_FUSE_PENALTY_MS, SHORT_FUSE_URGENT_MS, STRIKE_PENALTY_MS, URGENT_MS,
   drawModifiers, eligibleModifiers, fuseFor, makePageOrder, pageOrderOf, strikePenaltyOf, urgentMsOf,
 } from './modifiers'
 import { makeRng } from './rng'
@@ -39,8 +39,6 @@ describe('modifiers', () => {
     expect(fuseFor(['shortFuse'])).toEqual({ strikePenaltyMs: SHORT_FUSE_PENALTY_MS, urgentMs: SHORT_FUSE_URGENT_MS })
     expect(fuseFor(['scrambled'])).toEqual({ strikePenaltyMs: STRIKE_PENALTY_MS, urgentMs: URGENT_MS })
     expect(fuseFor(undefined)).toEqual({ strikePenaltyMs: 15_000, urgentMs: 30_000 })
-    expect(SHORT_FUSE_PENALTY_MS).toBe(25_000)
-    expect(SHORT_FUSE_URGENT_MS).toBe(45_000)
   })
 
   it('reads the fuse from a bomb, defaulting for legacy bombs', () => {
@@ -61,8 +59,6 @@ describe('modifiers', () => {
 describe('isBlackout', () => {
   const wire = { phase: 'armed', armedAt: 10_000 }
   it('is dark for 3 s starting 25 s after arming, then every 25 s', () => {
-    expect(BLACKOUT_EVERY_MS).toBe(25_000)
-    expect(BLACKOUT_MS).toBe(3_000)
     const at = (elapsed) => isBlackout(wire, wire.armedAt + elapsed)
     expect(at(0)).toBe(false)
     expect(at(24_999)).toBe(false)
@@ -111,7 +107,6 @@ describe('roleOf and the swap', () => {
     expect(roleOf(null, 'O', 0)).toBe('handbook')
   })
   it('shows the SWAP! banner for 3 s after swapAt', () => {
-    expect(SWAP_BANNER_MS).toBe(3000)
     expect(isSwapBanner(wire, 90_999)).toBe(false)
     expect(isSwapBanner(wire, 91_000)).toBe(true)
     expect(isSwapBanner(wire, 93_999)).toBe(true)

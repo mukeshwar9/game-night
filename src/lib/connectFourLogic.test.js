@@ -2,8 +2,6 @@ import { describe, it, expect } from 'vitest'
 import {
   getConnectFourWinner,
   getConnectFourDrop,
-  CF_COLS,
-  CF_BOARD_SIZE,
   CF5,
   CF5_COLS,
   CF5_ROWS,
@@ -105,18 +103,6 @@ describe('getConnectFourDrop', () => {
 
   it('drops to 41 for col 6 on an empty board', () => {
     expect(getConnectFourDrop(empty(), 6)).toBe(41)
-  })
-})
-
-describe('CF_COLS', () => {
-  it('equals 7', () => {
-    expect(CF_COLS).toBe(7)
-  })
-})
-
-describe('CF_BOARD_SIZE', () => {
-  it('equals 42', () => {
-    expect(CF_BOARD_SIZE).toBe(42)
   })
 })
 

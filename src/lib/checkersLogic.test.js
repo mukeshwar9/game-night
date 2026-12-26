@@ -220,12 +220,6 @@ describe("multi-jump chains", () => {
     expect(applied.promoted).toBe(false);
   });
 
-  it("stops the intermediate square being a legal stopping point", () => {
-    // mandatory continuation: no move ending on the first landing square
-    const b = doubleJumpBoard();
-    expect(movesTo(b, "X")).not.toContainEqual([idx(5, 4), idx(3, 6)]);
-  });
-
   it("chains across separate board regions (two hops, two victims)", () => {
     const b = boardWith({
       [idx(6, 1)]: "x",

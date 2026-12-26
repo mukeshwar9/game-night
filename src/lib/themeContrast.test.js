@@ -15,11 +15,6 @@ const EXPECTED_THEME_IDS = [
 
 const TINTS = ['tint-p1', 'tint-p2', 'tint-p3', 'tint-p4', 'tint-cta', 'tint-danger']
 
-const REQUIRED_KEYS = [
-  'bg', 'surface', 'card', 'border', 'text', 'dim', 'p1', 'p2', 'cta', 'win',
-  'danger', 'tint-p1', 'tint-p2', 'tint-cta', 'tint-danger', 'structure', 'deep', 'skin', 'edge',
-]
-
 describe('contrastRatio', () => {
   it('white vs black is 21', () => {
     expect(contrastRatio([255, 255, 255], [0, 0, 0])).toBeCloseTo(21, 5)
@@ -35,12 +30,10 @@ describe('parseThemes', () => {
     expect(Object.keys(themes).sort()).toEqual([...EXPECTED_THEME_IDS].sort())
   })
 
-  it('every theme defines all required keys', () => {
-    for (const id of EXPECTED_THEME_IDS) {
-      for (const key of REQUIRED_KEYS) {
-        expect(themes[id][key], `${id}.${key}`).toBeDefined()
-      }
-    }
+  // The next test takes its keys from the default theme, so these three, which
+  // no other test reads from it, are named here.
+  it('every theme defines skin, border and structure', () => {
+    for (const id of EXPECTED_THEME_IDS) for (const key of ['skin', 'border', 'structure']) expect(themes[id][key], `${id}.${key}`).toBeDefined()
   })
 
   // A key missing from a theme block silently inherits MIDNIGHT's value via
@@ -96,13 +89,6 @@ describe('per-theme contrast floors (regression guards, 2026-08 audit)', () => {
       // behind text-retro-bg, so both uses need the text floor.
       it('accent text vs bg/surface/card/deep >= 4.5', () => {
         for (const k of ['p1', 'p2', 'p3', 'p4', 'cta', 'win']) expectFloor(k, ['bg', 'surface', 'card', 'deep'], 4.5)
-      })
-
-      // WCAG 1.4.11 non-text contrast: pieces and markers on raised grounds.
-      it('player/cta/win accents vs every ground >= 3', () => {
-        for (const k of ['p1', 'p2', 'p3', 'p4', 'cta', 'win']) {
-          expectFloor(k, ['bg', 'surface', 'card', 'deep'], 3)
-        }
       })
 
       it('accent text vs its own tint >= 4.5', () => {

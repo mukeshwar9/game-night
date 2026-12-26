@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import maze, { MAZE_CELLS, cellName, isOpen, mazeDistances, mazeMoves, mazePos, stepCell, valveBlocks } from './maze'
+import { MAZE_CELLS, cellName, isOpen, mazeDistances, mazeMoves, mazePos, stepCell, valveBlocks } from './maze'
 import { applyWireAction } from '../../wireLogic'
-import { makeRng } from '../rng'
 import { armedFor, clearModule, soloBomb } from '../testKit'
 
 const SEEDS = Array.from({ length: 500 }, (_, i) => i)
@@ -51,10 +50,6 @@ describe('maze module', () => {
     expect(stepCell(0, 'N')).toBe(-1)
     expect(stepCell(0, 'E')).toBe(1)
     expect(stepCell(7, 'E', 8)).toBe(-1)
-  })
-
-  it('is deterministic per rng', () => {
-    expect(maze.generate(makeRng('d'), 1)).toEqual(maze.generate(makeRng('d'), 1))
   })
 })
 
@@ -117,10 +112,6 @@ describe('maze module, tier II', () => {
         expect(mazePos(res.wire, 0, m)).toBe(pos)
       }
     }
-  })
-
-  it('is deterministic per rng', () => {
-    expect(maze.generate(makeRng('d'), 2)).toEqual(maze.generate(makeRng('d'), 2))
   })
 })
 
@@ -221,9 +212,5 @@ describe('maze module, tier III', () => {
   it('names cells with the module size and steps with valve-free tiers unchanged', () => {
     expect(cellName(9, 8)).toBe('B2')
     expect(cellName(9)).toBe('D2')
-  })
-
-  it('is deterministic per rng', () => {
-    expect(maze.generate(makeRng('d'), 3)).toEqual(maze.generate(makeRng('d'), 3))
   })
 })

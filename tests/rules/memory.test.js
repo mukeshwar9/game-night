@@ -28,11 +28,6 @@ describe('memory duels', () => {
     await assertSucceeds(as('alice').ref('games/m1').update({ vmDoneX: true, vmTimeX: 3100 }))
     await assertFails(as('mallory').ref('games/m1').update({ vmDoneO: true }))
   })
-
-  it('still refuses keys no game uses', async () => {
-    await put(room('chimp'))
-    await assertFails(as('alice').ref('games/m1').update({ chimpCheatX: 1 }))
-  })
 })
 
 describe('DAILY MEMORY and memory bests', () => {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { GAME_RULES } from './rules'
-import { firstSentence, quickStart, wordCount, LONG_RULES_WORDS } from './rulesQuickStart'
+import { firstSentence, quickStart, wordCount } from './rulesQuickStart'
 
 describe('firstSentence', () => {
   it('keeps just the first sentence', () => {
@@ -28,6 +28,5 @@ describe('quickStart', () => {
   })
   it('counts words across objective, steps and win', () => {
     expect(wordCount({ objective: 'a b', howToPlay: ['c d e'], win: 'f' })).toBe(6)
-    expect(LONG_RULES_WORDS).toBeGreaterThan(0)
   })
 })

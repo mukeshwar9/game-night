@@ -10,14 +10,6 @@ describe('SPYFAIR deck', () => {
     expect(SPY_LOCATION_COUNT).toBe(SPYFAIR_LOCATIONS.length)
   })
 
-  it('every location has a non-empty uppercase name', () => {
-    for (const loc of SPYFAIR_LOCATIONS) {
-      expect(typeof loc.name).toBe('string')
-      expect(loc.name.length).toBeGreaterThan(0)
-      expect(loc.name).toBe(loc.name.toUpperCase())
-    }
-  })
-
   it('location names are unique', () => {
     const names = SPYFAIR_LOCATIONS.map(l => l.name)
     expect(new Set(names).size).toBe(names.length)
@@ -67,16 +59,5 @@ describe('SPYFAIR deck', () => {
         expect(dated.test(role), `${loc.name}: ${role}`).toBe(false)
       }
     }
-  })
-
-  it('has no crusade-themed location', () => {
-    expect(SPYFAIR_LOCATIONS.some(l => /CRUSADE/.test(l.name))).toBe(false)
-  })
-
-  it('contains classic Spyfall locations', () => {
-    const names = SPYFAIR_LOCATIONS.map(l => l.name)
-    expect(names).toContain('CASINO')
-    expect(names).toContain('SPACE STATION')
-    expect(names).toContain('PIRATE SHIP')
   })
 })

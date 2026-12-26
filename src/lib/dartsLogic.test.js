@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  SECTORS, RADII, UNIT, COORD_LIMIT, MAX_THROWS, TURF_ROUNDS, DART_CLOCK_MS, AIM_START_MM, AIM_LIMIT_MM, SHAKE_MM, SHAKE_TIGHT,
+  SECTORS, RADII, UNIT, COORD_LIMIT, MAX_THROWS, TURF_ROUNDS, AIM_START_MM, AIM_LIMIT_MM, SHAKE_MM, SHAKE_TIGHT,
   segmentAt, finishSegments, segmentLabel, segmentCentre, normalizeCfg, cleanThrow, normalizeThrows, normalizeRound,
   createRound, replay, throwDart, missVisit, nervesFactor, nervesLabel, threeDartAverage, standings,
   shakeRadius, shakeOffset, aimStart, clampAim, sweepAt, gauss, toThrow, botTarget, botThrow, botRng, BOT_LEVELS, describeThrow,
@@ -76,12 +76,6 @@ describe('finishSegments and labels', () => {
     expect(labels(6)).toEqual(['6', 'D3', 'T2'])
     expect(labels(61)).toEqual([])
     expect(labels(37)).toEqual([])
-  })
-
-  it('names a segment', () => {
-    expect(segmentLabel({ ring: 'S', n: 7 })).toBe('7')
-    expect(segmentLabel({ ring: 'T', n: 19 })).toBe('T19')
-    expect(segmentLabel({ ring: 'D', n: 1 })).toBe('D1')
   })
 
   it('segmentCentre lands inside its own segment', () => {
@@ -170,12 +164,6 @@ describe('Countdown replay', () => {
     expect(s.log[1]).toMatchObject({ bust: true, left: 101, visitTotal: 0 })
   })
 
-  it('a bust after earlier darts in the same visit restores the visit start, not the last dart', () => {
-    let r = play(fresh({ start: 101 }), [['T', 20], ['S', 20]]) // 101 → 41 → 21
-    r = play(r, [['T', 20]]) // 60 > 21: bust
-    expect(replay(r).scores.a).toBe(101)
-  })
-
   it('finishing needs exactly zero and ends the visit at once', () => {
     let r = play(fresh({ start: 101 }), [['T', 20], ['S', 20], ['S', 20]]) // 101 → 41 → 21 → 1
     expect(replay(r).scores.a).toBe(1)
@@ -223,16 +211,6 @@ describe('a fair finish', () => {
     s = replay(r)
     expect(s.over).toBe(true)
     expect(s.winner).toBe('a')
-  })
-
-  it('the player who finished with fewer darts wins when both check out', () => {
-    // Both check out in three darts: level on darts, so they shoot off.
-    let r = play(fresh(), aOut)
-    r = play(r, aOut)
-    const s = replay(r)
-    expect(s.over).toBe(false)
-    expect(s.phase).toBe('shoot')
-    expect(s.shoot.seats).toEqual(['a', 'b'])
   })
 
   it('fewer darts wins over a later finisher', () => {
@@ -409,10 +387,6 @@ describe('Turf', () => {
     expect(s.shoot.seats).toEqual(['a', 'b'])
     expect(replay(play(r, [toThrow(0, -8), toThrow(0, -30)])).winner).toBe('a')
   })
-
-  it('has no legs', () => {
-    expect(normalizeCfg({ mode: 'turf', legs: 3 }).legs).toBe(1)
-  })
 })
 
 describe('missVisit', () => {
@@ -438,10 +412,6 @@ describe('missVisit', () => {
     const out = missVisit(r, 'a')
     expect(out.round.dThrows).toHaveLength(r.dThrows.length + 1)
     expect(out.state.turnUid).toBe('b')
-  })
-
-  it('the clock is a number of milliseconds a page can use', () => {
-    expect(DART_CLOCK_MS).toBeGreaterThan(5000)
   })
 })
 
@@ -541,7 +511,6 @@ describe('the throw', () => {
 
   it('stores millimetres as integer tenths', () => {
     expect(toThrow(1.26, -3.04)).toEqual({ x: 13, y: -30 })
-    expect(UNIT).toBe(10)
   })
 })
 

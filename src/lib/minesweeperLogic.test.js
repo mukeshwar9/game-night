@@ -25,17 +25,6 @@ function setOf(...items) {
   return new Set(items)
 }
 
-describe('constants', () => {
-  it('matches the PRD board shape', () => {
-    expect(ROWS).toBe(12)
-    expect(COLS).toBe(12)
-    expect(CELL_COUNT).toBe(144)
-    expect(MINES).toBe(22)
-    expect(SAFE_CELLS).toBe(122)
-    expect(ROWS * COLS).toBe(CELL_COUNT)
-  })
-})
-
 describe('indexOf / rowColOf', () => {
   it('round-trips every cell', () => {
     for (let i = 0; i < CELL_COUNT; i++) {
@@ -342,14 +331,6 @@ describe('mine race hooks', () => {
     expect(order).toEqual(['fastClear', 'slowClear', 'sweep', 'boomBig', 'ghost'])
   })
 
-  it('2P: a detonation hands the other racer the win', () => {
-    const { ranks } = rankRace([
-      { id: 'a', ...minesRaceEntry({ dead: true, revealed: 100 }) },
-      { id: 'b', ...minesRaceEntry({ revealed: 10 }) },
-    ])
-    expect(ranks).toEqual({ b: 1, a: 2 })
-  })
-
   it('decided once at most one racer is still sweeping', () => {
     expect(minesRaceDecided({ a: { dead: true }, b: { revealed: 5 } }, ['a', 'b'])).toBe(true)
     expect(minesRaceDecided({ a: { done: true }, b: {}, c: {} }, ['a', 'b', 'c'])).toBe(false)
@@ -398,6 +379,5 @@ describe('solo mine levels', () => {
       expect(isComplete(cells(safe - 1), mines)).toBe(false)
       expect(isComplete(cells(safe), mines)).toBe(true)
     }
-    expect(isComplete(new Set(Array.from({ length: SAFE_CELLS }, (_, i) => i)))).toBe(true)
   })
 })

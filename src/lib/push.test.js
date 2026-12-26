@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { isPushSupported, permissionState, pushAvailable, tokenHash, tokenRecord, classifyEnableError } from './push.js'
+import { isPushSupported, pushAvailable, tokenHash, tokenRecord, classifyEnableError } from './push.js'
 
 describe('push helpers', () => {
   it('detects support from navigator + window caps', () => {
@@ -10,10 +10,6 @@ describe('push helpers', () => {
     )).toBe(true)
     expect(isPushSupported({}, {})).toBe(false)
     expect(isPushSupported(null, null)).toBe(false)
-  })
-
-  it('reads Notification.permission or unsupported', () => {
-    expect(['default', 'granted', 'denied', 'unsupported']).toContain(permissionState())
   })
 
   it('hashes tokens to 32 hex chars, stable', async () => {

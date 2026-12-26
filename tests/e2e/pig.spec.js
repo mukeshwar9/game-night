@@ -36,7 +36,6 @@ test('Pig rolls resolve the same on both screens', async ({ browser }) => {
   })
 
   await test.step('rolls land identically for both players', async () => {
-    let rolls = 0
     for (let i = 0; i < 8; i++) {
       const mover = (await alice.page.getByText('YOUR TURN').isVisible()) ? alice : bob
       await expect(mover.page.getByText('YOUR TURN')).toBeVisible()
@@ -48,9 +47,7 @@ test('Pig rolls resolve the same on both screens', async ({ browser }) => {
       await expect(alice.page.getByText('ROLLING…')).toHaveCount(0)
       await expect(bob.page.getByText('ROLLING…')).toHaveCount(0)
       await expect.poll(async () => (await atRisk(alice.page).textContent()) === (await atRisk(bob.page).textContent())).toBe(true)
-      rolls++
     }
-    expect(rolls).toBe(8)
   })
 
   await test.step('a bank reaches both players', async () => {

@@ -104,8 +104,6 @@ describe('the Western palette (DUST KICK) over every theme', () => {
   })
   it('leaves the SIDE KICK palette alone', () => {
     const a = buildPalette(tokensOf('matcha'))
-    const b = buildPalette(tokensOf('matcha'), {})
-    expect(a.raw.roadA).toEqual(b.raw.roadA)
     expect(a.raw.hay).toBeUndefined()
   })
 })

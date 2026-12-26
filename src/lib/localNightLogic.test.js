@@ -4,7 +4,7 @@ import {
   defaultPlayers, cleanName, canDeal, dealPool, fitLength, shuffle, dealGames, redealOne,
   createNight, currentGame, currentIndex, isFinished, setPhase, recordResult, undoResult,
   gamePoints, standings, champions, winnerOf, parseNight, serializeNight,
-  NIGHT_LENGTHS, NAME_MAX,
+  NAME_MAX,
 } from './localNightLogic'
 
 const seeded = (seed = 1) => () => {
@@ -89,7 +89,6 @@ describe('dealing', () => {
     expect(dealt.every(t => pool.includes(t))).toBe(true)
     expect(dealGames(['a', 'b'], 7)).toHaveLength(2)
     expect(dealGames(['a', 'a', 'b'], 5)).toHaveLength(2)
-    expect(NIGHT_LENGTHS).toEqual([5, 7, 10])
   })
 
   it('re-deals one slot with a game not already in the night', () => {

@@ -360,20 +360,6 @@ describe('applyChainReaction4Move', () => {
     expect(res.result).toBeNull()
   })
 
-  it('eliminates a wiped player after everyone placed, survivors keep order', () => {
-    let board = empty80()
-    board[idx8(4, 4)] = 'X1'
-    board[idx8(4, 5)] = 'O1'
-    board[idx8(7, 7)] = 'A1'
-    board[idx8(7, 0)] = 'B1'
-    const game = g4({ crPlaced: { X: true, O: true, A: true, B: true }, crMoves: 4 })
-    const res = applyChainReaction4Move({ board, game, index: idx8(4, 4), symbol: 'X' })
-    expect(res).not.toBeNull()
-    // (4,4) has cm 4 — no explosion; nobody eliminated. Turn → O.
-    expect(res.updates.crEliminated).toEqual({})
-    expect(res.updates.currentTurn).toBe('O')
-  })
-
   it('eliminates only the player actually wiped by the cascade', () => {
     let board = empty80()
     board[idx8(5, 5)] = 'X4' // edge cell, cm 4 → fires into all 4 neighbours

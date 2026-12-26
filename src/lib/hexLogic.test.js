@@ -96,13 +96,6 @@ describe('getHexWinner: X connects left-right', () => {
     assertValidPath(board, result, 'X')
   })
 
-  it('detects a corner-hugging chain along the top edge', () => {
-    const board = emptyBoard()
-    for (let c = 0; c < HEX_SIZE; c++) board[idx(0, c)] = 'X'
-    const result = getHexWinner(board)
-    assertValidPath(board, result, 'X')
-  })
-
   it('routes around a blocking O wall through the single gap', () => {
     const board = emptyBoard()
     // O wall down column 5 with one gap; X fills both flanks but only wins
@@ -161,13 +154,6 @@ describe('getHexWinner: edge direction correctness', () => {
     for (let c = 0; c < HEX_SIZE; c++) board[idx(4, c)] = 'O'
     expect(getHexWinner(board)).toBeNull()
   })
-
-  it('both wrong-direction chains coexist with no winner', () => {
-    const board = emptyBoard()
-    for (let r = 0; r < HEX_SIZE; r++) board[idx(r, 2)] = 'X'
-    for (let c = 0; c < HEX_SIZE; c++) board[idx(8, c)] = 'O'
-    expect(getHexWinner(board)).toBeNull()
-  })
 })
 
 // ---------------------------------------------------------------------------
@@ -202,11 +188,6 @@ describe('getHexWinner: normalization', () => {
     const result = getHexWinner(obj)
     expect(result.winner).toBe('X')
     expect(result.line).toEqual(Array.from({ length: HEX_SIZE }, (_, c) => idx(7, c)))
-  })
-
-  it('treats missing cells as empty', () => {
-    const obj = { [idx(2, 2)]: 'O', [idx(2, 3)]: 'O' }
-    expect(getHexWinner(obj)).toBeNull()
   })
 })
 

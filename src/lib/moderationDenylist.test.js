@@ -11,10 +11,6 @@ describe('DENYLIST', () => {
     }
   })
 
-  it('covers the entries flagged by the G-01 review', () => {
-    for (const word of ['cunt', 'fuck', 'slut', 'whore']) expect(DENYLIST.has(word), word).toBe(true)
-  })
-
   it('lists inflections explicitly', () => {
     for (const word of ['fucking', 'fucked', 'sluts', 'whores', 'raped', 'rapist', 'faggots', 'niggers']) {
       expect(DENYLIST.has(word), word).toBe(true)

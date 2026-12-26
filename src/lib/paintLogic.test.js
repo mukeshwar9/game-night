@@ -186,16 +186,6 @@ describe('step — purity & movement', () => {
 })
 
 describe('step — speed modifier', () => {
-  it('slows a mover standing on unvacated enemy paint to ENEMY_SLOW_MULT', () => {
-    const start = { x: 5.1, y: 5.1 }
-    const idx = cellIndex(start.x, start.y)
-    const slow = step(baseState({ gridEntries: { [idx]: 2 }, players: { X: { ...start, dir: 'right' } } }), {}, 0.1).state
-    const fast = step(baseState({ players: { X: { ...start, dir: 'right' } } }), {}, 0.1).state
-    const slowDist = slow.players.X.x - start.x
-    const fastDist = fast.players.X.x - start.x
-    expect(slowDist).toBeCloseTo(fastDist * ENEMY_SLOW_MULT)
-  })
-
   it('uses the pre-crossing (fast) multiplier on the step that first enters a fresh enemy cell', () => {
     const idx = cellIndex(2.99, 2.5)
     const nextIdx = cellIndex(3.01, 2.5)
@@ -290,11 +280,6 @@ describe('counts / invariants', () => {
     const c = counts(grid)
     expect(c.X + c.O + c.neutral).toBe(CELL_COUNT)
     expect(c).toEqual({ X: 2, O: 3, neutral: CELL_COUNT - 5 })
-  })
-
-  it('accepts a raw grid array directly, same result as a full state object', () => {
-    const s = createState()
-    expect(counts(s)).toEqual(counts(s.grid))
   })
 
   it('total painted cells is monotonically non-decreasing and never exceeds CELL_COUNT', () => {

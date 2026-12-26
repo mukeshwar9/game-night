@@ -129,9 +129,4 @@ describe('GOT IT readiness', () => {
   it('reads ready flags as booleans', () => {
     expect(normalizeNumberRound({ phase: 'showing', readyX: true })).toMatchObject({ readyX: true, readyO: false })
   })
-  it('a new round starts with nobody ready', () => {
-    const next = buildNextNumberRound({ phase: 'recall', level: 2, readyX: true, readyO: true }, { type: 'advance' }, 2, l => '9'.repeat(l))
-    expect(next.readyX).toBeUndefined()
-    expect(next.readyO).toBeUndefined()
-  })
 })

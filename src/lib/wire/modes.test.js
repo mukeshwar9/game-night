@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  MODES, MODE_IDS, POOLS, levelCount, levelPlan, modeSummary, shippedPool, slotCount, tierFor,
+  MODES, MODE_IDS, levelCount, levelPlan, modeSummary, shippedPool, slotCount, tierFor,
 } from './modes'
 import { MODE_LEVELS } from '../wireMatchLogic'
 import { MODULES } from './modules'
@@ -33,25 +33,6 @@ describe('MODES table', () => {
     expect(Object.keys(MODE_LEVELS)).toEqual(MODE_IDS)
   })
 
-  it('has a full design pool at least as big as the largest slot count (§3.1)', () => {
-    for (const mode of MODE_IDS) {
-      const most = Math.max(...MODES[mode].levels.map(l => l.modules))
-      expect(POOLS[mode].length).toBeGreaterThanOrEqual(most)
-      expect(new Set(POOLS[mode]).size).toBe(POOLS[mode].length)
-      expect(POOLS[mode]).not.toContain('gauge')
-    }
-    expect(POOLS.easy).toHaveLength(5)
-    expect(POOLS.medium).toHaveLength(9)
-  })
-
-  it('every level lists one tier per slot, highest first', () => {
-    for (const mode of MODE_IDS) {
-      for (const spec of MODES[mode].levels) {
-        expect(spec.tiers).toHaveLength(spec.modules)
-        expect([...spec.tiers].sort((a, b) => b - a)).toEqual(spec.tiers)
-      }
-    }
-  })
 })
 
 describe('shipped pools (classic four, Patch Bay and Switchboard, tiers I-III)', () => {

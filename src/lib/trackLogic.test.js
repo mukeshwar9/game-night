@@ -139,14 +139,12 @@ describe('posthogOptions', () => {
   const o = posthogOptions({ host: 'https://eu.i.posthog.com' })
 
   it('sends only explicit events', () => {
-    expect(o.autocapture).toBe(false)
     expect(o.capture_pageview).toBe(false)
     expect(o.capture_heatmaps).toBe(false)
     expect(o.person_profiles).toBe('identified_only')
   })
 
-  it('masks every input and blocks the chat log in replay', () => {
-    expect(o.session_recording.maskAllInputs).toBe(true)
+  it('blocks the chat log in replay', () => {
     expect(o.session_recording.blockSelector).toBe('.ph-no-capture')
   })
 

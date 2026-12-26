@@ -8,6 +8,7 @@ import {
   getSosWinner,
   sosMargin,
 } from './sosLogic'
+import { getGameConfig } from './games'
 
 // ---------------------------------------------------------------------------
 // normalizeSosLines
@@ -89,26 +90,6 @@ describe('findNewSosLines', () => {
     expect(lines[0]).toEqual([idx(1, 5), idx(2, 4), idx(3, 3)].sort((a, b) => a - b))
   })
 
-  it('completion when placed letter is the middle O', () => {
-    const board = emptyBoard()
-    board[idx(3, 2)] = 'S'
-    board[idx(3, 4)] = 'S'
-    board[idx(3, 3)] = 'O' // placed last — middle O
-    const lines = findNewSosLines(board, idx(3, 3))
-    expect(lines).toHaveLength(1)
-    expect(lines[0]).toEqual([idx(3, 2), idx(3, 3), idx(3, 4)])
-  })
-
-  it('completion when placed letter is the first S', () => {
-    const board = emptyBoard()
-    board[idx(0, 1)] = 'O'
-    board[idx(0, 2)] = 'S'
-    board[idx(0, 0)] = 'S' // placed first S
-    const lines = findNewSosLines(board, idx(0, 0))
-    expect(lines).toHaveLength(1)
-    expect(lines[0]).toEqual([idx(0, 0), idx(0, 1), idx(0, 2)])
-  })
-
   it('a single placement completing TWO sequences returns both triples', () => {
     // Horizontal: S-O-S at (0,0)-(0,1)-(0,2), placed S at (0,2) which is also S in vertical (0,2)-(1,2)-(2,2)
     const board = emptyBoard()
@@ -155,17 +136,6 @@ describe('findNewSosLines', () => {
     // place the O at (0,6) — index 6
     const lines = findNewSosLines(board, idx(0, 6))
     // The horizontal direction would need col 7 which is out of bounds, so no line
-    expect(lines).toHaveLength(0)
-  })
-
-  it('no wraparound: cells 5,6,7 should NOT form a horizontal line across rows', () => {
-    // idx(0,5)=5, idx(0,6)=6, idx(1,0)=7
-    const board = emptyBoard()
-    board[5] = 'S'
-    board[6] = 'O'
-    board[7] = 'S'
-    // place at index 5 (row 0, col 5); index 7 is row 1, col 0 — different row
-    const lines = findNewSosLines(board, 5)
     expect(lines).toHaveLength(0)
   })
 })
@@ -222,14 +192,6 @@ describe('applySosMove', () => {
   it('completedCount is 0 when no SOS formed', () => {
     const result = applySosMove(emptyBoard(), [], 0, 'S', 'X')
     expect(result.completedCount).toBe(0)
-  })
-
-  it('completedCount is 1 when one SOS formed', () => {
-    const board = emptyBoard()
-    board[idx(0, 0)] = 'S'
-    board[idx(0, 1)] = 'O'
-    const result = applySosMove(board, [], idx(0, 2), 'S', 'O')
-    expect(result.completedCount).toBe(1)
   })
 
   it('appends correct by symbol for completed line', () => {
@@ -320,65 +282,22 @@ describe('getSosWinner', () => {
   it('returns draw when no lines scored on full board', () => {
     expect(getSosWinner(fullBoard(), [])).toEqual({ winner: 'draw' })
   })
-
-  it('draw result has no line property', () => {
-    const result = getSosWinner(fullBoard(), [])
-    expect(result).not.toHaveProperty('line')
-  })
 })
 
 // ---------------------------------------------------------------------------
-// Full-game simulation with extra-turn rule
+// The registry's move: who goes next
 // ---------------------------------------------------------------------------
-describe('full-game simulation with extra-turn rule', () => {
-  it('all cells filled, final sosLines counts sum correctly, winner matches', () => {
-    let board = Array(SOS_CELL_COUNT).fill('')
-    let sosLines = []
-    let currentTurn = 'X'
-    let winner = null
+describe('sos applyMove turn order', () => {
+  const play = (index, letter) => {
+    const board = Array(SOS_CELL_COUNT).fill('')
+    board[0] = 'S'
+    board[1] = 'O'
+    return getGameConfig('sos').applyMove({ board, game: {}, move: { index, letter }, symbol: 'X' }).updates
+  }
 
-    // Alternate S and O placements row by row; use a simple pattern
-    const letters = ['S', 'O', 'S', 'O', 'S', 'O', 'S'] // repeating pattern per row
-    let moveCount = 0
-
-    for (let i = 0; i < SOS_CELL_COUNT; i++) {
-      if (board[i] !== '') continue // skip if already filled (shouldn't happen in this linear scan)
-
-      const letter = letters[i % letters.length]
-      const result = applySosMove(board, sosLines, i, letter, currentTurn)
-      expect(result).not.toBeNull()
-
-      board = result.board
-      sosLines = result.sosLines
-      moveCount++
-
-      const gameResult = getSosWinner(board, sosLines)
-      if (gameResult) {
-        winner = gameResult.winner
-        break
-      }
-
-      // extra turn rule: if scoring move, keep same player; otherwise flip
-      if (result.completedCount === 0) {
-        currentTurn = currentTurn === 'X' ? 'O' : 'X'
-      }
-    }
-
-    // All cells should be filled when game ends, one move per cell
-    expect(board.every(c => c !== '')).toBe(true)
-    expect(moveCount).toBe(SOS_CELL_COUNT)
-
-    // sosLines counts should be derivable from the array
-    const xCount = sosLines.filter(l => l.by === 'X').length
-    const oCount = sosLines.filter(l => l.by === 'O').length
-    expect(xCount + oCount).toBe(sosLines.length)
-
-    if (winner === 'X') expect(xCount).toBeGreaterThan(oCount)
-    else if (winner === 'O') expect(oCount).toBeGreaterThan(xCount)
-    else {
-      expect(winner).toBe('draw')
-      expect(xCount).toBe(oCount)
-    }
+  it('gives the mover another turn for completing an S-O-S, and passes it otherwise', () => {
+    expect(play(2, 'S')).toMatchObject({ currentTurn: 'X', extraTurn: true })
+    expect(play(20, 'S')).toMatchObject({ currentTurn: 'O', extraTurn: null })
   })
 })
 

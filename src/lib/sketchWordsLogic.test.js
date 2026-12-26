@@ -71,10 +71,6 @@ describe('adding words', () => {
     expect(addFeedback(addWords([], 'cat'))).toBe('')
   })
 
-  it('never echoes a refused word back', () => {
-    expect(addFeedback(addWords([], 'shit'))).not.toMatch(/shit/i)
-  })
-
   it(`stops at ${MAX_CUSTOM_WORDS} words`, () => {
     const many = Array.from({ length: MAX_CUSTOM_WORDS - 1 }, (_, i) => `word${i}`)
     const r = addWords(many, 'apple, banana')

@@ -162,13 +162,11 @@ describe('snakeLogic', () => {
 
     it('does not kill a snake that moves into its own vacating tail cell', () => {
       const s = createState()
-      // Straight line: (3,5) (2,5) (1,5), heading right.
-      // After tick: head (4,5), tail (1,5) vacates, body = (4,5)(3,5)(2,5).
-      // No self-collision.
-      s.snakes.X.body = [{ x: 3, y: 5 }, { x: 2, y: 5 }, { x: 1, y: 5 }]
+      // Square: head (5,5), tail (5,6). Turning down enters the cell the tail leaves.
+      s.snakes.X.body = [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 4, y: 6 }, { x: 5, y: 6 }]
       s.snakes.X.dir = 'right'
       s.food = { x: 0, y: 0 }
-      const { state } = tick(s, {})
+      const { state } = tick(s, { X: 'down' })
       expect(state.snakes.X.alive).toBe(true)
     })
   })
@@ -361,12 +359,6 @@ describe('snakeLogic', () => {
   })
 
   describe('computeAI', () => {
-    it('returns a valid direction', () => {
-      const s = createState()
-      const dir = computeAI(s, 'O')
-      expect(['up', 'down', 'left', 'right']).toContain(dir)
-    })
-
     it('never returns a 180° reversal', () => {
       const s = createState()
       // O starts heading left; AI must not return 'right'.
@@ -387,20 +379,7 @@ describe('snakeLogic', () => {
       s.snakes.X.body = [{ x: 10, y: 10 }, { x: 10, y: 11 }, { x: 10, y: 12 }]
       s.food = { x: GRID - 2, y: 0 }
       const dir = computeAI(s, 'O')
-      // Left (wrapping) or up should both be safe; left is closer to food.
-      expect(['up', 'left']).toContain(dir)
-    })
-
-    it('picks a safe move when one exists', () => {
-      const s = createState()
-      // Place O in open space; AI should return a direction that keeps it safe.
-      s.snakes.O.body = [{ x: 10, y: 10 }, { x: 11, y: 10 }, { x: 12, y: 10 }]
-      s.snakes.O.dir = 'left'
-      s.snakes.X.body = [{ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: 2 }]
-      s.food = { x: 10, y: 5 }
-      const dir = computeAI(s, 'O')
-      // Up (toward food) or left (continue) should be safe; down is also safe.
-      expect(['up', 'down', 'left']).toContain(dir)
+      expect(dir).toBe('left')
     })
   })
 

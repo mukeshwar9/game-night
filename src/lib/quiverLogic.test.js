@@ -3,7 +3,7 @@ import {
   TABLE_W, TABLE_H, WHEEL_R, CLINK_WIDTH, SHAVE_WIDTH, WHEELS, WHEEL_SECONDS, SUDDEN_SECONDS, SUDDEN_MAX, RELOAD_SECONDS,
   LOCK_SECONDS, HEARTS, GOLD_VALUE, MIN_SEPARATION, QUIVER, STARS, BETWEEN_SECONDS, EMPTY_GRACE, COUNT_IN_SECONDS,
   createState, step, canFire, wheelAngle, norm, angleDist, seatsFor, flightSeconds, getWinner, ranking, winnerSymbol,
-  sightAngle, createBrain, botInput, BOT_LEVELS, encodeSnapshot, decodeSnapshot, deadReckon, cleanInput,
+  sightAngle, createBrain, botInput, encodeSnapshot, decodeSnapshot, deadReckon, cleanInput,
 } from './quiverLogic'
 
 const DT = 1 / 120
@@ -529,17 +529,18 @@ describe('bots', () => {
     expect(total('hard')).toBeGreaterThan(total('easy'))
   })
 
-  it('has only a timing handicap: every level is a positive error and none is zero', () => {
-    for (const v of Object.values(BOT_LEVELS)) expect(v).toBeGreaterThan(0)
-    expect(BOT_LEVELS.easy).toBeGreaterThan(BOT_LEVELS.normal)
-    expect(BOT_LEVELS.normal).toBeGreaterThan(BOT_LEVELS.hard)
-  })
-
   it('never fires with a locked button or an empty quiver', () => {
-    const s = fresh({ bots: [null, 'hard'] })
-    s.players[1].stun = 0.5
-    const brain = createBrain()
-    for (let k = 0; k < 200; k++) expect(botInput(s, 1, 'hard', brain).fire).toBe(false)
+    const shots = (handicap) => {
+      const s = fresh({ bots: [null, 'hard'] })
+      Object.assign(s.players[1], handicap)
+      const brain = createBrain()
+      let fired = 0
+      for (let k = 0; k < 600; k++) if (botInput({ ...s, tau: s.tau + k / 60 }, 1, 'hard', brain, () => 0.5).fire) fired += 1
+      return fired
+    }
+    expect(shots({})).toBeGreaterThan(0)
+    expect(shots({ stun: 0.5 })).toBe(0)
+    expect(shots({ ammo: 0 })).toBe(0)
   })
 })
 

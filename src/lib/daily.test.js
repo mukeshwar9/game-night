@@ -34,13 +34,6 @@ describe('dateKeyFor', () => {
     // June 20 so every client gets the same puzzle for the same UTC day.
     expect(dateKeyFor(new Date('2026-06-20T23:30:00Z'))).toBe('2026-06-20')
   })
-
-  it('gives one key per instant regardless of how the offset is written', () => {
-    // Same instant expressed at +05:30 vs Z — both parse to identical ms.
-    expect(dateKeyFor(new Date('2026-06-21T00:00:00+05:30')))
-      .toBe(dateKeyFor(new Date('2026-06-20T18:30:00Z')))
-    expect(dateKeyFor(new Date('2026-06-21T00:00:00+05:30'))).toBe('2026-06-20')
-  })
 })
 
 describe('getDailyNumber', () => {

@@ -175,18 +175,8 @@ describe('pickBotMove — dice', () => {
     expect(pickBotMove('dice', game, 'O')).toBe('bank')
   })
 
-  it('returns "bank" when turn score exceeds 20', () => {
-    const game = { diceScoreX: 0, diceScoreO: 0, diceTurnScore: 25, currentTurn: 'O' }
-    expect(pickBotMove('dice', game, 'O')).toBe('bank')
-  })
-
   it('returns "bank" when banking would reach exactly 100', () => {
     const game = { diceScoreX: 0, diceScoreO: 90, diceTurnScore: 10, currentTurn: 'O' }
-    expect(pickBotMove('dice', game, 'O')).toBe('bank')
-  })
-
-  it('returns "bank" when banking would exceed 100', () => {
-    const game = { diceScoreX: 0, diceScoreO: 90, diceTurnScore: 15, currentTurn: 'O' }
     expect(pickBotMove('dice', game, 'O')).toBe('bank')
   })
 
@@ -660,8 +650,8 @@ describe('easy / normal / hard never crash and always move legally', () => {
   for (const type of BOT_BOARD_TYPES) {
     it(`${type}: easy vs easy plays a full legal game`, () => {
       withSeed(11, () => {
-        const { game } = playOut(type, { X: 'easy', O: 'easy' })
-        expect(['playing', 'finished']).toContain(game.status)
+        const { stuck } = playOut(type, { X: 'easy', O: 'easy' })
+        expect(stuck).toBe(false)
       })
     })
   }
@@ -669,8 +659,8 @@ describe('easy / normal / hard never crash and always move legally', () => {
   for (const type of BOT_BOARD_TYPES.filter(t => botDifficulties(t).includes('hard'))) {
     it(`${type}: hard vs easy moves legally`, () => {
       withSeed(5, () => {
-        const { game } = playOut(type, { X: 'hard', O: 'easy' }, 40)
-        expect(['playing', 'finished']).toContain(game.status)
+        const { stuck } = playOut(type, { X: 'hard', O: 'easy' }, 40)
+        expect(stuck).toBe(false)
       })
     })
   }

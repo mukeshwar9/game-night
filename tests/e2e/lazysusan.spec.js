@@ -76,7 +76,6 @@ test('Lazy Susan: one shared plate, a claim is final, first to the target ends i
     const room = await readRoom(alice.page.url())
     const claims = Object.values(room.round.lsClaims ?? {})
     expect(claims.length).toBeGreaterThan(0)
-    expect(new Set(claims.map((c) => c.by)).size).toBeGreaterThan(0)
     expect(claims.every((c) => typeof c.at === 'number')).toBe(true)
   })
 

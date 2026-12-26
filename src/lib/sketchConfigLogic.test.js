@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
-  SKETCH_CONFIG_KEY, SKETCH_CONFIG_VERSION, DRAW_CHOICES, DRAW_TIME_CHOICES, HINT_CHOICES,
-  DEFAULT_DRAW_S, DEFAULT_HINTS, ESTIMATE_OVERHEAD_S, DRAWS_BLURB, HINTS_BLURB,
+  DRAW_CHOICES, DRAW_TIME_CHOICES, HINT_CHOICES,
+  DEFAULT_DRAW_S, DEFAULT_HINTS, DRAWS_BLURB, HINTS_BLURB,
   normalizeSketchConfig, patchSketchConfig, resolveSketchSetup, roundSetupSnapshot,
   sketchSetupSummary, estimateMinutes, estimateLines,
 } from './sketchConfigLogic'
@@ -9,14 +9,6 @@ import { DRAW_MS, MAX_HINTS, cyclesFor, roundCycles, roundDrawBase, roundHintCou
 import { getGameConfig } from './games'
 
 describe('sketch match setup: menus and defaults', () => {
-  it('offers the designed menus', () => {
-    expect(SKETCH_CONFIG_KEY).toBe('sketchConfig')
-    expect(SKETCH_CONFIG_VERSION).toBe(1)
-    expect(DRAW_CHOICES).toEqual([1, 2, 3])
-    expect(DRAW_TIME_CHOICES).toEqual([45, 60, 75, 90, 120])
-    expect(HINT_CHOICES).toEqual([0, 1, 2])
-  })
-
   it('defaults to today\'s match: 75 s, two hints, draws by player count', () => {
     expect(DEFAULT_DRAW_S * 1000).toBe(DRAW_MS)
     expect(DEFAULT_HINTS).toBe(MAX_HINTS)
@@ -117,7 +109,6 @@ describe('summary line and estimate', () => {
   })
 
   it('estimates players × draws × (drawing + 15 s), in whole minutes', () => {
-    expect(ESTIMATE_OVERHEAD_S).toBe(15)
     expect(estimateMinutes({ players: 4, draws: 2, drawS: 75 })).toBe(12)
     expect(estimateMinutes({ players: 8, draws: 2, drawS: 75 })).toBe(24)
     expect(estimateMinutes({ players: 2, draws: 1, drawS: 45 })).toBe(2)

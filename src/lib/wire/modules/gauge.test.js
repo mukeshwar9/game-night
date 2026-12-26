@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import gauge, {
   GAUGE_FILL_MS, gaugeBurstAt, gaugeFillMs, gaugeIndex, gaugePressure, gaugeValve, gaugeZone, normalizeGauge,
 } from './gauge'
-import { MODES, POOLS } from '../modes'
+import { MODES } from '../modes'
 import {
   MAX_STRIKES, applyGaugeBurst, applyWireAction, armWire, generateBomb, isSolved,
 } from '../../wireLogic'
@@ -39,14 +39,6 @@ describe('gauge dealing', () => {
       })
     }
     for (const [mode, level, tier] of PLUS_G) expect(MODES[mode].levels[level - 1].gauge).toBe(tier)
-  })
-
-  it('is never drawn into a slot pool', () => {
-    for (const pool of Object.values(POOLS)) expect(pool).not.toContain('gauge')
-  })
-
-  it('fills in 60 / 45 / 35 seconds', () => {
-    expect(GAUGE_FILL_MS).toEqual({ 1: 60_000, 2: 45_000, 3: 35_000 })
   })
 
   it('keeps the Gauge on the last Handbook tab when the pages scramble', () => {

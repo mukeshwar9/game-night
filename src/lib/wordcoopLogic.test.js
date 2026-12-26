@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   MAX_GUESSES, PARTNER_OFFLINE_SOLO_MS, applySharedGuess, buildWordCoopRoundStart, canSubmitGuess,
-  collectUsedAnswers, createNextRound, getRoundOutcome, isSoloMode, nextTurn, normalizeCoopStats,
+  collectUsedAnswers, createNextRound, getRoundOutcome, isSoloMode, normalizeCoopStats,
   pickAnswer, sanitizeDraft, updateCoopStats, sanitizeHint, partnerHint,
 } from './wordcoopLogic'
 
@@ -48,16 +48,6 @@ describe('wordcoopLogic', () => {
   it('creates a fresh round with requested starter', () => {
     const next = createNextRound({ previousRound: round(), seed: 'next', starter: 'O', answerIndex: 2 })
     expect(next).toMatchObject({ phase: 'playing', seed: 'next', answerIndex: 2, currentTurn: 'O', guesses: [], result: null })
-  })
-
-  it('reuses Word Duel duplicate marking', () => {
-    const next = applySharedGuess(round(), { player: 'X', guess: 'robot', answer: 'books' })
-    expect(next.guesses[0].marks).toBe('BGYYB')
-  })
-
-  it('flips turns', () => {
-    expect(nextTurn('X')).toBe('O')
-    expect(nextTurn('O')).toBe('X')
   })
 
   it('accumulates used answers for the next round', () => {

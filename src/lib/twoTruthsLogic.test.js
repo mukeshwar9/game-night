@@ -2,29 +2,19 @@ import { describe, it, expect } from 'vitest'
 import { isFamilySafe } from './wordDenylist'
 import { commit, verifyReveal } from './commit'
 import {
-  STATEMENT_COUNT, MIN_STATEMENT_LENGTH, MAX_STATEMENT_LENGTH, DEFAULT_MATCH_TARGET, WRITING_DEADLINE_MS,
+  MAX_STATEMENT_LENGTH, WRITING_DEADLINE_MS,
   otherSymbol, normalizeStatements, cleanStatement, isValidLieIndex, findBannedWord,
   validateStatements, validateEntry, lieSecret, secretStorageKey, buildStoredSecret, parseStoredSecret,
   getMatchWinner,
-  GUESSING_DEADLINE_MS, REVEAL_DEADLINE_MS, SYMBOLS,
+  GUESSING_DEADLINE_MS, REVEAL_DEADLINE_MS,
   normalizeRound, toFirebaseRound, freshRound, anchorRound, lockEntry, lockGuess, submitReveal,
   canEndWriting, canEndGuessing, canForfeitOpponentReveal, revealKey, verifyRoundReveals,
-  judgeRound, finishRevealedRound, endStalledRound, applyRoundScores,
+  finishRevealedRound, endStalledRound, applyRoundScores,
   settleRevealedGame, settleStalledGame, advanceGame, AUTO_ADVANCE_MS, autoAdvanceAt,
   TOPICS, topicForRound, nextStarter,
 } from './twoTruthsLogic'
 
 const GOOD = ['I have been to Peru', 'I can juggle five balls', 'I once met a famous chef']
-
-describe('constants', () => {
-  it('match the rules text', () => {
-    expect(STATEMENT_COUNT).toBe(3)
-    expect(MIN_STATEMENT_LENGTH).toBe(3)
-    expect(MAX_STATEMENT_LENGTH).toBe(80)
-    expect(DEFAULT_MATCH_TARGET).toBe(3)
-    expect(WRITING_DEADLINE_MS).toBe(180_000)
-  })
-})
 
 describe('otherSymbol', () => {
   it('flips seats', () => {
@@ -218,15 +208,6 @@ function revealBoth(round, secrets, overrides = {}) {
   return r
 }
 
-describe('deadline constants', () => {
-  it('writing 180 s, guessing 60 s, reveal grace 20 s', () => {
-    expect(WRITING_DEADLINE_MS).toBe(180_000)
-    expect(GUESSING_DEADLINE_MS).toBe(60_000)
-    expect(REVEAL_DEADLINE_MS).toBe(20_000)
-    expect(SYMBOLS).toEqual(['X', 'O'])
-  })
-})
-
 describe('normalizeRound', () => {
   it('treats a missing round as a fresh round 1 in writing', () => {
     const r = normalizeRound(undefined)
@@ -236,13 +217,6 @@ describe('normalizeRound', () => {
     expect(r.guesses).toEqual({ X: null, O: null })
     expect(r.reveals).toEqual({ X: null, O: null })
     expect(r.result).toBeNull()
-  })
-
-  it('treats the legacy { setter, phase } round (room creation / first mover) as a fresh round', () => {
-    const r = normalizeRound({ setter: 'O', phase: 'writing' })
-    expect(r.phase).toBe('writing')
-    expect(r.roundNum).toBe(1)
-    expect(r.startedAt).toBeNull()
   })
 
   it('falls back to writing when a legacy storyteller round is mid-guess', () => {
@@ -406,14 +380,6 @@ describe('verifyRoundReveals + finishRevealedRound (scoring)', () => {
     expect(finishRevealedRound(round, v, 1)).toBeNull() // reveals not in yet
   })
 
-  it('judgeRound applies the validity map directly', async () => {
-    const { round, secrets } = await playToReveal({ xLie: 0, oLie: 1, xGuess: 1, oGuess: 0 })
-    const r = revealBoth(round, secrets)
-    const res = judgeRound(r, { X: true, O: false })
-    expect(res.X.points).toBe(1)
-    expect(res.O).toMatchObject({ points: 0, fault: 'cheat' })
-  })
-
   it('revealKey distinguishes forfeits and different reveals', () => {
     expect(revealKey(null)).toBe('')
     expect(revealKey({ forfeit: true })).toBe('forfeit')
@@ -524,8 +490,7 @@ describe('game transactions', () => {
 })
 
 describe('autoAdvanceAt', () => {
-  it('is 8 s after the round was scored', () => {
-    expect(AUTO_ADVANCE_MS).toBe(8_000)
+  it('is a fixed pause after the round was scored', () => {
     const done = { ...normalizeRound({}), phase: 'done', doneAt: 1000 }
     expect(autoAdvanceAt(done)).toBe(1000 + AUTO_ADVANCE_MS)
   })

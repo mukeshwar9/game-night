@@ -292,8 +292,8 @@ describe('spectators, chat and emotes', () => {
 
   it('lets a spectator chat as themselves and prune the log', async () => {
     await put('games/g1', { ...gameNode({ x: ALICE, o: BOB }), spectators: watching(CAROL), chatLog: { m1: msg(BOB) } })
+    await assertFails(as(CAROL).ref('games/g1').update({ 'chatLog/m3': msg(ALICE), 'chatLast/carol': { '.sv': 'timestamp' } }))
     await assertSucceeds(as(CAROL).ref('games/g1').update({ 'chatLog/m2': msg(CAROL), 'chatLog/m1': null, 'chatLast/carol': { '.sv': 'timestamp' } }))
-    await assertFails(as(CAROL).ref('games/g1/chatLog/m3').set(msg(ALICE)))
   })
 
   it('lets a spectator emote as themselves; denies a stranger and a spoofed sender', async () => {

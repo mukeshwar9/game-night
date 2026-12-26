@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import {
-  ST_SIZE, ST_CELL_COUNT,
   indexOf, rowColOf, neighbors,
   INITIAL_SANTORINI, normalizeStBoard, normalizeStWorkers,
   moveTargets, buildTargetsAfter, legalStTurns, hasAnyStTurn,
@@ -15,8 +14,6 @@ const mk = (heights, xw, ow) => ({ board: heights, workers: { X: xw, O: ow } })
 
 describe('geometry', () => {
   it('5×5 board, corner has 3 neighbors, center has 8', () => {
-    expect(ST_SIZE).toBe(5)
-    expect(ST_CELL_COUNT).toBe(25)
     expect(neighbors(0).sort()).toEqual([1, 5, 6])
     expect(neighbors(12)).toHaveLength(8)
     expect(rowColOf(24)).toEqual([4, 4])

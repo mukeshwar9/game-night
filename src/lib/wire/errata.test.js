@@ -70,7 +70,6 @@ describe('module errata', () => {
 })
 
 describe('bomb errata', () => {
-  const hard3 = MODES.hard.levels.length
   const withErrata = []
   for (const mode of MODE_IDS) {
     MODES[mode].levels.forEach((_, i) => {
@@ -114,7 +113,6 @@ describe('bomb errata', () => {
         }
       })
     }
-    expect(hard3).toBe(3)
   })
 
   it('leaves bombs without modifiers untouched by the errata draw', () => {

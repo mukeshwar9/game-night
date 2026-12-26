@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  generateQuestion, levelForIndex, questionMsForIndex, generateSeed, GAME_MS, QUESTION_MS,
+  generateQuestion, levelForIndex, questionMsForIndex, generateSeed, QUESTION_MS,
   MATH_OPERATIONS, MATH_RANGES, DEFAULT_MATH_CONFIG, normalizeMathConfig, isValidMathConfig,
   speedPtsFor, scoreMathAnswer, timeoutMathQuestion, advanceMathQuestion, normalizeMathStats,
   mathRaceEntry, mathRow,
@@ -15,8 +15,6 @@ const fullConfig = (over = {}) => normalizeMathConfig({
 describe('math configuration', () => {
   it('defaults to +, −, × with 120 seconds and shared progressive difficulty', () => {
     expect(normalizeMathConfig(null)).toEqual(DEFAULT_MATH_CONFIG)
-    expect(DEFAULT_MATH_CONFIG).toMatchObject({ durationSeconds: 120, difficulty: 'progressive', range: 99 })
-    expect(DEFAULT_MATH_CONFIG.operations).toEqual({ add: true, subtract: true, multiply: true, divide: false })
   })
 
   it('normalizes invalid choices and never leaves an empty operation set', () => {
@@ -155,10 +153,6 @@ describe('seed and game duration', () => {
       expect(seed).toBeGreaterThanOrEqual(0)
       expect(seed).toBeLessThan(1_000_000_000)
     }
-  })
-
-  it('keeps the legacy default duration positive', () => {
-    expect(GAME_MS).toBe(120_000)
   })
 })
 

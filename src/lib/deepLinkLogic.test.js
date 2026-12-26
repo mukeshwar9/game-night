@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CUSTOM_SCHEME, isDuplicateOpen, linkOrigins, pathFromAppUrl } from './deepLinkLogic'
+import { isDuplicateOpen, linkOrigins, pathFromAppUrl } from './deepLinkLogic'
 
 const ORIGINS = ['https://game-night-91464.web.app', 'https://game-night-91464.firebaseapp.com']
 
@@ -61,10 +61,6 @@ describe('pathFromAppUrl: web links', () => {
 })
 
 describe('pathFromAppUrl: custom scheme', () => {
-  it('uses gamenight://', () => {
-    expect(CUSTOM_SCHEME).toBe('gamenight')
-  })
-
   it('maps the host-and-path form to an in-app path', () => {
     expect(pathFromAppUrl('gamenight://game/abc123')).toBe('/game/abc123')
     expect(pathFromAppUrl('gamenight://game/abc123?x=1#y')).toBe('/game/abc123?x=1#y')
@@ -154,7 +150,6 @@ describe('pathFromAppUrl: hostile input', () => {
   })
 
   it('trims surrounding whitespace', () => {
-    expect(pathFromAppUrl('  https://game-night-91464.web.app/daily \n'.trim(), ORIGINS)).toBe('/daily')
     expect(pathFromAppUrl(' gamenight://daily ', ORIGINS)).toBe('/daily')
   })
 

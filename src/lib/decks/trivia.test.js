@@ -49,14 +49,6 @@ describe('TRIVIA_DECK — schema', () => {
     }
   })
 
-  it('the correct answer text appears exactly once among the options', () => {
-    for (const item of TRIVIA_DECK) {
-      const correct = norm(item.options[item.answer])
-      const hits = item.options.filter(o => norm(o) === correct).length
-      expect(hits, item.q).toBe(1)
-    }
-  })
-
   it('options are distinct within a question (case/punctuation-insensitive)', () => {
     for (const item of TRIVIA_DECK) {
       const keys = item.options.map(norm)

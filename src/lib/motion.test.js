@@ -26,7 +26,6 @@ function settleTime(spring) {
 describe('motion tokens', () => {
   it('durations and easings match the report', () => {
     expect(DUR).toEqual({ press: 80, fast: 150, base: 220, page: 300 })
-    expect(EASE.standard).toBe('cubic-bezier(0.2, 0, 0, 1)')
     expect(cssVar(':root', 'dur-press')).toBe('80ms')
     expect(cssVar(':root', 'ease-enter')).toBe(EASE.enter)
     expect(cssVar(':root', 'ease-exit')).toBe(EASE.exit)
@@ -55,10 +54,6 @@ describe('platform presets', () => {
     expect(motionPlatform('android')).toBe('android')
     expect(motionPlatform(null)).toBe('web')
     expect(motionPlatform('windows')).toBe('web')
-  })
-
-  it('uses the Material 3 standard spatial spring on Android sheets', () => {
-    expect(springPreset('sheet', 'android')).toEqual({ k: 700, z: 0.9 })
   })
 
   it('iOS page spring is SwiftUI .smooth (0.5 s, no bounce)', () => {

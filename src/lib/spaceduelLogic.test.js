@@ -233,7 +233,7 @@ describe('spaceduelLogic', () => {
   })
 
   describe('computeAI', () => {
-    it('produces a valid input shape and never fires from cooldown-dead without facing', () => {
+    it('produces a valid input shape and holds fire while the gun is cooling', () => {
       const s = createState()
       const ai = computeAI(s, 'O')
       expect(ai).toHaveProperty('turn')
@@ -241,12 +241,7 @@ describe('spaceduelLogic', () => {
       expect(ai).toHaveProperty('fire')
       expect([-1, 0, 1]).toContain(ai.turn)
       expect([0, 1]).toContain(ai.thrust)
-      expect([0, 1]).toContain(ai.fire)
-    })
-
-    it('dead ship yields all-zero input', () => {
-      const s = createState(); s.ships.O.alive = false
-      expect(computeAI(s, 'O')).toEqual({ turn: 0, thrust: 0, fire: 0 })
+      expect(ai.fire).toBe(0)
     })
   })
 

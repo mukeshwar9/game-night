@@ -94,14 +94,6 @@ describe('replayCourse', () => {
     expect(s.turn).toBe(null)
     expect(totalOf(s.scores.a)).toBe(21)
   })
-
-  it('is deterministic for the same inputs', () => {
-    const shots = [{ by: 'a', h: 0, a: 50000, p: 600, k: 3 }, { by: 'a', h: 0, a: 48000, p: 300, k: 400 }]
-    const a = replayCourse({ course: 'front9', order: ['a', 'b'], shots })
-    const b = replayCourse({ course: 'front9', order: ['a', 'b'], shots: shots.map(x => ({ ...x })) })
-    expect(b.ball).toEqual(a.ball)
-    expect(b.strokes).toBe(a.strokes)
-  })
 })
 
 describe('scoring helpers', () => {
