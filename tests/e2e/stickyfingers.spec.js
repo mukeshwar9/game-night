@@ -161,3 +161,33 @@ test('Sticky Fingers: two hands on one item is a tug, the last one holding keeps
   expectNoPageErrors(me)
   await me.context.close()
 })
+
+// Intent (speed hunt): the felt never moves, so it is not repainted every frame.
+test('Sticky Fingers: the still table is painted once, and again only when it changes size', async ({ browser }) => {
+  const { context, page, errors, cspViolations } = await newPlayer(browser, { viewport: { width: 412, height: 915 } })
+  // The felt is the one gradient that reaches 380 table units, so it counts repaints of the table.
+  await page.addInitScript(() => {
+    window.__felt = 0
+    const radial = CanvasRenderingContext2D.prototype.createRadialGradient
+    CanvasRenderingContext2D.prototype.createRadialGradient = function (...args) {
+      if (args[5] === 380) window.__felt += 1
+      return radial.apply(this, args)
+    }
+  })
+  await onboard(page, 'Ari')
+  await page.goto('/solo/stickyfingers')
+  await expect(table(page)).toBeVisible()
+  const feltInOneSecond = () => page.evaluate(() => new Promise((done) => {
+    const before = window.__felt
+    setTimeout(() => done(window.__felt - before), 1000)
+  }))
+  await expect.poll(() => page.evaluate(() => window.__felt)).toBeGreaterThan(0)
+  await expect.poll(feltInOneSecond).toBe(0)
+
+  const painted = await page.evaluate(() => window.__felt)
+  await page.setViewportSize({ width: 360, height: 640 })
+  await expect.poll(() => page.evaluate(() => window.__felt)).toBeGreaterThan(painted)
+
+  expectNoPageErrors({ errors, cspViolations })
+  await context.close()
+})
