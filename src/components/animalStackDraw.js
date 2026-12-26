@@ -145,9 +145,11 @@ function drawAnimal(ctx, k, x, y, a, cell, dpr, opts = {}) {
     const m = spriteMask(sp, opts.outline)
     ctx.globalAlpha = (opts.alpha ?? 1) * (opts.pulse ?? 1)
     const d = cell * 0.8
+    ctx.imageSmoothingQuality = 'low'   // a flat colour: finer smoothing costs eight times as much and shows nothing
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) {
       ctx.drawImage(m, -dw / 2 + dx * d, -dh / 2 + dy * d, dw, dh)
     }
+    ctx.imageSmoothingQuality = 'high'
   }
   ctx.globalAlpha = opts.alpha ?? 1
   ctx.drawImage(sp.c, -dw / 2, -dh / 2, dw, dh)
@@ -233,10 +235,35 @@ export function drawScene(canvas, scene) {
   // shadow onto whatever is already drawn beneath it
   const cell = view.ppm * CELL
   warm(spriteScale(cell, dpr))
-  const items = [...scene.items].sort((p, q) => p.y - q.y)
-  for (const it of items) {
-    drawShadow(ctx, it.k, X(it.x) * PIX, Y(it.y) * PIX, it.a, cell, dpr)
-    drawAnimal(ctx, it.k, X(it.x) * PIX, Y(it.y) * PIX, it.a, cell, dpr, { outline: it.outline })
+  const paintTower = (c) => {
+    for (const it of [...scene.items].sort((p, q) => p.y - q.y)) {
+      drawShadow(c, it.k, X(it.x) * PIX, Y(it.y) * PIX, it.a, cell, dpr)
+      drawAnimal(c, it.k, X(it.x) * PIX, Y(it.y) * PIX, it.a, cell, dpr, { outline: it.outline })
+    }
+  }
+  // A settled tower under a resting camera is the same picture every frame: from the second such
+  // frame on it is painted once on its own layer and copied.
+  const key = [canvas.width, canvas.height, dpr, view.ppm, view.bottom, shx, shy, tokTheme].join()
+  const rest = canvas._tower || (canvas._tower = {})
+  if (rest.items !== scene.items || rest.key !== key) {
+    rest.items = scene.items; rest.key = key; rest.ready = false
+    paintTower(ctx)
+  } else if (scene.items.length) {
+    if (!rest.ready) {
+      let c = rest.layer
+      if (!c) {
+        c = rest.layer = document.createElement('canvas')
+        c.addEventListener('contextrestored', () => { rest.ready = false })
+      }
+      c.width = canvas.width; c.height = canvas.height
+      const g = c.getContext('2d')
+      g.scale(dpr, dpr)
+      paintTower(g)
+      rest.ready = true
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.drawImage(rest.layer, 0, 0)
+    ctx.scale(dpr, dpr)
   }
   if (h) {
     const pulse = scene.still ? 1 : 0.65 + 0.35 * Math.sin(now / 170)

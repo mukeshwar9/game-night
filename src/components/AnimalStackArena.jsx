@@ -82,6 +82,7 @@ export default function AnimalStackArena({
         const reduced = getStoredMotion() === 'reduced'
         if (cam.current.bottom == null || reduced) cam.current.bottom = target.bottom
         else cam.current.bottom += (target.bottom - cam.current.bottom) * 0.08
+        if (Math.abs(target.bottom - cam.current.bottom) < 0.002) cam.current.bottom = target.bottom   // a tenth of a pixel: at rest
         for (const p of particles.current) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 6 * dt; p.life -= dt * 1.6 }
         particles.current = particles.current.filter(p => p.life > 0)
         for (const f of floats.current) f.life -= dt * 0.8
@@ -92,7 +93,9 @@ export default function AnimalStackArena({
           shake.current = Math.max(0, shake.current - dt * 1.5)
         }
         const sim = sr?.current
-        const items = sim
+        // a standing drop leaves its world unstepped: the same list again, so the tower's layer is reused
+        const settled = sim?.done && !sim.falling
+        const items = settled && sim.restItems ? sim.restItems : sim
           ? sim.bodies.map(b => {
             const p = b.getPosition()
             const v = b.getLinearVelocity()
@@ -111,6 +114,7 @@ export default function AnimalStackArena({
             }
           })
           : (tw || [])
+        if (settled) sim.restItems = items
         const hoverDraw = hv && !sim?.falling && !(sim && !sim.done)
           ? { k: hv.k, x: hv.x, y: spawnY(tp, hv.k), a: hv.r * ROT_STEP, player: hv.player }
           : null
