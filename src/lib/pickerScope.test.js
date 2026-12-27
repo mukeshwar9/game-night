@@ -26,7 +26,7 @@ describe('makePickerScope — solo allow-list', () => {
 
   it('offers only allowed variants under MODES', () => {
     const scope = makePickerScope({ allowTypes: SOLO })
-    expect(scope.variantsFor('tictactoe').map(t => t.type).sort()).toEqual(['tictactoe4', 'ultimatettt'])
+    expect(scope.variantsFor('tictactoe').map(t => t.type).sort()).toEqual(['ultimatettt'])
     // connectfour has variants (five, pop out), none allowed here.
     expect(scope.variantsFor('connectfour')).toEqual([])
   })
@@ -69,8 +69,9 @@ describe('makePickerScope — room switching (unchanged)', () => {
     expect(searchTypes(scope, 'tic tac')).toContain('tictactoe')
   })
 
-  it('no options shows every base game', () => {
+  // Intent: the v1 line-up, where a hidden game is offered in no list.
+  it('no options shows every base game that is not hidden', () => {
     const scope = makePickerScope()
-    expect(gridTypes(scope).length).toBe(GAME_TYPES.filter(t => !t.variantOf).length)
+    expect(gridTypes(scope).length).toBe(GAME_TYPES.filter(t => !t.variantOf && !t.hidden).length)
   })
 })

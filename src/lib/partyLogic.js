@@ -45,7 +45,7 @@ export function playableAt(cfg, n) {
  * only (variants are picked through their base card). A `standsForBase`
  * variant takes a two-player card's place when it seats the whole party.
  * Each group keeps the registry's order.
- * @template {{ type: string, variantOf?: string, standsForBase?: boolean, nPlayer?: boolean, minPlayers?: number, maxPlayers?: number }} T
+ * @template {{ type: string, variantOf?: string, hidden?: boolean, standsForBase?: boolean, nPlayer?: boolean, minPlayers?: number, maxPlayers?: number }} T
  * @param {T[]} types
  * @param {number} n
  * @returns {{ all: T[], rotate: T[], short: { cfg: T, short: number }[] }}

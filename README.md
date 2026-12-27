@@ -6,84 +6,69 @@ A browser-based multiplayer games platform. Play with friends in real time — n
 
 ## Games
 
-**70 games** (78 counting modes) across six categories, plus a daily solo puzzle. Every multiplayer game runs in a shareable room; most also have a solo vs-AI practice mode at `/demo` with EASY / NORMAL / HARD bots for the board games. This list is generated from the `GAME_TYPES` registry (`src/lib/games.js`), which is the source of truth.
+**65 games** across six categories, plus a daily solo puzzle. Several cards hold more than one mode. Every multiplayer game runs in a shareable room; most also have a solo vs-AI practice mode at `/demo` with EASY / NORMAL / HARD bots for the board games. This list follows the `GAME_TYPES` registry (`src/lib/games.js`), which is the source of truth: entries marked `hidden` are offered in no list, though their links and running rooms still open.
 
-### Board games (25)
-- **Tic Tac Toe** — three in a row wins — modes: Ultimate TTT, TTT 4×4
-- **Sim** — color an edge, don't close a triangle
-- **Chomp** — eat the bar, dodge the poison
-- **Breakthrough** — race a pawn to the far row
-- **Ataxx** — clone, jump, convert the neighborhood
-- **Kamisado** — your landing picks their tower
-- **Onitama** — the way of the master — your card becomes their move
-- **Quarto** — place the piece you are given, give the next
-- **Santorini** — climb the island, build their grave
-- **Lines Of Action** — move as far as the line is crowded, unite all
-- **Yavalath** — four in a row wins — three in a row loses
-- **Connect Four** — four in a row wins — modes: C4 Five, C4 Pop Out
+### Board games (15)
+- **Tic Tac Toe** — three in a row wins — modes: Ultimate TTT
+- **Onitama** — your card becomes their move
+- **Connect Four** — four in a row wins — modes: C4 Pop Out
 - **Dots & Boxes** — claim the most boxes — modes: Dots & Boxes 4×4
 - **SOS** — spell the most S-O-S
-- **Gomoku** — five in a row wins — modes: Gomoku Swap
+- **Gomoku** — five in a row wins — modes: Swap, Freestyle
 - **Reversi** — flip the board your way
 - **Chain Reaction** — trigger chain explosions — modes: Chain Reaction 6×8, Chain Reaction 2–4P (2–4 players, CPUs fill empty seats)
 - **Blockade** — race across, wall them off
-- **Order & Chaos** — order builds, chaos blocks
-- **Hex** — connect your two edges
 - **Battleship** — sink the hidden fleet
+- **Face Off** — ask, flip, name the hidden face
 - **Mancala** — sow & capture
 - **Checkers** — jumps forced, kings crown
-- **Face Off** — ask, flip, name the hidden face
+- **Arrows Puzzle** — slide every arrow off the board — modes: Arrows Party
+- **Hunch** — play cards in order, no talking
 
-### Reflex & skill (20)
-- **Reaction Time** — fastest reflexes win *(2–8 players)*
-- **Aim Trainer** — click targets fast *(2–8 players)*
-- **Typing Race** — outtype the whole room *(2–8 players)*
-- **Mental Math** — solve fastest under pressure *(2–8 players)*
-- **Arrows Puzzle** — race to clear the arrows
-- **Updraft** — race up the same sky tower — modes: Updraft Co-op (twin towers)
-- **Pong** — first to five points
+### Reflex & skill (30)
+- **Reaction Time**, **Aim Trainer**, **Typing Race**, **Mental Math** — race the room *(2–8 players)*
+- **Row Row** — paddle upriver, dodge the booms *(2–8 players)*
+- **First Cut** — cut the fruit, leave the lookalikes *(2–8 players)*
+- **Bamboozle** — hide behind the boulders, dodge the poles *(2–8 players)*
+- **Pulp Rush** — slice the produce, dodge the rot *(2–8 players)* — modes: Pulp Harvest
+- **Mine Race** — clear the same minefield faster *(2–8 players)*
+- **Side Kick** — race bikes and kick rivals off the road *(2–4 players)* — modes: Dust Kick
+- **Updraft** — race up the same sky tower — modes: Updraft Co-op
+- **Pong** — power-ups, multi-ball and modes
 - **Snake Battle** — outlast the other snake
 - **Tron** — don't crash first
-- **Sumo Arena** — shove them off the ledge
-- **Space Duel** — blast your rival's ship
 - **Paint Turf** — claim more turf than they do
-- **Pac Mac** — eat more pellets than they do
-- **Mine Race** — clear the same minefield faster *(2–8 players)*
+- **Pac Mac** — out-eat them, then eat them
 - **Air Hockey** — flick the puck, score 7
 - **Puck Rush** — sling every puck through the gap
-- **Sticky Fingers** — grab the loot, rip the bills, stash it first *(online duel; 2–4 on one phone)*
+- **Sticky Fingers** — grab the loot and stash it first
 - **Bonk Buggies** — bonk their helmet, save your own
-- **Quiver** — a limited quiver, one spinning wheel, everyone shoots at once *(online duel; 2–4 on one phone; team up against the wheel)*
-- **Fender Bender** — shove rivals off the road *(2–4 on one phone, 2 online)*
-- **Side Kick** — race bikes and kick rivals off the road *(2–4 players, bots fill the grid)*
-- **Chop Chop** — knock out crates, dodge the beams *(2–8 players)*
-- **Steady Hand** — hold, aim, let go: race to zero or own the board *(2–4 players, solo vs a bot)*
-- **Lazy Susan** — tap when the food reaches your gate *(2–4 players)*
-- **First Cut** — cut the fruit, leave the lookalikes *(2–8 players, 2–4 on one phone)*
-- **Bamboozle** — hide behind the boulders, dodge the poles *(2–8 players)*
+- **Quiver** — a limited quiver, one spinning wheel
+- **Fender Bender** — shove rivals off the road
 - **Artillery** — angle, power, bracket
+- **Archery** — draw, loose, score the neon range — modes: Archery Range 4P
+- **Steady Hand** — hold, aim, let go *(2–4 players)*
+- **Minigolf** — pull, putt, sink it *(2–4 players)*
+- **Animal Stack** — drop animals, don't topple the tower *(2–4 players)*
+- **Birdseye** — sling the flock, ride the shot
+- **Wire Crossed** — one sees the bomb, one reads the manual
+- **Lazy Susan** — tap when the food reaches your gate *(2–4 players)*
 
-### Memory (5)
-- **Simon** — repeat the growing pattern
-- **Chimp Test** — recall numbered tiles fast
-- **Number Memory** — memorize the growing number
-- **Visual Memory** — remember the lit tiles
-- **Pairs** — match the hidden pairs
+### Memory (2)
+- **Memory** — patterns, numbers and faces — modes: Simon, Chimp Test, Number Memory, Visual Memory, Cup Shuffle, What Changed?, Lost & Found, Name Tags
+- **Pairs** — match the hidden pairs — modes: Pairs 4×4
 
-### Word games (8)
+### Word games (6)
 - **Hangwoman** — guess the hidden word
-- **Two Truths** — spot the lie
-- **Word Duel** — race to guess the word
-- **Word Co-Op** — solve one word together
-- **Word Race** — solve the same word first
+- **Word Duel** — race to guess the word — modes: Word Co-Op, Word Race
+- **Converge** — type the same word together
 - **Word Hunt** — race to find the most words
-- **Password** — give clues, guess the word
+- **Password** — clue the word for your partner
 - **Anagrams** — race to find words
 
-### Dice & bluff (3)
+### Dice & bluff (2)
 - **Pig** — push your luck, bank often — modes: Pig Big
 - **Yacht** — five dice, three rolls, thirteen boxes *(2–4 players)*
-- **Bluff Battle** — outroll the liar
 
 ### Party · 2–8 players (10)
 - **Herd Mind** — match the majority answer *(3–8 players)*
@@ -105,13 +90,13 @@ A browser-based multiplayer games platform. Play with friends in real time — n
 
 ## How it works
 
-1. Pick a game — games with modes (Tic Tac Toe, Connect Four, Gomoku, …) first ask which mode you want
+1. Pick a game — games with modes (Memory, Gomoku, Word Duel, …) first ask which mode you want
 2. Share the room link (or the 6-character code); invited friends see the game, the host and the seats left, type a name once, and join in one tap
 3. Moves sync in real time via Firebase; a move shows as pending until the server acknowledges it, and taps while offline are refused instead of landing later
 4. **PLAY AGAIN / NEW MATCH / SWITCH GAME** are propose-and-accept in two-player rooms (they apply instantly if the opponent is offline); party rooms follow the host. Switching keeps players, presence and the room code
 5. Extra visitors spectate (and can react); latecomers to a party room are seated automatically at the next lobby, and a spectator gets a seat offer when a two-player seat frees up
 
-Standard games play first-to-3-rounds; Pong has a configurable match length; the arena games (Tron / Sumo / Space Duel) are single-round.
+Standard games play first-to-3-rounds; Pong has a configurable match length; the arena games (Tron, Sumo, Space Duel) are single-round.
 
 ### Game-night mode
 
@@ -165,7 +150,7 @@ Every visitor is signed in **anonymously** with Firebase Auth on boot — a real
 
 Firebase Realtime Database holds every room at `games/{gameId}`; security rules are the trust boundary, and two Cloud Functions (room cleanup, verified results) run server-side.
 
-- **Turn-based games** are registry entries (`src/lib/games.js` → `GAME_TYPES`): board size, move validation, win detection, a lazily loaded board component. Non-standard turn shapes use the `applyMove`/`boardProps` hooks; variants declare `variantOf` to appear in the mode chooser. Custom games declare a lazy `Page` that `Game.jsx` renders from the registry.
+- **Turn-based games** are registry entries (`src/lib/games.js` → `GAME_TYPES`): board size, move validation, win detection, a lazily loaded board component. Non-standard turn shapes use the `applyMove`/`boardProps` hooks; variants declare `variantOf` to appear in the mode chooser, and `hidden` takes a game out of every list. Custom games declare a lazy `Page` that `Game.jsx` renders from the registry.
 - **Room shell** — `src/pages/Game.jsx` plus hooks in `src/hooks/room/` (session and seat claims, per-connection presence, proposal handshake, abandon recovery, back guard, floats, Pig's seed protocol). The match-end rule lives in `src/lib/matchRules.js`, shared with the results function.
 - **Code-split** — every route except Home, every game page and board, the Wordle dictionary, framer-motion and qrcode load on demand; `lazyWithRetry` reloads once when an old tab asks for a chunk a newer deploy removed. CI enforces an entry-bundle budget.
 - **Hidden information** never sits in the room in plaintext. Two primitives: salted SHA-256 commit–reveal (`src/lib/commit.js`: Hangwoman, Two Truths, Bluff Battle, Wavelength, Herd Mind, Code Words) and per-player sealing (`src/lib/sealed.js`, Web Crypto ECDH + AES-GCM: Spyfair, Chameleon, Heads Up, Code Words, Just One), where each player publishes a public key and the dealer encrypts one entry per recipient.

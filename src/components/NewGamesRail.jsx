@@ -1,6 +1,6 @@
 import { cardName, getPlayerTag } from '../lib/games'
 import { cn } from '@/lib/utils'
-import { GameArt, artTypeOf } from './GameArt'
+import { GameArt } from './GameArt'
 
 // A horizontal rail at the top of the ALL view. Used for NEW THIS MONTH (games
 // from getNewGames, so a batch launch is one rail instead of ~25 tags) and,
@@ -33,7 +33,7 @@ export default function NewGamesRail({ games, onTap, loadingType, id = 'catalog-
               >
                 <span className="relative w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center text-retro-dim" aria-hidden="true">
                   {Icon && <Icon />}
-                  <GameArt type={artTypeOf(g)} className="absolute inset-0 w-full h-full block" />
+                  <GameArt type={g.type} base={g.variantOf} className="absolute inset-0 w-full h-full block" />
                 </span>
                 <span className="font-pixel text-[9px] text-retro-text leading-snug line-clamp-2">{cardName(g)}</span>
                 <span className="font-mono text-[10px] text-retro-dim mt-auto">

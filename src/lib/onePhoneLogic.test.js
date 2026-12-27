@@ -61,10 +61,11 @@ describe('against the real registry', () => {
   let GAME_TYPES, supportsLocalPlay
   beforeAll(async () => { ({ GAME_TYPES, supportsLocalPlay } = await import('./games')) })
 
-  it('every one-phone game appears under at least one tile', () => {
+  // Intent: the v1 line-up, where a hidden game is offered in no list.
+  it('every offered one-phone game appears under at least one tile', () => {
     const shown = new Set()
     for (const o of COUNT_OPTIONS) gamesForCount(GAME_TYPES, o.n, supportsLocalPlay).forEach(g => shown.add(g.type))
-    const eligible = GAME_TYPES.filter(g => supportsLocalPlay(g.type)).filter(g => localPlayerRange(g).min <= 5)
+    const eligible = GAME_TYPES.filter(g => !g.hidden && supportsLocalPlay(g.type)).filter(g => localPlayerRange(g).min <= 5)
     for (const g of eligible) expect(shown.has(g.type), g.type).toBe(true)
   })
   it('the 2-player tile lists every eligible two-player game', () => {
