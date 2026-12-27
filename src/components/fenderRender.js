@@ -108,7 +108,8 @@ export function createFenderRenderer(canvas) {
   let wrecks = []
   let boats = []
   let boatT = 2
-  let texPat = null
+  let lanes = null         // asphalt, tyre wear and grain, one 128 px repeat taller than the court
+  let vignette = null
   const carFx = Array.from({ length: MAX_PLAYERS }, () => ({ sq: 0 }))
   const sprites = new Map()
 
@@ -117,7 +118,8 @@ export function createFenderRenderer(canvas) {
     P = buildPalette(readTokens())
     const ff = getComputedStyle(document.documentElement).getPropertyValue('--font-pixel').trim()
     fontFamily = ff ? `${ff}, monospace` : 'monospace'
-    texPat = null
+    lanes = null
+    vignette = null
     for (const k of [...sprites.keys()]) if (!k.startsWith('sh')) sprites.delete(k)
   }
 
@@ -437,22 +439,43 @@ export function createFenderRenderer(canvas) {
     g.fillStyle = night ? 'rgba(220,230,255,.35)' : 'rgba(255,255,255,.7)'
     g.fillRect(side < 0 ? kx + kw - 2 : kx + 0.5, 0, 1.4, H)
   }
+  function still(w, h, fn) {
+    const c = document.createElement('canvas')
+    c.width = w * dpr; c.height = h * dpr
+    c.addEventListener('contextrestored', () => { lanes = null; vignette = null })
+    const old = g
+    g = c.getContext('2d')
+    g.scale(dpr, dpr)
+    try { fn() } finally { g = old }
+    return c
+  }
+  // Everything on the road that only slides past repeats every 128 px.
+  const paintLanes = () => still(ROAD_R - ROAD_L, H + 128, () => {
+    g.fillStyle = rgbStr(P.asphalt); g.fillRect(0, 0, ROAD_R - ROAD_L, H + 128)
+    for (let l = 0; l < LANES; l++) {
+      const cx = (l + 0.5) * LANE_W
+      const gr = g.createLinearGradient(cx - LANE_W / 2, 0, cx + LANE_W / 2, 0)
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.3, 'rgba(0,0,0,.13)'); gr.addColorStop(0.5, 'rgba(0,0,0,.03)')
+      gr.addColorStop(0.7, 'rgba(0,0,0,.13)'); gr.addColorStop(1, 'rgba(0,0,0,0)')
+      g.fillStyle = gr; g.fillRect(cx - LANE_W / 2, 0, LANE_W, H + 128)
+    }
+    g.translate(-ROAD_L, 0); g.fillStyle = g.createPattern(roadTexture(), 'repeat'); g.fillRect(ROAD_L, 0, ROAD_R - ROAD_L, H + 128)
+  })
+  const paintVignette = () => still(W + 40, H + 40, () => {
+    g.translate(20, 20)
+    const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75)
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, night ? 'rgba(0,0,10,.5)' : 'rgba(0,0,0,.2)')
+    g.fillStyle = vg; g.fillRect(-20, -20, W + 40, H + 40)
+  })
   function drawRoad() {
     const L = S.roadL
     const Rr = S.roadR
     const squeezing = L > ROAD_L + 0.5 || Rr < ROAD_R - 0.5
     drawWater(0, L - 7); drawWater(Rr + 7, W)
-    g.fillStyle = rgbStr(P.asphalt); g.fillRect(L, 0, Rr - L, H)
     g.save(); g.beginPath(); g.rect(L, 0, Rr - L, H); g.clip()
-    for (let l = 0; l < LANES; l++) {
-      const cx = ROAD_L + (l + 0.5) * LANE_W
-      const gr = g.createLinearGradient(cx - LANE_W / 2, 0, cx + LANE_W / 2, 0)
-      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.3, 'rgba(0,0,0,.13)'); gr.addColorStop(0.5, 'rgba(0,0,0,.03)')
-      gr.addColorStop(0.7, 'rgba(0,0,0,.13)'); gr.addColorStop(1, 'rgba(0,0,0,0)')
-      g.fillStyle = gr; g.fillRect(cx - LANE_W / 2, 0, LANE_W, H)
-    }
-    if (!texPat) texPat = g.createPattern(roadTexture(), 'repeat')
-    g.save(); g.translate(0, scroll % 128); g.fillStyle = texPat; g.fillRect(ROAD_L, -128, ROAD_R - ROAD_L, H + 256); g.restore()
+    if (!lanes) lanes = paintLanes()
+    // whole device pixels: a copy that lands between them costs four times as much
+    g.drawImage(lanes, ROAD_L, Math.round((scroll % 128) * dpr) / dpr - 128, ROAD_R - ROAD_L, H + 128)
     // patches, manholes and lane arrows drift past with the scroll
     const k0 = Math.floor((-120 - scroll) / 170)
     const k1 = Math.ceil((H + 120 - scroll) / 170)
@@ -698,9 +721,8 @@ export function createFenderRenderer(canvas) {
           dents: 3 - c.hp, alpha: blink ? 0.45 : 1, sx: 1 + sq, sy: 1 - sq })
     })
     drawParts(); lampPosts(); if (!reduce) wind(running)
-    const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75)
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, night ? 'rgba(0,0,10,.5)' : 'rgba(0,0,0,.2)')
-    g.fillStyle = vg; g.fillRect(-20, -20, W + 40, H + 40)
+    if (!vignette) vignette = paintVignette()
+    g.drawImage(vignette, -20, -20, W + 40, H + 40)
   }
 
   function reset() {
