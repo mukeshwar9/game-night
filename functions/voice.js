@@ -7,6 +7,9 @@
 //  voiceOnBlock        RTDB      blocks/{uid}/{blocked} created -> stop audio both ways
 //  voiceOnRemove       RTDB      games/{gameId}/removed/{uid} created -> drop them from voice
 //
+// Both triggers try a close that Cloudflare fails or refuses again, up to
+// CLOSE_WAITS_S, and keep the saved pull until it is closed or given up.
+//
 // Data (database.rules.json):
 //  voiceSessions/{gameId}/{uid}  server-only  { sessionId, trackName, mid, attempt, at, pulls: { [uid]: { mid } },
 //                                cam?: { trackName, mid, at }, vpulls: { [uid]: { mid } } }
@@ -29,6 +32,7 @@
 // The pure checks (membership, cap, removal, public rooms, age, audio-only,
 // pulls by uid with blocks both ways, the call budget) live in
 // src/lib/voiceLogic.js, bundled into lib/core.cjs and shared with the app.
+const { setTimeout: sleep } = require('node:timers/promises')
 const { onCall, HttpsError } = require('firebase-functions/v2/https')
 const { onValueCreated } = require('firebase-functions/v2/database')
 const { defineSecret } = require('firebase-functions/params')
@@ -40,6 +44,12 @@ const { deployFlag } = require('./deployFlag')
 const CF_BASE = 'https://rtc.live.cloudflare.com/v1'
 const DEFAULT_ICE = [{ urls: 'stun:stun.cloudflare.com:3478' }]
 const TURN_TTL_S = 2 * 60 * 60
+// Seconds between the tries of a close after a block or a removal: eight tries
+// in about two minutes. With CLOSE_TRY_MS per try this bounds what a lasting
+// Cloudflare failure can cost, and it has to end inside CLOSE_TRIGGER_S.
+const CLOSE_WAITS_S = [1, 2, 4, 8, 16, 32, 60]
+const CLOSE_TRY_MS = 5000
+const CLOSE_TRIGGER_S = 240
 
 const flag = (raw) => String(raw || '').trim() === '1'
 
@@ -65,9 +75,10 @@ function voiceConfig(env = process.env) {
 // ---- Cloudflare SFU API (injectable for tests) --------------------------------
 
 function makeCf({ appId, secret, turnKeyId = '', turnToken = '' }, fetchImpl = fetch) {
-  const call = async (method, path, body, token = secret) => {
+  const call = async (method, path, body, token = secret, signal) => {
     const res = await fetchImpl(`${CF_BASE}${path}`, {
       method,
+      signal,
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     })
@@ -92,10 +103,10 @@ function makeCf({ appId, secret, turnKeyId = '', turnToken = '' }, fetchImpl = f
     renegotiate: (sessionId, sdp) => call('PUT', `${app}/sessions/${sessionId}/renegotiate`, {
       sessionDescription: { type: 'answer', sdp },
     }),
-    closeTracks: (sessionId, mids) => call('PUT', `${app}/sessions/${sessionId}/tracks/close`, {
+    closeTracks: (sessionId, mids, signal) => call('PUT', `${app}/sessions/${sessionId}/tracks/close`, {
       tracks: mids.map(mid => ({ mid })),
       force: true,
-    }),
+    }, secret, signal),
     iceServers: async () => {
       if (!turnKeyId || !turnToken) return DEFAULT_ICE
       const res = await call('POST', `/turn/keys/${turnKeyId}/credentials/generate-ice-servers`, { ttl: TURN_TTL_S }, turnToken)
@@ -127,12 +138,13 @@ async function readBlocks(db, uid, others) {
 
 /**
  * Closes `mids` in `sessionId`, and throws unless the SFU says all are closed.
- * It reports a failed track inside a 200; close_track_error means the track
- * was already closed.
+ * It reports a failed track inside a 200, and a track it does not report may
+ * still be open; close_track_error means the track was already closed.
  */
-async function closeForGood(cf, sessionId, mids) {
-  const closed = await cf.closeTracks(sessionId, mids)
-  if (closed?.tracks?.some(t => t.errorCode && t.errorCode !== 'close_track_error')) throw new Error('voice close refused')
+async function closeForGood(cf, sessionId, mids, signal) {
+  const res = await cf.closeTracks(sessionId, mids, signal)
+  const closed = new Set((res?.tracks || []).filter(t => !t.errorCode || t.errorCode === 'close_track_error').map(t => t.mid))
+  if (!mids.every(mid => closed.has(mid))) throw new Error('voice close refused')
 }
 
 /**
@@ -310,51 +322,98 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
   return { sdp, tracks: pulled.filter(t => !isCut(t)) }
 }
 
+/** One try at closing `mids`: true once none of them can be playing. */
+async function tryClose(cf, sessionId, mids) {
+  if (!mids.length) return true
+  try {
+    await closeForGood(cf, sessionId, mids, AbortSignal.timeout(CLOSE_TRY_MS))
+    return true
+  } catch (e) {
+    // 410: the SFU has no live connection for this session any more.
+    if (e?.status === 410) return true
+    logger.warn('voice close failed', { error: e?.message })
+    return false
+  }
+}
+
 /**
- * Stop audio between `a` and `b` (a block, either direction): close each
- * one's pull of the other on the SFU and forget it. Never throws.
+ * Closes the saved pulls `find` returns, [{ sessionId, mids, forget }], and
+ * applies each one's `forget` update once it is closed. What fails stays saved
+ * and is tried again after each of CLOSE_WAITS_S, then given up and forgotten.
+ * `find(retry)` reads the database afresh on every try, because players leave,
+ * rejoin and unblock in between. Returns how many it closed.
  */
-async function closePullsBetween({ a, b, db, cf }) {
+async function closeSavedPulls({ find, db, cf, wait }) {
+  let closed = 0
+  for (let i = 0; ; i++) {
+    const pulls = await find(i > 0)
+    // Together, so that a try never takes longer than CLOSE_TRY_MS.
+    const done = await Promise.all(pulls.map(p => tryClose(cf, p.sessionId, p.mids)))
+    const last = i === CLOSE_WAITS_S.length
+    const over = pulls.filter((_, n) => done[n] || last)
+    if (over.length) await db.ref().update(Object.assign({}, ...over.map(p => p.forget)))
+    const open = done.filter(ok => !ok).length
+    closed += done.length - open
+    if (open && last) logger.error('voice close given up', { pulls: open, tries: i + 1 })
+    if (!open || last) return closed
+    await wait(CLOSE_WAITS_S[i] * 1000)
+  }
+}
+
+/**
+ * Stop audio between `a` and `b` (`a` blocked `b`): close each one's pull of
+ * the other on the SFU and forget it.
+ */
+async function closePullsBetween({ a, b, db, cf, wait = sleep }) {
   const [ga, gb] = await Promise.all([db.ref(`voiceUsers/${a}/gameId`).get(), db.ref(`voiceUsers/${b}/gameId`).get()])
   const gameId = ga.val()
   if (!gameId || gameId !== gb.val()) return 0
-  let closed = 0
-  for (const [puller, target] of [[a, b], [b, a]]) {
-    const s = (await db.ref(`voiceSessions/${gameId}/${puller}`).get()).val()
-    const mids = [s?.pulls?.[target]?.mid, s?.vpulls?.[target]?.mid].filter(Boolean)
-    if (!s?.sessionId || !mids.length) continue
-    try { await cf.closeTracks(s.sessionId, mids); closed++ } catch (e) { logger.warn('voice close failed', { error: e?.message }) }
-    await db.ref().update({
-      [`voiceSessions/${gameId}/${puller}/pulls/${target}`]: null,
-      [`voiceSessions/${gameId}/${puller}/vpulls/${target}`]: null,
-    })
+  const find = async (retry) => {
+    // Unblocked since: the two may hear each other again.
+    if (retry && !(await db.ref(`blocks/${a}/${b}`).get()).exists()) return []
+    const pulls = await Promise.all([[a, b], [b, a]].map(async ([puller, target]) => {
+      const at = `voiceSessions/${gameId}/${puller}`
+      const s = (await db.ref(at).get()).val()
+      return {
+        sessionId: s?.sessionId,
+        mids: [s?.pulls?.[target]?.mid, s?.vpulls?.[target]?.mid].filter(Boolean),
+        forget: { [`${at}/pulls/${target}`]: null, [`${at}/vpulls/${target}`]: null },
+      }
+    }))
+    return pulls.filter(p => p.sessionId && p.mids.length)
   }
-  return closed
+  return closeSavedPulls({ find, db, cf, wait })
 }
 
 /**
  * A member removed from the party leaves voice: everyone's pull of them and
- * their own pulls of everyone are closed, and their session record (so they
- * can't pull again) is dropped.
+ * their own pulls of everyone are closed, and their session record is dropped.
+ * The room's `removed` list already keeps them from pulling again, so the
+ * record can stay while a failed close is tried again.
  */
-async function dropFromVoice({ gameId, uid, db, cf }) {
-  const all = (await db.ref(`voiceSessions/${gameId}`).get()).val() || {}
-  for (const [puller, s] of Object.entries(all)) {
-    const pulls = puller === uid
-      ? [...Object.values(s?.pulls || {}), ...Object.values(s?.vpulls || {})]
-      : [s?.pulls?.[uid], s?.vpulls?.[uid]]
-    const mids = pulls.map(p => p?.mid).filter(Boolean)
-    if (!s?.sessionId || !mids.length) continue
-    try { await closeForGood(cf, s.sessionId, mids) } catch (e) { logger.warn('voice close failed', { error: e?.message }) }
-  }
-  const updates = { [`voiceSessions/${gameId}/${uid}`]: null, [`voice/${gameId}/${uid}`]: null }
-  for (const puller of Object.keys(all)) {
-    if (all[puller]?.pulls?.[uid]) updates[`voiceSessions/${gameId}/${puller}/pulls/${uid}`] = null
-    if (all[puller]?.vpulls?.[uid]) updates[`voiceSessions/${gameId}/${puller}/vpulls/${uid}`] = null
-  }
+async function dropFromVoice({ gameId, uid, db, cf, wait = sleep }) {
   const user = (await db.ref(`voiceUsers/${uid}/gameId`).get()).val()
-  if (user === gameId) updates[`voiceUsers/${uid}`] = null
-  await db.ref().update(updates)
+  await db.ref().update({
+    [`voice/${gameId}/${uid}`]: null,
+    ...(user === gameId ? { [`voiceUsers/${uid}`]: null } : {}),
+  })
+  const find = async () => {
+    const all = (await db.ref(`voiceSessions/${gameId}`).get()).val() || {}
+    return Object.entries(all).map(([puller, s]) => {
+      const at = `voiceSessions/${gameId}/${puller}`
+      const own = puller === uid
+      const pulls = own
+        ? [...Object.values(s.pulls || {}), ...Object.values(s.vpulls || {})]
+        : [s.pulls?.[uid], s.vpulls?.[uid]]
+      return {
+        own,
+        sessionId: s.sessionId,
+        mids: s.sessionId ? pulls.map(p => p?.mid).filter(Boolean) : [],
+        forget: own ? { [at]: null } : { [`${at}/pulls/${uid}`]: null, [`${at}/vpulls/${uid}`]: null },
+      }
+    }).filter(p => p.own || p.mids.length)
+  }
+  await closeSavedPulls({ find, db, cf, wait })
 }
 
 function liveCf() {
@@ -374,14 +433,14 @@ exports.voiceSfu = onCall({ ...bindSecrets(), maxInstances: 10 }, async (request
   }
 })
 
-exports.voiceOnBlock = onValueCreated({ ref: 'blocks/{uid}/{blocked}', ...bindSecrets(), maxInstances: 5 }, async (event) => {
+exports.voiceOnBlock = onValueCreated({ ref: 'blocks/{uid}/{blocked}', ...bindSecrets(), maxInstances: 5, timeoutSeconds: CLOSE_TRIGGER_S }, async (event) => {
   const cf = liveCf()
   if (!cf) return null
   await closePullsBetween({ a: event.params.uid, b: event.params.blocked, db: getDatabase(), cf }).catch(e => logger.warn('voiceOnBlock', { error: e?.message }))
   return null
 })
 
-exports.voiceOnRemove = onValueCreated({ ref: 'games/{gameId}/removed/{uid}', ...bindSecrets(), maxInstances: 5 }, async (event) => {
+exports.voiceOnRemove = onValueCreated({ ref: 'games/{gameId}/removed/{uid}', ...bindSecrets(), maxInstances: 5, timeoutSeconds: CLOSE_TRIGGER_S }, async (event) => {
   const cf = liveCf()
   if (!cf) return null
   await dropFromVoice({ gameId: event.params.gameId, uid: event.params.uid, db: getDatabase(), cf }).catch(e => logger.warn('voiceOnRemove', { error: e?.message }))
