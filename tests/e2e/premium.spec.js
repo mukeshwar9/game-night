@@ -243,6 +243,9 @@ test('monetization off (the production default): everything is open and nothing 
   await expect(page.getByRole('dialog', { name: /premium item/ })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
+  // A closing sheet steps the browser's history back just after it is gone from the
+  // page; a page opened before that lands is aborted or stepped back to Home.
+  await page.waitForFunction(() => !window.history.state?.modalHistory)
 
   // A premium avatar item can be picked with no paywall and no pass or pack badge.
   await page.goto('/profile#look')
