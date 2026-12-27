@@ -50,7 +50,9 @@ export async function fetchServerNow(timeoutMs = 1500) {
   if (!db || offset !== 0) return getServerNow()
   try {
     const read = new Promise((resolve, reject) => {
-      const off = onValue(ref(db, '.info/serverTimeOffset'), snap => { off(); resolve(snap.val() ?? 0) }, reject)
+      // Answers inside this call when the offset is already known, so nothing
+      // in the callback may need its return value.
+      onValue(ref(db, '.info/serverTimeOffset'), snap => resolve(snap.val() ?? 0), reject, { onlyOnce: true })
     })
     const value = await Promise.race([read, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), timeoutMs))])
     offset = value
