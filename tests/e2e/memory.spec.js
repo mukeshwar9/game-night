@@ -2,6 +2,8 @@
 // handoff gate, the pause after a slip in a solo run, and the Simon pad identity.
 import { test, expect } from '@playwright/test'
 import { createRoom, databaseLine, expectNoPageErrors, joinViaInvite, newPlayer, onboard, openLevel } from './helpers.js'
+import { LEVEL_COUNTDOWN_MS } from '../../src/lib/levelRaceLogic.js'
+import { showMsForLevel } from '../../src/lib/numberMemoryLogic.js'
 
 const litLabels = page => page.locator('button[aria-label$=", lit"]').evaluateAll(els => els.map(e => e.getAttribute('aria-label')))
 
@@ -387,8 +389,8 @@ test('opening a Number Memory duel after the reveal ran out goes to the answer',
   await expect(host.page.getByText('MEMORIZE THIS NUMBER')).toBeVisible()
   await host.page.goto('about:blank')
   await guest.page.goto('about:blank')
-  // Level 1 shows its number for 3 s.
-  await host.page.waitForTimeout(4000)
+  // Past the deadline: the 3-2-1 and then the reveal.
+  await host.page.waitForTimeout(LEVEL_COUNTDOWN_MS + showMsForLevel(1) + 500)
   await host.page.goto(roomUrl)
 
   await expect(answerBox(host.page)).toBeEditable()
