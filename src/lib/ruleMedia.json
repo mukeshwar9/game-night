@@ -902,8 +902,8 @@
         }
       ],
       "bytes": {
-        "light": 58507,
-        "dark": 43444
+        "light": 44809,
+        "dark": 37645
       },
       "sources": [
         "src/components/BattleshipBoard.jsx",
@@ -946,8 +946,8 @@
         "src/lib/spring.js",
         "src/pages/BattleshipDemo.jsx"
       ],
-      "sourceHash": "c7ef21b78e98",
-      "assetHash": "99e752ce24fa"
+      "sourceHash": "1ebffed11b69",
+      "assetHash": "fa610b42fea2"
     },
     "blockade": {
       "w": 214,
@@ -9762,7 +9762,7 @@
       "assetHash": "4a6a95c7dbf6"
     }
   },
-  "commit": "e78aed04",
+  "commit": "5a32803f",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",
