@@ -21,6 +21,7 @@ import Avatar from './Avatar'
 import { cn } from '@/lib/utils'
 import { memberPresent } from '../lib/nightLogic'
 import { getGameConfig } from '../lib/games'
+import useGameSetup from '../hooks/useGameSetup'
 import {
   SHELL_VIEW_KEY, SHORT_LANDSCAPE_QUERY, effectiveShellView, isPartyFamily, liveVideoUids, restoredShellView, shellTiles, toggleShellMinimised, toggleShellView,
 } from '../lib/partyShellLogic'
@@ -276,7 +277,10 @@ export default function PartyShell({ active, game, myUid, hostUid, inLobby, onIn
     try { localStorage.setItem(CHAT_DRAWER_KEY, pickedDrawer) } catch { /* private mode */ }
   }, [pickedDrawer])
 
-  const tiles = useMemo(() => shellTiles(game, { inLobby, hostUid, myUid, mark: getGameConfig(game?.gameType)?.shellMark }), [game, inLobby, hostUid, myUid])
+  // `shellMark` arrives with the game's setup chunk, which can land after the
+  // room snapshot these tiles were built from.
+  const setupReady = useGameSetup(game?.gameType)
+  const tiles = useMemo(() => shellTiles(game, { inLobby, hostUid, myUid, mark: setupReady ? getGameConfig(game?.gameType)?.shellMark : undefined }), [game, inLobby, hostUid, myUid, setupReady])
   const family = isPartyFamily(game)
   // COSY JUMPER hangs a stocking per seat in the wide margins (ChristmasScene).
   useEffect(() => { setFestiveSeats(seatsFromTiles(tiles)) }, [tiles])

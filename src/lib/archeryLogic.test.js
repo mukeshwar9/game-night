@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import {
   advanceArcheryShot, advanceArcheryTimeout, archerySeats, arrowResult, arrowTurn,
   cpuAim, matchResult, normalizeShots, scoreArrow, scorecard, shootOffResult,
   steadyAim, windForShot, withSteadyAim,
 } from './archeryLogic'
-import { freshGameState, withFirstMover } from './games'
+import { freshGameState, loadGameSetup, withFirstMover } from './games'
 
 const seats = ['X', 'O']
 const shot = (by, ax = 0, ay = 0, dr = 850) => ({ by, ax, ay, dr })
@@ -116,6 +116,7 @@ describe('archery scoring and shot replay', () => {
 // B01-09: online ARCHERY must not freeze when the guest shoots first, whether
 // the host picked them in the lobby or lost-first gave them the rematch.
 describe('the guest shoots first', () => {
+  beforeAll(() => loadGameSetup('archery'))
   // The room as WHO GOES FIRST and PLAY AGAIN write it.
   const room = () => ({
     status: 'playing', ...withFirstMover(freshGameState('archery'), 'archery', 'O'),

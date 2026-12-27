@@ -1,7 +1,7 @@
 // WIRE CROSSED: the per-bomb room node (`games/{id}/wire`) that
 // freshGameState() deals. Kept apart from wireLogic.js (the device/manual
-// generator) because the registry imports this eagerly and the entry bundle
-// has a size budget. Pure — no DOM, no Firebase, no React.
+// generator) so that src/lib/gameSetup/wireCrossed.js can start a room without
+// downloading it. Pure — no DOM, no Firebase, no React.
 
 /** Levels per mode. The full mode table is src/lib/wire/modes.js (a test keeps them equal). */
 export const MODE_LEVELS = { easy: 2, medium: 3, hard: 3 }

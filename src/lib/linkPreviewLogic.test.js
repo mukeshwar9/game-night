@@ -1,11 +1,14 @@
 // Intent (the request for link previews): a shared /solo/ or /game/ link shows its game's picture and name,
 // and a room also its host's name and the seats left, and nothing else.
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
-import { GAME_TYPES, PARTY_LOBBY, buildChallengeRoom, buildPartyRoom } from './games'
+import { GAME_TYPES, PARTY_LOBBY, buildChallengeRoom, buildPartyRoom, loadGameSetup } from './games'
 import { previewGameOf } from './previewGameTable'
 import games from './previewGames.json'
 import { applyPreview, previewImagePath, roomIdOfPath, roomPreview, soloPreview } from './linkPreviewLogic'
+
+// A challenge room's starting state comes with its game's setup chunk.
+beforeAll(() => Promise.all(['tictactoe', 'connectfour'].map(loadGameSetup)))
 
 const indexHtml = readFileSync('index.html', 'utf8')
 const meta = (html, key) => new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`).exec(html)?.[1]

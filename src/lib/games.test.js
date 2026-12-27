@@ -17,6 +17,9 @@ beforeAll(async () => {
     isNewGame, getNewGames, usesFirstMover, resolveGoesFirst, firstMoverUpdates, withFirstMover, GAME_TYPES, freshGameState, supportsLocalPlay,
     lobbySwitchOverrides, buildChallengeRoom, isQuietRoom, getGameConfig, resultMarginFor,
   } = await import('./games'))
+  // Move hooks and starting states come with each game's setup chunk.
+  const { loadGameSetup } = await import('./games')
+  await Promise.all(GAME_TYPES.map(t => loadGameSetup(t.type)))
 })
 
 describe('isNewGame', () => {

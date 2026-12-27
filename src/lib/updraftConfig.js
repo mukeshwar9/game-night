@@ -1,5 +1,5 @@
 // @ts-check
-// UPDRAFT room config shared by the registry (games.js), matchRules (and so
+// UPDRAFT room config shared by src/lib/gameSetup/updraft.js, matchRules (and so
 // the results Cloud Function) and the pages. Kept apart from updraftLogic.js
 // so the entry bundle never carries the tower generator or the sim.
 

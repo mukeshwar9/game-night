@@ -1,6 +1,6 @@
-// Word Hunt's seeded grid, split from wordhuntLogic.js so the game registry
-// (games.js, in the entry chunk) can deal a fresh grid without pulling the
-// word lists wordhuntLogic imports into the first download.
+// Word Hunt's seeded grid, split from wordhuntLogic.js so
+// src/lib/gameSetup/wordHunt.js can deal a fresh grid without downloading the
+// word lists wordhuntLogic imports.
 
 import { seededShuffle } from './fibbageLogic'
 
