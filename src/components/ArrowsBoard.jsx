@@ -1155,32 +1155,134 @@ export default function ArrowsBoard({
     if (handled) e.preventDefault()
   }
 
-  const pieceCells = new Set([...(level.mirrors ?? []), ...(level.crates ?? []), ...(level.tunnels ?? [])].map((c) => c.y * level.cols + c.x))
-  for (const p of level.portals ?? []) {
-    pieceCells.add(p.a[1] * level.cols + p.a[0])
-    pieceCells.add(p.b[1] * level.cols + p.b[0])
-  }
-  const dots = []
-  let shapeD = ''
-  for (let y = 0; y < level.rows; y += 1) {
-    for (let x = 0; x < level.cols; x += 1) {
-      if (voids?.has(y * level.cols + x)) continue
-      if (voids) shapeD += `M${x * CELL} ${y * CELL}h${CELL}v${CELL}h${-CELL}z`
-      if (pieceCells.has(y * level.cols + x)) continue
-      const [px, py] = cellCenter([x, y], CELL)
-      const dotCell = y * level.cols + x
-      dots.push(
-        <circle
-          key={`${x}-${y}`}
-          ref={(el) => { if (el) dotRefs.current.set(dotCell, el); else dotRefs.current.delete(dotCell) }}
-          className="ar-dot"
-          cx={px}
-          cy={py}
-          r={compact ? 0.9 : 0.75}
-        />,
-      )
+  // A drag or pinch re-renders this board on every pointer move, and only the
+  // viewBox changes then. The two big layers are memoised so React skips them.
+  const { dots, shapeD } = useMemo(() => {
+    const pieceCells = new Set([...(level.mirrors ?? []), ...(level.crates ?? []), ...(level.tunnels ?? [])].map((c) => c.y * level.cols + c.x))
+    for (const p of level.portals ?? []) {
+      pieceCells.add(p.a[1] * level.cols + p.a[0])
+      pieceCells.add(p.b[1] * level.cols + p.b[0])
     }
-  }
+    const dots = []
+    let shapeD = ''
+    for (let y = 0; y < level.rows; y += 1) {
+      for (let x = 0; x < level.cols; x += 1) {
+        if (voids?.has(y * level.cols + x)) continue
+        if (voids) shapeD += `M${x * CELL} ${y * CELL}h${CELL}v${CELL}h${-CELL}z`
+        if (pieceCells.has(y * level.cols + x)) continue
+        const [px, py] = cellCenter([x, y], CELL)
+        const dotCell = y * level.cols + x
+        dots.push(
+          <circle
+            key={`${x}-${y}`}
+            ref={(el) => { if (el) dotRefs.current.set(dotCell, el); else dotRefs.current.delete(dotCell) }}
+            className="ar-dot"
+            cx={px}
+            cy={py}
+            r={compact ? 0.9 : 0.75}
+          />,
+        )
+      }
+    }
+    return { dots, shapeD }
+  }, [level, voids, compact])
+
+  const arrowLayer = useMemo(() => level.arrows.map((arrow, i) => {
+    if (hidden.has(i)) return null
+    const pose = arrowPose(arrow, CELL, 0, level)
+    const cells = arrow.cells.map((c) => cellCenter(c, CELL))
+    const hitD = `M${cells.map((p) => p.join(' ')).join(' L')}`
+    const leaving = !!gone[i]
+    const asleep = isSleeper(arrow) && !isAwake(level, gone, i)
+    return (
+      <g
+        key={i}
+        ref={(el) => { groupRefs.current[i] = el }}
+        className={cn(
+          'arrows-arrow',
+          isDiagonal(arrow) && 'is-diag',
+          isBent(arrow) && 'is-bend',
+          isCurved(arrow) && 'is-curve',
+          isDouble(arrow) && 'is-double',
+          isSleeper(arrow) && 'is-sleep',
+          isSleeper(arrow) && !asleep && 'is-awake',
+          i === target && 'is-target',
+          rivals?.has(i) && 'is-rival',
+        )}
+      >
+        <path
+          ref={(el) => { bodyRefs.current[i] = el }}
+          className="ar-body"
+          d={bodyD(pose, arrow)}
+          fill="none"
+          strokeWidth={STROKE}
+          style={{ pointerEvents: 'none' }}
+        />
+        {/* A sleeping arrow is drawn hollow: a dark core runs inside its body
+            until it wakes. */}
+        {isSleeper(arrow) && (
+          <path
+            ref={(el) => { coreRefs.current[i] = el }}
+            className="ar-core"
+            d={bodyD(pose, arrow)}
+            fill="none"
+            strokeWidth={STROKE * 0.42}
+            style={{ pointerEvents: 'none' }}
+          />
+        )}
+        <path
+          ref={(el) => { headRefs.current[i] = el }}
+          className="ar-head"
+          d={headD(pose)}
+          style={{ pointerEvents: 'none' }}
+        />
+        {isDouble(arrow) && (
+          <path
+            ref={(el) => { head2Refs.current[i] = el }}
+            className="ar-head"
+            d={tailHeadD(pose)}
+            style={{ pointerEvents: 'none' }}
+          />
+        )}
+        {isCurved(arrow) && (
+          <g ref={(el) => { hookRefs.current[i] = el }} style={{ pointerEvents: 'none' }}>
+            <path className="ar-hook" d={hookD(arrow)} fill="none" strokeWidth={STROKE * 0.62} />
+            <path className="ar-hook-tip" d={hookTipD(arrow)} />
+          </g>
+        )}
+        {arrow.twist && (
+          <g ref={(el) => { hookRefs.current[i] = el }} style={{ pointerEvents: 'none' }}>
+            {twistMarker(arrow).map((part, k) => (
+              part.fill
+                ? <path key={k} className="ar-hook-tip" d={part.d} />
+                : <path key={k} className="ar-hook" d={part.d} fill="none" strokeWidth={STROKE * 0.55} />
+            ))}
+          </g>
+        )}
+        {interactive && !leaving && !rivals?.has(i) && (
+          <path
+            className="ar-hit"
+            d={hitD}
+            fill="none"
+            stroke="transparent"
+            strokeWidth={CELL * 0.9}
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+            style={{ pointerEvents: 'none' }}
+            tabIndex={0}
+            role="button"
+            aria-label={arrowLabel(arrow, i, asleep)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onTap?.(i)
+              }
+            }}
+          />
+        )}
+      </g>
+    )
+  }), [level, hidden, gone, target, rivals, interactive, onTap])
 
   const view = camOn ? cam : fit
   const zoomBtn = cn(
@@ -1369,102 +1471,7 @@ export default function ArrowsBoard({
         )}
         <g ref={trailRef} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ pointerEvents: 'none' }} />
         <g strokeLinecap="round" strokeLinejoin="round">
-          {level.arrows.map((arrow, i) => {
-            if (hidden.has(i)) return null
-            const pose = arrowPose(arrow, CELL, 0, level)
-            const cells = arrow.cells.map((c) => cellCenter(c, CELL))
-            const hitD = `M${cells.map((p) => p.join(' ')).join(' L')}`
-            const leaving = !!gone[i]
-            const asleep = isSleeper(arrow) && !isAwake(level, gone, i)
-            return (
-              <g
-                key={i}
-                ref={(el) => { groupRefs.current[i] = el }}
-                className={cn(
-                  'arrows-arrow',
-                  isDiagonal(arrow) && 'is-diag',
-                  isBent(arrow) && 'is-bend',
-                  isCurved(arrow) && 'is-curve',
-                  isDouble(arrow) && 'is-double',
-                  isSleeper(arrow) && 'is-sleep',
-                  isSleeper(arrow) && !asleep && 'is-awake',
-                  i === target && 'is-target',
-                  rivals?.has(i) && 'is-rival',
-                )}
-              >
-                <path
-                  ref={(el) => { bodyRefs.current[i] = el }}
-                  className="ar-body"
-                  d={bodyD(pose, arrow)}
-                  fill="none"
-                  strokeWidth={STROKE}
-                  style={{ pointerEvents: 'none' }}
-                />
-                {/* A sleeping arrow is drawn hollow: a dark core runs inside its body
-                    until it wakes. */}
-                {isSleeper(arrow) && (
-                  <path
-                    ref={(el) => { coreRefs.current[i] = el }}
-                    className="ar-core"
-                    d={bodyD(pose, arrow)}
-                    fill="none"
-                    strokeWidth={STROKE * 0.42}
-                    style={{ pointerEvents: 'none' }}
-                  />
-                )}
-                <path
-                  ref={(el) => { headRefs.current[i] = el }}
-                  className="ar-head"
-                  d={headD(pose)}
-                  style={{ pointerEvents: 'none' }}
-                />
-                {isDouble(arrow) && (
-                  <path
-                    ref={(el) => { head2Refs.current[i] = el }}
-                    className="ar-head"
-                    d={tailHeadD(pose)}
-                    style={{ pointerEvents: 'none' }}
-                  />
-                )}
-                {isCurved(arrow) && (
-                  <g ref={(el) => { hookRefs.current[i] = el }} style={{ pointerEvents: 'none' }}>
-                    <path className="ar-hook" d={hookD(arrow)} fill="none" strokeWidth={STROKE * 0.62} />
-                    <path className="ar-hook-tip" d={hookTipD(arrow)} />
-                  </g>
-                )}
-                {arrow.twist && (
-                  <g ref={(el) => { hookRefs.current[i] = el }} style={{ pointerEvents: 'none' }}>
-                    {twistMarker(arrow).map((part, k) => (
-                      part.fill
-                        ? <path key={k} className="ar-hook-tip" d={part.d} />
-                        : <path key={k} className="ar-hook" d={part.d} fill="none" strokeWidth={STROKE * 0.55} />
-                    ))}
-                  </g>
-                )}
-                {interactive && !leaving && !rivals?.has(i) && (
-                  <path
-                    className="ar-hit"
-                    d={hitD}
-                    fill="none"
-                    stroke="transparent"
-                    strokeWidth={CELL * 0.9}
-                    strokeLinecap="square"
-                    strokeLinejoin="miter"
-                    style={{ pointerEvents: 'none' }}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={arrowLabel(arrow, i, asleep)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        onTap?.(i)
-                      }
-                    }}
-                  />
-                )}
-              </g>
-            )
-          })}
+          {arrowLayer}
         </g>
         <g ref={sparkRef} strokeLinecap="round" aria-hidden="true" style={{ pointerEvents: 'none' }} />
       </svg>
