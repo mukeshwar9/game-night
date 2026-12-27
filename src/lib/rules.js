@@ -993,6 +993,7 @@ export const GAME_RULES = {
       '4–8 players in two teams, ▲ ALPHA and ● BRAVO. Each team has one spymaster (★) who sees the secret key; spymasters rotate every board. The host can shuffle teams or move players in the lobby.',
       'On your turn your spymaster gives a ONE-word clue and a number — how many cards it points to. The clue can’t be (or contain) a word on the board.',
       'Guessers tap a card to point at it (teammates see who is pointing where), then tap it again — or GUESS — to lock it in. You get up to number + 1 guesses.',
+      'Waiting? Guessers can pencil-mark words their team likes; only teammates are shown who marked what. A mark is never a guess, and a new board clears them. On your own guessing turn, switch PENCIL on first.',
       'Your own agent: keep guessing. A bystander or the other team’s agent ends your turn. After at least one guess you may END TURN.',
       'Every revealed card is checked against a commitment published before play, so nobody can change the key mid-game.',
     ],

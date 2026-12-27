@@ -31,6 +31,30 @@ describe('Code Words', () => {
     await assertFails(as('bob').ref('games/g1/round/picks').update({ bob: 25 }))
   })
 
+  // Intent (the ask): a teammate can pencil-mark words, and marks must not leak
+  // the key — so only a guesser writes one, and only under their own uid.
+  it('lets a guesser pencil-mark and unmark words under their own uid only', async () => {
+    await put(room('codewords', board({ marks: { alice: null, carol: { 2: true } } })))
+    await assertSucceeds(as('bob').ref('games/g1/round/marks/bob').update({ 7: true, 12: true }))
+    await assertSucceeds(as('bob').ref('games/g1/round/marks/bob').update({ 7: null }))
+    await assertFails(as('bob').ref('games/g1/round/marks/carol').update({ 4: true }))
+    await assertFails(as('bob').ref('games/g1/round/marks/bob').update({ 25: true }))
+    await assertFails(as('bob').ref('games/g1/round/marks/bob').update({ 3: 'ours' }))
+  })
+
+  it('refuses a pencil mark from a spymaster or a player with no team', async () => {
+    await put(room('codewords', board({ teams: { alice: 'A', carol: 'B' } })))
+    await assertFails(as('alice').ref('games/g1/round/marks/alice').update({ 3: true }))
+    await assertFails(as('carol').ref('games/g1/round/marks/carol').update({ 3: true }))
+    await assertFails(as('bob').ref('games/g1/round/marks/bob').update({ 3: true }))
+  })
+
+  it('accepts a whole-room write that carries a teammate\'s marks unchanged', async () => {
+    const r = room('codewords', board({ marks: { bob: { 3: true } } }))
+    await put(r)
+    await assertSucceeds(as('alice').ref('games/g1').set({ ...r, lastActivityAt: Date.now() }))
+  })
+
   it('lets a guess be locked in only by its guesser', async () => {
     await put(room('codewords', board()))
     await assertFails(as('alice').ref('games/g1/round/pending').set({ index: 3, by: 'bob', team: 'A' }))

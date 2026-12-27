@@ -12,6 +12,7 @@ import {
   buildBoard, nextBoardSetup, isSpymaster, spymasterIds, readyToDeal, keyHolders,
   spymastersNeedingSeal, sealContext, applyDeal, validateClue, applyClue, isOnTurnGuesser,
   canGuess, applyGuess, canPass, endTurn, remainingCards, applyReveal, boardScores, tallyWins, cardFontPx,
+  canMark, teamMarks,
 } from '../lib/codeWordsLogic'
 import useSealKey from '../hooks/useSealKey'
 import GameSwitcher from '../components/GameSwitcher'
@@ -43,6 +44,10 @@ import { toast } from 'sonner'
 //     key; a current holder re-seals the seed for it.
 //   * When the board ends, the seed is published so everyone can re-derive
 //     and check the whole key.
+//
+// Pencil marks (`round.marks/{uid}`) come only from guessers, who don't know
+// the key; the rules refuse a spymaster's. Only the marker's team is shown
+// them, but like every room field they are readable by a modified client.
 //
 // REMAINING TRUST LIMITS (no trusted server, so detect-not-prevent):
 //   * The dealer is a spymaster, who must know the key anyway — but a modified
@@ -111,6 +116,7 @@ export default function CodeWordsGame({
   const [clueText, setClueText] = useState('')
   const [clueNumber, setClueNumber] = useState(null)
   const [clueErr, setClueErr] = useState('')
+  const [pencil, setPencil] = useState(false)
 
   // ---------------------------------------------------------------------------
   // Key material (async derivations keyed by the inputs they came from, so a
@@ -304,6 +310,7 @@ export default function CodeWordsGame({
     setClueText('')
     setClueNumber(null)
     setClueErr('')
+    setPencil(false)
   }
 
   // ---------------------------------------------------------------------------
@@ -419,6 +426,22 @@ export default function CodeWordsGame({
     const next = myPick === index ? null : index
     update(ref(db, `games/${gameId}/round/picks`), { [mySeat]: next })
       .catch(() => toast.error('CONNECTION PROBLEM — TRY AGAIN'))
+  }
+
+  const toggleMark = (index) => {
+    if (!canMark(round, mySeat, index)) return
+    sounds.step()
+    const next = round.marks[mySeat]?.[index] ? null : true
+    update(ref(db, `games/${gameId}/round/marks/${mySeat}`), { [index]: next })
+      .catch(() => toast.error('MARK FAILED — CHECK CONNECTION'))
+  }
+
+  // A tap means "guess" only on my team's guessing turn with the pencil down;
+  // any other time it is a note.
+  const tapCard = (index) => {
+    if (!amGuesser || pencil) toggleMark(index)
+    else if (myPick === index) lockGuess(index)
+    else pointAt(index)
   }
 
   const lockGuess = (index) => runGuess(async () => {
@@ -551,6 +574,8 @@ export default function CodeWordsGame({
     if (round.teams[uid] !== turn) continue
     ;(pickersByCard[i] ||= []).push(uid)
   }
+  const marksByCard = teamMarks(round, myTeam, order)
+  const markers = order.filter(uid => Object.values(marksByCard).some(uids => uids.includes(uid)))
   const guessesLeftLabel = round.clue ? `${round.guessesLeft} GUESS${round.guessesLeft === 1 ? '' : 'ES'} LEFT` : ''
 
   const roleLine = !isPlayer || !myTeam
@@ -632,7 +657,9 @@ export default function CodeWordsGame({
           const pending = round.pending?.index === i
           const mine = myPick === i
           const pickers = pickersByCard[i] || []
-          const clickable = amGuesser && !rev && !round.pending && !guessing
+          const marks = marksByCard[i] || []
+          const pointing = amGuesser && !pencil
+          const clickable = pointing ? !rev && !round.pending && !guessing : canMark(round, mySeat, i)
           return (
             <button
               key={i}
@@ -641,9 +668,9 @@ export default function CodeWordsGame({
               data-word={word}
               data-identity={identities?.[i] ?? rev?.t ?? ''}
               data-revealed={rev ? rev.t : ''}
-              onClick={() => (mine ? lockGuess(i) : pointAt(i))}
+              onClick={() => tapCard(i)}
               disabled={!clickable}
-              aria-label={`${word}${rev ? `, ${IDENTITY_NAME[rev.t]}` : known ? `, key: ${IDENTITY_NAME[known]}` : ''}${mine ? ', your pick — tap again to guess' : ''}`}
+              aria-label={`${word}${rev ? `, ${IDENTITY_NAME[rev.t]}` : known ? `, key: ${IDENTITY_NAME[known]}` : ''}${mine ? ', your pick — tap again to guess' : ''}${marks.length ? `, pencil mark by ${marks.map(nameOf).join(', ')}` : ''}`}
               className={cn(
                 'relative min-h-12 rounded border-2 px-0.5 py-1.5 flex items-center justify-center text-center transition',
                 'font-mono text-[10px] sm:text-[11px] uppercase leading-tight [overflow-wrap:anywhere]',
@@ -662,6 +689,11 @@ export default function CodeWordsGame({
               {badCards[i] && (
                 <span className="absolute top-0 right-0.5 font-pixel text-[8px] text-retro-danger" title="Reveal failed verification">⚠</span>
               )}
+              {marks.length > 0 && (
+                <span className={cn('absolute top-0 right-0.5 max-w-[calc(100%-0.9rem)] font-pixel text-[8px] truncate', TEAM_TEXT[myTeam])} aria-hidden="true" data-testid={`cw-marks-${i}`}>
+                  ✎{marks.length > 1 ? marks.length : nameOf(marks[0]).slice(0, 3).toUpperCase()}
+                </span>
+              )}
               {/* shrink-to-fit: a long word stays whole instead of splitting mid-word */}
               <span className={cn(rev && 'line-through decoration-1 opacity-80')} style={{ fontSize: `${cardFontPx(word)}px` }}>{word}</span>
               {pickers.length > 0 && !rev && (
@@ -673,6 +705,28 @@ export default function CodeWordsGame({
           )
         })}
       </div>
+
+      {/* Who pencilled what: the cards only have room for a short tag. */}
+      {phase !== 'over' && markers.length > 0 && (
+        <div className="bg-retro-surface border border-retro-border/60 rounded p-2.5 space-y-1" data-testid="cw-pencil-list">
+          <p className="font-pixel text-[8px] text-retro-dim tracking-widest">TEAM PENCIL MARKS</p>
+          {markers.map(uid => (
+            <p key={uid} className="font-mono text-[10px] text-retro-dim leading-snug">
+              <span className={cn(uid === mySeat ? 'text-retro-cta' : TEAM_TEXT[myTeam])}>✎ {nameOf(uid)}{uid === mySeat ? ' (YOU)' : ''}</span>
+              {': '}
+              <span className="uppercase text-retro-text">
+                {round.words.filter((_, i) => marksByCard[i]?.includes(uid)).join(', ')}
+              </span>
+            </p>
+          ))}
+        </div>
+      )}
+
+      {phase !== 'over' && myTeam && !amSpymaster && !amGuesser && (
+        <p className="text-center font-mono text-[10px] text-retro-dim">
+          Tap a word to pencil-mark it for your team. A mark is not a guess.
+        </p>
+      )}
 
       {/* Spymaster: give a clue */}
       {phase === 'clue' && turnSpymaster === mySeat && myKey && (
@@ -722,10 +776,23 @@ export default function CodeWordsGame({
       {phase === 'guess' && amGuesser && (
         <div className="space-y-2 text-center">
           <p className="font-mono text-[10px] text-retro-dim">
-            Tap a card to point at it (your team sees it). Tap it again — or GUESS — to lock it in.
+            {pencil
+              ? 'Pencil on: tap words to mark them. A mark is not a guess.'
+              : 'Tap a card to point at it (your team sees it). Tap it again — or GUESS — to lock it in.'}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            {myPick != null && !round.revealed[myPick] && (
+            <button
+              type="button"
+              onClick={() => setPencil(on => !on)}
+              aria-pressed={pencil}
+              className={cn(
+                'px-4 py-2.5 border-2 font-pixel text-[10px] rounded press',
+                pencil ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-edge text-retro-dim',
+              )}
+            >
+              ✎ PENCIL
+            </button>
+            {!pencil && myPick != null && !round.revealed[myPick] && (
               <button
                 onClick={() => lockGuess(myPick)}
                 disabled={guessing || !!round.pending}

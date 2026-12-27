@@ -183,6 +183,20 @@ export function normalizePicks(raw) {
   return out
 }
 
+/** `{ [uid]: { [cardIndex]: true } }` — pencil marks. Numeric keys can read back
+ *  as an array, so entries are mapped by key, never compacted. */
+export function normalizeMarks(raw) {
+  const out = {}
+  if (!raw || typeof raw !== 'object') return out
+  for (const [uid, cards] of Object.entries(raw)) {
+    for (const [key, on] of Object.entries(cards || {})) {
+      const i = Number(key)
+      if (on === true && Number.isInteger(i) && i >= 0 && i < CW_SIZE) (out[uid] ||= {})[i] = true
+    }
+  }
+  return out
+}
+
 /** The whole `game.round` with defaults — safe to read anywhere in the page. */
 export function normalizeRound(raw) {
   if (!raw || typeof raw !== 'object') return null
@@ -202,6 +216,7 @@ export function normalizeRound(raw) {
     guessesLeft: raw.guessesLeft ?? 0,
     guessesMade: raw.guessesMade ?? 0,
     picks: normalizePicks(raw.picks),
+    marks: normalizeMarks(raw.marks),
     pending: raw.pending && Number.isInteger(raw.pending.index) ? { ...raw.pending } : null,
     revealed: normalizeRevealed(raw.revealed),
     winner: TEAM_IDS.includes(raw.winner) ? raw.winner : null,
@@ -254,6 +269,7 @@ export function buildBoard({ board, nonce, teams, spymasters, startTeam, words, 
     guessesLeft: 0,
     guessesMade: 0,
     picks: null,
+    marks: null,
     pending: null,
     revealed: null,
     winner: null,
@@ -439,6 +455,31 @@ export function applyReveal(round, { index, identity, salt }) {
     return { round: { ...next, guessesLeft }, outcome: 'hit' }
   }
   return { round: endTurn(next), outcome: 'miss' }
+}
+
+// ---------------------------------------------------------------------------
+// Pencil marks — a teammate's note on a word, on anyone's turn. Never a guess:
+// nothing above reads them. They last the whole board, unlike picks.
+// ---------------------------------------------------------------------------
+
+/** Guessers only: a spymaster's mark would hand their team the key. */
+export function canMark(round, uid, index) {
+  return !!round && (round.phase === 'clue' || round.phase === 'guess') && !!uid &&
+    !!round.teams?.[uid] && !isSpymaster(round, uid) &&
+    Number.isInteger(index) && index >= 0 && index < CW_SIZE && !round.revealed?.[index]
+}
+
+/** `team`'s marks on still-hidden cards: `{ [cardIndex]: uid[] }`, in seat order. */
+export function teamMarks(round, team, order) {
+  const out = {}
+  for (const uid of order || []) {
+    if (!team || round?.teams?.[uid] !== team || isSpymaster(round, uid)) continue
+    for (const key of Object.keys(round.marks?.[uid] || {})) {
+      const i = Number(key)
+      if (!round.revealed?.[i]) (out[i] ||= []).push(uid)
+    }
+  }
+  return out
 }
 
 // ---------------------------------------------------------------------------
