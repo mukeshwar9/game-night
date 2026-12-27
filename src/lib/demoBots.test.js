@@ -793,3 +793,63 @@ describe('observeDemoMove', () => {
     expect(observeDemoMove('tictactoe', {}, 3)).toBeNull()
   })
 })
+
+// Intent (GAP-45): the Pop Out CPU pops its own bottom discs, and a full board
+// with a legal pop no longer leaves it without a move.
+describe('pickBotMove — connectfourpop pops', () => {
+  const board = rows => rows.join('').split('').map(c => (c === '.' ? '' : c))
+  // Full board with no four; O owns the bottom disc of columns 1, 3, 5 and 6.
+  const full = board([
+    'XXOOXXO',
+    'OOXXOOX',
+    'XXOOXXO',
+    'OOXXOOX',
+    'XXOOXXO',
+    'XOXOXOO',
+  ])
+
+  for (const level of BOT_DIFFICULTIES) {
+    it(`${level}: pops its own disc when no column has room`, () => {
+      const move = pickBotMove('connectfourpop', boardGame(full), 'O', level)
+      expect(move.action).toBe('pop')
+      expect([1, 3, 5, 6]).toContain(move.col)
+    })
+  }
+
+  // Full board with no four. O may pop columns 1, 3, 5 or 6; popping 3 or 6
+  // slides discs into a row of four for X.
+  const traps = board([
+    'XOOOXXO',
+    'OOXXOOX',
+    'XXOOXXO',
+    'OOXXOXX',
+    'XXOOXXO',
+    'XOXOXOO',
+  ])
+
+  for (const level of ['normal', 'hard']) {
+    it(`${level}: never pops a four for the other player`, () => {
+      for (let seed = 1; seed <= 8; seed++) {
+        const move = withSeed(seed, () => pickBotMove('connectfourpop', boardGame(traps), 'O', level))
+        expect([1, 5]).toContain(move.col)
+      }
+    })
+  }
+
+  // Popping column 0 slides its upper discs down and completes O's row of four.
+  // No drop wins.
+  const popWins = board([
+    '.......',
+    '.......',
+    '.......',
+    'OXX....',
+    'XOOO...',
+    'OXXO...',
+  ])
+
+  for (const level of ['normal', 'hard']) {
+    it(`${level}: pops to win`, () => {
+      expect(pickBotMove('connectfourpop', boardGame(popWins), 'O', level)).toEqual({ col: 0, action: 'pop' })
+    })
+  }
+})
