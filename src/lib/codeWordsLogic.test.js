@@ -5,7 +5,7 @@ import {
   normalizeRevealed, normalizePicks, normalizeRound, canStartBoard, buildBoard, nextBoardSetup,
   isSpymaster, spymasterIds, readyToDeal, keyHolders, spymastersNeedingSeal, applyDeal,
   validateClue, applyClue, isOnTurnGuesser, canGuess, applyGuess, canPass, endTurn,
-  remainingCards, applyReveal, boardScores, tallyWins, normalizeWins, codeWordsPlacements, rosters, sealContext, randomSeed, cardFontPx,
+  remainingCards, applyReveal, boardScores, tallyWins, normalizeWins, codeWordsPlacements, rosters, sealContext, randomSeed, cardFontPx, normalizeMarks, canMark, teamMarks,
 } from './codeWordsLogic'
 import { CODE_WORDS } from './decks/codewords'
 import { overlapsWord } from './wordMatch'
@@ -273,6 +273,53 @@ describe('guessing', () => {
   it('endTurn hands the clue to the other team', () => {
     const e = endTurn({ ...withClue(liveBoard()), guessesMade: 1, picks: { c: 1 } })
     expect(e).toMatchObject({ phase: 'clue', turn: 'B', clue: null, guessesLeft: 0, guessesMade: 0, picks: null, pending: null })
+  })
+})
+
+// Intent (the ask): waiting players pencil-mark words, teammates see who did,
+// a mark never counts as a guess, a new board clears them, the key stays secret.
+describe('pencil marks', () => {
+  it('lets a guesser mark on either team\'s turn, never a spymaster or a revealed card', () => {
+    const clueing = liveBoard()
+    const guessing = withClue(liveBoard())
+    expect(canMark(clueing, 'c', 3)).toBe(true)
+    expect(canMark(clueing, 'd', 3)).toBe(true)
+    expect(canMark(guessing, 'd', 3)).toBe(true)
+    expect(canMark(clueing, 'a', 3)).toBe(false)
+    expect(canMark(clueing, 'b', 3)).toBe(false)
+    expect(canMark(clueing, 'stranger', 3)).toBe(false)
+    expect(canMark({ ...clueing, revealed: { 3: { t: 'N' } } }, 'c', 3)).toBe(false)
+    expect(canMark({ ...clueing, phase: 'over' }, 'c', 3)).toBe(false)
+  })
+
+  it('reads marks back by card number, even when Firebase returns an array', () => {
+    expect(normalizeMarks({ c: [true, null, true], d: { 24: true, 25: true, 4: 'x' } }))
+      .toEqual({ c: { 0: true, 2: true }, d: { 24: true } })
+    expect(normalizeRound({ phase: 'clue' }).marks).toEqual({})
+    expect(normalizeRound({ phase: 'clue', marks: { c: [true] } }).marks).toEqual({ c: { 0: true } })
+  })
+
+  it('shows a team only its own marks on hidden cards, in seat order', () => {
+    const round = {
+      ...liveBoard(), teams: { ...TEAMS, e: 'A' },
+      marks: { e: { 5: true, 9: true }, c: { 5: true }, d: { 6: true }, a: { 7: true } },
+      revealed: { 9: { t: 'A' } },
+    }
+    expect(teamMarks(round, 'A', [...ORDER, 'e'])).toEqual({ 5: ['c', 'e'] })
+    expect(teamMarks(round, null, ORDER)).toEqual({})
+  })
+
+  it('keeps marks through a clue, a guess and a turn change, without counting them as guesses', () => {
+    const marked = { ...liveBoard(), marks: { c: { 3: true } } }
+    const clued = withClue(marked)
+    expect(clued).toMatchObject({ pending: null, guessesMade: 0, guessesLeft: 3, marks: { c: { 3: true } } })
+    expect(canPass(clued, 'c')).toBe(false)
+    const passed = endTurn(applyReveal(applyGuess(clued, { uid: 'c', index: 0 }), { index: 0, identity: 'A', salt: 's' }).round)
+    expect(passed.marks).toEqual({ c: { 3: true } })
+  })
+
+  it('starts the next board with no marks', () => {
+    expect(buildBoard({ board: 2, nonce: 'n2', teams: TEAMS, spymasters: SPY, startTeam: 'B', words: WORDS }).marks).toBeNull()
   })
 })
 
