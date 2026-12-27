@@ -450,6 +450,8 @@ export function createDartsScene(canvas, { onThrow, onPhase } = {}) {
     cam.x += (camT.x - cam.x) * f
     cam.y += (camT.y - cam.y) * f
     cam.z += (camT.z - cam.z) * f
+    // The ease never quite arrives: finish it, so a resting view repeats exactly.
+    if (Math.abs(camT.x - cam.x) < 0.02 && Math.abs(camT.y - cam.y) < 0.02 && Math.abs(camT.z - cam.z) < 0.0005) Object.assign(cam, camT)
     shake *= Math.exp(-dt * 14)
     if (shake < 0.1) shake = 0
   }
@@ -587,16 +589,27 @@ export function createDartsScene(canvas, { onThrow, onPhase } = {}) {
     }
   }
 
-  function render(now, dt) {
-    refreshTheme()
-    ensureBoard()
-    update(now, dt)
-    const wob = wobble(now)
+  /** An offscreen copy of the stage, painted by `paint(c)` when `key` changes. */
+  function layer(old, key, paint) {
+    if (old?.key === key) return old
+    const cv = old?.cv ?? document.createElement('canvas')
+    const next = { cv, key }
+    if (!old) cv.addEventListener('contextrestored', () => { still = null; vignette = null })
+    cv.width = canvas.width
+    cv.height = canvas.height
+    const c = cv.getContext('2d')
+    c.setTransform(dpr, 0, 0, dpr, 0, 0)
+    paint(c)
+    return next
+  }
+  let still = null    // the wall and the board, while the camera rests
+  let vignette = null
+  let lastView = ''
+
+  /** The wall, its spotlight and the board, seen from the camera. */
+  function paintStage(ctx, light, sx, sy) {
     const c = vc()
-    const light = lum(T.bg) > 140
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    // Wall and spotlight.
-    let gr = ctx.createRadialGradient(c.x - cam.x * 4, c.y - 70, 30, c.x, c.y, 360 * (W / REF_W))
+    const gr = ctx.createRadialGradient(c.x - cam.x * 4, c.y - 70, 30, c.x, c.y, 360 * (W / REF_W))
     gr.addColorStop(0, rgb(lighten(T.surface, light ? 0.5 : 0.1)))
     gr.addColorStop(0.5, rgb(T.deep))
     gr.addColorStop(1, rgb(mix(T.bg, [0, 0, 0], light ? 0.3 : 0.55)))
@@ -606,16 +619,36 @@ export function createDartsScene(canvas, { onThrow, onPhase } = {}) {
     ctx.fillStyle = rgb(T.text)
     for (let x = -20 - ((cam.x * 0.2) % 29); x < W; x += 29) ctx.fillRect(x, 0, 1.5, H)
     ctx.globalAlpha = 1
-
-    // The board, in millimetres.
     const k = pxPerMm() * cam.z
-    const ox = c.x - cam.x * k + (Math.random() - 0.5) * shake
-    const oy = c.y - cam.y * k + (Math.random() - 0.5) * shake
     ctx.save()
-    ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy)
+    ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (c.x - cam.x * k + sx), dpr * (c.y - cam.y * k + sy))
     ctx.fillStyle = 'rgba(0,0,0,.45)'
     ctx.beginPath(); ctx.arc(10, 18, RADII.edge + 26, 0, TAU); ctx.fill()
     ctx.drawImage(board.canvas, -board.half, -board.half, board.half * 2, board.half * 2)
+    ctx.restore()
+  }
+
+  function render(now, dt) {
+    refreshTheme()
+    ensureBoard()
+    update(now, dt)
+    const wob = wobble(now)
+    const c = vc()
+    const light = lum(T.bg) > 140
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const sx = (Math.random() - 0.5) * shake
+    const sy = (Math.random() - 0.5) * shake
+    const size = `${canvas.width}x${canvas.height}|${W}x${H}|${boardKey}`
+    const view = `${size}|${cam.x}|${cam.y}|${cam.z}`
+    if (!shake && view === lastView) {
+      still = layer(still, view, (c2) => paintStage(c2, light, 0, 0))
+      ctx.drawImage(still.cv, 0, 0, W, H)
+    } else paintStage(ctx, light, sx, sy)
+    lastView = view
+
+    const k = pxPerMm() * cam.z
+    ctx.save()
+    ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (c.x - cam.x * k + sx), dpr * (c.y - cam.y * k + sy))
     drawOverlays(now)
     ctx.restore()
 
@@ -639,11 +672,14 @@ export function createDartsScene(canvas, { onThrow, onPhase } = {}) {
     }
 
     // Vignette, then the hand and its spare darts over it.
-    gr = ctx.createRadialGradient(c.x, c.y, 150 * (W / REF_W), c.x, c.y, 330 * (W / REF_W))
-    gr.addColorStop(0, 'rgba(0,0,0,0)')
-    gr.addColorStop(1, light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.6)')
-    ctx.fillStyle = gr
-    ctx.fillRect(0, 0, W, H)
+    vignette = layer(vignette, size, (ctx) => {
+      const gr = ctx.createRadialGradient(c.x, c.y, 150 * (W / REF_W), c.x, c.y, 330 * (W / REF_W))
+      gr.addColorStop(0, 'rgba(0,0,0,0)')
+      gr.addColorStop(1, light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.6)')
+      ctx.fillStyle = gr
+      ctx.fillRect(0, 0, W, H)
+    })
+    ctx.drawImage(vignette.cv, 0, 0, W, H)
     drawHand(now, wob)
 
     // Popups.
