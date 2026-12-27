@@ -21,7 +21,7 @@ import {
 import {
   ARROWS_CHAPTERS,
   ARROWS_LEVEL_COUNT,
-  ARROWS_LEVEL_SPECS,
+  arrowsLevelIntro,
   ARROWS_TWIST_TIPS,
   chapterCleared,
   endlessLevel,
@@ -564,7 +564,7 @@ export default function ArrowsSolo() {
             return { before, after }
           }}
           onRestart={() => setAttempt((a) => a + 1)}
-          intro={ARROWS_LEVEL_SPECS[n - 1].intro ?? null}
+          intro={arrowsLevelIntro(n) ?? null}
           onBack={back}
           backLabel="CHAPTERS"
           next={hasNext ? { label: `NEXT · LEVEL ${n + 1} · ${nextBoard.cols}×${nextBoard.rows}`, onClick: () => start({ kind: 'level', n: n + 1 }) } : null}

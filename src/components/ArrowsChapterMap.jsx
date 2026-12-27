@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import {
   ARROWS_CHAPTERS,
   ARROWS_LEVEL_COUNT,
-  ARROWS_LEVEL_SPECS,
+  arrowsLevelIntro,
   chapterGoal,
   getArrowsLevel,
   isLevelUnlocked,
@@ -51,7 +51,7 @@ function LevelGrid({ chapter, progress, onPlay }) {
         const n = chapter.from + k
         const open = isLevelUnlocked(progress, n)
         const got = levelStars(progress, n)
-        const intro = ARROWS_LEVEL_SPECS[n - 1].intro
+        const intro = arrowsLevelIntro(n)
         const fresh = open && isNewBoard(progress, n)
         return (
           <button
