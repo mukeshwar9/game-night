@@ -328,18 +328,25 @@ export function ordinal(rank) {
   return `${n}${suffix}`
 }
 
-/** Normalize a stored raceResult (Firebase may drop empty maps/arrays). */
+/** A stored list of ids: Firebase returns one with gaps as an index-keyed object. */
+function idList(raw) {
+  if (Array.isArray(raw)) return raw.filter(Boolean)
+  if (!isObj(raw)) return []
+  return Object.keys(raw).filter(k => /^\d+$/.test(k)).sort((a, b) => a - b).map(k => raw[k]).filter(Boolean)
+}
+
+/**
+ * Normalize a stored raceResult (Firebase may drop empty maps/arrays). `order` ranks
+ * `round.racers`, which leaves out Side Kick's bots; `grid` is the finishing order with
+ * them, saved by the game's `decorate` hook (null in games that save none).
+ */
 export function normalizeRaceResult(raw) {
   if (!isObj(raw)) return null
-  const order = Array.isArray(raw.order)
-    ? raw.order.filter(Boolean)
-    : isObj(raw.order)
-      ? Object.keys(raw.order).filter(k => /^\d+$/.test(k)).sort((a, b) => a - b).map(k => raw.order[k]).filter(Boolean)
-      : []
   return {
     roundId: raw.roundId ?? null,
     gameType: raw.gameType ?? null,
-    order,
+    order: idList(raw.order),
+    grid: raw.grid ? idList(raw.grid) : null,
     ranks: isObj(raw.ranks) ? raw.ranks : {},
     scores: isObj(raw.scores) ? raw.scores : {},
     dnf: isObj(raw.dnf) ? raw.dnf : {},
