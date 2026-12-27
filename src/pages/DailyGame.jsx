@@ -7,7 +7,7 @@ import {
   todayKey, seedFromDate, readBest, writeBest, getDailyNumber, bumpStreak, readHistory,
   msUntilNextDaily, formatCountdown, localDateLabel, weekdayInitial,
 } from '../lib/daily'
-import { getCurrentStreak, getBestStreak, getLast7Days } from '../lib/dailyStreakLogic'
+import { getCurrentStreak, getBestStreak, getLast7Days, addDaysToKey, localDayKey } from '../lib/dailyStreakLogic'
 import { shareResult } from '@/lib/shareCard'
 import { shareUrl } from '@/lib/platform'
 import { cn } from '@/lib/utils'
@@ -58,7 +58,11 @@ export default function DailyGame() {
 
   const currentStreak = getCurrentStreak(history, date)
   const bestStreak = getBestStreak(history)
-  const last7 = getLast7Days(history, date)
+  // The strip holds the last seven puzzles. Its last box is today's, so the days
+  // it names count back from the player's own day, like the date at the top.
+  const last7 = getLast7Days(history, date).map((day, i, days) => ({
+    ...day, shownDate: addDaysToKey(localDayKey(now), i + 1 - days.length),
+  }))
 
   const start = () => {
     correctRef.current = 0
@@ -323,7 +327,7 @@ export default function DailyGame() {
           </div>
           <div className="flex justify-center gap-1.5">
             {last7.map(day => (
-              <div key={day.date} className="flex flex-col items-center gap-1 w-8">
+              <div key={day.date} aria-current={day.date === date ? 'date' : undefined} className="flex flex-col items-center gap-1 w-8">
                 {/* Score inside played days; the weekday initial underneath. */}
                 <div
                   className={cn(
@@ -331,12 +335,12 @@ export default function DailyGame() {
                     day.played ? 'bg-retro-win border-retro-win text-retro-bg' : 'border-retro-border',
                     day.date === date && 'ring-1 ring-retro-cta ring-offset-1 ring-offset-retro-card',
                   )}
-                  title={day.played ? `${day.date}: ${day.score}` : day.date}
+                  title={day.played ? `${day.shownDate}: ${day.score}` : day.shownDate}
                 >
                   {day.played ? day.score : ''}
                 </div>
                 <p className={cn('font-pixel text-[8px] leading-none', day.date === date ? 'text-retro-cta' : 'text-retro-dim')}>
-                  {weekdayInitial(day.date)}
+                  {weekdayInitial(day.shownDate)}
                 </p>
               </div>
             ))}

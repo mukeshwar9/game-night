@@ -4,7 +4,7 @@
 // date strings. Date arithmetic is done via Date.UTC on split y/m/d
 // components (never `new Date(dateString)`), matching src/lib/daily.js's
 // pattern — this keeps every calculation timezone-safe regardless of the
-// caller's local offset.
+// caller's local offset. Only localDayKey() reads that offset, on purpose.
 
 function toUTCms(dateStr) {
   const [y, m, d] = dateStr.split('-').map(Number)
@@ -18,6 +18,14 @@ function fromUTCms(ms) {
 
 export function addDaysToKey(dateStr, delta) {
   return fromUTCms(toUTCms(dateStr) + delta * 86_400_000)
+}
+
+// yyyy-mm-dd of the player's own calendar day, for what a screen calls today.
+// Puzzles, scores and streaks stay on the UTC day (daily.js todayKey), which is
+// another day than this one until the puzzle changes east of UTC, and after it
+// changes west.
+export function localDayKey(now = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
 // Consecutive run of played days ending today (or, if today hasn't been
