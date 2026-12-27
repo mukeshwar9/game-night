@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { COURT_W, COURT_H } from '../lib/airhockeyLogic'
 import { isTurned, pointOnCourt, stepOnCourt } from '../lib/turnedCourtLogic'
+import { shouldIgnoreGameKey } from '../lib/keyGuard'
 
 // Captures local mallet TARGET position from pointer drag on the table (plus
 // an arrow/WASD keyboard fallback) — continuous input, not edge-triggered,
@@ -60,16 +61,21 @@ export function useAirhockeyControls(tableRef, mySymbol, enabled = true) {
   useEffect(() => {
     if (!enabled) return
     const kd = (e) => {
+      if (shouldIgnoreGameKey(e)) return
       keysRef.current.add(e.key.toLowerCase())
       const el = tableRef.current
       if (el) turnedRef.current = isTurned(el.getBoundingClientRect())
     }
     const ku = (e) => keysRef.current.delete(e.key.toLowerCase())
+    // A window switch swallows the keyup, which would leave the mallet running.
+    const blur = () => keysRef.current.clear()
     window.addEventListener('keydown', kd)
     window.addEventListener('keyup', ku)
+    window.addEventListener('blur', blur)
     return () => {
       window.removeEventListener('keydown', kd)
       window.removeEventListener('keyup', ku)
+      window.removeEventListener('blur', blur)
     }
   }, [tableRef, enabled])
 

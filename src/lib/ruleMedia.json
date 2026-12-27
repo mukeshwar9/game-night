@@ -6204,8 +6204,8 @@
         }
       ],
       "bytes": {
-        "light": 44334,
-        "dark": 32092
+        "light": 45446,
+        "dark": 31906
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -6244,8 +6244,8 @@
         "src/lib/spring.js",
         "src/pages/PaintDemo.jsx"
       ],
-      "sourceHash": "559bfb81b0be",
-      "assetHash": "52d4de6e423f"
+      "sourceHash": "e31144f75965",
+      "assetHash": "8d6e422b153a"
     },
     "pairs": {
       "w": 242,
@@ -6739,7 +6739,7 @@
         {
           "cap": 0,
           "box": {
-            "x": 62.76737967914438,
+            "x": 57.26270216671541,
             "y": 95.27747724887635,
             "w": 19.56885026737968,
             "h": 1.9780359565807326
@@ -6748,9 +6748,9 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 57.26270216671541,
+              "x": 56.16176421629554,
               "y": 95.27747724887635,
-              "w": 19.56885026737968,
+              "w": 19.568846187489555,
               "h": 1.9780359565807326
             },
             "w": 172,
@@ -6760,16 +6760,16 @@
         {
           "cap": 1,
           "box": {
-            "x": 79.46808185983211,
+            "x": 68.27205719157337,
             "y": 95.27747724887635,
-            "w": 19.46476063829787,
+            "w": 19.56885026737968,
             "h": 1.9780359565807326
           },
           "w": 172,
           "h": 340,
           "dark": {
             "box": {
-              "x": 68.27205719157337,
+              "x": 67.17112332104362,
               "y": 95.27747724887635,
               "w": 19.56885026737968,
               "h": 1.9780359565807326
@@ -6780,8 +6780,8 @@
         }
       ],
       "bytes": {
-        "light": 20961,
-        "dark": 23237
+        "light": 20996,
+        "dark": 23256
       },
       "sources": [
         "src/components/PongArena.jsx",
@@ -6796,6 +6796,7 @@
         "src/lib/festiveSound.js",
         "src/lib/festiveSoundLogic.js",
         "src/lib/haptics.js",
+        "src/lib/keyGuard.js",
         "src/lib/platform.js",
         "src/lib/pongLogic.js",
         "src/lib/rules.js",
@@ -6805,8 +6806,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/PongDemo.jsx"
       ],
-      "sourceHash": "571c6efe1a6f",
-      "assetHash": "482f94debfbf"
+      "sourceHash": "f7da72d42448",
+      "assetHash": "815497cbf551"
     },
     "quarto": {
       "w": 184,
@@ -7831,8 +7832,8 @@
         }
       ],
       "bytes": {
-        "light": 39951,
-        "dark": 30089
+        "light": 40060,
+        "dark": 29862
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -7871,8 +7872,8 @@
         "src/lib/spring.js",
         "src/pages/demos/SnakeDemo.jsx"
       ],
-      "sourceHash": "df0f998e46fb",
-      "assetHash": "5a405f5d939d"
+      "sourceHash": "29623fb71891",
+      "assetHash": "514eeed0e426"
     },
     "sos": {
       "w": 228,
@@ -8171,8 +8172,8 @@
         }
       ],
       "bytes": {
-        "light": 52516,
-        "dark": 34255
+        "light": 52932,
+        "dark": 34465
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -8211,8 +8212,8 @@
         "src/lib/spring.js",
         "src/pages/SpaceduelDemo.jsx"
       ],
-      "sourceHash": "cd3e08b45fee",
-      "assetHash": "a2708a50030b"
+      "sourceHash": "3a40a23e73c1",
+      "assetHash": "05c14acb5037"
     },
     "spyfair": {
       "w": 374,
@@ -8425,8 +8426,8 @@
         }
       ],
       "bytes": {
-        "light": 70395,
-        "dark": 54138
+        "light": 70869,
+        "dark": 54231
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -8462,8 +8463,8 @@
         "src/lib/sumoLogic.js",
         "src/pages/SumoDemo.jsx"
       ],
-      "sourceHash": "7ad8a853d514",
-      "assetHash": "dccbd3c240cb"
+      "sourceHash": "80167f97c1ff",
+      "assetHash": "5ef0520a8c2e"
     },
     "tictactoe": {
       "w": 316,
@@ -8766,7 +8767,7 @@
         "src/lib/tronLogic.js",
         "src/pages/TronDemo.jsx"
       ],
-      "sourceHash": "8aa7858f3563",
+      "sourceHash": "40337d4b5e11",
       "assetHash": "4a2e8e5e191e"
     },
     "typing": {
@@ -9733,7 +9734,7 @@
       "assetHash": "24756d67663c"
     }
   },
-  "commit": "46cfd939",
+  "commit": "2ff263ed",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",

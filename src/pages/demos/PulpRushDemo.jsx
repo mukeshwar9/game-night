@@ -164,12 +164,12 @@ export default function PulpRushDemo() {
     const o = fields.O.players.O
     return (
       <div className="fixed inset-0 z-50 bg-retro-bg flex flex-col items-center justify-between py-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] select-none" style={{ touchAction: 'none' }}>
-        <div className="rotate-180 flex flex-col items-center gap-1">
-          <PlayerHud label="P2" score={o.score} tone="p2" />
+        <div className="flex flex-col items-center gap-1">
           <div className="relative" style={{ width: fieldWidth }}>
-            <PulpField course={course} field={fields.O} t={t} clock={clock} onSwipe={(p, seg) => handleSwipe('O', p, seg)} playerAt={() => 'O'} trailFor={() => 'p2'} fx={fx.O} stunned={o.stunUntil > t && t >= 0} className="w-full" label="Player 2 field" />
-            {counting && <Countdown n={countLabel} />}
+            <PulpField course={course} field={fields.O} t={t} clock={clock} onSwipe={(p, seg) => handleSwipe('O', p, seg)} playerAt={() => 'O'} trailFor={() => 'p2'} fx={fx.O} stunned={o.stunUntil > t && t >= 0} rotated className="w-full" label="Player 2 field" />
+            {counting && <Countdown n={countLabel} className="rotate-180" />}
           </div>
+          <div className="rotate-180"><PlayerHud label="P2" score={o.score} tone="p2" /></div>
         </div>
         <div className="w-full max-w-md flex items-center gap-2 px-3">
           <span className="font-pixel text-[9px] text-retro-p2 w-8 text-center">{o.score}</span>
@@ -232,9 +232,9 @@ function PlayerHud({ label, score, tone, compact = false }) {
   )
 }
 
-function Countdown({ n }) {
+function Countdown({ n, className }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/50 pointer-events-none">
+    <div className={cn('absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/50 pointer-events-none', className)}>
       <p className="font-pixel text-5xl text-retro-win text-glow-win">{n}</p>
       <p className="font-pixel text-[9px] text-retro-dim arcade-blink">GET READY!</p>
     </div>

@@ -259,7 +259,7 @@ export default function FenderBenderGame({
         )}
       />
       <FenderPad
-        seat={mySeat} name={names[mySymbol]} bind={ctl.bind} getKnob={ctl.getKnob}
+        seat={mySeat} name={names[mySymbol]} bind={ctl.bind} getKnob={ctl.getKnob} release={ctl.release}
         info={hud ? { ...hud[mySeat], pts: undefined } : undefined}
         enabled={playing && conn.status === 'connected'}
       />

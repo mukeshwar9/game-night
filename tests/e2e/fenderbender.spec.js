@@ -89,3 +89,43 @@ test('Fender Bender: the still layers are painted once, and again only when the 
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'midnight'))
   await expect.poll(() => page.evaluate(() => window.__vignette)).toBeGreaterThan(painted)
 })
+
+// Intent: a thumb left on the pad when a round ends must not drive the next one.
+test('Fender Bender: a pad held through the end of a round starts the next one at rest', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const alice = await newPlayer(browser)
+  const bob = await newPlayer(browser)
+  await onboard(alice.page, 'Alice')
+  await createRoom(alice.page, 'FENDER BENDER')
+  await joinViaInvite(bob.page, alice.page.url(), 'Bob')
+  const pad = bob.page.getByTestId('fender-pad-1')
+  const knob = pad.locator('.will-change-transform')
+  const dragRight = async () => {
+    const box = await pad.boundingBox()
+    await bob.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await bob.page.mouse.down()
+    await bob.page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 4 })
+  }
+
+  await test.step('Bob holds the stick hard right until his car is in the water', async () => {
+    await expect(pad).toBeVisible()
+    await expect(bob.page.getByTestId('fender-overlay')).toHaveCount(0, { timeout: 30_000 })
+    await dragRight()
+    await expect(bob.page.getByTestId('fender-result')).toBeVisible({ timeout: 30_000 })
+    await bob.page.mouse.up()
+  })
+
+  await test.step('in the next round the stick is centred and answers a new thumb', async () => {
+    await alice.page.getByRole('button', { name: /PLAY AGAIN/ }).click()
+    await bob.page.getByRole('button', { name: 'ACCEPT', exact: true }).click()
+    await expect(bob.page.getByTestId('fender-overlay')).toHaveCount(0, { timeout: 30_000 })
+    await expect(knob).toHaveAttribute('style', /translate\(0px(, 0px)?\) scale\(1\)/)
+    await dragRight()
+    await expect(knob).toHaveAttribute('style', /translate\(16px(, 0px)?\) scale\(1\.12\)/)
+    await bob.page.mouse.up()
+  })
+
+  expectNoPageErrors(alice, bob)
+  await alice.context.close()
+  await bob.context.close()
+})

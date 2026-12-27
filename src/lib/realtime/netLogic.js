@@ -380,3 +380,11 @@ export function deviceFamily(ua = '') {
           : /Safari\//.test(s) || os === 'ios' ? 'safari' : 'other'
   return { browser, os }
 }
+
+/**
+ * A page's snapshot as it goes on the wire: `q` (order) and `st` (sim clock, ms)
+ * belong to the loop and replace any page field of the same name.
+ */
+export function stampSnapshot(snapshot, seq, simMs) {
+  return { ...snapshot, q: seq, st: Math.round(simMs) }
+}

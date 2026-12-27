@@ -135,3 +135,37 @@ test('party lobby chat, and the Sketch artist cannot type mid-round', async ({ b
   await alice.context.close()
   await bob.context.close()
 })
+
+// Intent: typing in the room chat never plays a game (ARTILLERY fired on Space
+// or Enter and took arrow keys as aim).
+test('typing in chat on your ARTILLERY turn does not aim or fire', async ({ browser }) => {
+  const alice = await newPlayer(browser)
+  const bob = await newPlayer(browser)
+  await onboard(alice.page, 'Alice')
+  await joinViaInvite(bob.page, await createRoom(alice.page, 'ARTILLERY'), 'Bob')
+  const yourShot = alice.page.getByText('YOUR SHOT — BRACKET IT')
+  await expect(yourShot).toBeVisible()
+
+  await alice.page.getByRole('button', { name: /^Open chat/ }).click()
+  const sheet = alice.page.getByRole('dialog', { name: 'Chat' })
+  const box = sheet.getByRole('textbox', { name: 'Chat message' })
+  await box.click()
+  await alice.page.keyboard.type('wait a sec')
+  await alice.page.keyboard.press('ArrowUp')
+  await alice.page.keyboard.press('ArrowRight')
+  await alice.page.keyboard.press('Enter')
+  await expect(sheet.getByText('wait a sec')).toBeVisible()
+  await sheet.getByRole('button', { name: 'Close chat' }).click()
+  await expect(yourShot).toBeVisible()
+  await expect(alice.page.getByText('45° ANGLE')).toBeVisible()
+  await expect(alice.page.getByText('60 PWR')).toBeVisible()
+
+  // The same key with nothing focused is still the shot.
+  await alice.page.evaluate(() => document.activeElement?.blur())
+  await alice.page.keyboard.press('Space')
+  await expect(bob.page.getByText('YOUR SHOT — BRACKET IT')).toBeVisible()
+
+  expectNoPageErrors(alice, bob)
+  await alice.context.close()
+  await bob.context.close()
+})

@@ -357,7 +357,7 @@ const WHY = ['', 'wreck', 'fell']
 export function encodeSnapshot(s) {
   return {
     t: 's',
-    st: r2(s.t),
+    clock: r2(s.t),
     c: s.cars.flatMap((c) => [
       r1(c.x), r1(c.y), r0(c.vx), r0(c.vy), c.hp, c.alive ? 1 : 0,
       r2(c.inv), r2(c.stun), r2(c.cd), WHY.indexOf(c.why),
@@ -395,7 +395,7 @@ export function decodeSnapshot(snap, n) {
     if (g[k] >= 0 && g[k] < n) ghosts[g[k]] = { x: g[k + 1], y: g[k + 2], v: g[k + 3], w: GHOST_SIZE.w, h: GHOST_SIZE.h, owner: g[k] }
   }
   return {
-    t: snap.st ?? 0, n, cars, traffic, ghosts,
+    t: snap.clock ?? 0, n, cars, traffic, ghosts,
     roadL: snap.l ?? ROAD_L, roadR: snap.rr ?? ROAD_R,
     opts: { horn: true, ghost: true }, over: cars.filter((c) => c.alive).length <= 1,
   }

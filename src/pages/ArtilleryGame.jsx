@@ -4,6 +4,7 @@ import { db } from '../lib/firebase'
 import ArtilleryArena from '../components/ArtilleryArena'
 import GameStatus from '../components/GameStatus'
 import SpectatorCard from '../components/SpectatorCard'
+import useGameKeys from '../hooks/useGameKeys'
 import {
   replayAll,
   windForShot,
@@ -137,23 +138,18 @@ export default function ArtilleryGame({
     setter(v => Math.max(lo, Math.min(hi, v + delta)))
 
   // Keyboard fine-tune.
-  useEffect(() => {
-    const kd = e => {
-      if (!myTurn) return
-      if (e.key === 'ArrowUp') adjust(setAngle, 1, 5, 90)
-      if (e.key === 'ArrowDown') adjust(setAngle, -1, 5, 90)
-      if (e.key === 'ArrowRight') adjust(setPower, 1, 10, 100)
-      if (e.key === 'ArrowLeft') adjust(setPower, -1, 10, 100)
-      if (e.key === ' ' || e.key === 'Enter') fire()
-    }
-    window.addEventListener('keydown', kd)
-    return () => window.removeEventListener('keydown', kd)
-  }, [myTurn, fire])
+  useGameKeys(e => {
+    if (e.key === 'ArrowUp') adjust(setAngle, 1, 5, 90)
+    if (e.key === 'ArrowDown') adjust(setAngle, -1, 5, 90)
+    if (e.key === 'ArrowRight') adjust(setPower, 1, 10, 100)
+    if (e.key === 'ArrowLeft') adjust(setPower, -1, 10, 100)
+    if (e.key === ' ' || e.key === 'Enter') fire()
+  }, { enabled: myTurn })
 
   if (isSpectator) {
     return (
       <div className="space-y-4">
-        <SpectatorCard />
+        <SpectatorCard game={game} />
         <ArtilleryArena terrain={state.terrain} tanks={state.tanks} />
         <div className="flex justify-between font-pixel text-[9px] text-retro-dim">
           <span className="text-retro-p1">X {state.tanks.X.hp}HP</span>

@@ -151,6 +151,20 @@ export function step(state, inputs, dt) {
   return { state: s, events }
 }
 
+const r4 = (n) => Math.round(n * 1e4) / 1e4
+
+/** The host's frame for the guest; `clock` is the round's elapsed seconds. */
+export function encodeSnapshot(sim) {
+  const { X, O } = sim.blobs
+  return {
+    t: 's',
+    X: [r4(X.x), r4(X.y), r4(X.vx), r4(X.vy), X.alive ? 1 : 0],
+    O: [r4(O.x), r4(O.y), r4(O.vx), r4(O.vy), O.alive ? 1 : 0],
+    r: r4(sim.arenaR),
+    clock: r4(sim.t),
+  }
+}
+
 /**
  * Round winner: 'X' if O is dead and X alive, 'O' if X dead and O alive, 'draw'
  * if both are dead, `null` while both are alive.

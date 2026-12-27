@@ -203,7 +203,7 @@ export default function FenderBenderDemo({ mode: routeMode } = {}) {
   for (let i = 0; i < n; i++) (i % 2 === 0 ? bottom : top).push(i)
   const padFor = (i) => (
     <FenderPad
-      key={i} seat={i} name={names[i]} bind={ctl.bind} getKnob={ctl.getKnob} info={hud[i]}
+      key={i} seat={i} name={names[i]} bind={ctl.bind} getKnob={ctl.getKnob} release={ctl.release} info={hud[i]}
       enabled={(phone || i === 0) && phase !== 'idle' && phase !== 'end'} flip={phone && i % 2 === 1}
       className="flex-1 basis-0"
     />

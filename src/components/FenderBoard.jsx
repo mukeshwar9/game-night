@@ -53,7 +53,7 @@ export function FenderArena({ getView, getUi, rendererRef, overlay, className })
  * horn recharge); `getKnob` is read every frame to draw the stick without
  * re-rendering React.
  */
-export function FenderPad({ seat, name, bind, getKnob, info, enabled = true, flip = false, className }) {
+export function FenderPad({ seat, name, bind, getKnob, release, info, enabled = true, flip = false, className }) {
   const knobRef = useRef(null)
   const style = SEAT_STYLES[seat]
   useEffect(() => {
@@ -68,6 +68,9 @@ export function FenderPad({ seat, name, bind, getKnob, info, enabled = true, fli
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
   }, [getKnob, seat])
+  useEffect(() => {
+    if (enabled) return () => release(seat)
+  }, [enabled, release, seat])
 
   const out = info && !info.alive && !info.ghost
   const status = !info ? '' : info.alive ? heartsText(info.hp) : info.ghost ? 'TRUCK!' : 'OUT'

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useRealtimePeer } from './useRealtimePeer'
 import {
   createDelayLine, createNetMeter, createSendClock, delaySteps, hostInputDelayMs, isInputStale, latestInput, mergeTapInput,
-  snapshotEverySteps, STALE_INPUT_MS,
+  snapshotEverySteps, stampSnapshot, STALE_INPUT_MS,
 } from './netLogic'
 import { createStartGate, isTouchInput } from './startGate'
 import { createNetNotes, observeLongTasks, reportRoundNet } from './netTelemetry'
@@ -45,7 +45,8 @@ import { createNetNotes, observeLongTasks, reportRoundNet } from './netTelemetry
 // Every snapshot goes out as `{ ...buildSnapshot(sim), q, st }`: `q` counts up
 // within the round (the guest drops anything older than what it has drawn;
 // the channel is unordered) and `st` is the sim clock in ms (guests that
-// interpolate place snapshots on it). Pages never need to read either.
+// interpolate place snapshots on it). Pages never need to read either, and a
+// snapshot field of their own must take another name.
 //
 // At the end of a round (the loop stops) the hook sends one `realtime_net`
 // lag report (netTelemetry.js) tagged with `gameType`.
@@ -194,7 +195,7 @@ export function useRealtimeHost(opts) {
     const net = createNetNotes({ getRtt, getNetInfo })
     const sendSnapshot = (c, now) => {
       if (seq % 30 === 0) net.note()
-      peerSend({ ...c.buildSnapshot(simRef.current), q: seq++, st: Math.round(simMs) })
+      peerSend(stampSnapshot(c.buildSnapshot(simRef.current), seq++, simMs))
       meter.snapshot(now)
     }
     const report = () => {
@@ -244,7 +245,7 @@ export function useRealtimeHost(opts) {
       if (connected && (changed || now - heldSentAt >= HELD_SNAPSHOT_MS)) {
         heldSentAt = now
         peerSend({
-          ...c.buildSnapshot(simRef.current), q: seq++, st: Math.round(simMs),
+          ...stampSnapshot(c.buildSnapshot(simRef.current), seq++, simMs),
           w: g.waiting ? [hostIn ? 1 : 0, guestIn ? 1 : 0] : null,
           c: g.countdown,
         })

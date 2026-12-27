@@ -125,3 +125,31 @@ test('co-op harvest: dropped fruit drains the shared hearts for both partners', 
   await a.context.close()
   await b.context.close()
 })
+
+// Intent: in the one-phone duel the far player's swipes land where they touch.
+test('split duel: each half cuts where the finger is', async ({ page }) => {
+  await page.clock.install({ time: 0 })
+  await page.goto('/solo/pulprush')
+  await page.getByRole('button', { name: /^SPLIT DUEL/ }).click()
+  await page.clock.pauseAt(30_000)
+  // Past the 3 s countdown; with the clock held, a swipe's trail stays drawn.
+  await page.clock.runFor(4_000)
+
+  for (const name of ['Player 2 field', 'Player 1 field']) {
+    const field = page.getByRole('application', { name })
+    const box = await field.boundingBox()
+    const at = (fx, fy) => [box.x + fx * box.width, box.y + fy * box.height]
+    await page.mouse.move(...at(0.15, 0.2))
+    await page.mouse.down()
+    await page.mouse.move(...at(0.45, 0.3), { steps: 4 })
+    await expect(field.locator('polyline')).toHaveCount(1)
+    const trail = await field.locator('polyline').evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return { x: r.x, y: r.y, width: r.width, height: r.height }
+    })
+    expect(Math.abs(trail.x - at(0.15, 0.2)[0]), `${name} left`).toBeLessThan(8)
+    expect(Math.abs(trail.y - at(0.15, 0.2)[1]), `${name} top`).toBeLessThan(8)
+    expect(Math.abs(trail.x + trail.width - at(0.45, 0.3)[0]), `${name} right`).toBeLessThan(8)
+    await page.mouse.up()
+  }
+})

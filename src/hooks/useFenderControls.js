@@ -10,6 +10,7 @@ import { shouldIgnoreGameKey } from '../lib/keyGuard'
 //   getInput(i)  → { x, y, hq }  stick in [-1, 1]; `hq` is a horn press counter
 //                  the sim applies once per value, so resent packets cannot honk twice
 //   getKnob(i)   → { x, y, held } for drawing the stick
+//   release(i)   → drop seat i's thumb, when its pad unmounts or stops listening
 //
 // `keymap` maps a seat to a key scheme: 'arrows', 'wasd' or 'both'.
 const FULL = 34           // px of drag for full deflection
@@ -66,6 +67,12 @@ export function useFenderControls({ count = 2, keymap = { 0: 'both' }, enabled =
     }
   }, [enabled])
 
+  // A pad that stops taking input never hears the thumb lift, so it has to let go itself.
+  const release = useCallback((i) => {
+    const p = pads.current[i]
+    p.id = null; p.x = 0; p.y = 0
+  }, [])
+
   const bind = useCallback((i) => ({
     onPointerDown: (e) => {
       const p = pads.current[i]
@@ -117,5 +124,5 @@ export function useFenderControls({ count = 2, keymap = { 0: 'both' }, enabled =
     return { x: p.x, y: p.y, held: p.id !== null }
   }, [])
 
-  return { bind, getInput, getKnob, reset, count }
+  return { bind, getInput, getKnob, release, reset, count }
 }
