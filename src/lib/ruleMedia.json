@@ -668,8 +668,8 @@
         }
       ],
       "bytes": {
-        "light": 80156,
-        "dark": 52063
+        "light": 80070,
+        "dark": 52056
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -722,6 +722,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -780,12 +781,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -801,8 +805,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "0e65dc2d482b",
-      "assetHash": "5c235eadfd05"
+      "sourceHash": "9b8273e03020",
+      "assetHash": "9cef14bee889"
     },
     "battleship": {
       "w": 164,
@@ -987,8 +991,8 @@
         }
       ],
       "bytes": {
-        "light": 82579,
-        "dark": 54788
+        "light": 82046,
+        "dark": 54587
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1043,6 +1047,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -1101,12 +1106,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -1122,8 +1130,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "7775050f32ee",
-      "assetHash": "a97fc88d044a"
+      "sourceHash": "3df2612de4ce",
+      "assetHash": "d65e8d2343f3"
     },
     "breakthrough": {
       "w": 246,
@@ -1194,8 +1202,8 @@
         }
       ],
       "bytes": {
-        "light": 90601,
-        "dark": 72668
+        "light": 90963,
+        "dark": 72688
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1248,6 +1256,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -1306,12 +1315,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -1327,8 +1339,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "63576f44c1cd",
-      "assetHash": "a065505a2fe3"
+      "sourceHash": "b34da437069f",
+      "assetHash": "084d0ffb4cd8"
     },
     "chainreaction": {
       "w": 214,
@@ -1399,8 +1411,8 @@
         }
       ],
       "bytes": {
-        "light": 83835,
-        "dark": 51196
+        "light": 84565,
+        "dark": 51089
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1454,6 +1466,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -1511,12 +1524,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -1532,8 +1548,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f8f17300dea2",
-      "assetHash": "c58d7bd4f161"
+      "sourceHash": "80dfc2ce7f1c",
+      "assetHash": "b447f215aebd"
     },
     "chainreaction6": {
       "w": 204,
@@ -1604,8 +1620,8 @@
         }
       ],
       "bytes": {
-        "light": 61733,
-        "dark": 43186
+        "light": 61654,
+        "dark": 42613
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1659,6 +1675,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -1716,12 +1733,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -1737,8 +1757,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f8f17300dea2",
-      "assetHash": "a692b7e43745"
+      "sourceHash": "80dfc2ce7f1c",
+      "assetHash": "ffed5c5685c5"
     },
     "checkers": {
       "w": 268,
@@ -1896,7 +1916,7 @@
         {
           "cap": 1,
           "box": {
-            "x": 75.34675802139037,
+            "x": 42.617814171122994,
             "y": 79.79469854469855,
             "w": 14.76019385026738,
             "h": 11.476741164241163
@@ -1905,8 +1925,8 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 26.253342245989305,
-              "y": 54.34641372141372,
+              "x": 58.982286096256686,
+              "y": 28.8981288981289,
               "w": 14.76019385026738,
               "h": 11.476741164241163
             },
@@ -1916,8 +1936,8 @@
         }
       ],
       "bytes": {
-        "light": 71202,
-        "dark": 46359
+        "light": 72515,
+        "dark": 45439
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -1932,6 +1952,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -1958,8 +1979,11 @@
         "src/lib/playerCache.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/share.js",
         "src/lib/simonLogic.js",
@@ -1973,8 +1997,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "7f790c205ad2",
-      "assetHash": "aa8c04463131"
+      "sourceHash": "2cb718bbf170",
+      "assetHash": "491e62351ce2"
     },
     "chomp": {
       "w": 298,
@@ -2045,8 +2069,8 @@
         }
       ],
       "bytes": {
-        "light": 117715,
-        "dark": 47246
+        "light": 117535,
+        "dark": 47536
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2099,6 +2123,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -2156,12 +2181,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -2177,8 +2205,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "48503575479d",
-      "assetHash": "a7a11761fe54"
+      "sourceHash": "776c531f9045",
+      "assetHash": "4bdb9daae72c"
     },
     "connectfour": {
       "w": 312,
@@ -2288,8 +2316,8 @@
         }
       ],
       "bytes": {
-        "light": 47163,
-        "dark": 55628
+        "light": 46825,
+        "dark": 56092
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2343,6 +2371,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -2400,12 +2429,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -2421,8 +2453,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2090a6698992",
-      "assetHash": "590a7d08f5ba"
+      "sourceHash": "10de926af05a",
+      "assetHash": "872d2f64a7b4"
     },
     "connectfourpop": {
       "w": 354,
@@ -2493,8 +2525,8 @@
         }
       ],
       "bytes": {
-        "light": 52730,
-        "dark": 45239
+        "light": 52567,
+        "dark": 45176
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2548,6 +2580,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -2605,12 +2638,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -2626,8 +2662,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2090a6698992",
-      "assetHash": "c09b80717325"
+      "sourceHash": "10de926af05a",
+      "assetHash": "bab4fff45e18"
     },
     "dice": {
       "w": 248,
@@ -2698,8 +2734,8 @@
         }
       ],
       "bytes": {
-        "light": 30206,
-        "dark": 47098
+        "light": 30954,
+        "dark": 47400
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2751,6 +2787,7 @@
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -2808,12 +2845,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -2829,8 +2869,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ba4b8645fe9d",
-      "assetHash": "ca22a138965d"
+      "sourceHash": "856a7b643360",
+      "assetHash": "39f243904238"
     },
     "dice-big": {
       "w": 248,
@@ -2901,8 +2941,8 @@
         }
       ],
       "bytes": {
-        "light": 33277,
-        "dark": 50271
+        "light": 32624,
+        "dark": 50216
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2954,6 +2994,7 @@
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -3011,12 +3052,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -3032,8 +3076,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ba4b8645fe9d",
-      "assetHash": "a310e4f75b46"
+      "sourceHash": "856a7b643360",
+      "assetHash": "2938008e8c4b"
     },
     "dotsandboxes": {
       "w": 242,
@@ -3104,8 +3148,8 @@
         }
       ],
       "bytes": {
-        "light": 60139,
-        "dark": 47459
+        "light": 60291,
+        "dark": 47463
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3159,6 +3203,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -3216,12 +3261,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -3237,8 +3285,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "72d52489d4db",
-      "assetHash": "dd9857fecf6b"
+      "sourceHash": "f348ef54c237",
+      "assetHash": "02dae4f297fd"
     },
     "dotsandboxes4": {
       "w": 250,
@@ -3309,8 +3357,8 @@
         }
       ],
       "bytes": {
-        "light": 48782,
-        "dark": 45923
+        "light": 49573,
+        "dark": 43466
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3364,6 +3412,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -3421,12 +3470,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -3442,8 +3494,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "72d52489d4db",
-      "assetHash": "a23335503fbd"
+      "sourceHash": "f348ef54c237",
+      "assetHash": "571e810cea93"
     },
     "fibbage": {
       "w": 374,
@@ -3514,8 +3566,8 @@
         }
       ],
       "bytes": {
-        "light": 41579,
-        "dark": 34934
+        "light": 39972,
+        "dark": 35443
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -3528,6 +3580,7 @@
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -3563,9 +3616,12 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
         "src/lib/seenHistory.js",
+        "src/lib/sentryWeb.js",
         "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -3578,8 +3634,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/FibbageDemo.jsx"
       ],
-      "sourceHash": "ac857586071b",
-      "assetHash": "04df76d72cdb"
+      "sourceHash": "2cddba261472",
+      "assetHash": "98c907dc8331"
     },
     "gomoku": {
       "w": 322,
@@ -3689,8 +3745,8 @@
         }
       ],
       "bytes": {
-        "light": 108028,
-        "dark": 54710
+        "light": 108578,
+        "dark": 54565
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3745,6 +3801,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -3803,12 +3860,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -3824,8 +3884,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "05aa19a55210",
-      "assetHash": "4729fac9e492"
+      "sourceHash": "4c7641fb8b30",
+      "assetHash": "626511d764ca"
     },
     "hangwoman": {
       "w": 202,
@@ -4125,8 +4185,8 @@
         }
       ],
       "bytes": {
-        "light": 116483,
-        "dark": 72056
+        "light": 116682,
+        "dark": 71629
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4182,6 +4242,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -4240,12 +4301,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -4261,8 +4325,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b48acf4774ae",
-      "assetHash": "da88720d695f"
+      "sourceHash": "131352b33f8a",
+      "assetHash": "12fc7faca802"
     },
     "kamisado": {
       "w": 228,
@@ -4333,8 +4397,8 @@
         }
       ],
       "bytes": {
-        "light": 65590,
-        "dark": 51198
+        "light": 65338,
+        "dark": 51192
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4387,6 +4451,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -4445,12 +4510,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -4466,8 +4534,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "92b67a42d53d",
-      "assetHash": "49f7be19b89f"
+      "sourceHash": "72685b562cc6",
+      "assetHash": "8426540e6082"
     },
     "loa": {
       "w": 244,
@@ -4538,8 +4606,8 @@
         }
       ],
       "bytes": {
-        "light": 90921,
-        "dark": 68487
+        "light": 90725,
+        "dark": 68288
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4592,6 +4660,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -4650,12 +4719,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -4671,8 +4743,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6acb86a1a04a",
-      "assetHash": "abd37c4c1ca9"
+      "sourceHash": "18cae0cb67ef",
+      "assetHash": "5ff2daad8106"
     },
     "mancala": {
       "w": 374,
@@ -4850,8 +4922,8 @@
         }
       ],
       "bytes": {
-        "light": 42883,
-        "dark": 38822
+        "light": 41791,
+        "dark": 38884
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -4884,6 +4956,7 @@
         "src/hooks/useMotionPref.js",
         "src/hooks/useOwnSeat.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
         "src/lib/avatarKit/art.js",
@@ -4914,7 +4987,10 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
+        "src/lib/sentryWeb.js",
         "src/lib/soloBotLevels.js",
         "src/lib/soloHeaderContext.js",
         "src/lib/spring.js",
@@ -4922,8 +4998,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "01c1d0a16ee9",
-      "assetHash": "2faab960540e"
+      "sourceHash": "6e52a077200b",
+      "assetHash": "80dc6298f98a"
     },
     "minesweeper": {
       "w": 338,
@@ -5092,8 +5168,8 @@
         }
       ],
       "bytes": {
-        "light": 48166,
-        "dark": 38373
+        "light": 48211,
+        "dark": 38320
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -5108,6 +5184,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -5134,8 +5211,11 @@
         "src/lib/playerCache.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/share.js",
         "src/lib/simonLogic.js",
@@ -5149,8 +5229,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "7f790c205ad2",
-      "assetHash": "3607b201a389"
+      "sourceHash": "2cb718bbf170",
+      "assetHash": "1adc14c38a96"
     },
     "onitama": {
       "w": 178,
@@ -5202,7 +5282,7 @@
           "cap": 1,
           "box": {
             "x": 3.7433155080213902,
-            "y": 50.98039215686274,
+            "y": 41.1764705882353,
             "w": 17.647058823529413,
             "h": 9.243697478991596
           },
@@ -5210,7 +5290,7 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 22.459893048128343,
+              "x": 3.7433155080213902,
               "y": 50.98039215686274,
               "w": 17.647058823529413,
               "h": 9.243697478991596
@@ -5221,8 +5301,8 @@
         }
       ],
       "bytes": {
-        "light": 56691,
-        "dark": 55087
+        "light": 56967,
+        "dark": 53640
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5275,6 +5355,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -5332,12 +5413,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -5353,8 +5437,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ecff03424d13",
-      "assetHash": "09acef7e0f34"
+      "sourceHash": "49e3caadfdeb",
+      "assetHash": "74b3785b1c02"
     },
     "orderchaos": {
       "w": 228,
@@ -5425,8 +5509,8 @@
         }
       ],
       "bytes": {
-        "light": 71137,
-        "dark": 47172
+        "light": 68934,
+        "dark": 46789
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5479,6 +5563,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -5536,12 +5621,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -5557,8 +5645,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "55bee32ae604",
-      "assetHash": "147f233a8364"
+      "sourceHash": "d0c6196f8c4a",
+      "assetHash": "af160604eaa8"
     },
     "pacmac": {
       "w": 192,
@@ -5847,8 +5935,8 @@
         }
       ],
       "bytes": {
-        "light": 124991,
-        "dark": 102005
+        "light": 125961,
+        "dark": 100992
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5903,6 +5991,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -5962,12 +6051,15 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
@@ -5984,8 +6076,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6d186c247896",
-      "assetHash": "2cbb108340b1"
+      "sourceHash": "8e07ced842c6",
+      "assetHash": "5b785e4ab952"
     },
     "pairs4": {
       "w": 242,
@@ -6056,8 +6148,8 @@
         }
       ],
       "bytes": {
-        "light": 115799,
-        "dark": 97177
+        "light": 117042,
+        "dark": 95899
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6112,6 +6204,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -6171,12 +6264,15 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
@@ -6193,8 +6289,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6d186c247896",
-      "assetHash": "1fd356cfdcc7"
+      "sourceHash": "8e07ced842c6",
+      "assetHash": "3e74db266eb4"
     },
     "pong": {
       "w": 172,
@@ -6362,8 +6458,8 @@
         }
       ],
       "bytes": {
-        "light": 55249,
-        "dark": 38274
+        "light": 54549,
+        "dark": 38633
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6416,6 +6512,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -6473,12 +6570,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -6494,8 +6594,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "edc617a98a1e",
-      "assetHash": "0c28352f6f8b"
+      "sourceHash": "aa4ca380b0f4",
+      "assetHash": "799f1debc187"
     },
     "reaction": {
       "w": 374,
@@ -6701,8 +6801,8 @@
         }
       ],
       "bytes": {
-        "light": 92434,
-        "dark": 48251
+        "light": 92245,
+        "dark": 48203
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6755,6 +6855,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -6812,12 +6913,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -6833,8 +6937,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "328c9447dbd5",
-      "assetHash": "aed4998bef5d"
+      "sourceHash": "34aef42fa81f",
+      "assetHash": "f9e01aa04976"
     },
     "sim": {
       "w": 278,
@@ -6905,8 +7009,8 @@
         }
       ],
       "bytes": {
-        "light": 95338,
-        "dark": 69020
+        "light": 95339,
+        "dark": 68181
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6959,6 +7063,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -7016,12 +7121,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -7037,8 +7145,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "422edba56b57",
-      "assetHash": "6828f8e43167"
+      "sourceHash": "5d348b94daa0",
+      "assetHash": "5e8d4c901104"
     },
     "simon": {
       "w": 218,
@@ -7068,7 +7176,7 @@
         {
           "cap": 0,
           "box": {
-            "x": 51.60427807486631,
+            "x": 7.219251336898396,
             "y": 67.28448275862068,
             "w": 41.1764705882353,
             "h": 26.551724137931036
@@ -7077,7 +7185,7 @@
           "h": 338,
           "dark": {
             "box": {
-              "x": 7.219251336898396,
+              "x": 51.60427807486631,
               "y": 38.66379310344828,
               "w": 41.1764705882353,
               "h": 26.551724137931036
@@ -7089,7 +7197,7 @@
         {
           "cap": 0,
           "box": {
-            "x": 51.60427807486631,
+            "x": 7.219251336898396,
             "y": 67.28448275862068,
             "w": 41.1764705882353,
             "h": 26.551724137931036
@@ -7098,7 +7206,7 @@
           "h": 338,
           "dark": {
             "box": {
-              "x": 7.219251336898396,
+              "x": 51.60427807486631,
               "y": 38.66379310344828,
               "w": 41.1764705882353,
               "h": 26.551724137931036
@@ -7109,8 +7217,8 @@
         }
       ],
       "bytes": {
-        "light": 43421,
-        "dark": 31730
+        "light": 41510,
+        "dark": 31820
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -7125,6 +7233,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -7151,8 +7260,11 @@
         "src/lib/playerCache.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/share.js",
         "src/lib/simonLogic.js",
@@ -7166,8 +7278,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "7f790c205ad2",
-      "assetHash": "08fdf7c69fa9"
+      "sourceHash": "2cb718bbf170",
+      "assetHash": "f2e75b71fef0"
     },
     "snake": {
       "w": 246,
@@ -7348,8 +7460,8 @@
         }
       ],
       "bytes": {
-        "light": 71545,
-        "dark": 45305
+        "light": 71541,
+        "dark": 45017
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7402,6 +7514,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -7459,12 +7572,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -7480,8 +7596,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "a0784939db05",
-      "assetHash": "8f2e9c3b45ad"
+      "sourceHash": "b9f2bd180050",
+      "assetHash": "430ea032529e"
     },
     "spaceduel": {
       "w": 230,
@@ -7662,8 +7778,8 @@
         }
       ],
       "bytes": {
-        "light": 50548,
-        "dark": 38815
+        "light": 50493,
+        "dark": 38424
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -7676,6 +7792,7 @@
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -7710,9 +7827,12 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
         "src/lib/seenHistory.js",
+        "src/lib/sentryWeb.js",
         "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -7726,8 +7846,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/SpyfairDemo.jsx"
       ],
-      "sourceHash": "6c2d6db97bdd",
-      "assetHash": "b2a643d88c2e"
+      "sourceHash": "d0b9bc1c78bd",
+      "assetHash": "575eb9f3959f"
     },
     "sumo": {
       "w": 240,
@@ -8305,8 +8425,8 @@
         }
       ],
       "bytes": {
-        "light": 77913,
-        "dark": 46662
+        "light": 76121,
+        "dark": 46969
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -8359,6 +8479,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -8416,12 +8537,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -8437,8 +8561,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f77ef90e89c6",
-      "assetHash": "c9a3db48348b"
+      "sourceHash": "30270cc95d49",
+      "assetHash": "ab57dcca3af6"
     },
     "visualmemory": {
       "w": 262,
@@ -8468,17 +8592,17 @@
         {
           "cap": 1,
           "box": {
-            "x": 9.486205565100684,
-            "y": 44.0161636195232,
-            "w": 20.065022024878843,
-            "h": 15.472827400128866
+            "x": 51.06951871657754,
+            "y": 29.072164948453608,
+            "w": 18.181818181818183,
+            "h": 14.02061855670103
           },
           "w": 262,
           "h": 340,
           "dark": {
             "box": {
               "x": 51.06951871657754,
-              "y": 44.74226804123711,
+              "y": 29.072164948453608,
               "w": 18.181818181818183,
               "h": 14.02061855670103
             },
@@ -8490,7 +8614,7 @@
           "cap": 1,
           "box": {
             "x": 71.3903743315508,
-            "y": 44.74226804123711,
+            "y": 29.072164948453608,
             "w": 18.181818181818183,
             "h": 14.02061855670103
           },
@@ -8498,7 +8622,7 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 71.3903743315508,
+              "x": 10.427807486631016,
               "y": 44.74226804123711,
               "w": 18.181818181818183,
               "h": 14.02061855670103
@@ -8509,8 +8633,8 @@
         }
       ],
       "bytes": {
-        "light": 59288,
-        "dark": 35757
+        "light": 81579,
+        "dark": 44517
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -8525,6 +8649,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -8551,8 +8676,11 @@
         "src/lib/playerCache.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/share.js",
         "src/lib/simonLogic.js",
@@ -8566,8 +8694,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "7f790c205ad2",
-      "assetHash": "0a348804c818"
+      "sourceHash": "2cb718bbf170",
+      "assetHash": "b0e002f7e40b"
     },
     "wavelength": {
       "w": 210,
@@ -8632,14 +8760,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 292,
+            "w": 304,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 79188,
-        "dark": 58330
+        "light": 78058,
+        "dark": 58615
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -8653,6 +8781,7 @@
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -8687,9 +8816,12 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
         "src/lib/seenHistory.js",
+        "src/lib/sentryWeb.js",
         "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -8702,8 +8834,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/WavelengthDemo.jsx"
       ],
-      "sourceHash": "cdd1733564eb",
-      "assetHash": "ef1e4e76ba08"
+      "sourceHash": "92560cd68121",
+      "assetHash": "c364ceb54c57"
     },
     "wordhunt": {
       "w": 184,
@@ -8901,8 +9033,8 @@
         }
       ],
       "bytes": {
-        "light": 109717,
-        "dark": 81646
+        "light": 109677,
+        "dark": 81871
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -8956,6 +9088,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -9013,12 +9146,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -9034,11 +9170,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "87429b2a0d36",
-      "assetHash": "24ae9de7ea0e"
+      "sourceHash": "932527b11fde",
+      "assetHash": "43169f79f576"
     }
   },
-  "commit": "e6014faa",
+  "commit": "27be6958",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",
