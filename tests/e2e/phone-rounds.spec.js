@@ -3,6 +3,7 @@
 // that starts at once, one header row in rooms and solo games, one row of faces
 // in Sketch, a short game list, and a first Home that meets a new player.
 import { test, expect } from '@playwright/test'
+import { contrastRatio } from '../../src/lib/themeContrast.js'
 import { completeOnboarding, expectNoPageErrors, newPlayer, onboard, openGameMenu, ROOM_URL } from './helpers.js'
 
 const PHONE = { viewport: { width: 412, height: 870 }, hasTouch: true, isMobile: true }
@@ -153,11 +154,40 @@ const uncovered = (locator) => locator.evaluate(el => {
   return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
 })
 
-// The result card must not hide who plays next from the person waiting.
-test('a person waiting in line reads UP NEXT while the result card is up', async ({ browser }) => {
+// WCAG contrast of an element's ink on the ground drawn behind it. The ground is
+// the commonest colour in a picture of it with the ink hidden, so a scene that
+// shows through counts.
+async function contrast(locator) {
+  const channels = (css) => css.match(/[\d.]+/g).slice(0, 3).map(Number)
+  const ink = channels(await locator.evaluate(el => getComputedStyle(el).color))
+  const png = (await locator.screenshot({
+    animations: 'disabled',
+    style: '* { color: transparent !important; text-shadow: none !important }',
+  })).toString('base64')
+  const ground = await locator.page().evaluate(async (png) => {
+    const image = await createImageBitmap(new Blob([Uint8Array.from(atob(png), c => c.charCodeAt(0))]))
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d')
+    canvas.drawImage(image, 0, 0)
+    const { data } = canvas.getImageData(0, 0, image.width, image.height)
+    const seen = new Map()
+    for (let i = 0; i < data.length; i += 4) {
+      const rgb = data.slice(i, i + 3).join()
+      seen.set(rgb, (seen.get(rgb) ?? 0) + 1)
+    }
+    return [...seen].sort((a, b) => b[1] - a[1])[0][0]
+  }, png)
+  return contrastRatio(ink, channels(ground))
+}
+const AA_TEXT = 4.5
+
+// Two asks for the person waiting: the result card must not hide who plays next,
+// and in Shoreline the room's header and their place in line must be readable
+// below the party's faces.
+test('a person waiting in line reads the room header, their place and UP NEXT', async ({ browser }) => {
   test.setTimeout(180_000)
   const { host, guest } = await openParty(browser)
   const waiting = await newPlayer(browser, { ...PHONE, viewport: { width: 393, height: 760 } })
+  await waiting.context.addInitScript(() => localStorage.setItem('retro-theme', 'shoreline'))
   await onboard(waiting.page, 'Cara')
   await waiting.page.goto(host.page.url())
   const invited = waiting.page.getByRole('heading', { name: /YOU.RE INVITED/ })
@@ -168,6 +198,20 @@ test('a person waiting in line reads UP NEXT while the result card is up', async
 
   await pick(host.page, 'TIC TAC TOE')
   await expect(host.page.getByText('YOUR TURN')).toBeVisible()
+  await test.step('the header and their place in line are readable in Shoreline', async () => {
+    const place = waiting.page.getByTestId('line-place')
+    await expect(place).toHaveText("YOU'RE NEXT IN LINE")
+    const header = waiting.page.getByTestId('room-header')
+    for (const [what, part] of Object.entries({
+      'the back arrow': header.getByRole('link', { name: 'Home' }),
+      'the game name': header.getByText('TIC TAC TOE', { exact: true }),
+      'the room code': header.getByText(host.page.url().split('/').pop(), { exact: true }),
+      'the watcher count': header.getByText('1 WATCHING'),
+      'the full screen button': header.getByTestId('focus-enter'),
+      'the menu': header.getByRole('button', { name: 'Room menu' }),
+      'their place in line': place,
+    })) expect.soft(await contrast(part), what).toBeGreaterThanOrEqual(AA_TEXT)
+  })
   const cell = (page, n) => page.getByRole('button', { name: new RegExp(`^Row ${Math.floor(n / 3) + 1}, column ${(n % 3) + 1}`) })
   for (const [page, n] of [[host.page, 0], [guest.page, 3], [host.page, 1], [guest.page, 4], [host.page, 2]]) await cell(page, n).click()
 
@@ -179,21 +223,12 @@ test('a person waiting in line reads UP NEXT while the result card is up', async
 })
 
 // Shoreline prints the header in white over the sea; the CPU level chip in that
-// header is a cream card, so its words need dark ink. 4.5:1 is WCAG AA.
+// header is a cream card, so its words need dark ink.
 test('the CPU level chip is readable in Shoreline', async ({ browser }) => {
   const player = await newPlayer(browser, PHONE)
   await player.context.addInitScript(() => localStorage.setItem('retro-theme', 'shoreline'))
   await onboard(player.page, 'Asha')
   await player.page.goto('/solo/tictactoe')
-  const ratio = await player.page.getByTestId('level-chip').evaluate((el) => {
-    const luminance = (css) => css.match(/[\d.]+/g).slice(0, 3)
-      .map(v => Number(v) / 255)
-      .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
-    const style = getComputedStyle(el)
-    const [low, high] = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => a - b)
-    return (high + 0.05) / (low + 0.05)
-  })
-  expect(ratio).toBeGreaterThanOrEqual(4.5)
+  expect(await contrast(player.page.getByTestId('level-chip'))).toBeGreaterThanOrEqual(AA_TEXT)
   await close(player)
 })
