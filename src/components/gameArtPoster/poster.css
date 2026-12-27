@@ -1,0 +1,109 @@
+/* POP POSTER idle loops (GameArtPoster.jsx). Transform and opacity only, one 3.2 s clock, and every
+   loop starts and ends on the still picture, which is what a small tile and reduced motion show. A
+   class names its loop with --k. Off screen (data-live="0") the loops are paused. */
+.poster-art .gm { animation: var(--k) 3.2s var(--e, ease-in-out) infinite; }
+.poster-art[data-live="0"] .gm { animation-play-state: paused; }
+.poster-art[data-still] .gm { animation: none; }
+[data-motion="reduced"] .poster-art .gm { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .poster-art .gm { animation: none; }
+}
+
+.gm-lines{--k:gm-lines}
+@keyframes gm-lines{0%,100%{opacity:1}45%,70%{opacity:.25}}
+.gm-drop{--k:gm-drop;--e:linear;transform-origin:113px 36px}
+@keyframes gm-drop{0%,20%{transform:translateY(0) scale(1);opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.4)}38%{transform:translateY(46px) scale(.74)}43%{transform:translateY(41px) scale(.74)}48%,84%{transform:translateY(46px) scale(.74);opacity:1}90%{transform:translateY(46px) scale(.74);opacity:0}91%{transform:translateY(-14px) scale(1);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+.gm-scribble{--k:gm-scribble}
+@keyframes gm-scribble{0%,30%,100%{transform:rotate(0)}38%{transform:rotate(5deg) translate(-3px,2px)}46%{transform:rotate(-4deg) translate(2px,-2px)}54%{transform:rotate(4deg) translate(-2px,1px)}62%{transform:rotate(-3deg)}72%{transform:rotate(0)}}
+.gm-zap{--k:gm-zap;transform-origin:86px 96px}
+@keyframes gm-zap{0%,34%,100%{transform:scale(1) rotate(0)}42%{transform:scale(1.09) rotate(-4deg)}50%{transform:scale(.97) rotate(3deg)}58%{transform:scale(1.04) rotate(-1deg)}68%{transform:scale(1)}}
+.gm-twinkle{--k:gm-twinkle;transform-origin:50px 136px}
+@keyframes gm-twinkle{0%,100%{transform:scale(1) rotate(0)}42%{transform:scale(.5) rotate(40deg)}56%{transform:scale(1.25) rotate(90deg)}70%{transform:scale(1) rotate(90deg)}}
+.gm-sway1{--k:gm-sway1;transform-origin:78px 116px}
+.gm-sway2{--k:gm-sway2;transform-origin:84px 80px}
+.gm-sway3{--k:gm-sway3;transform-origin:92px 47px}
+@keyframes gm-sway1{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg)}70%{transform:rotate(3deg)}}
+@keyframes gm-sway2{0%,100%{transform:rotate(0)}34%{transform:rotate(-4deg)}74%{transform:rotate(4deg)}}
+@keyframes gm-sway3{0%,100%{transform:rotate(0)}38%{transform:rotate(-7deg)}78%{transform:rotate(7deg)}}
+.gm-serve{--k:gm-serve;--e:linear}
+@keyframes gm-serve{0%,14%{transform:translate(0,0)}22%{transform:translate(10px,-9px)}58%{transform:translate(-50px,43px)}90%,100%{transform:translate(0,0)}}
+.gm-trail{--k:gm-trail}
+@keyframes gm-trail{0%,10%{opacity:var(--o,.4)}16%,84%{opacity:0}94%,100%{opacity:var(--o,.4)}}
+.gm-t0{--o:.2}.gm-t1{--o:.38}.gm-t2{--o:.62}
+.gm-hit{--k:gm-hit}
+@keyframes gm-hit{0%,50%,100%{transform:translate(0,0)}56%{transform:translate(-4px,0)}61%{transform:translate(5px,0)}72%{transform:translate(0,0)}}
+.gm-guard{--k:gm-guard}
+@keyframes gm-guard{0%,16%,100%{transform:translate(0,0)}21%{transform:translate(4px,0)}26%{transform:translate(-5px,0)}38%{transform:translate(0,0)}}
+.gm-look{--k:gm-look}
+@keyframes gm-look{0%,22%,100%{transform:translate(0,0)}30%,48%{transform:translate(-7px,-2px)}56%,74%{transform:translate(-2px,-6px)}84%{transform:translate(0,0)}}
+.gm-bumpl{--k:gm-bumpl}.gm-bumpr{--k:gm-bumpr}
+@keyframes gm-bumpl{0%,30%,100%{transform:translate(0,0)}42%{transform:translate(-9px,0) rotate(-5deg)}50%{transform:translate(4px,0) rotate(2deg)}60%{transform:translate(0,0)}}
+@keyframes gm-bumpr{0%,30%,100%{transform:translate(0,0)}42%{transform:translate(9px,0) rotate(5deg)}50%{transform:translate(-4px,0) rotate(-2deg)}60%{transform:translate(0,0)}}
+.gm-spark{--k:gm-spark;transform-origin:80px 34px}
+@keyframes gm-spark{0%,30%,100%{transform:scale(1) rotate(0)}44%{transform:scale(.3) rotate(-20deg)}52%{transform:scale(1.35) rotate(15deg)}64%{transform:scale(1) rotate(0)}}
+/* round 2: generic loops (fill-box origins) for the 30-game set */
+.gm-pulse,.gm-bob,.gm-wig,.gm-flip,.gm-nudge,.gm-fade,.gm-paddle,.gm-lookup,.gm-draw,.gm-drawy,.gm-drop2,.gm-place,.gm-hit2,.gm-puck,.gm-bumpl2,.gm-bumpr2,.gm-grow{transform-box:fill-box;transform-origin:50% 50%}
+.gm-pulse{--k:gm-pulse}
+@keyframes gm-pulse{0%,30%,100%{transform:scale(1)}44%{transform:scale(.82)}54%{transform:scale(1.14)}66%{transform:scale(1)}}
+.gm-bob{--k:gm-bob}
+@keyframes gm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.gm-wig{--k:gm-wig}
+@keyframes gm-wig{0%,30%,100%{transform:rotate(0)}40%{transform:rotate(-7deg)}52%{transform:rotate(6deg)}62%{transform:rotate(-3deg)}72%{transform:rotate(0)}}
+.gm-flip{--k:gm-flip}
+@keyframes gm-flip{0%,30%,100%{transform:scaleX(1)}46%{transform:scaleX(.12)}62%{transform:scaleX(1.25)}74%{transform:scaleX(1)}}
+.gm-nudge{--k:gm-nudge}
+@keyframes gm-nudge{0%,30%,100%{transform:translate(0,0)}44%{transform:translate(5px,-4px)}56%{transform:translate(-4px,3px)}68%{transform:translate(0,0)}}
+.gm-fade{--k:gm-fade}
+@keyframes gm-fade{0%,22%,100%{opacity:1}30%,52%{opacity:0}66%{opacity:1}}
+.gm-draw{--k:gm-draw;transform-origin:0 50%}
+@keyframes gm-draw{0%,24%,100%{transform:scaleX(1);opacity:1}30%{transform:scaleX(1);opacity:0}31%{transform:scaleX(0);opacity:1}58%{transform:scaleX(1)}}
+.gm-drawy{--k:gm-drawy;transform-origin:50% 0}
+@keyframes gm-drawy{0%,22%,100%{transform:scaleY(1);opacity:1}28%{transform:scaleY(1);opacity:0}29%{transform:scaleY(0);opacity:1}52%{transform:scaleY(1)}}
+.gm-paddle{--k:gm-paddle}
+@keyframes gm-paddle{0%,100%{transform:rotate(0)}25%{transform:rotate(-16deg)}75%{transform:rotate(16deg)}}
+.gm-lookup{--k:gm-lookup}
+@keyframes gm-lookup{0%,26%,100%{transform:translate(0,0)}36%,60%{transform:translate(3px,-3px)}72%{transform:translate(-2px,1px)}84%{transform:translate(0,0)}}
+.gm-drop2{--k:gm-drop2;--e:linear}
+@keyframes gm-drop2{0%,20%{transform:translateY(0);opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.4)}40%{transform:translateY(44px)}45%{transform:translateY(40px)}50%,82%{transform:translateY(44px);opacity:1}88%{transform:translateY(44px);opacity:0}89%{transform:translateY(-16px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.gm-hit2{--k:gm-hit2}
+@keyframes gm-hit2{0%,40%,100%{transform:translate(0,0)}48%{transform:translate(-7px,7px)}55%{transform:translate(8px,-8px)}68%{transform:translate(0,0)}}
+.gm-puck{--k:gm-puck;--e:linear}
+@keyframes gm-puck{0%,52%{transform:translate(0,0)}54%{transform:translate(-30px,34px)}60%{transform:translate(-30px,34px)}78%,100%{transform:translate(0,0)}}
+.gm-bumpl2{--k:gm-bumpl}.gm-bumpr2{--k:gm-bumpr}
+.gm-grow{--k:gm-grow;transform-origin:0 50%}
+@keyframes gm-grow{0%,26%,100%{transform:scaleX(1)}36%{transform:scaleX(.72)}64%{transform:scaleX(1.06)}74%{transform:scaleX(1)}}
+.gm-needle{--k:gm-needle;transform-origin:80px 118px}
+@keyframes gm-needle{0%,100%{transform:rotate(0)}30%{transform:rotate(-58deg)}60%{transform:rotate(34deg)}82%{transform:rotate(-6deg)}}
+.gm-tick{--k:gm-tick;--e:steps(8);transform-origin:72px 105px}
+@keyframes gm-tick{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.gm-quiver{--k:gm-quiver}
+@keyframes gm-quiver{0%,34%,100%{transform:rotate(0)}40%{transform:rotate(4deg)}46%{transform:rotate(-3deg)}52%{transform:rotate(2deg)}58%{transform:rotate(-1deg)}64%{transform:rotate(0)}}
+.gm-spin{--k:gm-spin;--e:linear}
+.poster-art .gm-spin{animation-duration:12.8s}
+@keyframes gm-spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+
+/* loops of the later drawings */
+.gm-squash, .gm-hop, .gm-peek, .gm-fly, .gm-slash, .gm-kick, .gm-recoil, .gm-putt, .gm-swing, .gm-spark2 { transform-box: fill-box; transform-origin: 50% 50%; }
+.gm-squash { --k: gm-squash; transform-origin: 50% 100%; }
+@keyframes gm-squash { 0%, 30%, 70%, 100% { transform: scale(1, 1); } 42% { transform: scale(1.06, 0.82); } 54% { transform: scale(0.97, 1.06); } }
+.gm-hop { --k: gm-hop; }
+@keyframes gm-hop { 0%, 26%, 74%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.gm-peek { --k: gm-peek; }
+@keyframes gm-peek { 0%, 100% { transform: translateX(0); } 34%, 58% { transform: translateX(12px); } 78% { transform: translateX(0); } }
+.gm-fly { --k: gm-fly; --e: linear; }
+@keyframes gm-fly { 0%, 40% { transform: translateX(0); } 58% { transform: translateX(150px); opacity: 1; } 59% { transform: translateX(150px); opacity: 0; } 60% { transform: translateX(-150px); opacity: 0; } 61% { opacity: 1; } 84%, 100% { transform: translateX(0); } }
+.gm-slash { --k: gm-slash; }
+@keyframes gm-slash { 0%, 24%, 100% { transform: scale(1); opacity: 1; } 30% { opacity: 0; } 34% { transform: scale(0.2); opacity: 1; } 48% { transform: scale(1.06); } 58% { transform: scale(1); } }
+.gm-kick { --k: gm-kick; }
+@keyframes gm-kick { 0%, 36%, 70%, 100% { transform: translateX(0); } 46% { transform: translateX(8px); } 56% { transform: translateX(-4px); } }
+.gm-recoil { --k: gm-recoil; }
+@keyframes gm-recoil { 0%, 30%, 74%, 100% { transform: translateX(0); } 46% { transform: translateX(-9px); } 54% { transform: translateX(5px); } }
+.gm-putt { --k: gm-putt; }
+@keyframes gm-putt { 0%, 20%, 100% { transform: translate(0, 0); opacity: 1; } 56% { transform: translate(44px, -6px) scale(0.8); opacity: 1; } 66%, 82% { transform: translate(46px, -2px) scale(0.4); opacity: 0; } 92% { transform: translate(0, 0); opacity: 0; } }
+.gm-swing { --k: gm-swing; transform-origin: 50% 0; }
+@keyframes gm-swing { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(6deg); } 70% { transform: rotate(-6deg); } }
+.gm-spark2 { --k: gm-spark2; }
+@keyframes gm-spark2 { 0%, 30%, 100% { transform: scale(1) rotate(0deg); } 44% { transform: scale(0.3) rotate(-20deg); } 54% { transform: scale(1.3) rotate(15deg); } 66% { transform: scale(1) rotate(0deg); } }
+/* Falls from above and stops short of the row under it. */
+.gm-place{--k:gm-place;--e:linear}
+@keyframes gm-place{0%,20%{transform:translateY(-12px);animation-timing-function:cubic-bezier(.5,0,.9,.4)}40%{transform:translateY(0)}45%{transform:translateY(-4px)}50%,85%{transform:translateY(0)}100%{transform:translateY(-12px)}}

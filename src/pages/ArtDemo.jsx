@@ -15,7 +15,9 @@ const DEMO_TYPES = ['tictactoe', 'connectfour', 'pong']
 const BOARD_TYPES = GAME_TYPES.filter(t => t.category === 'board').map(t => t.type)
 const ALL_TYPES = GAME_TYPES.filter(t => !t.variantOf)
 
-const ART_SNIPPET = `// Game art — every game has CUT PAPER, TOON and PIXEL SCENE art.
+const ART_SNIPPET = `// Game art — a game with its own card has POP POSTER, CUT PAPER, TOON and PIXEL SCENE art.
+// 0. POP POSTER (default): a builder in src/components/gameArtPoster/scenes/, its ground colour in
+//    grounds.js and its type in posterTypes.js
 // 1. CUT PAPER: scripts/cut-paper-art/scenes/*.js (SCENES.<type> = p => {…}), then
 npm run art:cutpaper   # → public/game-art/cutpaper/<type>.webp + <type>-loop.webp
 // 2. TOON: one builder in src/components/gameArtToon/builders/ (a 64×64 SVG, ink outline)
@@ -25,6 +27,7 @@ const ART_TYPES = new Set([… 'sos'])
 // Review sheet for a batch: npm run art:sheet -- --only=sos --out=sos.png`
 
 const ART_ROWS = {
+  poster: 'One flat poster per game: a big subject, its own ground colour and a hard shadow. Moves gently while on screen.',
   cutpaper: 'Torn-paper scenes drawn with the animate cut-paper kit at build time: a WebP still, plus a strip that plays while the tile is on screen.',
   toon: 'One SVG builder per game: ink outline, flat fills, faces and short squash-and-stretch loops while on screen. Ground follows the theme.',
   scene: '64×64 sprite on the house palette, upscaled crisp.',
@@ -148,7 +151,7 @@ export default function ArtDemo() {
           <p className="font-pixel text-[10px] text-retro-cta tracking-[0.2em]">ART + RULES PREVIEW</p>
           <h1 className="font-pixel text-xl text-retro-text mt-2">GAME ART · HOW-TO-PLAY CLIPS</h1>
           <p className="font-mono text-xs text-retro-dim mt-2">
-            Catalog art defaults to CUT PAPER — flip it live in Settings → LOOK &amp; FEEL → GAME ART
+            Catalog art defaults to POP POSTER — flip it live in Settings → LOOK &amp; FEEL → GAME ART
             and watch the catalog cards below follow. Same page, second half: motion for the rules sheet.
           </p>
         </div>

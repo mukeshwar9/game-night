@@ -668,8 +668,8 @@
         }
       ],
       "bytes": {
-        "light": 80211,
-        "dark": 51914
+        "light": 80048,
+        "dark": 52250
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -699,6 +699,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -709,6 +722,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -724,7 +738,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -767,12 +783,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -788,8 +807,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "1bee10dbb8a8",
-      "assetHash": "c33c80d2e0dc"
+      "sourceHash": "a2396ca9761a",
+      "assetHash": "533273761358"
     },
     "battleship": {
       "w": 164,
@@ -974,8 +993,8 @@
         }
       ],
       "bytes": {
-        "light": 82255,
-        "dark": 54483
+        "light": 82173,
+        "dark": 54812
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1006,6 +1025,19 @@
         "src/components/VariantChooser.jsx",
         "src/components/ZoomViewport.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -1017,6 +1049,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -1033,7 +1066,9 @@
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
         "src/lib/boardCameraLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -1075,12 +1110,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -1096,8 +1134,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "59fb51045977",
-      "assetHash": "079cffe3bf5c"
+      "sourceHash": "9e58236be90c",
+      "assetHash": "8883d1f58185"
     },
     "breakthrough": {
       "w": 246,
@@ -1168,8 +1206,8 @@
         }
       ],
       "bytes": {
-        "light": 90104,
-        "dark": 72873
+        "light": 90648,
+        "dark": 72669
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1199,6 +1237,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -1209,6 +1260,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -1224,7 +1276,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -1267,12 +1321,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -1288,8 +1345,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "38b54e6a2ce4",
-      "assetHash": "cea8f93b7ff3"
+      "sourceHash": "d4316b2474ad",
+      "assetHash": "bad24469c51c"
     },
     "chainreaction": {
       "w": 214,
@@ -1360,8 +1417,8 @@
         }
       ],
       "bytes": {
-        "light": 85636,
-        "dark": 53151
+        "light": 83565,
+        "dark": 51812
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1392,6 +1449,19 @@
         "src/components/VariantChooser.jsx",
         "src/components/crColors.js",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -1402,6 +1472,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -1417,7 +1488,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -1459,12 +1532,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -1480,8 +1556,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "d91e1927d786",
-      "assetHash": "9146e9c8bba5"
+      "sourceHash": "5ae39dcc50c2",
+      "assetHash": "3616c8d81387"
     },
     "chainreaction6": {
       "w": 204,
@@ -1552,8 +1628,8 @@
         }
       ],
       "bytes": {
-        "light": 62372,
-        "dark": 43861
+        "light": 61602,
+        "dark": 43666
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1584,6 +1660,19 @@
         "src/components/VariantChooser.jsx",
         "src/components/crColors.js",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -1594,6 +1683,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -1609,7 +1699,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -1651,12 +1743,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -1672,8 +1767,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "d91e1927d786",
-      "assetHash": "801a1a9bbdb5"
+      "sourceHash": "5ae39dcc50c2",
+      "assetHash": "650c3db8b03a"
     },
     "checkers": {
       "w": 268,
@@ -1831,8 +1926,8 @@
         {
           "cap": 1,
           "box": {
-            "x": 75.34675802139037,
-            "y": 79.79469854469855,
+            "x": 42.617814171122994,
+            "y": 28.8981288981289,
             "w": 14.76019385026738,
             "h": 11.476741164241163
           },
@@ -1841,7 +1936,7 @@
           "dark": {
             "box": {
               "x": 26.253342245989305,
-              "y": 54.34641372141372,
+              "y": 41.62227130977131,
               "w": 14.76019385026738,
               "h": 11.476741164241163
             },
@@ -1851,8 +1946,8 @@
         }
       ],
       "bytes": {
-        "light": 71202,
-        "dark": 46359
+        "light": 71368,
+        "dark": 44270
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -1867,6 +1962,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -1893,8 +1989,11 @@
         "src/lib/playerCache.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/share.js",
         "src/lib/simonLogic.js",
@@ -1908,8 +2007,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "67b1380ec514",
-      "assetHash": "aa8c04463131"
+      "sourceHash": "1322d2383f26",
+      "assetHash": "e43801af4ee8"
     },
     "chomp": {
       "w": 298,
@@ -1980,8 +2079,8 @@
         }
       ],
       "bytes": {
-        "light": 117455,
-        "dark": 48760
+        "light": 117621,
+        "dark": 47384
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2011,6 +2110,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -2021,6 +2133,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -2036,7 +2149,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -2078,12 +2193,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -2099,8 +2217,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "d2af615114b3",
-      "assetHash": "efd6d85a16a8"
+      "sourceHash": "93531dd803d7",
+      "assetHash": "760a32f721f3"
     },
     "connectfour": {
       "w": 312,
@@ -2210,8 +2328,8 @@
         }
       ],
       "bytes": {
-        "light": 47354,
-        "dark": 56034
+        "light": 47155,
+        "dark": 55628
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2241,6 +2359,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -2252,6 +2383,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -2267,7 +2399,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -2309,12 +2443,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -2330,8 +2467,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "3d7dad1c4bd3",
-      "assetHash": "a7aee2208d45"
+      "sourceHash": "592fb7b89643",
+      "assetHash": "19037d634ebf"
     },
     "connectfourpop": {
       "w": 354,
@@ -2402,8 +2539,8 @@
         }
       ],
       "bytes": {
-        "light": 52054,
-        "dark": 44996
+        "light": 52592,
+        "dark": 44792
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2433,6 +2570,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -2444,6 +2594,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -2459,7 +2610,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -2501,12 +2654,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -2522,8 +2678,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "3d7dad1c4bd3",
-      "assetHash": "484d76597853"
+      "sourceHash": "592fb7b89643",
+      "assetHash": "21bc73e80bae"
     },
     "dice": {
       "w": 248,
@@ -2594,8 +2750,8 @@
         }
       ],
       "bytes": {
-        "light": 30264,
-        "dark": 48021
+        "light": 31118,
+        "dark": 47072
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2625,6 +2781,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -2634,6 +2803,7 @@
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -2649,7 +2819,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -2691,12 +2863,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -2712,8 +2887,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "275e4615ae14",
-      "assetHash": "a6ebd23b4263"
+      "sourceHash": "329dd982cb21",
+      "assetHash": "c85c9d76024d"
     },
     "dice-big": {
       "w": 248,
@@ -2784,8 +2959,8 @@
         }
       ],
       "bytes": {
-        "light": 32047,
-        "dark": 49576
+        "light": 32948,
+        "dark": 49886
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2815,6 +2990,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -2824,6 +3012,7 @@
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -2839,7 +3028,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -2881,12 +3072,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -2902,8 +3096,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "275e4615ae14",
-      "assetHash": "5dcd24bb84df"
+      "sourceHash": "329dd982cb21",
+      "assetHash": "adcd3b12cdd4"
     },
     "dotsandboxes": {
       "w": 242,
@@ -2974,8 +3168,8 @@
         }
       ],
       "bytes": {
-        "light": 60175,
-        "dark": 47285
+        "light": 60286,
+        "dark": 47847
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3005,6 +3199,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -3016,6 +3223,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -3031,7 +3239,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -3073,12 +3283,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -3094,8 +3307,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "1ae76a698307",
-      "assetHash": "366e38a8a99e"
+      "sourceHash": "123a60a254d9",
+      "assetHash": "2f1a10e66544"
     },
     "dotsandboxes4": {
       "w": 250,
@@ -3166,8 +3379,8 @@
         }
       ],
       "bytes": {
-        "light": 49833,
-        "dark": 44680
+        "light": 49138,
+        "dark": 44286
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3197,6 +3410,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -3208,6 +3434,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -3223,7 +3450,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -3265,12 +3494,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -3286,8 +3518,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "1ae76a698307",
-      "assetHash": "e2242098c5b5"
+      "sourceHash": "123a60a254d9",
+      "assetHash": "42e89a03c05f"
     },
     "fibbage": {
       "w": 374,
@@ -3311,7 +3543,7 @@
               "h": 98
             },
             "w": 374,
-            "h": 300
+            "h": 278
           }
         },
         {
@@ -3327,12 +3559,12 @@
           "dark": {
             "box": {
               "x": 1.0695187165775402,
-              "y": 50.083333333333336,
+              "y": 46.28136200716846,
               "w": 97.86096256684492,
-              "h": 16
+              "h": 17.204301075268816
             },
             "w": 374,
-            "h": 300
+            "h": 278
           }
         },
         {
@@ -3352,14 +3584,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 292,
+            "w": 306,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 41579,
-        "dark": 34934
+        "light": 38840,
+        "dark": 40346
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -3372,6 +3604,7 @@
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -3407,9 +3640,12 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
         "src/lib/seenHistory.js",
+        "src/lib/sentryWeb.js",
         "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -3422,8 +3658,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/FibbageDemo.jsx"
       ],
-      "sourceHash": "7b52c99f9483",
-      "assetHash": "04df76d72cdb"
+      "sourceHash": "4b062c76e223",
+      "assetHash": "c776da817bfa"
     },
     "gomoku": {
       "w": 322,
@@ -3533,8 +3769,8 @@
         }
       ],
       "bytes": {
-        "light": 108313,
-        "dark": 55100
+        "light": 108059,
+        "dark": 54722
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3565,6 +3801,19 @@
         "src/components/VariantChooser.jsx",
         "src/components/ZoomViewport.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -3576,6 +3825,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -3592,7 +3842,9 @@
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
         "src/lib/boardCameraLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -3634,12 +3886,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -3655,8 +3910,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "9f51af59d32a",
-      "assetHash": "93c26dda4e6f"
+      "sourceHash": "25c5e583034f",
+      "assetHash": "72ea87e0e1e3"
     },
     "hangwoman": {
       "w": 202,
@@ -3956,8 +4211,8 @@
         }
       ],
       "bytes": {
-        "light": 116471,
-        "dark": 72326
+        "light": 116690,
+        "dark": 71990
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3988,6 +4243,19 @@
         "src/components/VariantChooser.jsx",
         "src/components/ZoomViewport.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -4000,6 +4268,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -4016,7 +4285,9 @@
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
         "src/lib/boardCameraLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -4058,12 +4329,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -4079,8 +4353,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6afd72f540d5",
-      "assetHash": "5e813fe8132e"
+      "sourceHash": "0c64f02eedf0",
+      "assetHash": "190ea2b48630"
     },
     "kamisado": {
       "w": 228,
@@ -4151,8 +4425,8 @@
         }
       ],
       "bytes": {
-        "light": 65482,
-        "dark": 50950
+        "light": 65421,
+        "dark": 51223
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4182,6 +4456,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -4192,6 +4479,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -4207,7 +4495,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -4250,12 +4540,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -4271,8 +4564,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "9ab32414468d",
-      "assetHash": "11966068c0c8"
+      "sourceHash": "58bb73f7ad41",
+      "assetHash": "7b1e8a3a9df6"
     },
     "loa": {
       "w": 244,
@@ -4343,8 +4636,8 @@
         }
       ],
       "bytes": {
-        "light": 90727,
-        "dark": 67559
+        "light": 90944,
+        "dark": 67697
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4374,6 +4667,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -4384,6 +4690,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -4399,7 +4706,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -4442,12 +4751,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -4463,8 +4775,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "164f0437860a",
-      "assetHash": "81c264c75a57"
+      "sourceHash": "faf00625c65e",
+      "assetHash": "db7fd7a814e8"
     },
     "mancala": {
       "w": 374,
@@ -4642,8 +4954,8 @@
         }
       ],
       "bytes": {
-        "light": 34270,
-        "dark": 31807
+        "light": 42559,
+        "dark": 38547
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -4654,6 +4966,19 @@
         "src/components/GameArtCutPaper.jsx",
         "src/components/IntroCard.jsx",
         "src/components/NumberPad.jsx",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/hooks/useBotDifficulty.js",
@@ -4663,6 +4988,7 @@
         "src/hooks/useMotionPref.js",
         "src/hooks/useOwnSeat.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
         "src/lib/avatarKit/art.js",
@@ -4693,7 +5019,10 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
+        "src/lib/sentryWeb.js",
         "src/lib/soloBotLevels.js",
         "src/lib/soloHeaderContext.js",
         "src/lib/spring.js",
@@ -4701,8 +5030,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "e6f14e6fd196",
-      "assetHash": "1fc4302ccf32"
+      "sourceHash": "f510475982a6",
+      "assetHash": "c138c8ef342e"
     },
     "minesweeper": {
       "w": 338,
@@ -4856,8 +5185,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 350,
-          "h": 340,
+          "w": 374,
+          "h": 280,
           "dark": {
             "box": {
               "x": 1,
@@ -4871,8 +5200,8 @@
         }
       ],
       "bytes": {
-        "light": 48166,
-        "dark": 38373
+        "light": 18776,
+        "dark": 38298
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -4887,6 +5216,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -4913,8 +5243,11 @@
         "src/lib/playerCache.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/share.js",
         "src/lib/simonLogic.js",
@@ -4928,8 +5261,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "67b1380ec514",
-      "assetHash": "3607b201a389"
+      "sourceHash": "1322d2383f26",
+      "assetHash": "a377e0aced4f"
     },
     "onitama": {
       "w": 178,
@@ -4989,7 +5322,7 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 22.459893048128343,
+              "x": 3.7433155080213902,
               "y": 50.98039215686274,
               "w": 17.647058823529413,
               "h": 9.243697478991596
@@ -5000,8 +5333,8 @@
         }
       ],
       "bytes": {
-        "light": 57193,
-        "dark": 53748
+        "light": 57632,
+        "dark": 54306
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5031,6 +5364,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -5041,6 +5387,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -5056,7 +5403,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -5098,12 +5447,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -5119,8 +5471,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "66e3113bb4ec",
-      "assetHash": "1506a07a34a7"
+      "sourceHash": "ae43727f3aca",
+      "assetHash": "db304dedce90"
     },
     "orderchaos": {
       "w": 228,
@@ -5191,8 +5543,8 @@
         }
       ],
       "bytes": {
-        "light": 69483,
-        "dark": 47117
+        "light": 69573,
+        "dark": 46710
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5222,6 +5574,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -5232,6 +5597,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -5247,7 +5613,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -5289,12 +5657,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -5310,8 +5681,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6749c576c88b",
-      "assetHash": "049675d8a9e3"
+      "sourceHash": "42bc02bd11a3",
+      "assetHash": "7e511ad7ceff"
     },
     "pacmac": {
       "w": 192,
@@ -5600,8 +5971,8 @@
         }
       ],
       "bytes": {
-        "light": 127246,
-        "dark": 101443
+        "light": 123937,
+        "dark": 102121
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5632,6 +6003,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -5643,6 +6027,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -5658,7 +6043,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -5702,12 +6089,15 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
@@ -5724,8 +6114,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b8030ed1b9c1",
-      "assetHash": "d190914c0e06"
+      "sourceHash": "cce463428be5",
+      "assetHash": "526fe2a1ba85"
     },
     "pairs4": {
       "w": 242,
@@ -5796,8 +6186,8 @@
         }
       ],
       "bytes": {
-        "light": 117787,
-        "dark": 94837
+        "light": 115482,
+        "dark": 96198
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5828,6 +6218,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -5839,6 +6242,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -5854,7 +6258,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -5898,12 +6304,15 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
@@ -5920,8 +6329,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b8030ed1b9c1",
-      "assetHash": "185fa133fe74"
+      "sourceHash": "cce463428be5",
+      "assetHash": "711b4bd8f801"
     },
     "pong": {
       "w": 172,
@@ -6089,8 +6498,8 @@
         }
       ],
       "bytes": {
-        "light": 54864,
-        "dark": 38609
+        "light": 54681,
+        "dark": 38447
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6120,6 +6529,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -6130,6 +6552,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -6145,7 +6568,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -6187,12 +6612,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -6208,8 +6636,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "fc3b065e15b4",
-      "assetHash": "8749f051d443"
+      "sourceHash": "4251495583b4",
+      "assetHash": "6ea4e89a591d"
     },
     "reaction": {
       "w": 374,
@@ -6415,8 +6843,8 @@
         }
       ],
       "bytes": {
-        "light": 91657,
-        "dark": 48150
+        "light": 92344,
+        "dark": 48203
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6446,6 +6874,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -6456,6 +6897,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -6471,7 +6913,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -6513,12 +6957,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -6534,8 +6981,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "e1647ac114aa",
-      "assetHash": "9fefa7b49b6c"
+      "sourceHash": "95ce1789bd10",
+      "assetHash": "28865fd6cab0"
     },
     "sim": {
       "w": 278,
@@ -6606,8 +7053,8 @@
         }
       ],
       "bytes": {
-        "light": 95431,
-        "dark": 68273
+        "light": 95664,
+        "dark": 68970
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6637,6 +7084,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -6647,6 +7107,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -6662,7 +7123,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -6704,12 +7167,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -6725,8 +7191,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ea399219934c",
-      "assetHash": "f06d1a777192"
+      "sourceHash": "cd4a627f515a",
+      "assetHash": "f3c74284fd8a"
     },
     "simon": {
       "w": 218,
@@ -6756,7 +7222,7 @@
         {
           "cap": 0,
           "box": {
-            "x": 51.60427807486631,
+            "x": 7.219251336898396,
             "y": 67.28448275862068,
             "w": 41.1764705882353,
             "h": 26.551724137931036
@@ -6777,10 +7243,10 @@
         {
           "cap": 0,
           "box": {
-            "x": 51.60427807486631,
-            "y": 67.28448275862068,
-            "w": 41.1764705882353,
-            "h": 26.551724137931036
+            "x": 6.395723475491937,
+            "y": 66.75345059098869,
+            "w": 42.82352223115809,
+            "h": 27.613793734846443
           },
           "w": 218,
           "h": 338,
@@ -6797,8 +7263,8 @@
         }
       ],
       "bytes": {
-        "light": 43421,
-        "dark": 31730
+        "light": 41433,
+        "dark": 31820
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -6813,6 +7279,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -6839,8 +7306,11 @@
         "src/lib/playerCache.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/share.js",
         "src/lib/simonLogic.js",
@@ -6854,8 +7324,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "67b1380ec514",
-      "assetHash": "08fdf7c69fa9"
+      "sourceHash": "1322d2383f26",
+      "assetHash": "5b918640c9bd"
     },
     "snake": {
       "w": 246,
@@ -7036,8 +7506,8 @@
         }
       ],
       "bytes": {
-        "light": 71050,
-        "dark": 45013
+        "light": 71446,
+        "dark": 45403
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7067,6 +7537,19 @@
         "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -7077,6 +7560,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -7092,7 +7576,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -7134,12 +7620,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -7155,8 +7644,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b7652e91eb5e",
-      "assetHash": "602b47b7881d"
+      "sourceHash": "81c0aafcfdf1",
+      "assetHash": "b5d465b6391b"
     },
     "spaceduel": {
       "w": 230,
@@ -7337,8 +7826,8 @@
         }
       ],
       "bytes": {
-        "light": 50548,
-        "dark": 38815
+        "light": 50688,
+        "dark": 40615
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -7351,6 +7840,7 @@
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -7385,9 +7875,12 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
         "src/lib/seenHistory.js",
+        "src/lib/sentryWeb.js",
         "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -7401,8 +7894,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/SpyfairDemo.jsx"
       ],
-      "sourceHash": "5be43f025a43",
-      "assetHash": "b2a643d88c2e"
+      "sourceHash": "d368455bd593",
+      "assetHash": "b939bb8bc31a"
     },
     "sumo": {
       "w": 240,
@@ -7980,8 +8473,8 @@
         }
       ],
       "bytes": {
-        "light": 75148,
-        "dark": 46909
+        "light": 78569,
+        "dark": 46748
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -8011,6 +8504,19 @@
         "src/components/UltimateTttBoard.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -8021,6 +8527,7 @@
         "src/hooks/useMotionPref.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -8036,7 +8543,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -8078,12 +8587,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -8099,8 +8611,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f422ce408fca",
-      "assetHash": "20fc892aa5de"
+      "sourceHash": "da7e633f136f",
+      "assetHash": "70b7744cc708"
     },
     "visualmemory": {
       "w": 262,
@@ -8130,29 +8642,8 @@
         {
           "cap": 1,
           "box": {
-            "x": 9.486205565100684,
-            "y": 44.0161636195232,
-            "w": 20.065022024878843,
-            "h": 15.472827400128866
-          },
-          "w": 262,
-          "h": 340,
-          "dark": {
-            "box": {
-              "x": 51.06951871657754,
-              "y": 44.74226804123711,
-              "w": 18.181818181818183,
-              "h": 14.02061855670103
-            },
-            "w": 262,
-            "h": 340
-          }
-        },
-        {
-          "cap": 1,
-          "box": {
-            "x": 71.3903743315508,
-            "y": 44.74226804123711,
+            "x": 51.06951871657754,
+            "y": 29.072164948453608,
             "w": 18.181818181818183,
             "h": 14.02061855670103
           },
@@ -8168,11 +8659,32 @@
             "w": 262,
             "h": 340
           }
+        },
+        {
+          "cap": 1,
+          "box": {
+            "x": 51.06951871657754,
+            "y": 76.08247422680412,
+            "w": 18.181818181818183,
+            "h": 14.02061855670103
+          },
+          "w": 262,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 71.3903743315508,
+              "y": 60.41237113402062,
+              "w": 18.181818181818183,
+              "h": 14.02061855670103
+            },
+            "w": 262,
+            "h": 340
+          }
         }
       ],
       "bytes": {
-        "light": 59288,
-        "dark": 35757
+        "light": 80821,
+        "dark": 43921
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -8187,6 +8699,7 @@
         "src/hooks/useServerClock.js",
         "src/hooks/useTurnDeadlineEnforcer.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -8213,8 +8726,11 @@
         "src/lib/playerCache.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/serverClock.js",
         "src/lib/share.js",
         "src/lib/simonLogic.js",
@@ -8228,12 +8744,12 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "67b1380ec514",
-      "assetHash": "0a348804c818"
+      "sourceHash": "1322d2383f26",
+      "assetHash": "653ffbef74b7"
     },
     "wavelength": {
-      "w": 210,
-      "h": 340,
+      "w": 198,
+      "h": 338,
       "steps": [
         {
           "cap": "objective",
@@ -8243,8 +8759,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 210,
-          "h": 340,
+          "w": 198,
+          "h": 338,
           "dark": {
             "box": {
               "x": 1,
@@ -8252,29 +8768,29 @@
               "w": 98,
               "h": 98
             },
-            "w": 198,
-            "h": 338
+            "w": 210,
+            "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
             "x": 5.614973262032086,
-            "y": 83.36092715231788,
+            "y": 84.34579439252336,
             "w": 88.77005347593582,
-            "h": 5.960264900662252
+            "h": 5.607476635514018
           },
-          "w": 210,
-          "h": 340,
+          "w": 198,
+          "h": 338,
           "dark": {
             "box": {
               "x": 5.614973262032086,
-              "y": 84.34579439252336,
+              "y": 83.36092715231788,
               "w": 88.77005347593582,
-              "h": 5.607476635514018
+              "h": 5.960264900662252
             },
-            "w": 198,
-            "h": 338
+            "w": 210,
+            "h": 340
           }
         },
         {
@@ -8300,8 +8816,8 @@
         }
       ],
       "bytes": {
-        "light": 79188,
-        "dark": 58330
+        "light": 70515,
+        "dark": 60910
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -8315,6 +8831,7 @@
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
         "src/index.css",
+        "src/lib/afterStartup.js",
         "src/lib/audioContext.js",
         "src/lib/auth.js",
         "src/lib/authDomainLogic.js",
@@ -8349,9 +8866,12 @@
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
         "src/lib/playerId.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/rules.js",
         "src/lib/season.js",
         "src/lib/seenHistory.js",
+        "src/lib/sentryWeb.js",
         "src/lib/soloHeaderContext.js",
         "src/lib/sounds.js",
         "src/lib/soundsFestive.js",
@@ -8364,8 +8884,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/WavelengthDemo.jsx"
       ],
-      "sourceHash": "6bf2ed6ad434",
-      "assetHash": "ef1e4e76ba08"
+      "sourceHash": "6287cfd6d7f4",
+      "assetHash": "0d2c3a28dfd5"
     },
     "wordhunt": {
       "w": 184,
@@ -8563,8 +9083,8 @@
         }
       ],
       "bytes": {
-        "light": 109762,
-        "dark": 81734
+        "light": 109817,
+        "dark": 81887
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -8594,6 +9114,19 @@
         "src/components/VariantChooser.jsx",
         "src/components/YavalathBoard.jsx",
         "src/components/focusFrameContext.js",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
@@ -8605,6 +9138,7 @@
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
+        "src/lib/afterStartup.js",
         "src/lib/analytics.js",
         "src/lib/ataxxLogic.js",
         "src/lib/attribution.js",
@@ -8620,7 +9154,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -8662,12 +9198,15 @@
         "src/lib/pickerScope.js",
         "src/lib/platform.js",
         "src/lib/playerCacheLogic.js",
+        "src/lib/posthogClient.js",
+        "src/lib/posthogExtensions.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
         "src/lib/season.js",
+        "src/lib/sentryWeb.js",
         "src/lib/sha256.js",
         "src/lib/simLogic.js",
         "src/lib/soloHeaderContext.js",
@@ -8683,11 +9222,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "26c50ca8ab20",
-      "assetHash": "ea008dca7ad9"
+      "sourceHash": "3d5eff38eb10",
+      "assetHash": "493abb518476"
     }
   },
-  "commit": "11c666ad",
+  "commit": "4ce4c524",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",

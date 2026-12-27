@@ -2,7 +2,7 @@
 // Renders the chat-preview picture of every game, public/og/<type>.jpg
 // (1200×630), and src/lib/previewGames.json, the names and seat counts the
 // preview pages use (src/lib/linkPreviewLogic.js). Run after adding or
-// renaming a game, or changing its cover art:
+// renaming a game, or changing its cover art (the POP POSTER drawings):
 //
 //   npm run art:og
 
@@ -21,6 +21,9 @@ const HEIGHT = 630
 const vite = await createServer({ root, configFile: `${root}vite.config.js`, server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 const { GAME_TYPES, PARTY_LOBBY } = await vite.ssrLoadModule('/src/lib/games.js')
 const { previewGameOf } = await vite.ssrLoadModule('/src/lib/previewGameTable.js')
+const { posterTypeFor } = await vite.ssrLoadModule('/src/components/gameArtPoster/posterTypes.js')
+const { renderPoster } = await vite.ssrLoadModule('/src/components/gameArtPoster/renderPoster.js')
+const posterCss = readFileSync(`${root}src/components/gameArtPoster/poster.css`, 'utf8')
 const entries = [...GAME_TYPES, PARTY_LOBBY]
 
 const css = readFileSync(`${root}src/index.css`, 'utf8')
@@ -29,13 +32,18 @@ const token = (name) => `rgb(${block.match(new RegExp(`--c-${name}:\\s*(\\d+\\s+
 const dataUrl = (file, mime) => `data:${mime};base64,${readFileSync(file).toString('base64')}`
 const font = dataUrl(`${root}public/fonts/press-start-2p-latin.woff2`, 'font/woff2')
 
-// A variant without its own cover uses its parent's, as do the aliases in
+// The default look first, then CUT PAPER for a game POP POSTER leaves out. A
+// variant without its own cover uses its parent's, as do the aliases in
 // GameArt.jsx; a game with no cover at all shows its catalogue icon.
 const ALIAS = { chainreaction4: 'chainreaction', pairs4: 'pairs', arrowsparty: 'arrows' }
 function coverOf(game) {
-  for (const type of [game.type, ALIAS[game.type], game.variantOf]) {
+  const types = [game.type, ALIAS[game.type], game.variantOf].filter(Boolean)
+  const poster = types.map(posterTypeFor).find(Boolean)
+  // Paused, so a moving part rests where its loop starts.
+  if (poster) return `<style>${posterCss} .gm { animation-play-state: paused !important; }</style><svg class="art poster-art" viewBox="0 0 160 160">${renderPoster(poster, 'og')}</svg>`
+  for (const type of types) {
     const file = `${root}public/game-art/cutpaper/${type}.webp`
-    if (type && existsSync(file)) return `<img class="art" src="${dataUrl(file, 'image/webp')}">`
+    if (existsSync(file)) return `<img class="art" src="${dataUrl(file, 'image/webp')}">`
   }
   const svg = renderToStaticMarkup(createElement(game.Icon))
   // This page has no Tailwind, and an undefined paint class leaves its shape invisible.

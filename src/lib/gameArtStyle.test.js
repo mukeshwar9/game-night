@@ -1,6 +1,7 @@
-// The game-art style pref: CUT PAPER is the default, TOON / PIXEL SCENE /
-// ICONS are the other choices, and a saved pref for a retired style (the pixel
-// OBJECT and CAST looks, the old BOLD png and SOFT svg) lands on CUT PAPER.
+// The game-art style pref. Intent (the POP POSTER rollout answer): POP POSTER is
+// the default, the other looks stay in Settings and a saved choice stays. A saved
+// id of a retired look (pixel OBJECT and CAST, BOLD png, SOFT svg) lands on the
+// default.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 function stubStorage(initial) {
@@ -20,16 +21,15 @@ async function load(initial = {}) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('game art style pref', () => {
-  it('defaults to CUT PAPER', async () => {
+  it('defaults to POP POSTER', async () => {
     const { mod } = await load()
-    expect(mod.DEFAULT_ART_STYLE).toBe('cutpaper')
-    expect(mod.getGameArtStyle()).toBe('cutpaper')
+    expect(mod.getGameArtStyle()).toBe('poster')
   })
 
-  it.each(['object', 'cast'])('migrates a saved retired pixel %s style to CUT PAPER', async (retired) => {
+  it.each(['object', 'cast'])('migrates a saved retired pixel %s style to POP POSTER', async (retired) => {
     const { mod, store } = await load({ 'retro-gameart': retired })
-    expect(mod.getGameArtStyle()).toBe('cutpaper')
-    expect(store.get('retro-gameart')).toBe('cutpaper')
+    expect(mod.getGameArtStyle()).toBe('poster')
+    expect(store.get('retro-gameart')).toBe('poster')
   })
 
   it.each(['cutpaper', 'toon', 'scene', 'icons'])('keeps a saved %s choice', async (id) => {
@@ -42,15 +42,15 @@ describe('game art style pref', () => {
     const { mod, store } = await load()
     expect(mod.applyGameArtStyle('toon')).toBe('toon')
     expect(store.get('retro-gameart')).toBe('toon')
-    expect(mod.applyGameArtStyle('object')).toBe('cutpaper')
-    expect(store.get('retro-gameart')).toBe('cutpaper')
+    expect(mod.applyGameArtStyle('object')).toBe('poster')
+    expect(store.get('retro-gameart')).toBe('poster')
   })
 
   it('works without storage', async () => {
     vi.resetModules()
     vi.stubGlobal('localStorage', { getItem() { throw new Error('blocked') }, setItem() { throw new Error('blocked') } })
     const mod = await import('./gameArtStyle')
-    expect(mod.getGameArtStyle()).toBe('cutpaper')
+    expect(mod.getGameArtStyle()).toBe('poster')
     expect(mod.applyGameArtStyle('toon')).toBe('toon')
   })
 })

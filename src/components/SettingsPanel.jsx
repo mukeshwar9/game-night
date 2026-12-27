@@ -312,7 +312,7 @@ export default function SettingsPanel({ onClose }) {
               type="button"
               onClick={() => selectArtStyle(option.id)}
               aria-pressed={artStyle === option.id}
-              className={`min-h-10 min-w-16 rounded border px-2 font-pixel text-[9px] transition-colors ${artStyle === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:text-retro-text'}`}
+              className={`min-h-10 min-w-16 rounded border px-2 font-pixel text-[9px] transition-colors first:col-span-2 ${artStyle === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:text-retro-text'}`}
             >
               {option.label}
             </button>)}
