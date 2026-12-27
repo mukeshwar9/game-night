@@ -45,6 +45,7 @@ const voice = require('./voice')
 exports.voiceSfu = voice.voiceSfu
 exports.voiceOnBlock = voice.voiceOnBlock
 exports.voiceOnRemove = voice.voiceOnRemove
+exports.voiceOnLeave = voice.voiceOnLeave
 // Room chat: keeps each log bounded and, once a TypeSafe key is configured,
 // moderates new lines and triages player reports with Jev (chatModeration.js).
 const chatModeration = require('./chatModeration')

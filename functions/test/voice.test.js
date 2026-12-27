@@ -9,6 +9,13 @@ const voice = require('../voice')
 
 const { _test } = voice
 
+// RTDB stores no empty object: writing one leaves nothing.
+function stored(v) {
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return v ?? undefined
+  const kept = Object.entries(v).map(([k, x]) => [k, stored(x)]).filter(([, x]) => x !== undefined)
+  return kept.length ? Object.fromEntries(kept) : undefined
+}
+
 function fakeDb(initial = {}) {
   const root = JSON.parse(JSON.stringify(initial))
   const parts = (p) => (p ? p.split('/').filter(Boolean) : [])
@@ -17,8 +24,9 @@ function fakeDb(initial = {}) {
     const ks = parts(p)
     let n = root
     for (const k of ks.slice(0, -1)) n = n[k] && typeof n[k] === 'object' ? n[k] : (n[k] = {})
-    if (v === null || v === undefined) delete n[ks.at(-1)]
-    else n[ks.at(-1)] = JSON.parse(JSON.stringify(v))
+    const kept = stored(v)
+    if (kept === undefined) delete n[ks.at(-1)]
+    else n[ks.at(-1)] = structuredClone(kept)
     // Like RTDB, an emptied parent disappears.
     for (let i = ks.length - 1; i > 0; i--) {
       const parent = ks.slice(0, i).reduce((x, k) => x?.[k], root)
@@ -28,8 +36,17 @@ function fakeDb(initial = {}) {
       } else break
     }
   }
+  const snap = (v) => ({ val: () => (v === undefined ? null : v), exists: () => v !== undefined && v !== null })
   const ref = (p = '') => ({
-    get: async () => { const v = read(p); return { val: () => (v === undefined ? null : v), exists: () => v !== undefined && v !== null } },
+    get: async () => snap(read(p)),
+    // Like the admin SDK, which starts from an empty cache: `change` runs on
+    // null first, then on the stored value; undefined gives up.
+    transaction: async (change) => {
+      let next = change(null)
+      if (next !== undefined && read(p) !== undefined) next = change(structuredClone(read(p)))
+      if (next !== undefined) write(p, next)
+      return { committed: next !== undefined, snapshot: snap(structuredClone(read(p))) }
+    },
     update: async (map) => { for (const [k, v] of Object.entries(map)) write(p ? `${p}/${k}` : k, v) },
     remove: async () => write(p, null),
   })
@@ -73,6 +90,15 @@ const seed = (over = {}) => ({
 })
 
 const call = (db, cf, uid, data, now = NOW) => _test.handleVoice({ uid, data: { gameId: 'ROOM01', ...data }, db, cf, now })
+// Runs voiceOnLeave's work for every value its path matches, as RTDB would.
+const closeEnded = async (db, cf, wait) => {
+  let found = [[{}, db.root]]
+  for (const step of voice.voiceOnLeave.__endpoint.eventTrigger.eventFilterPathPatterns.ref.split('/')) {
+    const name = step.match(/^{(.+)}$/)?.[1]
+    found = found.flatMap(([params, node]) => (name ? Object.entries(node).map(([key, v]) => [{ ...params, [name]: key }, v]) : node[step] ? [[params, node[step]]] : []))
+  }
+  for (const [params, mids] of found) await _test.closeEndedSession({ ...params, mids, db, cf, wait })
+}
 const code = async (p) => { try { await p; return 'ok' } catch (e) { return e.message } }
 
 beforeEach(() => _test.calls.clear())
@@ -402,6 +428,81 @@ describe('a removal that lands while a pull is waiting on Cloudflare', () => {
   })
 })
 
+// The server closes what an ended session pulled before it forgets it, and does
+// not count on the app to: a later block or removal must have nothing to miss.
+describe('leaving voice or joining it again', () => {
+  const join = (gameId, attempt) => ({ gameId, op: 'join', sdp: SDP, mid: '0', attempt })
+
+  // a (S1) receives the voices of b and c and b's camera, and is also in ROOM02's party.
+  async function listening() {
+    _test.calls.clear()
+    const db = fakeDb({ ...seed(), voice: { ROOM01: { b: { on: true, cam: true, camAll: true, at: 1 } } } })
+    db.root.games.ROOM02 = room()
+    const cf = fakeCf()
+    for (const [u, att] of [['a', 'att1'], ['b', 'att2'], ['c', 'att3']]) await call(db, cf, u, join('ROOM01', att))
+    await call(db, cf, 'b', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att2' })
+    await call(db, cf, 'a', { op: 'pull', uids: ['b', 'c'], videoUids: ['b'], attempt: 'att1' })
+    return { db, cf, closes: () => cf.log.filter(l => l[0] === 'close') }
+  }
+
+  test('closes every voice and camera the old session pulled, then forgets them', async () => {
+    for (const [way, requests, now] of [
+      ['leave', [{ op: 'leave' }], undefined],
+      ['join again', [join('ROOM01', 'att4')], 'ROOM01'],
+      ['join again to listen', [{ op: 'join', listen: true, attempt: 'att4' }], 'ROOM01'],
+      ['join in another room', [join('ROOM02', 'att4')], 'ROOM02'],
+      ['join again and leave', [join('ROOM01', 'att4'), { op: 'leave' }], undefined],
+    ]) {
+      const { db, cf, closes } = await listening()
+      for (const request of requests) await call(db, cf, 'a', request)
+      await closeEnded(db, cf)
+      assert.deepEqual(closes(), [['close', 'S1', ['1', '2', '3']]], way)
+      const sessions = Object.entries(db.root.voiceSessions).flatMap(([at, all]) => (all.a ? [[at, all.a.sessionId, all.a.pulls, all.a.ended]] : []))
+      assert.deepEqual(sessions, now ? [[now, 'S4', undefined, undefined]] : [], way)
+      assert.equal(db.root.voiceUsers.a?.gameId, now, way)
+    }
+  })
+
+  test('a pull still waiting on Cloudflare is refused and closes what it pulled', async () => {
+    for (const request of [{ op: 'leave' }, join('ROOM01', 'att4')]) {
+      const { db, cf, pulling } = await pullDuring((at, sfu) => call(at, sfu, 'a', request))
+      assert.equal(await code(pulling), 'stale-attempt', request.op)
+      assert.deepEqual(cf.log.filter(l => l[0] === 'close'), [['close', 'S1', ['1', '2', '3', '4']]], request.op)
+      assert.equal(db.root.voiceSessions.ROOM01.a?.pulls, undefined, request.op)
+    }
+  })
+
+  test('a leave for another room does not touch the voice a player is in', async () => {
+    const { db, cf, closes } = await listening()
+    await call(db, cf, 'a', { op: 'leave', gameId: 'ROOM02' })
+    assert.deepEqual(closes(), [])
+    await _test.closePullsBetween({ a: 'b', b: 'a', db, cf })
+    assert.deepEqual(closes(), [['close', 'S1', ['1', '3']]])
+  })
+
+  test('joins and leaves that overlap end with at most one session, in the room voiceUsers names', async () => {
+    for (const [first, second] of [[join('ROOM01', 'att4'), join('ROOM02', 'att5')], [{ op: 'leave' }, join('ROOM01', 'att4')]]) {
+      // `second` runs to its end just before the nth write of `first`.
+      for (const nth of [1, 2, 3]) {
+        const { db, cf } = await listening()
+        let writes = 0
+        const paused = {
+          ref: (p) => ({
+            ...db.ref(p),
+            transaction: async (change) => {
+              if (++writes === nth) await call(db, cf, 'a', second)
+              return db.ref(p).transaction(change)
+            },
+          }),
+        }
+        await call(paused, cf, 'a', first)
+        const live = Object.keys(db.root.voiceSessions).filter(at => db.root.voiceSessions[at].a?.sessionId)
+        assert.ok(live.every(at => at === db.root.voiceUsers.a?.gameId), `${first.op}, write ${nth}: live in ${live}, listed in ${db.root.voiceUsers.a?.gameId}`)
+      }
+    }
+  })
+})
+
 describe('server-side block and removal', () => {
   test('a new block closes both pulls between the two', async () => {
     const db = fakeDb(seed())
@@ -461,13 +562,14 @@ describe('server-side block and removal', () => {
 // A failed close is tried again until the pull is closed or a stated limit is
 // reached, and the pull stays saved until then: an ordinary app does not know
 // that its player was blocked, so nothing else would end that pull.
-describe('a close that Cloudflare fails after a block or a removal', () => {
+describe('a close that Cloudflare fails after a block, a removal or a leave', () => {
   const http = (status, body) => ({ ok: status < 400, status, json: async () => body })
   const closedAll = (mids) => http(200, { requiresImmediateRenegotiation: false, tracks: mids.map(mid => ({ mid })) })
   const FAILURES = {
     'an error answer': () => http(500, { errorCode: 'internal_error', errorDescription: 'Backend error' }),
     'a track refused in a 200': (mids) => http(200, { tracks: mids.map(mid => ({ mid, errorCode: 'internal_error', errorDescription: 'Backend error' })) }),
     'a track left out of a 200': () => http(200, { tracks: [] }),
+    'a session still connecting': () => http(425, { errorCode: 'session_error' }),
   }
 
   /**
@@ -500,7 +602,16 @@ describe('a close that Cloudflare fails after a block or a removal', () => {
       await db.ref().update({ 'games/ROOM01/players/b': null, 'games/ROOM01/removed/b': true })
       await _test.dropFromVoice({ gameId: 'ROOM01', uid: 'b', db, cf, wait })
     }
-    return { db, tries, waits, block, removeB, sessions: () => db.root.voiceSessions.ROOM01 }
+    const leaveB = async () => {
+      await call(db, cf, 'b', { op: 'leave' })
+      await closeEnded(db, cf, wait)
+    }
+    const rejoinB = async () => {
+      await call(db, cf, 'b', { op: 'join', sdp: SDP, mid: '0', attempt: 'att4' })
+      await call(db, cf, 'b', { op: 'pull', uids: ['a'], attempt: 'att4' })
+      await closeEnded(db, cf, wait)
+    }
+    return { db, tries, waits, block, removeB, leaveB, rejoinB, sessions: () => db.root.voiceSessions.ROOM01 }
   }
 
   beforeEach(() => {
@@ -544,15 +655,30 @@ describe('a close that Cloudflare fails after a block or a removal', () => {
     assert.equal(db.root.voiceUsers.b, undefined)
   })
 
+  test('leaving or joining again tries again, keeps the old pulls saved until then and the new session untouched', async () => {
+    for (const [way, pulls] of [['leaveB', undefined], ['rejoinB', { a: { mid: '1' } }]]) {
+      const saved = []
+      const run = await party({
+        answer: (sid, mids, n) => (n <= 2 ? FAILURES['an error answer']() : closedAll(mids)),
+        during: ({ root }) => saved.push(structuredClone(root.voiceSessions.ROOM01.b.ended)),
+      })
+      await run[way]()
+      assert.deepEqual(saved, [{ S2: ['1'] }, { S2: ['1'] }], way)
+      assert.deepEqual(run.tries, { S2: 3 }, way)
+      assert.equal(run.sessions().b?.ended, undefined, way)
+      assert.deepEqual(run.sessions().b?.pulls, pulls, way)
+    }
+  })
+
   test('gives up after eight tries in about two minutes, says so, and forgets the pull', async () => {
     const cutOff = mock.method(AbortSignal, 'timeout')
-    for (const [trigger, fn] of [['block', voice.voiceOnBlock], ['removeB', voice.voiceOnRemove]]) {
+    for (const [trigger, fn] of [['block', voice.voiceOnBlock], ['removeB', voice.voiceOnRemove], ['leaveB', voice.voiceOnLeave]]) {
       logger.error.mock.resetCalls()
       const run = await party({ answer: (sid, mids) => (sid === 'S2' ? FAILURES['an error answer']() : closedAll(mids)) })
       await run[trigger]()
       assert.equal(run.tries.S2, 8, trigger)
       assert.deepEqual(run.waits, [1000, 2000, 4000, 8000, 16000, 32000, 60000], trigger)
-      assert.equal(run.sessions().b?.pulls, undefined, trigger)
+      assert.deepEqual([run.sessions().b?.pulls, run.sessions().b?.ended], [undefined, undefined], trigger)
       assert.deepEqual(logger.error.mock.calls.map(c => c.arguments), [['voice close given up', { pulls: 1, tries: 8 }]], trigger)
       const longest = run.waits.reduce((sum, ms) => sum + ms) + 8 * cutOff.mock.calls[0].arguments[0]
       assert.ok(longest < fn.__endpoint.timeoutSeconds * 1000, `${trigger}: the function has to outlive its last try`)
@@ -573,12 +699,15 @@ describe('a close that Cloudflare fails after a block or a removal', () => {
     assert.equal(sessions().b.pulls, undefined)
   })
 
-  // Cloudflare’s error codes page says to discard a session that answers 410; nothing is left in it to close.
-  test('a session Cloudflare no longer has counts as closed', async () => {
-    const { waits, block, sessions } = await party({ answer: () => http(410, { errorCode: 'session_error' }) })
-    await block()
-    assert.deepEqual(waits, [])
-    assert.equal(sessions().b.pulls, undefined)
+  // The ordinary app closes its connection before it leaves. Cloudflare’s error codes page says to discard a
+  // session that answers session_error or 410, unless it is still connecting; it names no other status.
+  test('a session whose connection has ended counts as closed', async () => {
+    for (const status of [410, 400]) {
+      const { waits, leaveB, sessions } = await party({ answer: () => http(status, { errorCode: 'session_error' }) })
+      await leaveB()
+      assert.deepEqual(waits, [], `${status}`)
+      assert.equal(sessions().b, undefined, `${status}`)
+    }
   })
 
   // Two players may hear each other when neither blocks the other.
