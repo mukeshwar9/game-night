@@ -98,15 +98,16 @@ const revealedFleet = (page, rows) => page.evaluate(([names, above]) => {
   const look = names.map((name) => {
     const cell = getComputedStyle(find(name))
     const join = getComputedStyle(find(name), '::after')
+    const isEnd = join.content === 'none'
+    const sides = ['Top', 'Bottom', name.endsWith('1') && 'Left', isEnd && 'Right'].filter(Boolean)
     return {
       name,
-      top: `${cell.borderTopWidth} ${cell.borderTopColor}`,
-      bottom: `${cell.borderBottomWidth} ${cell.borderBottomColor}`,
-      join: join.content === 'none' ? null : join.backgroundColor === cell.backgroundColor,
+      edges: sides.map(side => `${cell[`border${side}Width`]} ${cell[`border${side}Color`]}`),
+      join: isEnd ? null : join.backgroundColor === cell.backgroundColor,
     }
   })
   return {
-    edges: [...new Set(look.flatMap(({ top, bottom }) => [top, bottom]))],
+    edges: [...new Set(look.flatMap(({ edges }) => edges))],
     patchyJoins: look.filter(({ join }) => join === false).map(({ name }) => name),
     joins: look.filter(({ join }) => join !== null).length,
     shadows: [...names, ...above].filter(hasShadow),
