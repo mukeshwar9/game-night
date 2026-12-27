@@ -155,7 +155,7 @@ export default function ArtilleryGame({
           <span className="text-retro-p1">X {state.tanks.X.hp}HP</span>
           <span>O {state.tanks.O.hp}HP</span>
         </div>
-        <GameStatus status={game.status} winner={game.winner} currentTurn={null} mySymbol="X" />
+        <GameStatus status={game.status} winner={game.winner} currentTurn={game.currentTurn} mySymbol={null} players={game.players} />
       </div>
     )
   }
@@ -235,8 +235,9 @@ export default function ArtilleryGame({
       <GameStatus
         status={game.status}
         winner={game.winner}
-        currentTurn={null}
+        currentTurn={game.currentTurn}
         mySymbol={me}
+        players={game.players}
         onPlayAgain={onPlayAgain ?? null}
       />
 
