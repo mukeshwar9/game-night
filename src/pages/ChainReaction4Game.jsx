@@ -216,7 +216,7 @@ export default function ChainReaction4Game({
               type="button"
               onClick={() => setCpus(cpus - 1)}
               disabled={busy || cpus === 0}
-              className="min-h-11 px-3 font-pixel text-[10px] border border-retro-border text-retro-dim rounded transition press disabled:opacity-40"
+              className="min-h-11 px-3 font-pixel text-[10px] border border-retro-text text-retro-text rounded transition press disabled:opacity-40"
             >
               REMOVE CPU
             </button>
