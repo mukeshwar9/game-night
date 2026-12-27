@@ -65,14 +65,16 @@ export function createDrawer(canvas) {
     canvas.width = Math.round(W * dpr)
     canvas.height = Math.round(H * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    makeBackground()
   }
 
   function makeBackground() {
     bg = document.createElement('canvas')
-    bg.width = W * 2
-    bg.height = H * 2
+    bg.addEventListener('contextrestored', makeBackground)
+    bg.width = canvas.width
+    bg.height = canvas.height
     const b = bg.getContext('2d')
-    b.scale(2, 2)
+    b.scale(bg.width / W, bg.height / H)
     const g = b.createLinearGradient(0, 0, W, H)
     g.addColorStop(0, col('tableA')); g.addColorStop(0.55, col('tableB')); g.addColorStop(1, col('tableC'))
     b.fillStyle = g; b.fillRect(0, 0, W, H)
@@ -102,6 +104,26 @@ export function createDrawer(canvas) {
     const v = b.createRadialGradient(CX - 50, CY - 120, 80, CX, CY, 430)   // a warm lamp, top left
     v.addColorStop(0, col('lampHi', 0.3)); v.addColorStop(0.5, col('lampHi', 0)); v.addColorStop(1, col('shadow', 0.34))
     b.fillStyle = v; b.fillRect(0, 0, W, H)
+    paintStillPlate(b)
+  }
+
+  /** The parts of the plate that never turn: its shadow, wooden base, porcelain and well. */
+  function paintStillPlate(ctx) {
+    ctx.save(); ctx.translate(CX + 7, CY + 12)      // contact shadow
+    const sh = ctx.createRadialGradient(0, 0, RP - 12, 0, 0, RP + 30)
+    sh.addColorStop(0, col('shadow', 0.5)); sh.addColorStop(1, col('shadow', 0))
+    ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(0, 0, RP + 30, 0, TAU); ctx.fill(); ctx.restore()
+    ctx.save(); ctx.translate(CX, CY)
+    const wd = ctx.createRadialGradient(-40, -50, 20, 0, 0, RP + 12)   // the turntable's wooden base
+    wd.addColorStop(0, col('baseA')); wd.addColorStop(1, col('baseB'))
+    ctx.fillStyle = wd; ctx.beginPath(); ctx.arc(0, 0, RP + 11, 0, TAU); ctx.fill()
+    const pc = ctx.createRadialGradient(-26, -34, 10, 0, 0, RP)         // porcelain
+    pc.addColorStop(0, col('pl0')); pc.addColorStop(0.62, col('pl1')); pc.addColorStop(0.9, col('pl2')); pc.addColorStop(1, col('pl3'))
+    ctx.fillStyle = pc; ctx.beginPath(); ctx.arc(0, 0, RP, 0, TAU); ctx.fill()
+    const well = ctx.createRadialGradient(0, 0, RH + 4, 0, 0, RT + 24)   // the shallow well the food rides in
+    well.addColorStop(0, col('well', 0.16)); well.addColorStop(0.25, col('well', 0)); well.addColorStop(0.85, col('well', 0)); well.addColorStop(1, col('well', 0.2))
+    ctx.fillStyle = well; ctx.beginPath(); ctx.arc(0, 0, RT + 24, 0, TAU); ctx.fill()
+    ctx.restore()
   }
 
   function setTheme(tokens = readTokens()) {
@@ -251,15 +273,7 @@ export function createDrawer(canvas) {
   // ─── Drawing ──────────────────────────────────────────────────────────────
 
   function drawPlate(view) {
-    ctx.save(); ctx.translate(CX + 7, CY + 12)      // contact shadow
-    const sh = ctx.createRadialGradient(0, 0, RP - 12, 0, 0, RP + 30)
-    sh.addColorStop(0, col('shadow', 0.5)); sh.addColorStop(1, col('shadow', 0))
-    ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(0, 0, RP + 30, 0, TAU); ctx.fill(); ctx.restore()
-
     ctx.save(); ctx.translate(CX, CY)
-    const wd = ctx.createRadialGradient(-40, -50, 20, 0, 0, RP + 12)   // the turntable's wooden base
-    wd.addColorStop(0, col('baseA')); wd.addColorStop(1, col('baseB'))
-    ctx.fillStyle = wd; ctx.beginPath(); ctx.arc(0, 0, RP + 11, 0, TAU); ctx.fill()
     ctx.save(); ctx.rotate(view.th)
     for (let i = 0; i < 9; i++) {
       ctx.strokeStyle = col('shadow', 0.3); ctx.lineWidth = 0.8
@@ -268,10 +282,6 @@ export function createDrawer(canvas) {
     ctx.restore()
     ctx.strokeStyle = col('lampHi', 0.4); ctx.lineWidth = 1.2
     ctx.beginPath(); ctx.arc(0, 0, RP + 10, Math.PI * 1.05, Math.PI * 1.55); ctx.stroke()
-
-    const pc = ctx.createRadialGradient(-26, -34, 10, 0, 0, RP)         // porcelain
-    pc.addColorStop(0, col('pl0')); pc.addColorStop(0.62, col('pl1')); pc.addColorStop(0.9, col('pl2')); pc.addColorStop(1, col('pl3'))
-    ctx.fillStyle = pc; ctx.beginPath(); ctx.arc(0, 0, RP, 0, TAU); ctx.fill()
     ctx.save(); ctx.rotate(view.th)                                      // the painted rim turns with the plate
     ctx.strokeStyle = col('paintA', 0.6); ctx.lineWidth = 1.4
     ctx.beginPath(); ctx.arc(0, 0, RP - 6, 0, TAU); ctx.stroke()
@@ -283,9 +293,6 @@ export function createDrawer(canvas) {
     ctx.strokeStyle = col('paintA', 0.22); ctx.lineWidth = 1
     ctx.beginPath(); ctx.arc(0, 0, RT + 26, 0, TAU); ctx.stroke()
     ctx.restore()
-    const well = ctx.createRadialGradient(0, 0, RH + 4, 0, 0, RT + 24)   // the shallow well the food rides in
-    well.addColorStop(0, col('well', 0.16)); well.addColorStop(0.25, col('well', 0)); well.addColorStop(0.85, col('well', 0)); well.addColorStop(1, col('well', 0.2))
-    ctx.fillStyle = well; ctx.beginPath(); ctx.arc(0, 0, RT + 24, 0, TAU); ctx.fill()
     ctx.restore()
   }
 
