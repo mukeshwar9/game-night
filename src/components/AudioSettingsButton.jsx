@@ -34,8 +34,6 @@ export default function AudioSettingsButton({ className = '' }) {
           <div className="flex items-center justify-between">
             <p className="font-pixel text-[10px] text-retro-cta text-glow-cta tracking-widest">AUDIO SETTINGS</p>
             <CloseButton onClick={() => setOpen(false)} label="Close audio settings" />
-              CLOSE
-            
           </div>
           <div className="space-y-4 pt-4">
             <label className="flex items-center justify-between gap-3 font-pixel text-[9px] text-retro-text tracking-widest">
