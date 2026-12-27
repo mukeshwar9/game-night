@@ -149,16 +149,28 @@ function sideXf(ctx, n, side, i) {
   else { ctx.translate(o.x, o.y + m); ctx.rotate(-Math.PI / 2) }
 }
 
-function drawYard(ctx, S, t) {
-  const { sim, P, fx } = S
-  const { K, KA } = P
-  const v = sim.view
-  const n = sim.n
+/** @type {WeakMap<CanvasRenderingContext2D, { canvas: HTMLCanvasElement, P: any, n: number }>} */
+const yards = new WeakMap()
+
+/**
+ * The frame, the pole slots and the raked sand never move, and painting them is
+ * most of a frame: they are painted once and copied. Only the wall glow is drawn
+ * between the slots and the sand, and it stays on the frame, so it can go on top.
+ * @param {CanvasRenderingContext2D} target
+ */
+function stillYard(target, P, n) {
+  const size = target.canvas.width
+  const made = yards.get(target)
+  if (made && made.P === P && made.n === n && made.canvas.width === size) return made.canvas
+  const canvas = made?.canvas ?? document.createElement('canvas')
+  if (!made) canvas.addEventListener('contextrestored', () => yards.delete(target))
+  canvas.width = size
+  canvas.height = size
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'))
+  ctx.setTransform(size / VIEW, 0, 0, size / VIEW, 0, 0)
+  const { K } = P
   const c = cellOf(n)
   const o = ARENA
-  const danger = P.pal.danger
-  const card = P.pal.card
-  const ink = P.pal.text
 
   // frame
   const fx0 = o.x - RAIL
@@ -185,21 +197,6 @@ function drawYard(ctx, S, t) {
       ctx.restore()
     }
   }
-  // the wall about to fire glows and flashes warning teeth
-  if (v.phase === 'warn') {
-    const u = 1 - v.left / v.len
-    const pulse = 0.5 + 0.5 * Math.sin(t * (16 + 22 * u))
-    for (const s of v.sides) {
-      ctx.save(); sideXf(ctx, n, s, (n - 1) / 2)
-      ctx.fillStyle = rgb(danger, 0.3 + 0.5 * pulse)
-      rr(ctx, -o.s / 2, -RAIL + 2, o.s, RAIL - 4, 6); ctx.fill()
-      ctx.fillStyle = rgb(card, 0.9)
-      for (let k = -3; k <= 3; k++) {
-        ctx.beginPath(); ctx.moveTo(k * 38 - 7, -RAIL + 8); ctx.lineTo(k * 38 + 7, -RAIL + 8); ctx.lineTo(k * 38, -RAIL + 19); ctx.fill()
-      }
-      ctx.restore()
-    }
-  }
   // sand floor
   ctx.save()
   rr(ctx, o.x, o.y, o.s, o.s, 4); ctx.clip()
@@ -221,6 +218,41 @@ function drawYard(ctx, S, t) {
       ctx.strokeRect(x + 0.5, y + 0.5, c - 1, c - 1)
     }
   }
+  yards.set(target, { canvas, P, n })
+  return canvas
+}
+
+function drawYard(ctx, S, t) {
+  const { sim, P, fx } = S
+  const { K, KA } = P
+  const v = sim.view
+  const n = sim.n
+  const c = cellOf(n)
+  const o = ARENA
+  const danger = P.pal.danger
+  const card = P.pal.card
+  const ink = P.pal.text
+
+  ctx.drawImage(stillYard(ctx, P, n), 0, 0, VIEW, VIEW)
+
+  // the wall about to fire glows and flashes warning teeth
+  if (v.phase === 'warn') {
+    const u = 1 - v.left / v.len
+    const pulse = 0.5 + 0.5 * Math.sin(t * (16 + 22 * u))
+    for (const s of v.sides) {
+      ctx.save(); sideXf(ctx, n, s, (n - 1) / 2)
+      ctx.fillStyle = rgb(danger, 0.3 + 0.5 * pulse)
+      rr(ctx, -o.s / 2, -RAIL + 2, o.s, RAIL - 4, 6); ctx.fill()
+      ctx.fillStyle = rgb(card, 0.9)
+      for (let k = -3; k <= 3; k++) {
+        ctx.beginPath(); ctx.moveTo(k * 38 - 7, -RAIL + 8); ctx.lineTo(k * 38 + 7, -RAIL + 8); ctx.lineTo(k * 38, -RAIL + 19); ctx.fill()
+      }
+      ctx.restore()
+    }
+  }
+  // everything from here lies on the sand
+  ctx.save()
+  rr(ctx, o.x, o.y, o.s, o.s, 4); ctx.clip()
   // the read the game is about: for the first few volleys safe tiles are tinted green, exposed ones red
   if (S.hints !== false && v.phase === 'warn' && v.k < HINT_VOLLEYS) {
     const u = 1 - v.left / v.len
@@ -236,7 +268,7 @@ function drawYard(ctx, S, t) {
     ctx.fillStyle = rgb(P.pal.win, 0.28)
     for (const [q, r] of safe) { rr(ctx, o.x + q * c + 5, o.y + r * c + 5, c - 10, c - 10, 8); ctx.fill() }
   }
-  g = ctx.createLinearGradient(0, o.y, 0, o.y + 16)
+  let g = ctx.createLinearGradient(0, o.y, 0, o.y + 16)
   g.addColorStop(0, K(60, 44, 20, 0.35)); g.addColorStop(1, K(60, 44, 20, 0))
   ctx.fillStyle = g; ctx.fillRect(o.x, o.y, o.s, 16)
   g = ctx.createLinearGradient(o.x, 0, o.x + 14, 0)

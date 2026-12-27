@@ -111,3 +111,30 @@ test('Bamboozle on one phone: a thumb strip per seat', async ({ browser }) => {
   expectNoPageErrors(p)
   await p.context.close()
 })
+
+// Intent (speed hunt): the frame and sand never move, so they are not repainted every frame.
+test('Bamboozle: the still yard is painted once, and again only when the board changes size', async ({ browser }) => {
+  const { context, page, errors, cspViolations } = await newPlayer(browser, { viewport: { width: 412, height: 915 } })
+  // The wood grain is the only curve the garden draws, so it counts repaints of the yard.
+  await page.addInitScript(() => {
+    window.__grain = 0
+    const curve = CanvasRenderingContext2D.prototype.bezierCurveTo
+    CanvasRenderingContext2D.prototype.bezierCurveTo = function (...args) { window.__grain += 1; return curve.apply(this, args) }
+  })
+  await onboard(page, 'Ari')
+  await page.goto('/solo/bamboozle')
+  await expect(page.getByTestId('bamboozle-canvas')).toBeVisible()
+  const grainInOneSecond = () => page.evaluate(() => new Promise((done) => {
+    const before = window.__grain
+    setTimeout(() => done(window.__grain - before), 1000)
+  }))
+  await expect.poll(() => page.evaluate(() => window.__grain)).toBeGreaterThan(0)
+  await expect.poll(grainInOneSecond).toBe(0)
+
+  const painted = await page.evaluate(() => window.__grain)
+  await page.setViewportSize({ width: 360, height: 800 })
+  await expect.poll(() => page.evaluate(() => window.__grain)).toBeGreaterThan(painted)
+
+  expectNoPageErrors({ errors, cspViolations })
+  await context.close()
+})
