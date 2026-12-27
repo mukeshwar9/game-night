@@ -220,15 +220,18 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
   // op === 'pull': by uid; the server resolves each uid's track itself. Audio
   // from `uids`, video (friends first) from `videoUids`.
   const published = (await db.ref(`voiceSessions/${gameId}`).get()).val() || {}
-  const requested = Array.isArray(data.uids) ? data.uids : []
-  const requestedVideo = Array.isArray(data.videoUids) ? data.videoUids.filter(u => typeof u === 'string' && u !== uid).slice(0, 8) : []
-  const candidates = [...new Set([...requested, ...requestedVideo].filter(u => typeof u === 'string' && u !== uid))].slice(0, 8)
+  const members = new Set(core.voiceMembers(room).map(m => m.uid))
+  const membersIn = (list) => [...new Set(Array.isArray(list) ? list : [])].filter(u => u !== uid && members.has(u))
+  const requested = membersIn(data.uids)
+  const requestedVideo = membersIn(data.videoUids)
+  const candidates = [...new Set([...requested, ...requestedVideo])]
   const blockSnaps = await Promise.all(candidates.flatMap(u => [
     db.ref(`blocks/${uid}/${u}`).get().then(s => [uid, u, s.exists()]),
     db.ref(`blocks/${u}/${uid}`).get().then(s => [u, uid, s.exists()]),
   ]))
-  const blockedSet = new Set(blockSnaps.filter(([, , on]) => on).map(([a, b]) => `${a}>${b}`))
-  const blocked = (a, b) => blockedSet.has(`${a}>${b}`)
+  // Fails closed: a pair whose block was never read counts as blocked.
+  const notBlocked = new Set(blockSnaps.filter(([, , on]) => !on).map(([a, b]) => `${a}>${b}`))
+  const blocked = (a, b) => !notBlocked.has(`${a}>${b}`)
   const allowed = core.allowedPulls({
     room, me: uid, requested, published, blocked,
   }).filter(u => !mine.pulls?.[u])
