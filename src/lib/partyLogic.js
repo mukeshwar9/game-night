@@ -42,9 +42,10 @@ export function playableAt(cfg, n) {
 
 /**
  * The size-filtered picker's three groups for a party of `n`, catalogue cards
- * only (variants are picked through their base card). Each group keeps the
- * registry's order.
- * @template {{ type: string, variantOf?: string, nPlayer?: boolean, minPlayers?: number, maxPlayers?: number }} T
+ * only (variants are picked through their base card). A `standsForBase`
+ * variant takes a two-player card's place when it seats the whole party.
+ * Each group keeps the registry's order.
+ * @template {{ type: string, variantOf?: string, standsForBase?: boolean, nPlayer?: boolean, minPlayers?: number, maxPlayers?: number }} T
  * @param {T[]} types
  * @param {number} n
  * @returns {{ all: T[], rotate: T[], short: { cfg: T, short: number }[] }}
@@ -55,7 +56,10 @@ export function groupPickerForParty(types, n) {
   for (const cfg of types || []) {
     if (!cfg || cfg.variantOf) continue
     const { fit, short } = playableAt(cfg, n)
-    if (fit === 'all') out.all.push(cfg)
+    const everyone = fit === 'rotate' &&
+      types.find(v => v.standsForBase && v.variantOf === cfg.type && playableAt(v, n).fit === 'all')
+    if (everyone) out.all.push(everyone)
+    else if (fit === 'all') out.all.push(cfg)
     else if (fit === 'rotate') out.rotate.push(cfg)
     else if (fit === 'short') out.short.push({ cfg, short })
   }

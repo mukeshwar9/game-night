@@ -28,6 +28,9 @@ export function normalizeVote(raw) {
   }
 }
 
+/** @param {Cfg[]} types @param {string} type */
+const baseOf = (types, type) => types.find(c => c.type === type)?.variantOf || type
+
 /** Card games by how they fit `n` people: `all` can be dealt, `rotate` only suggested. */
 function fits(types, n) {
   const { all, rotate } = groupPickerForParty(types, n)
@@ -43,8 +46,10 @@ function sample(pool, count, rng) {
 
 // Fill `keep` up to a full deal. A small catalogue gives up `avoid` first and
 // the recently played last, rather than dealing fewer than three.
-function fill(pool, keep, { avoid, recent, rng }) {
+function fill(pool, keep, { avoid, recent: played, types, rng }) {
   const out = [...keep]
+  // `recent` holds base cards; a mode on the table is as recent as its card.
+  const recent = pool.filter(t => played.includes(baseOf(types, t)))
   const tiers = [
     pool.filter(t => !avoid.includes(t) && !recent.includes(t)),
     pool.filter(t => !recent.includes(t)),
@@ -81,7 +86,7 @@ export function refreshDeal(raw, types, n, rng = Math.random) {
   const pool = fits(types, n).all
   const keep = vote.cards.filter(t => pool.includes(t))
   if (keep.length === vote.cards.length && keep.length === Math.min(DEAL_SIZE, pool.length)) return null
-  return stored(vote, fill(pool, keep, { avoid: [], recent: vote.recent, rng }))
+  return stored(vote, fill(pool, keep, { avoid: [], recent: vote.recent, types, rng }))
 }
 
 /**
@@ -95,7 +100,7 @@ export function redeal(raw, types, n, rng = Math.random) {
   const vote = normalizeVote(raw)
   const pool = fits(types, n).all
   const avoid = [...vote.cards, ...Object.values(vote.extra)]
-  return stored(vote, fill(pool, [], { avoid, recent: vote.recent, rng }))
+  return stored(vote, fill(pool, [], { avoid, recent: vote.recent, types, rng }))
 }
 
 /**
@@ -141,6 +146,6 @@ export function tally(raw, cards, presentUids) {
  */
 export function closeVote(raw, types, gameType) {
   const vote = normalizeVote(raw)
-  const base = types.find(c => c.type === gameType)?.variantOf || gameType
+  const base = baseOf(types, gameType)
   return { recent: [base, ...vote.recent.filter(t => t !== base)].slice(0, RECENT_KEPT) }
 }

@@ -802,6 +802,7 @@ export const GAME_RULES = {
       'An exploding cell fires one orb into each orthogonal neighbor, converting those cells to your color — any color it hits — and possibly cascading further.',
       'Once every player has placed at least once, a cascade that wipes your last orb eliminates you; play skips you for the rest of the round.',
       'You can only place on empty cells or cells you already own; enemy-owned cells are off limits.',
+      'In the lobby the host can add CPU players to empty seats.',
     ],
     win: 'Be the last player standing — when only one color has orbs left, that player wins.',
   },

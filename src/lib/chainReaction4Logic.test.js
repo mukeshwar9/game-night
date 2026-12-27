@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  dealtSymbols, seatOfSymbol, awayTurnOwner, skipAwayTurn,
+  dealSeats, dealtSymbols, seatOfSymbol, awayTurnOwner, isCpuSeat, pickCpuMove, skipAwayTurn,
 } from './chainReaction4Logic'
 import { applyChainReaction4Move, CR_CELL_COUNT } from './chainReactionLogic'
 
@@ -134,5 +134,71 @@ describe('skipAwayTurn', () => {
   it('CAS: no-op once the turn has moved on', () => {
     expect(skipAwayTurn(room(), { ...allOn, ua: off('ua') }, 'O')).toBeNull()
     expect(skipAwayTurn(room(), { ...allOn, ua: off('ua') }, 'X')).not.toBeNull()
+  })
+})
+
+// Intent: CHAIN REACTION plays with 2 to 4, and CPU players fill empty seats.
+describe('CPU seats', () => {
+  it('deals the people first, then as many CPUs as were picked and fit', () => {
+    expect(dealSeats(['ua'], 2)).toEqual({ ua: 'X', cpu1: 'O', cpu2: 'A' })
+    expect(dealSeats(['ua', 'ub', 'uc'], 3)).toEqual({ ua: 'X', ub: 'O', uc: 'A', cpu1: 'B' })
+    expect(dealSeats(['ua', 'ub'], null)).toEqual({ ua: 'X', ub: 'O' })
+  })
+
+  it('never reads a CPU as away, though it has no player entry', () => {
+    const game = room({ currentTurn: 'O', crSeatSymbols: { ua: 'X', cpu1: 'O' } })
+    expect(awayTurnOwner(game, { ua: on('ua') })).toBeNull()
+  })
+
+  it('takes the move that wins', () => {
+    const board = Array(CR_CELL_COUNT).fill('')
+    board[0] = 'O1'
+    board[1] = 'X1'
+    const game = room({ currentTurn: 'O', crMoves: 4, board, crSeatSymbols: { ua: 'X', cpu1: 'O' }, crPlaced: { X: true, O: true } })
+    expect(pickCpuMove(game, 'O')).toBe(0)
+  })
+
+  it.each([
+    ['one player and two CPUs', ['ua'], 2, 3],
+    ['two players and two CPUs', ['ua', 'ub'], 2, 4],
+    ['one player and three CPUs', ['ua'], 3, 4],
+  ])('plays a whole match of %s down to one colour', (_name, uids, picked, seats) => {
+    const crSeatSymbols = dealSeats(uids, picked)
+    const symbols = dealtSymbols(crSeatSymbols)
+    expect(symbols).toHaveLength(seats)
+    let seed = 7
+    const rng = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+    let game = { board: Array(CR_CELL_COUNT).fill(''), currentTurn: 'X', crMoves: 0, crPlaced: {}, crEliminated: {}, crSeatSymbols }
+    let winner = null
+    for (let turn = 0; turn < 600 && !winner; turn++) {
+      const symbol = game.currentTurn
+      expect(game.crEliminated[symbol]).toBeFalsy()
+      // The people play any legal cell; the CPUs play for themselves.
+      const legal = game.board.map((c, i) => (!c || c[0] === symbol ? i : -1)).filter(i => i >= 0)
+      const index = isCpuSeat(seatOfSymbol(crSeatSymbols, symbol))
+        ? pickCpuMove(game, symbol, rng)
+        : legal[Math.floor(rng() * legal.length)]
+      const res = applyChainReaction4Move({ board: game.board, game, index, symbol, symbols })
+      expect(res).not.toBeNull()
+      game = { ...game, ...res.updates }
+      winner = res.result?.winner ?? null
+    }
+    expect(symbols).toContain(winner)
+    expect(Object.keys(game.crEliminated).sort()).toEqual(symbols.filter(s => s !== winner).sort())
+    expect([...new Set(game.board.filter(Boolean).map(c => c[0]))]).toEqual([winner])
+  })
+})
+
+// Intent: SCR-351 audit B05-06 — chains stopped after one wave once X or O was out.
+describe('a chain with X and O out of the match', () => {
+  it('runs on past its first wave', () => {
+    const board = Array(CR_CELL_COUNT).fill('')
+    board[0] = 'A1'
+    board[1] = 'A2'
+    board[79] = 'B1'
+    const game = { crMoves: 9, crPlaced: { X: true, O: true, A: true, B: true }, crEliminated: { X: true, O: true } }
+    const { updates } = applyChainReaction4Move({ board, game, index: 0, symbol: 'A' })
+    // The corner bursts, filling cell 1 to three; cell 1 bursts and feeds 0, 2 and 9.
+    expect([0, 1, 2, 8, 9].map(i => updates.board[i])).toEqual(['A1', '', 'A1', 'A1', 'A1'])
   })
 })

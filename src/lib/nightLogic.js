@@ -21,6 +21,7 @@
 //   kicked:    { [uid]: true } — removed by the host for this match (in FIELD_NULLS)
 //   locked:    true — no new seats (spectators still allowed)
 
+import { isCpuSeat, seatOfSymbol } from './chainReaction4Logic'
 import { roomCoordinator } from './coordinator'
 import { isSeatOnline, isGhost } from './presenceLogic'
 
@@ -123,8 +124,9 @@ export function matchWinner2P(game) {
  * record (fewer than two identifiable players).
  *  - 2P: winner 1st, loser 2nd, draw both 1st (via matchWinner2P).
  *  - party (`nPlayer`): every seated uid ranked by `scores[uid]`; with no scores
- *    at all but a uid `winner` (Chain Reaction 4P), the winner(s) 1st and
- *    everyone else 2nd.
+ *    at all but a `winner`, the winner(s) 1st and everyone else 2nd. Chain
+ *    Reaction's winner is a colour, read back to its seat through
+ *    `crSeatSymbols`; a CPU's win is nobody's and is not recorded.
  * @returns {{ entries: {uid,name,avatar,score,place,points,win}[], draw: boolean,
  *   hi: number, lo: number, hiName: string, loName: string } | null}
  */
@@ -137,8 +139,11 @@ export function matchResult(game, nPlayer) {
       .filter(([, p]) => p && typeof p === 'object' && p.playerId)
       .map(([id, p]) => ({ uid: p.playerId || id, name: str(p.name, '???'), avatar: p.avatar ?? null }))
     const anyScore = seats.some(s => num(scores[s.uid]) !== 0)
+    const colourSeat = seatOfSymbol(game.crSeatSymbols, game.winner)
+    if (isCpuSeat(colourSeat)) return null
     const winnerIds = new Set(
-      Array.isArray(game.winner) ? game.winner
+      colourSeat ? [colourSeat]
+        : Array.isArray(game.winner) ? game.winner
         : typeof game.winner === 'string' ? [game.winner]
         : game.winner && typeof game.winner === 'object' ? Object.keys(game.winner) : [],
     )

@@ -112,7 +112,8 @@ import {
 import { getGomokuWinner, GOMOKU_CELL_COUNT, applyGomokuMove, getMoveIndex as getGomokuMoveIndex } from './gomokuLogic'
 import { REVERSI_SIZE, reversiInitialBoard, applyReversiMove, hasAnyMove, getReversiWinner } from './reversiLogic'
 import { OC_CELL_COUNT, applyOrderChaosMove, getOrderChaosWinner } from './orderChaosLogic'
-import { CR_CELL_COUNT, CR_CELL_COUNT_CLASSIC, CR_COLS, CR_ROWS, CR_COLS_CLASSIC, CR_ROWS_CLASSIC, CR_SYMBOLS_4, applyChainReactionMove } from './chainReactionLogic'
+import { CR_CELL_COUNT, CR_CELL_COUNT_CLASSIC, CR_COLS, CR_ROWS, CR_COLS_CLASSIC, CR_ROWS_CLASSIC, applyChainReactionMove } from './chainReactionLogic'
+import { dealSeats } from './chainReaction4Logic'
 import {
   BK_CELL_COUNT,
   BK_WALL_SLOT_COUNT,
@@ -1169,25 +1170,29 @@ export const GAME_TYPES = [
     boardProps: (game) => ({ crLastMove: game.crLastMove ?? null, cols: CR_COLS_CLASSIC, rows: CR_ROWS_CLASSIC }),
   },
   {
-    type: 'chainreaction4', label: 'CHAIN REACTION 4P',
+    type: 'chainreaction4', label: 'CHAIN REACTION 2–4P',
     desc: '2–4 player chain explosions', Icon: ChainReactionIcon,
     badge: 'CR4', maxWidth: 'max-w-sm',
     category: 'board',
     addedAt: '2026-09-18',
     durationMin: 8, tags: ['thinky', 'party'],
+    variantOf: 'chainreaction', variantLabel: '2–4 PLAYERS',
+    variantBlurb: 'Up to four colours on one grid. CPU players can fill empty seats.',
+    // A party too big for the duel gets this mode in the base card's place.
+    standsForBase: true,
     // N-player variant: rides the uid-keyed room model (lobby → host start),
     // NOT the X/O seat flow. Colors deal by join order: X O A B → p1..p4.
     custom: true, focusPage: true, nPlayer: true, minPlayers: 2, maxPlayers: 4,
     Page: lazyWithRetry(() => import('../pages/ChainReaction4Game')),
-    startRound: (players) => {
-      // Same seat order the lobby displays (playersToSeatList): joinedAt, then
+    startRound: (players, room) => {
+      // Same seat order the lobby displays (playersToSeats): joinedAt, then
       // uid tiebreak so identical timestamps still deal deterministically.
-      const seats = Object.values(players || {})
+      const uids = Object.values(players || {})
         .filter(p => p.online !== false)
         .sort((a, b) => (a.joinedAt ?? 0) - (b.joinedAt ?? 0) || String(a.playerId).localeCompare(String(b.playerId)))
-        .slice(0, CR_SYMBOLS_4.length)
-      const crSeatSymbols = {}
-      seats.forEach((p, i) => { crSeatSymbols[p.playerId] = CR_SYMBOLS_4[i] })
+        .map(p => p.playerId)
+      const crSeatSymbols = dealSeats(uids, room?.crCpus)
+      if (Object.keys(crSeatSymbols).length < 2) return null
       return {
         board: Array(CR_CELL_COUNT).fill(''),
         currentTurn: 'X',
@@ -2350,6 +2355,7 @@ const FIELD_NULLS = {
   crPlaced: null,
   crEliminated: null,
   crSeatSymbols: null,
+  crCpus: null,
   // M-47: last cell/edge played, written by every board move so boards can
   // render a persistent marker after the placement animation ends.
   lastMove: null,
@@ -2440,7 +2446,9 @@ export function freshGameState(gameType, previous = null) {
     return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null, round: keep ? { dCfg: keep } : null }
   }
   if (cfg.nPlayer) {
-    return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null, round: null }
+    // The lobby's CPU seats ride a rematch.
+    const crCpus = gameType === 'chainreaction4' && previous?.gameType === gameType ? previous.crCpus ?? null : null
+    return { ...FIELD_NULLS, board: null, boxes: null, currentTurn: null, round: null, crCpus }
   }
   if (gameType === 'hangwoman') {
     return { ...FIELD_NULLS, board: null, currentTurn: null, boxes: null,

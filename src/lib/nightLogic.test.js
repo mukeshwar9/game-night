@@ -109,6 +109,17 @@ describe('matchResult', () => {
     expect(r.entries.filter(e => e.uid !== 'b').every(e => e.place === 2 && e.points === 0)).toBe(true)
   })
 
+  // Intent: the finished match names its winner; Chain Reaction's is a colour.
+  it('reads a winning colour back to the player who held it', () => {
+    const r = matchResult(party({ scores: null, winner: 'O', crSeatSymbols: { a: 'X', b: 'O', c: 'A' } }), true)
+    expect(r.draw).toBe(false)
+    expect(r.entries.find(e => e.win).uid).toBe('b')
+  })
+
+  it('records nothing when a CPU seat wins', () => {
+    expect(matchResult(party({ scores: null, winner: 'B', crSeatSymbols: { a: 'X', b: 'O', c: 'A', cpu1: 'B' } }), true)).toBeNull()
+  })
+
   it('skips party entries without a playerId', () => {
     const g = party()
     g.players.ghost = { online: false }

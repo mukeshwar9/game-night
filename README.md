@@ -25,8 +25,7 @@ A browser-based multiplayer games platform. Play with friends in real time — n
 - **SOS** — spell the most S-O-S
 - **Gomoku** — five in a row wins — modes: Gomoku Swap
 - **Reversi** — flip the board your way
-- **Chain Reaction** — trigger chain explosions — modes: Chain Reaction 6×8
-- **Chain Reaction 4P** — 2–4 player chain explosions *(2–4 players)*
+- **Chain Reaction** — trigger chain explosions — modes: Chain Reaction 6×8, Chain Reaction 2–4P (2–4 players, CPUs fill empty seats)
 - **Blockade** — race across, wall them off
 - **Order & Chaos** — order builds, chaos blocks
 - **Hex** — connect your two edges

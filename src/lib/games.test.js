@@ -339,3 +339,23 @@ describe('resultMarginFor (registry resultMargin hook)', () => {
     expect(resultMarginFor(null, 'X')).toBeNull()
   })
 })
+
+// Intent: CHAIN REACTION 2–4 with CPU players in the empty seats.
+describe('Chain Reaction CPU seats at START', () => {
+  const startRound = (players, room) => getGameConfig('chainreaction4').startRound(players, room)
+  const host = { ua: { playerId: 'ua', joinedAt: 1, online: true } }
+
+  it('starts one player against the CPUs the lobby picked', () => {
+    expect(startRound(host, { crCpus: 3 }).crSeatSymbols).toEqual({ ua: 'X', cpu1: 'O', cpu2: 'A', cpu3: 'B' })
+  })
+
+  it('does not start a player alone', () => {
+    expect(startRound(host, {})).toBeNull()
+  })
+
+  it('keeps the CPU seats for a new match and drops them on a switch', () => {
+    const played = { gameType: 'chainreaction4', crCpus: 2 }
+    expect(freshGameState('chainreaction4', played).crCpus).toBe(2)
+    expect(freshGameState('chainreaction', played).crCpus).toBeNull()
+  })
+})
