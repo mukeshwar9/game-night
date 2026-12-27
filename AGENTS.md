@@ -15,6 +15,8 @@ npm test           # Vitest — pure logic in src/**/*.test.js
 npm run test:rules # database.rules.json tests on the Database emulator
 npm run test:e2e   # Playwright on the emulators; `npm run test:e2e -- tests/e2e/<spec>.js`
 npm --prefix functions test   # Cloud Functions tests
+npm run shot -- /games --theme midnight        # screenshots in one command (emulators, app, browser, all stopped after)
+npm run shot -- --room "Connect Four"          # a two-player room, one picture each; --steps <file.mjs> drives the pages
 ```
 
 Coverage: pure logic (Vitest), security rules (`tests/rules/`) and real multiplayer flows (`tests/e2e/`, one browser context per player — same-browser tabs share the auth uid, so manual two-player testing needs a private window). Rules changes must come with a rules test; flows that touch several clients should get an e2e spec. `test:rules` and `test:e2e` move to free ports by themselves when another checkout holds 9000/9099/5190; to choose them, set `FIREBASE_CONFIG_FILE` and `E2E_DB_PORT`/`E2E_AUTH_PORT`/`E2E_PORT` (`tests/e2e/emulator.js`).
