@@ -668,8 +668,8 @@
         }
       ],
       "bytes": {
-        "light": 80070,
-        "dark": 52056
+        "light": 80048,
+        "dark": 52250
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -738,7 +738,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -805,8 +807,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "9b8273e03020",
-      "assetHash": "9cef14bee889"
+      "sourceHash": "a2396ca9761a",
+      "assetHash": "533273761358"
     },
     "battleship": {
       "w": 164,
@@ -991,8 +993,8 @@
         }
       ],
       "bytes": {
-        "light": 82046,
-        "dark": 54587
+        "light": 82173,
+        "dark": 54812
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1064,7 +1066,9 @@
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
         "src/lib/boardCameraLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -1130,8 +1134,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "3df2612de4ce",
-      "assetHash": "d65e8d2343f3"
+      "sourceHash": "9e58236be90c",
+      "assetHash": "8883d1f58185"
     },
     "breakthrough": {
       "w": 246,
@@ -1202,8 +1206,8 @@
         }
       ],
       "bytes": {
-        "light": 90963,
-        "dark": 72688
+        "light": 90648,
+        "dark": 72669
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1272,7 +1276,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -1339,8 +1345,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b34da437069f",
-      "assetHash": "084d0ffb4cd8"
+      "sourceHash": "d4316b2474ad",
+      "assetHash": "bad24469c51c"
     },
     "chainreaction": {
       "w": 214,
@@ -1411,8 +1417,8 @@
         }
       ],
       "bytes": {
-        "light": 84565,
-        "dark": 51089
+        "light": 83565,
+        "dark": 51812
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1482,7 +1488,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -1548,8 +1556,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "80dfc2ce7f1c",
-      "assetHash": "b447f215aebd"
+      "sourceHash": "5ae39dcc50c2",
+      "assetHash": "3616c8d81387"
     },
     "chainreaction6": {
       "w": 204,
@@ -1620,8 +1628,8 @@
         }
       ],
       "bytes": {
-        "light": 61654,
-        "dark": 42613
+        "light": 61602,
+        "dark": 43666
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1691,7 +1699,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -1757,8 +1767,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "80dfc2ce7f1c",
-      "assetHash": "ffed5c5685c5"
+      "sourceHash": "5ae39dcc50c2",
+      "assetHash": "650c3db8b03a"
     },
     "checkers": {
       "w": 268,
@@ -1917,7 +1927,7 @@
           "cap": 1,
           "box": {
             "x": 42.617814171122994,
-            "y": 79.79469854469855,
+            "y": 28.8981288981289,
             "w": 14.76019385026738,
             "h": 11.476741164241163
           },
@@ -1925,8 +1935,8 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 58.982286096256686,
-              "y": 28.8981288981289,
+              "x": 26.253342245989305,
+              "y": 41.62227130977131,
               "w": 14.76019385026738,
               "h": 11.476741164241163
             },
@@ -1936,8 +1946,8 @@
         }
       ],
       "bytes": {
-        "light": 72515,
-        "dark": 45439
+        "light": 71368,
+        "dark": 44270
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -1997,8 +2007,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "2cb718bbf170",
-      "assetHash": "491e62351ce2"
+      "sourceHash": "1322d2383f26",
+      "assetHash": "e43801af4ee8"
     },
     "chomp": {
       "w": 298,
@@ -2069,8 +2079,8 @@
         }
       ],
       "bytes": {
-        "light": 117535,
-        "dark": 47536
+        "light": 117621,
+        "dark": 47384
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2139,7 +2149,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -2205,8 +2217,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "776c531f9045",
-      "assetHash": "4bdb9daae72c"
+      "sourceHash": "93531dd803d7",
+      "assetHash": "760a32f721f3"
     },
     "connectfour": {
       "w": 312,
@@ -2316,8 +2328,8 @@
         }
       ],
       "bytes": {
-        "light": 46825,
-        "dark": 56092
+        "light": 47155,
+        "dark": 55628
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2387,7 +2399,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -2453,8 +2467,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "10de926af05a",
-      "assetHash": "872d2f64a7b4"
+      "sourceHash": "592fb7b89643",
+      "assetHash": "19037d634ebf"
     },
     "connectfourpop": {
       "w": 354,
@@ -2525,8 +2539,8 @@
         }
       ],
       "bytes": {
-        "light": 52567,
-        "dark": 45176
+        "light": 52592,
+        "dark": 44792
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2596,7 +2610,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -2662,8 +2678,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "10de926af05a",
-      "assetHash": "bab4fff45e18"
+      "sourceHash": "592fb7b89643",
+      "assetHash": "21bc73e80bae"
     },
     "dice": {
       "w": 248,
@@ -2734,8 +2750,8 @@
         }
       ],
       "bytes": {
-        "light": 30954,
-        "dark": 47400
+        "light": 31118,
+        "dark": 47072
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2803,7 +2819,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -2869,8 +2887,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "856a7b643360",
-      "assetHash": "39f243904238"
+      "sourceHash": "329dd982cb21",
+      "assetHash": "c85c9d76024d"
     },
     "dice-big": {
       "w": 248,
@@ -2941,8 +2959,8 @@
         }
       ],
       "bytes": {
-        "light": 32624,
-        "dark": 50216
+        "light": 32948,
+        "dark": 49886
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3010,7 +3028,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -3076,8 +3096,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "856a7b643360",
-      "assetHash": "2938008e8c4b"
+      "sourceHash": "329dd982cb21",
+      "assetHash": "adcd3b12cdd4"
     },
     "dotsandboxes": {
       "w": 242,
@@ -3148,8 +3168,8 @@
         }
       ],
       "bytes": {
-        "light": 60291,
-        "dark": 47463
+        "light": 60286,
+        "dark": 47847
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3219,7 +3239,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -3285,8 +3307,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f348ef54c237",
-      "assetHash": "02dae4f297fd"
+      "sourceHash": "123a60a254d9",
+      "assetHash": "2f1a10e66544"
     },
     "dotsandboxes4": {
       "w": 250,
@@ -3357,8 +3379,8 @@
         }
       ],
       "bytes": {
-        "light": 49573,
-        "dark": 43466
+        "light": 49138,
+        "dark": 44286
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3428,7 +3450,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -3494,8 +3518,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f348ef54c237",
-      "assetHash": "571e810cea93"
+      "sourceHash": "123a60a254d9",
+      "assetHash": "42e89a03c05f"
     },
     "fibbage": {
       "w": 374,
@@ -3519,7 +3543,7 @@
               "h": 98
             },
             "w": 374,
-            "h": 300
+            "h": 278
           }
         },
         {
@@ -3535,12 +3559,12 @@
           "dark": {
             "box": {
               "x": 1.0695187165775402,
-              "y": 50.083333333333336,
+              "y": 46.28136200716846,
               "w": 97.86096256684492,
-              "h": 16
+              "h": 17.204301075268816
             },
             "w": 374,
-            "h": 300
+            "h": 278
           }
         },
         {
@@ -3560,14 +3584,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 292,
+            "w": 306,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 39972,
-        "dark": 35443
+        "light": 38840,
+        "dark": 40346
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -3634,8 +3658,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/FibbageDemo.jsx"
       ],
-      "sourceHash": "2cddba261472",
-      "assetHash": "98c907dc8331"
+      "sourceHash": "4b062c76e223",
+      "assetHash": "c776da817bfa"
     },
     "gomoku": {
       "w": 322,
@@ -3745,8 +3769,8 @@
         }
       ],
       "bytes": {
-        "light": 108578,
-        "dark": 54565
+        "light": 108059,
+        "dark": 54722
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3818,7 +3842,9 @@
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
         "src/lib/boardCameraLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -3884,8 +3910,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4c7641fb8b30",
-      "assetHash": "626511d764ca"
+      "sourceHash": "25c5e583034f",
+      "assetHash": "72ea87e0e1e3"
     },
     "hangwoman": {
       "w": 202,
@@ -4185,8 +4211,8 @@
         }
       ],
       "bytes": {
-        "light": 116682,
-        "dark": 71629
+        "light": 116690,
+        "dark": 71990
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4259,7 +4285,9 @@
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
         "src/lib/boardCameraLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -4325,8 +4353,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "131352b33f8a",
-      "assetHash": "12fc7faca802"
+      "sourceHash": "0c64f02eedf0",
+      "assetHash": "190ea2b48630"
     },
     "kamisado": {
       "w": 228,
@@ -4397,8 +4425,8 @@
         }
       ],
       "bytes": {
-        "light": 65338,
-        "dark": 51192
+        "light": 65421,
+        "dark": 51223
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4467,7 +4495,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -4534,8 +4564,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "72685b562cc6",
-      "assetHash": "8426540e6082"
+      "sourceHash": "58bb73f7ad41",
+      "assetHash": "7b1e8a3a9df6"
     },
     "loa": {
       "w": 244,
@@ -4606,8 +4636,8 @@
         }
       ],
       "bytes": {
-        "light": 90725,
-        "dark": 68288
+        "light": 90944,
+        "dark": 67697
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4676,7 +4706,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -4743,8 +4775,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "18cae0cb67ef",
-      "assetHash": "5ff2daad8106"
+      "sourceHash": "faf00625c65e",
+      "assetHash": "db7fd7a814e8"
     },
     "mancala": {
       "w": 374,
@@ -4922,8 +4954,8 @@
         }
       ],
       "bytes": {
-        "light": 41791,
-        "dark": 38884
+        "light": 42559,
+        "dark": 38547
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -4998,8 +5030,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "6e52a077200b",
-      "assetHash": "80dc6298f98a"
+      "sourceHash": "f510475982a6",
+      "assetHash": "c138c8ef342e"
     },
     "minesweeper": {
       "w": 338,
@@ -5153,8 +5185,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 350,
-          "h": 340,
+          "w": 374,
+          "h": 280,
           "dark": {
             "box": {
               "x": 1,
@@ -5168,8 +5200,8 @@
         }
       ],
       "bytes": {
-        "light": 48211,
-        "dark": 38320
+        "light": 18776,
+        "dark": 38298
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -5229,8 +5261,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "2cb718bbf170",
-      "assetHash": "1adc14c38a96"
+      "sourceHash": "1322d2383f26",
+      "assetHash": "a377e0aced4f"
     },
     "onitama": {
       "w": 178,
@@ -5282,7 +5314,7 @@
           "cap": 1,
           "box": {
             "x": 3.7433155080213902,
-            "y": 41.1764705882353,
+            "y": 50.98039215686274,
             "w": 17.647058823529413,
             "h": 9.243697478991596
           },
@@ -5301,8 +5333,8 @@
         }
       ],
       "bytes": {
-        "light": 56967,
-        "dark": 53640
+        "light": 57632,
+        "dark": 54306
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5371,7 +5403,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -5437,8 +5471,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "49e3caadfdeb",
-      "assetHash": "74b3785b1c02"
+      "sourceHash": "ae43727f3aca",
+      "assetHash": "db304dedce90"
     },
     "orderchaos": {
       "w": 228,
@@ -5509,8 +5543,8 @@
         }
       ],
       "bytes": {
-        "light": 68934,
-        "dark": 46789
+        "light": 69573,
+        "dark": 46710
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5579,7 +5613,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -5645,8 +5681,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "d0c6196f8c4a",
-      "assetHash": "af160604eaa8"
+      "sourceHash": "42bc02bd11a3",
+      "assetHash": "7e511ad7ceff"
     },
     "pacmac": {
       "w": 192,
@@ -5935,8 +5971,8 @@
         }
       ],
       "bytes": {
-        "light": 125961,
-        "dark": 100992
+        "light": 123937,
+        "dark": 102121
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6007,7 +6043,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -6076,8 +6114,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "8e07ced842c6",
-      "assetHash": "5b785e4ab952"
+      "sourceHash": "cce463428be5",
+      "assetHash": "526fe2a1ba85"
     },
     "pairs4": {
       "w": 242,
@@ -6148,8 +6186,8 @@
         }
       ],
       "bytes": {
-        "light": 117042,
-        "dark": 95899
+        "light": 115482,
+        "dark": 96198
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6220,7 +6258,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -6289,8 +6329,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "8e07ced842c6",
-      "assetHash": "3e74db266eb4"
+      "sourceHash": "cce463428be5",
+      "assetHash": "711b4bd8f801"
     },
     "pong": {
       "w": 172,
@@ -6458,8 +6498,8 @@
         }
       ],
       "bytes": {
-        "light": 54549,
-        "dark": 38633
+        "light": 54681,
+        "dark": 38447
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6528,7 +6568,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -6594,8 +6636,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "aa4ca380b0f4",
-      "assetHash": "799f1debc187"
+      "sourceHash": "4251495583b4",
+      "assetHash": "6ea4e89a591d"
     },
     "reaction": {
       "w": 374,
@@ -6801,7 +6843,7 @@
         }
       ],
       "bytes": {
-        "light": 92245,
+        "light": 92344,
         "dark": 48203
       },
       "sources": [
@@ -6871,7 +6913,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -6937,8 +6981,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "34aef42fa81f",
-      "assetHash": "f9e01aa04976"
+      "sourceHash": "95ce1789bd10",
+      "assetHash": "28865fd6cab0"
     },
     "sim": {
       "w": 278,
@@ -7009,8 +7053,8 @@
         }
       ],
       "bytes": {
-        "light": 95339,
-        "dark": 68181
+        "light": 95664,
+        "dark": 68970
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7079,7 +7123,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -7145,8 +7191,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "5d348b94daa0",
-      "assetHash": "5e8d4c901104"
+      "sourceHash": "cd4a627f515a",
+      "assetHash": "f3c74284fd8a"
     },
     "simon": {
       "w": 218,
@@ -7185,7 +7231,7 @@
           "h": 338,
           "dark": {
             "box": {
-              "x": 51.60427807486631,
+              "x": 7.219251336898396,
               "y": 38.66379310344828,
               "w": 41.1764705882353,
               "h": 26.551724137931036
@@ -7197,16 +7243,16 @@
         {
           "cap": 0,
           "box": {
-            "x": 7.219251336898396,
-            "y": 67.28448275862068,
-            "w": 41.1764705882353,
-            "h": 26.551724137931036
+            "x": 6.395723475491937,
+            "y": 66.75345059098869,
+            "w": 42.82352223115809,
+            "h": 27.613793734846443
           },
           "w": 218,
           "h": 338,
           "dark": {
             "box": {
-              "x": 51.60427807486631,
+              "x": 7.219251336898396,
               "y": 38.66379310344828,
               "w": 41.1764705882353,
               "h": 26.551724137931036
@@ -7217,7 +7263,7 @@
         }
       ],
       "bytes": {
-        "light": 41510,
+        "light": 41433,
         "dark": 31820
       },
       "sources": [
@@ -7278,8 +7324,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "2cb718bbf170",
-      "assetHash": "f2e75b71fef0"
+      "sourceHash": "1322d2383f26",
+      "assetHash": "5b918640c9bd"
     },
     "snake": {
       "w": 246,
@@ -7460,8 +7506,8 @@
         }
       ],
       "bytes": {
-        "light": 71541,
-        "dark": 45017
+        "light": 71446,
+        "dark": 45403
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7530,7 +7576,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -7596,8 +7644,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b9f2bd180050",
-      "assetHash": "430ea032529e"
+      "sourceHash": "81c0aafcfdf1",
+      "assetHash": "b5d465b6391b"
     },
     "spaceduel": {
       "w": 230,
@@ -7778,8 +7826,8 @@
         }
       ],
       "bytes": {
-        "light": 50493,
-        "dark": 38424
+        "light": 50688,
+        "dark": 40615
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -7846,8 +7894,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/SpyfairDemo.jsx"
       ],
-      "sourceHash": "d0b9bc1c78bd",
-      "assetHash": "575eb9f3959f"
+      "sourceHash": "d368455bd593",
+      "assetHash": "b939bb8bc31a"
     },
     "sumo": {
       "w": 240,
@@ -8425,8 +8473,8 @@
         }
       ],
       "bytes": {
-        "light": 76121,
-        "dark": 46969
+        "light": 78569,
+        "dark": 46748
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -8495,7 +8543,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -8561,8 +8611,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "30270cc95d49",
-      "assetHash": "ab57dcca3af6"
+      "sourceHash": "da7e633f136f",
+      "assetHash": "70b7744cc708"
     },
     "visualmemory": {
       "w": 262,
@@ -8601,8 +8651,8 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 51.06951871657754,
-              "y": 29.072164948453608,
+              "x": 71.3903743315508,
+              "y": 44.74226804123711,
               "w": 18.181818181818183,
               "h": 14.02061855670103
             },
@@ -8613,8 +8663,8 @@
         {
           "cap": 1,
           "box": {
-            "x": 71.3903743315508,
-            "y": 29.072164948453608,
+            "x": 51.06951871657754,
+            "y": 76.08247422680412,
             "w": 18.181818181818183,
             "h": 14.02061855670103
           },
@@ -8622,8 +8672,8 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 10.427807486631016,
-              "y": 44.74226804123711,
+              "x": 71.3903743315508,
+              "y": 60.41237113402062,
               "w": 18.181818181818183,
               "h": 14.02061855670103
             },
@@ -8633,8 +8683,8 @@
         }
       ],
       "bytes": {
-        "light": 81579,
-        "dark": 44517
+        "light": 80821,
+        "dark": 43921
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -8694,12 +8744,12 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "2cb718bbf170",
-      "assetHash": "b0e002f7e40b"
+      "sourceHash": "1322d2383f26",
+      "assetHash": "653ffbef74b7"
     },
     "wavelength": {
-      "w": 210,
-      "h": 340,
+      "w": 198,
+      "h": 338,
       "steps": [
         {
           "cap": "objective",
@@ -8709,8 +8759,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 210,
-          "h": 340,
+          "w": 198,
+          "h": 338,
           "dark": {
             "box": {
               "x": 1,
@@ -8718,29 +8768,29 @@
               "w": 98,
               "h": 98
             },
-            "w": 198,
-            "h": 338
+            "w": 210,
+            "h": 340
           }
         },
         {
           "cap": 1,
           "box": {
             "x": 5.614973262032086,
-            "y": 83.36092715231788,
+            "y": 84.34579439252336,
             "w": 88.77005347593582,
-            "h": 5.960264900662252
+            "h": 5.607476635514018
           },
-          "w": 210,
-          "h": 340,
+          "w": 198,
+          "h": 338,
           "dark": {
             "box": {
               "x": 5.614973262032086,
-              "y": 84.34579439252336,
+              "y": 83.36092715231788,
               "w": 88.77005347593582,
-              "h": 5.607476635514018
+              "h": 5.960264900662252
             },
-            "w": 198,
-            "h": 338
+            "w": 210,
+            "h": 340
           }
         },
         {
@@ -8760,14 +8810,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 304,
+            "w": 292,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 78058,
-        "dark": 58615
+        "light": 70515,
+        "dark": 60910
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -8834,8 +8884,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/WavelengthDemo.jsx"
       ],
-      "sourceHash": "92560cd68121",
-      "assetHash": "c364ceb54c57"
+      "sourceHash": "6287cfd6d7f4",
+      "assetHash": "0d2c3a28dfd5"
     },
     "wordhunt": {
       "w": 184,
@@ -9033,8 +9083,8 @@
         }
       ],
       "bytes": {
-        "light": 109677,
-        "dark": 81871
+        "light": 109817,
+        "dark": 81887
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -9104,7 +9154,9 @@
         "src/lib/avatarSprites.js",
         "src/lib/avatars.js",
         "src/lib/blockadeLogic.js",
+        "src/lib/botClient.js",
         "src/lib/botRecordLogic.js",
+        "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
         "src/lib/chainReactionLogic.js",
@@ -9170,11 +9222,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "932527b11fde",
-      "assetHash": "43169f79f576"
+      "sourceHash": "3d5eff38eb10",
+      "assetHash": "493abb518476"
     }
   },
-  "commit": "27be6958",
+  "commit": "4ce4c524",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",
