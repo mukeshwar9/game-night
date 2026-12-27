@@ -75,7 +75,7 @@ test('two guessers heart a drawing and it is the CROWD FAVOURITE at the end', as
     }
     await kai.page.mouse.up()
     // A line arrives in pieces, one per tenth of a second; on a slow computer the
-    // first can be a single point, which paints nothing.
+    // first can be a single point, a dot that toBeVisible reads as having no size.
     await expect(gus.page.getByTestId('sketch-canvas').locator('polyline').filter({ visible: true }).first()).toBeVisible()
   })
 
