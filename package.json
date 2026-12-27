@@ -15,6 +15,7 @@
     "rules:media": "node scripts/rule-media.mjs",
     "lint": "node scripts/lint.mjs",
     "preview": "vite preview",
+    "shot": "node scripts/shot.mjs",
     "test": "vitest run",
     "test:changed": "node scripts/test-changed.mjs",
     "typecheck": "tsc -p jsconfig.json --noEmit",
