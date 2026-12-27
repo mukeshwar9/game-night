@@ -147,3 +147,13 @@ export const recordToasts = (page) => page.addInitScript(() => {
   }).observe(document, { childList: true, subtree: true })
 })
 export const toastsSeen = (page) => page.evaluate(() => window.toastsSeen)
+
+// CHAIN REACTION card → MORE MODES → 2–4 PLAYERS. Returns the room URL.
+export async function createChainPartyRoom(page) {
+  await page.goto('/games?intent=friend')
+  await page.getByRole('button', { name: /^CHAIN REACTION\b/ }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: /MORE MODES/ }).click()
+  await page.getByRole('button', { name: /2–4 PLAYERS/ }).click()
+  await page.waitForURL(ROOM_URL)
+  return page.url()
+}

@@ -19,7 +19,8 @@ describe('dealing', () => {
       expect(new Set(cards).size).toBe(3)
       for (const type of cards) {
         expect(playableAt(cfg(type), n).fit).toBe('all')
-        expect(cfg(type).variantOf).toBeUndefined()
+        // A variant is dealt only where it stands for its base card.
+        if (!cfg(type).standsForBase) expect(cfg(type).variantOf).toBeUndefined()
       }
     }
   })
@@ -32,6 +33,13 @@ describe('dealing', () => {
       const before = vote.cards || []
       vote = redeal(vote, GAME_TYPES, 3, rng)
       for (const type of vote.cards) expect([...recent, ...before]).not.toContain(type)
+    }
+  })
+
+  it('counts a mode as recently played when its card was', () => {
+    const rng = rolls()
+    for (let i = 0; i < 60; i++) {
+      expect(redeal({ recent: ['chainreaction'] }, GAME_TYPES, 3, rng).cards).not.toContain('chainreaction4')
     }
   })
 

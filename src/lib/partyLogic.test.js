@@ -53,6 +53,18 @@ describe('groupPickerForParty over the real registry', () => {
     expect(groupPickerForParty(GAME_TYPES, 2).short.at(-1)).toMatchObject({ short: 2 })
   })
 
+  // Intent: one CHAIN REACTION card that plays with 2 to 4.
+  it.each([
+    [2, ['chainreaction'], []],
+    [3, ['chainreaction4'], []],
+    [4, ['chainreaction4'], []],
+    [5, [], ['chainreaction']],
+  ])('offers one Chain Reaction card to a party of %i', (n, all, rotate) => {
+    const g = groupPickerForParty(GAME_TYPES, n)
+    const chain = (list) => list.map(t => t.type).filter(t => t.startsWith('chainreaction'))
+    expect([chain(g.all), chain(g.rotate)]).toEqual([all, rotate])
+  })
+
   it('never lists variants on their own', () => {
     const g = groupPickerForParty(GAME_TYPES, 2)
     expect([...g.all, ...g.rotate].some(t => t.variantOf)).toBe(false)

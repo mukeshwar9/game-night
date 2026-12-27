@@ -1,11 +1,11 @@
 // Party rooms must survive the host leaving. The host-only controls (START,
 // NEW MATCH, phase advances) follow the first ONLINE seat in join order
-// (src/lib/coordinator.js isRoomCoordinator), and Chain Reaction 4P skips a
+// (src/lib/coordinator.js isRoomCoordinator), and Chain Reaction 2–4P skips a
 // player who drops on their own turn (src/lib/chainReaction4Logic.js). Closing
 // a browser context drops its socket, so the emulator fires the seat's
 // onDisconnect (`players/{uid}/online: false`) exactly as a closed tab would.
 import { test, expect } from '@playwright/test'
-import { completeOnboarding, createRoom, expectNoPageErrors, newPlayer, onboard } from './helpers.js'
+import { completeOnboarding, createChainPartyRoom, createRoom, expectNoPageErrors, newPlayer, onboard } from './helpers.js'
 
 // Guests onboard with a name first, then open the invite link, so every seat
 // carries a known name whichever invite-screen variant the room shows.
@@ -21,10 +21,10 @@ async function joinNamed(page, roomUrl, name) {
   await expect(page.getByText(new RegExp(`^${name} \\(YOU\\)$`, 'i'))).toBeVisible()
 }
 
-async function openRoom(browser, gameLabel, hostName, guestNames) {
+async function openRoom(browser, gameLabel, hostName, guestNames, create = (page) => createRoom(page, gameLabel)) {
   const host = await newPlayer(browser)
   await onboard(host.page, hostName)
-  const roomUrl = await createRoom(host.page, gameLabel)
+  const roomUrl = await create(host.page)
   const guests = []
   for (const name of guestNames) {
     const guest = await newPlayer(browser)
@@ -71,8 +71,8 @@ test('Wavelength: the next player can start when the host leaves the lobby', asy
   for (const { context } of guests) await context.close()
 })
 
-test('Chain Reaction 4P: the next player can start when the host leaves the lobby', async ({ browser }) => {
-  const { host, guests } = await openRoom(browser, 'CHAIN REACTION 4P', 'Hana', ['Gus', 'Gia'])
+test('Chain Reaction 2–4P: the next player can start when the host leaves the lobby', async ({ browser }) => {
+  const { host, guests } = await openRoom(browser, 'CHAIN REACTION', 'Hana', ['Gus', 'Gia'], createChainPartyRoom)
   const [gus, gia] = guests
 
   await expect(host.page.getByRole('button', { name: 'START MATCH' })).toBeVisible()
@@ -94,9 +94,9 @@ test('Chain Reaction 4P: the next player can start when the host leaves the lobb
   for (const { context } of guests) await context.close()
 })
 
-test('Chain Reaction 4P: a player who drops on their turn is skipped', async ({ browser }) => {
+test('Chain Reaction 2–4P: a player who drops on their turn is skipped', async ({ browser }) => {
   test.setTimeout(120_000)
-  const { host, guests } = await openRoom(browser, 'CHAIN REACTION 4P', 'Hana', ['Gus', 'Gia'])
+  const { host, guests } = await openRoom(browser, 'CHAIN REACTION', 'Hana', ['Gus', 'Gia'], createChainPartyRoom)
   const [gus, gia] = guests
 
   await expect(host.page.getByText(/^PLAYERS \(3\/4\)/)).toBeVisible()

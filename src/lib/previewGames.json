@@ -228,7 +228,7 @@
   "desc": "compact chain reaction"
  },
  "chainreaction4": {
-  "label": "CHAIN REACTION 4P",
+  "label": "CHAIN REACTION 2–4P",
   "desc": "2–4 player chain explosions",
   "nPlayer": true,
   "maxPlayers": 4

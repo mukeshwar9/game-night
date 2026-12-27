@@ -70,6 +70,7 @@ export default function ChainReactionBoard({
   board, onMove, disabled, currentTurn, crLastMove,
   cols = CR_COLS, rows = CR_ROWS,
   symbols = ['X', 'O'],
+  onReplayingChange,
 }) {
   const dims = { cols, rows }
   const cellCount = cols * rows
@@ -84,6 +85,8 @@ export default function ChainReactionBoard({
   // mover's cascade should still animate even though currentTurn has already flipped past
   // them and the room is no longer "playing").
   const lastMoveIndex = crLastMove?.index ?? null
+
+  useEffect(() => { onReplayingChange?.(isReplaying) }, [isReplaying, onReplayingChange])
 
   useEffect(() => {
     const prevBoard = prevBoardRef.current

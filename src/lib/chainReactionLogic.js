@@ -170,6 +170,7 @@ export function applyChainReaction4Move({
   const everyonePlaced = symbols.every(sym => eliminated[sym] || game.crPlaced?.[sym])
   const { board: newBoard } = applyPlacement(board, index, symbol, dims, {
     stopOnDomination: everyonePlaced,
+    symbols,
   })
 
   const nextPlaced = { ...(game.crPlaced || {}), [symbol]: true }
