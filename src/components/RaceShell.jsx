@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ref, runTransaction } from 'firebase/database'
 import { db } from '../lib/firebase'
 import useServerClock, { getServerNow } from '../hooks/useServerClock'
@@ -31,7 +31,9 @@ import { cn } from '@/lib/utils'
 //   playing  → 3s countdown, then every racer plays the same seeded content;
 //              a live RaceResults table shows everyone's progress; the round
 //              ends when everyone is done, the deadline passes, or the only
-//              racers left have been offline for a while (never blocks)
+//              racers left have been offline for a while (never blocks). A
+//              phone that sees it end says CHECKING RESULTS… until the room
+//              has the result
 //   finished → ranked RaceResults (ties, DNF) + round wins; PLAY AGAIN is a
 //              ready-up for the next round (2 players = propose-and-accept),
 //              the coordinator can START NOW; first to RACE_MATCH_WINS takes
@@ -117,6 +119,8 @@ export default function RaceShell({
   const [ending, runEnd] = useBusy()
   const [savingConfig, runConfigSave] = useBusy()
 
+  const [overId, setOverId] = useState(null) // the live round this phone has called over
+
   const offlineRef = useRef(new Map())
   const finishTriedRef = useRef(null)
   const autoStartRef = useRef(null)
@@ -190,6 +194,9 @@ export default function RaceShell({
     if (!res.committed) throw new Error('Room no longer accepts settings')
   }, () => toast.error('SETTINGS FAILED — CHECK CONNECTION'))
 
+  // Only the room's own answer may name a winner. This phone ranks the race from
+  // the reports it has heard, a rival's last one can still be on its way, and a
+  // transaction shows its first guess unless told not to.
   const finishRound = async (roundId, force) => {
     const res = await runTransaction(gameRef(), cur => finishRaceRound(cur, {
       gameType: race.type,
@@ -201,7 +208,7 @@ export default function RaceShell({
       decorate: race.decorate ?? null,
       offlineSince: (id) => offlineRef.current.get(id) ?? null,
       force,
-    }))
+    }), { applyLocally: false })
     return res.committed
   }
 
@@ -223,7 +230,7 @@ export default function RaceShell({
   // concurrent attempts commit once.
   const liveId = liveRound?.id ?? null
   useEffect(() => {
-    if (!liveRound || !isSeated || finishTriedRef.current === liveRound.id) return
+    if (!liveRound || !isSeated) return
     const ok = canEndRace({
       racers: liveRound.racers,
       isDone: (id) => race.isDone(liveRound.stats[id]),
@@ -232,7 +239,8 @@ export default function RaceShell({
       now,
       decided: !!race.decided?.(liveRound.stats, liveRound.racers, { now, round: liveRound }),
     })
-    if (!ok) return
+    setOverId(ok ? liveRound.id : null)
+    if (!ok || finishTriedRef.current === liveRound.id) return
     finishTriedRef.current = liveRound.id
     finishRound(liveRound.id, false)
       .then(committed => { if (!committed) finishTriedRef.current = null })
@@ -343,6 +351,25 @@ export default function RaceShell({
     <GameSwitcher currentType={race.type} onSwitch={onSwitchGame} />
   )
 
+  const roundCaption = (n) => (cupRaces ? `RACE ${n} OF ${cupRaces} DONE` : `ROUND OVER · FIRST TO ${RACE_MATCH_WINS} WINS`)
+
+  // ── render: over, waiting for the room's result ──────────────────────
+  // The Racer goes away here: the finish cannot commit while phones still report.
+
+  if (liveRound && (ending || overId === liveRound.id)) {
+    return (
+      <RoundEndPanel
+        caption={roundCaption((Number(game.cupRaces) || 0) + 1)}
+        headline={(
+          // Fades in late, so a quick answer is not preceded by a flash of this.
+          <span role="status" className="[animation:vt-fade-in_var(--dur-fast)_linear_var(--dur-page)_backwards]">CHECKING RESULTS…</span>
+        )}
+      >
+        <RaceResults title="RESULTS" rows={liveRows.map(row => ({ ...row, place: null, progress: null }))} />
+      </RoundEndPanel>
+    )
+  }
+
   // ── render: live round ───────────────────────────────────────────────
 
   if (liveRound) {
@@ -416,10 +443,9 @@ export default function RaceShell({
           <div className="text-center">
             <button
               onClick={() => runEnd(() => finishRound(liveRound.id, true), () => toast.error('END ROUND FAILED — CHECK CONNECTION'))}
-              disabled={ending}
               className="px-4 py-2 border border-retro-edge text-retro-text font-pixel text-[9px] rounded hover:border-retro-cta transition press disabled:opacity-50"
             >
-              {ending ? 'ENDING…' : 'END ROUND'}
+              END ROUND
             </button>
           </div>
         )}
@@ -447,7 +473,7 @@ export default function RaceShell({
     return (
       <div className="space-y-4">
         <RoundEndPanel
-          caption={matchOver ? (cupRaces ? 'CUP OVER' : 'MATCH OVER') : cupRaces ? `RACE ${Number(game.cupRaces) || 1} OF ${cupRaces} DONE` : `ROUND OVER · FIRST TO ${RACE_MATCH_WINS} WINS`}
+          caption={matchOver ? (cupRaces ? 'CUP OVER' : 'MATCH OVER') : roundCaption(Number(game.cupRaces) || 1)}
           headline={headline}
           actions={isSeated ? [
             !matchOver && {
