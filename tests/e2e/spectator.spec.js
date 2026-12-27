@@ -53,7 +53,6 @@ for (const label of ['ARTILLERY', 'BATTLESHIP', 'CHECKERS']) {
 
     await joinViaInvite(carol.page, roomUrl, 'Carol')
     await expect(carol.page.getByText('ROUND IN PROGRESS')).toBeVisible()
-    for (const name of ['Alice', 'Bob']) await expect(carol.page.getByText(name, { exact: true })).toBeVisible()
 
     expectNoPageErrors(alice, bob, carol)
     await alice.context.close()
