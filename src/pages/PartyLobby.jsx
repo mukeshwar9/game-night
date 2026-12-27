@@ -151,21 +151,22 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
   return (
     <div className="relative space-y-4" data-testid="party-lobby">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-pixel text-[13px] text-retro-text text-glow-cta tracking-wider truncate">
-          {host ? `${host.name.toUpperCase()}'S PARTY` : 'PARTY'}
-        </h2>
+        {away ? (
+          // In the title's place, never a row of its own: the picker below must not move when someone leaves or returns.
+          <p data-testid="party-away" role="status" className="min-w-0 font-pixel text-[9px] leading-[12px] tracking-wider text-retro-p2 line-clamp-2 break-words">{away}</p>
+        ) : (
+          <h2 className="font-pixel text-[13px] text-retro-text text-glow-cta tracking-wider truncate">
+            {host ? `${host.name.toUpperCase()}'S PARTY` : 'PARTY'}
+          </h2>
+        )}
         <span data-testid="party-count" className="font-pixel text-[8px] tracking-wider border rounded px-1.5 py-1 whitespace-nowrap text-retro-win border-retro-win/60 bg-retro-tint-p1">
           {members.length} / {cap}
         </span>
       </div>
 
-      {away && (
-        <p data-testid="party-away" role="status" className="rounded border border-retro-p2/60 bg-retro-tint-p2 px-3 py-2 text-center font-pixel text-[9px] leading-relaxed tracking-wider text-retro-text break-words">{away}</p>
-      )}
-
       {arrived && (
         // An overlay on the title row, not a row of its own: the picker below never moves when it appears or clears.
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 rounded bg-retro-bg">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 !mt-0 rounded bg-retro-bg">
           <div data-testid="party-arrived" role="status" className="seat-pop rounded border-2 border-retro-cta bg-retro-tint-cta px-3 py-2 text-center shadow-neon-cta">
             <p className="font-pixel text-[11px] text-retro-cta text-glow-cta tracking-wider break-words">{arrived} IS HERE!</p>
           </div>
