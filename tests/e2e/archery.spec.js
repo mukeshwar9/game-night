@@ -104,3 +104,35 @@ test('Score Attack completes a solo WA range and shows its best/rank', async ({ 
   expectNoPageErrors(player)
   await player.context.close()
 })
+
+// Intent (speed hunt): drawing the bow only moves the crosshair; the range behind it is not repainted.
+test('Archery: pulling the bow does not repaint the range', async ({ browser }) => {
+  const player = await newPlayer(browser, { viewport: { width: 412, height: 915 } })
+  // The sight band label is written once per paint of the range, so it counts repaints.
+  await player.page.addInitScript(() => {
+    window.__range = 0
+    const text = CanvasRenderingContext2D.prototype.fillText
+    CanvasRenderingContext2D.prototype.fillText = function (...args) {
+      if (String(args[0]).includes('SIGHT')) window.__range += 1
+      return text.apply(this, args)
+    }
+  })
+  await onboard(player.page, 'Ari')
+  await player.page.goto('/solo/archery')
+  await player.page.getByRole('button', { name: /SCORE ATTACK/ }).click()
+  await expect(player.page.getByRole('button', { name: 'LOOSE ARROW' })).toBeEnabled()
+  const range = player.page.getByRole('img', { name: /Neon archery range/ })
+  await expect.poll(() => player.page.evaluate(() => window.__range)).toBeGreaterThan(0)
+  const box = await range.boundingBox()
+  const painted = await player.page.evaluate(() => window.__range)
+
+  await player.page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.84)
+  await player.page.mouse.down()
+  await player.page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.98, { steps: 30 })
+  await expect(player.page.getByText('SIGHT BAND').first()).toBeVisible()
+  expect(await player.page.evaluate(() => window.__range)).toBe(painted)
+  await player.page.mouse.up()
+
+  expectNoPageErrors(player)
+  await player.context.close()
+})
