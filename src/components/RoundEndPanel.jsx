@@ -3,6 +3,8 @@ import { shareResult } from '../lib/shareCard'
 import { shareCurrentUrl } from '../lib/platform'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
+import Button from './ui/button'
+import Panel from './ui/panel'
 
 // Shared end-of-round / end-of-match panel for party pages: an optional
 // headline block, an optional scoreboard, and a row of async CTAs (NEW MATCH,
@@ -20,46 +22,50 @@ import { toast } from 'sonner'
 //   share     { gameLabel, headline, sub, accentVar? } — adds a SHARE button
 //   children  extra content rendered between the scoreboard and the CTAs
 
-const ACTION_CLASS = {
-  primary: 'px-6 py-2.5 bg-retro-cta text-retro-bg font-pixel text-xs rounded hover:shadow-neon-cta transition press disabled:opacity-50',
-  next: 'w-full py-2.5 font-pixel text-[10px] border-2 border-retro-p1 text-retro-p1 rounded hover:shadow-neon-p1 hover:bg-retro-tint-p1 transition press disabled:opacity-50',
+const ACTION_LOOK = {
+  primary: { className: 'px-6 text-xs' },
+  next: { kind: 'second', className: 'w-full border-2 border-retro-p1 text-retro-p1 hover:border-retro-p1 hover:bg-retro-tint-p1 hover:shadow-neon-p1' },
 }
 
 function BusyAction({ label, busyLabel, onClick, variant = 'primary', errorMsg, disabled }) {
   const [busy, run] = useBusy()
   return (
-    <button
+    <Button
       onClick={() => run(
         async () => { await onClick() },
         () => toast.error(errorMsg || `${label} FAILED — CHECK CONNECTION`),
       )}
-      disabled={busy || disabled}
-      className={ACTION_CLASS[variant] || ACTION_CLASS.primary}
+      disabled={disabled}
+      busy={busy}
+      busyLabel={busyLabel || 'WORKING…'}
+      {...(ACTION_LOOK[variant] || ACTION_LOOK.primary)}
     >
-      {busy ? (busyLabel || 'WORKING…') : label}
-    </button>
+      {label}
+    </Button>
   )
 }
 
 function ShareAction({ gameLabel, headline, sub, accentVar = '--c-cta' }) {
   const [sharing, run] = useBusy()
   return (
-    <button
+    <Button
+      kind="second"
       onClick={() => run(async () => {
         const ok = await shareResult({ gameLabel, headline, sub, accentVar, url: shareCurrentUrl() })
         if (!ok) toast.error("COULDN'T BUILD SHARE CARD — TRY AGAIN")
       }, () => toast.error("COULDN'T BUILD SHARE CARD — TRY AGAIN"))}
-      disabled={sharing}
-      className="px-6 py-2.5 min-w-[6.5rem] font-pixel text-xs border-2 border-retro-edge text-retro-dim rounded hover:border-retro-cta hover:text-retro-cta transition press disabled:opacity-50"
+      busy={sharing}
+      busyLabel="BUILDING…"
+      className="min-w-[6.5rem] px-6 text-xs"
     >
-      {sharing ? 'BUILDING…' : 'SHARE'}
-    </button>
+      SHARE
+    </Button>
   )
 }
 
 export function ScoreList({ title, rows }) {
   return (
-    <div className="bg-retro-card border border-retro-border rounded p-3 space-y-1">
+    <Panel className="space-y-1">
       {title && (
         <p className="font-pixel text-[9px] text-retro-dim tracking-widest text-center">{title}</p>
       )}
@@ -78,7 +84,7 @@ export function ScoreList({ title, rows }) {
           </span>
         </div>
       ))}
-    </div>
+    </Panel>
   )
 }
 

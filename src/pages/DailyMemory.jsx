@@ -15,6 +15,8 @@ import { shareUrl } from '@/lib/platform'
 import { cn } from '@/lib/utils'
 import useBusy from '@/hooks/useBusy'
 import { SimonSolo, VisualMemorySolo, ChimpSolo, NumberMemorySolo } from './MemorySoloDemos'
+import Button from '../components/ui/button'
+import Panel from '../components/ui/panel'
 
 const RUNS = { simon: SimonSolo, visualmemory: VisualMemorySolo, chimp: ChimpSolo, numbermemory: NumberMemorySolo }
 
@@ -80,21 +82,17 @@ export default function DailyMemory() {
         </div>
 
         {playing ? (
-          <div className="border border-retro-border rounded p-2 sm:p-4 bg-retro-card space-y-3">
+          <Panel className="space-y-3 p-2 sm:p-4">
             <p className="font-pixel text-xs text-retro-text text-center tracking-wider">{cfg?.label} · ONE TRY</p>
             <Run rand={rand} single onFinish={finish} />
             {attempt?.score != null && (
-              <button
-                type="button"
-                onClick={() => setPlaying(false)}
-                className="w-full py-2.5 min-h-11 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta press"
-              >
+              <Button only onClick={() => setPlaying(false)}>
                 SEE TODAY&apos;S BOARD
-              </button>
+              </Button>
             )}
-          </div>
+          </Panel>
         ) : (
-          <div className="border border-retro-border rounded p-4 bg-retro-card space-y-3 text-center">
+          <Panel className="space-y-3 p-4 text-center">
             <p className="font-pixel text-[8px] text-retro-dim tracking-widest">TODAY&apos;S GAME</p>
             <p className="font-pixel text-base text-retro-text">{cfg?.label}</p>
             <p className="font-mono text-[12px] text-retro-dim">{cfg?.desc} · same deal for everyone · one try</p>
@@ -105,31 +103,22 @@ export default function DailyMemory() {
                 {score == null && mine == null && (
                   <p className="font-pixel text-[8px] text-retro-dim leading-relaxed">YOU STARTED TODAY&apos;S RUN BUT DID NOT FINISH IT</p>
                 )}
-                <button
-                  type="button"
-                  onClick={share}
-                  disabled={sharing}
-                  className="w-full py-2.5 min-h-11 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta press disabled:opacity-50"
-                >
-                  {sharing ? 'BUILDING…' : 'SHARE RESULT'}
-                </button>
+                <Button only onClick={share} busy={sharing} busyLabel="BUILDING…">
+                  SHARE RESULT
+                </Button>
                 <p className="font-pixel text-[8px] text-retro-dim">NEXT DAILY IN {formatCountdown(msUntilNextDaily())}</p>
                 <Link to={`/solo/${type}`} className="block font-pixel text-[9px] text-retro-p1 underline underline-offset-4">PRACTICE {cfg?.label} →</Link>
               </>
             ) : (
-              <button
-                type="button"
-                onClick={start}
-                className="w-full py-3 min-h-11 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta press"
-              >
+              <Button only onClick={start}>
                 PLAY TODAY&apos;S RUN
-              </button>
+              </Button>
             )}
-          </div>
+          </Panel>
         )}
 
         {!playing && (
-          <section className="border border-retro-border rounded p-3 bg-retro-card space-y-2" aria-label="Today's board">
+          <Panel as="section" className="space-y-2" aria-label="Today's board">
             <p className="font-pixel text-[9px] text-retro-dim tracking-widest">TODAY · YOU AND FRIENDS</p>
             {board == null ? (
               <p className="font-pixel text-[8px] text-retro-dim">LOADING…</p>
@@ -145,7 +134,7 @@ export default function DailyMemory() {
                 ))}
               </ol>
             )}
-          </section>
+          </Panel>
         )}
       </div>
     </main>

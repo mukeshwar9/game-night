@@ -11,8 +11,8 @@ import { createCheckoutUrl, getBirthYear, payWithRazorpay, saveBirthYear } from 
 import { closePurchase } from '../../lib/premiumUi'
 import { isInAppBrowser } from '../../lib/uaLogic'
 import { TERMS_URL, PRIVACY_URL } from '../../lib/legal'
+import Button from '../ui/button'
 
-const BTN = 'w-full min-h-12 rounded border-2 border-retro-cta bg-retro-tint-cta text-retro-cta font-pixel text-[10px] tracking-wider press transition disabled:opacity-50'
 
 // The steps before a payment: guests sign in with Google (so the purchase follows
 // the account), a neutral birth-year question (13+ only), then hand-off to the
@@ -87,7 +87,7 @@ export default function PurchaseSheet({ product }) {
             Save your account first, so your purchase follows you to every device and survives a cleared browser.
           </p>
           {isInAppBrowser() && <p className="font-mono text-[10px] text-retro-p2 text-center">Sign-in needs your normal browser. Open Game Night there.</p>}
-          <button type="button" onClick={signIn} disabled={signInBusy} className={BTN}>{signInBusy ? 'SIGNING IN…' : 'SIGN IN WITH GOOGLE'}</button>
+          <Button only onClick={signIn} busy={signInBusy} busyLabel="SIGNING IN…">SIGN IN WITH GOOGLE</Button>
         </div>
       )}
 
@@ -105,7 +105,7 @@ export default function PurchaseSheet({ product }) {
             <option value="">Choose a year</option>
             {birthYearOptions().map(y => <option key={y} value={y}>{y}</option>)}
           </select>
-          <button type="button" onClick={saveAge} disabled={!pick || ageBusy} className={BTN}>{ageBusy ? 'SAVING…' : 'CONTINUE'}</button>
+          <Button only onClick={saveAge} disabled={!pick} busy={ageBusy} busyLabel="SAVING…">CONTINUE</Button>
         </div>
       )}
 
@@ -130,7 +130,7 @@ export default function PurchaseSheet({ product }) {
               One payment of {amount}. Yours for good, on every device you sign in on.
             </p>
           )}
-          <button type="button" onClick={pay} disabled={payBusy} className={BTN}>{payBusy ? 'OPENING CHECKOUT…' : inr ? 'PAY WITH UPI, CARD OR NETBANKING' : 'CONTINUE TO CHECKOUT'}</button>
+          <Button only onClick={pay} busy={payBusy} busyLabel="OPENING CHECKOUT…">{inr ? 'PAY WITH UPI, CARD OR NETBANKING' : 'CONTINUE TO CHECKOUT'}</Button>
           <p className="font-mono text-[10px] text-retro-dim text-center">
             {inr ? 'Paid in rupees through Razorpay, our payment processor.' : 'Paid through Paddle, our reseller.'} By buying you accept the{' '}
             <a href={TERMS_URL} target="_blank" rel="noopener" className="underline decoration-dotted">Terms</a> and{' '}
@@ -139,7 +139,7 @@ export default function PurchaseSheet({ product }) {
         </div>
       )}
 
-      <button type="button" onClick={closePurchase} className="w-full min-h-11 font-pixel text-[9px] tracking-wider text-retro-dim hover:text-retro-text">CANCEL</button>
+      <Button kind="quiet" onClick={closePurchase} className="w-full">CANCEL</Button>
     </BottomSheet>
   )
 }

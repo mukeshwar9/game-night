@@ -4,6 +4,7 @@ import ChatLog from './ChatLog'
 import { CHAT_MAX_LENGTH } from '../lib/chat'
 import { QUICK_CHAT } from '../lib/emotes'
 import { cn } from '@/lib/utils'
+import { CloseButton } from './ui/icon-button'
 
 const CHIP_BTN_CLASS = 'shrink-0 px-2.5 min-h-11 flex items-center justify-center font-pixel text-[8px] tracking-widest rounded border border-retro-edge bg-retro-bg hover:border-retro-cta press transition disabled:opacity-50'
 
@@ -97,14 +98,7 @@ export default function ChatSheet({ chatLog, myUid, onSendText, textCooldown, ch
     >
       <div className="shrink-0 flex items-center justify-between">
         <p className="font-pixel text-[10px] text-retro-text tracking-widest">CHAT</p>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close chat"
-          className="min-h-11 min-w-11 -mr-2 flex items-center justify-center font-pixel text-[10px] text-retro-dim hover:text-retro-text"
-        >
-          ✕
-        </button>
+        <CloseButton onClick={onClose} label="Close chat" />
       </div>
       <ChatLog chatLog={chatLog} myUid={myUid} className="min-h-0 flex-1 ph-no-capture" />
       {chatLock ? <ChatLockNote className="mt-2">{chatLock}</ChatLockNote> : (

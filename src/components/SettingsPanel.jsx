@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import Avatar from './Avatar'
 import BottomSheet from './BottomSheet'
 import PixelDots from './loading/PixelDots'
-import SwitchRow from './SwitchRow'
+import SwitchRow from './ui/switch-row'
 import { festiveSwitchShown, setFestiveSound } from '../lib/festiveSound'
 import { FESTIVE_KEY, resolveFestiveSound } from '../lib/festiveSoundLogic'
 import { XMAS } from '../lib/features'
@@ -33,6 +33,9 @@ import { openPaywall } from '../lib/premiumUi'
 import { openAvatarStudio, openPetPicker } from '../lib/avatarStudioUi'
 import { canPreviewMonetization } from '../lib/monetizationState'
 import { AdminToolsPanel } from './premium/ViewAsPlayer'
+import Button from './ui/button'
+import ChoiceRow from './ui/choice-row'
+import { CloseButton } from './ui/icon-button'
 
 function ThemeSwatches({ id }) {
   return <span data-theme={id} className="inline-flex items-center gap-[3px] shrink-0" aria-hidden="true">
@@ -193,7 +196,7 @@ export default function SettingsPanel({ onClose }) {
     <BottomSheet onClose={onClose} ariaLabel="Settings" className={`bg-retro-card space-y-5 ${showPreview ? 'md:max-w-3xl' : ''}`}>
       <div className="flex items-center justify-between">
         <SectionTitle>SETTINGS</SectionTitle>
-        <button type="button" onClick={onClose} className="font-pixel text-[10px] text-retro-dim hover:text-retro-text p-2 -m-2">CLOSE</button>
+        <CloseButton onClick={onClose} />
       </div>
 
       <section className="space-y-2" aria-label="Your name and avatar">
@@ -214,13 +217,9 @@ export default function SettingsPanel({ onClose }) {
               {/* The name gets the whole row (it wraps, never cuts off); the button sits under it. */}
               <p className="min-w-0 flex-1 font-pixel text-xs leading-snug text-retro-text [overflow-wrap:anywhere]">{myName || 'NO NAME YET'}</p>
             </div>
-            <button
-              type="button"
-              onClick={() => setEditingMe(true)}
-              className="w-full min-h-11 px-3 border border-retro-edge rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
-            >
+            <Button kind="second" onClick={() => setEditingMe(true)} className="w-full">
               EDIT NAME &amp; LOOK
-            </button>
+            </Button>
           </div>
         )}
       </section>
@@ -254,18 +253,17 @@ export default function SettingsPanel({ onClose }) {
                 className="relative grid max-h-52 grid-cols-2 gap-2 overflow-y-auto overscroll-contain rounded border border-retro-border p-2 md:max-h-72"
                 {...clearPeek(setHoverTheme)}
               >
-                {offeredThemes().map(option => <button
+                {offeredThemes().map(option => <ChoiceRow
                   key={option.id}
-                  type="button"
-                  aria-pressed={theme === option.id}
+                  selected={theme === option.id}
                   onClick={(e) => selectTheme(option.id, e.currentTarget.getBoundingClientRect())}
                   {...peek(setHoverTheme, option.id)}
-                  className={`flex min-h-11 items-center gap-2 rounded border px-2 py-1.5 text-left font-pixel text-[9px] transition-colors ${theme === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:text-retro-text'}`}
+                  className="flex items-center gap-2 px-2 py-1.5 text-left"
                 >
                   <ThemeSwatches id={option.id} />
                   <span className="leading-snug">{option.label}</span>
                   {locked('theme', option) && <><LockBadge className="ml-auto" /><span className="sr-only">locked</span></>}
-                </button>)}
+                </ChoiceRow>)}
               </div>
             </details>
 
@@ -278,20 +276,19 @@ export default function SettingsPanel({ onClose }) {
                 </span>
               </summary>
               <div className="grid grid-cols-2 gap-2" {...clearPeek(setHoverFont)}>
-                {FONTS.map(option => <button
+                {FONTS.map(option => <ChoiceRow
                   key={option.id}
-                  type="button"
-                  aria-pressed={font === option.id}
+                  selected={font === option.id}
                   onClick={() => selectFont(option.id)}
                   {...peek(setHoverFont, option.id)}
-                  className={`min-h-14 rounded border px-2 py-2 text-left transition-colors ${font === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:text-retro-text'}`}
+                  className="min-h-14 px-2 py-2 text-left font-sans"
                 >
                   <span className="flex items-center justify-between gap-1">
                     <span className="block truncate text-[11px]" style={{ fontFamily: `'${option.family}'` }}>{option.label}</span>
                     {locked('font', option) && <><LockBadge /><span className="sr-only">locked</span></>}
                   </span>
                   <span className="mt-1 block truncate font-mono text-[9px] opacity-70">{option.description}</span>
-                </button>)}
+                </ChoiceRow>)}
               </div>
             </details>
             <SwitchRow label="SHOW PREVIEW" checked={showPreview} onChange={selectShowPreview} ariaLabel="Show theme preview" />
@@ -307,29 +304,27 @@ export default function SettingsPanel({ onClose }) {
         <div className="flex items-center justify-between gap-3">
           <span className="font-pixel text-[9px] text-retro-text tracking-widest">GAME ART</span>
           <div className="grid grid-cols-2 gap-2" role="group" aria-label="Game art style">
-            {ART_STYLES.map(option => <button
+            {ART_STYLES.map(option => <ChoiceRow
               key={option.id}
-              type="button"
               onClick={() => selectArtStyle(option.id)}
-              aria-pressed={artStyle === option.id}
-              className={`min-h-10 min-w-16 rounded border px-2 font-pixel text-[9px] transition-colors first:col-span-2 ${artStyle === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:text-retro-text'}`}
+              selected={artStyle === option.id}
+              className="min-w-16 px-2 first:col-span-2"
             >
               {option.label}
-            </button>)}
+            </ChoiceRow>)}
           </div>
         </div>
         <div className="flex items-center justify-between gap-3">
           <span className="font-pixel text-[9px] text-retro-text tracking-widest">TEXT SIZE</span>
           <div className="flex gap-1.5" role="group" aria-label="Text size">
-            {textSizeOptions().map(option => <button
+            {textSizeOptions().map(option => <ChoiceRow
               key={option.id}
-              type="button"
               onClick={() => selectTextSize(option.id)}
-              aria-pressed={textSize === option.id}
-              className={`min-h-10 min-w-10 rounded border px-1.5 font-pixel text-[9px] transition-colors ${textSize === option.id ? 'border-retro-cta bg-retro-tint-cta text-retro-cta' : 'border-retro-edge text-retro-dim hover:text-retro-text'}`}
+              selected={textSize === option.id}
+              className="min-w-11 px-1.5"
             >
               {option.label}
-            </button>)}
+            </ChoiceRow>)}
           </div>
         </div>
       </Section>
@@ -375,37 +370,43 @@ export default function SettingsPanel({ onClose }) {
       )}
 
       <Section title="HELP & RESET">
-        {access.shop && <Link
+        {access.shop && <Button
+          as={Link}
+          kind="second"
           to="/shop"
           onClick={() => onClose()}
-          className="flex min-h-11 items-center justify-between rounded border border-retro-cta px-3 font-pixel text-[9px] tracking-widest text-retro-cta hover:border-retro-cta transition-colors"
+          className="w-full justify-between px-3 border-retro-cta text-retro-cta"
         >
           <span>SHOP &amp; PASS</span>
           <span className="text-retro-dim" aria-hidden="true">→</span>
-        </Link>}
-        <Link
+        </Button>}
+        <Button
+          as={Link}
+          kind="second"
           to="/notes"
           onClick={() => onClose()}
-          className="flex min-h-11 items-center justify-between rounded border border-retro-edge px-3 font-pixel text-[9px] tracking-widest text-retro-text hover:border-retro-p1 transition-colors"
+          className="w-full justify-between px-3"
         >
           <span>SEND FEEDBACK</span>
           <span className="text-retro-dim" aria-hidden="true">→</span>
-        </Link>
-        <Link
+        </Button>
+        <Button
+          as={Link}
+          kind="second"
           to="/profile"
           onClick={() => onClose()}
-          className="flex min-h-11 items-center justify-between rounded border border-retro-edge px-3 font-pixel text-[9px] tracking-widest text-retro-text hover:border-retro-p1 transition-colors"
+          className="w-full justify-between px-3"
         >
           <span>BLOCKED PLAYERS</span>
           <span className="text-retro-dim" aria-hidden="true">→</span>
-        </Link>
-        <button
-          type="button"
+        </Button>
+        <Button
+          kind={resetArmed ? 'danger' : 'second'}
           onClick={resetAll}
-          className={`min-h-11 w-full rounded border-2 px-3 font-pixel text-[9px] tracking-widest transition-colors press ${resetArmed ? 'border-retro-danger bg-retro-tint-danger text-retro-danger' : 'border-retro-edge text-retro-dim hover:text-retro-danger hover:border-retro-danger'}`}
+          className="w-full px-3"
         >
           {resetArmed ? 'SURE? TAP AGAIN TO RESET' : 'RESET ALL TO DEFAULTS'}
-        </button>
+        </Button>
       </Section>
       <Section title="ABOUT & LEGAL">
         <LegalLinks contact className="text-left" />

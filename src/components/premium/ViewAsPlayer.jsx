@@ -1,4 +1,4 @@
-import SwitchRow from '../SwitchRow'
+import SwitchRow from '../ui/switch-row'
 import useAccess from '../../hooks/useAccess'
 import { setViewAsPlayer } from '../../lib/entitlements'
 import { canPreviewMonetization, monetizationEnabled, setMonetizationPreview } from '../../lib/monetizationState'

@@ -28,8 +28,8 @@
         {
           "cap": 0,
           "box": {
-            "x": 40.02757352941177,
-            "y": 69.19863861386139,
+            "x": 86.81066176470588,
+            "y": 46.96266501650165,
             "w": 10.695187165775401,
             "h": 13.201320132013201
           },
@@ -37,8 +37,8 @@
           "h": 302,
           "dark": {
             "box": {
-              "x": 2.5025066844919786,
-              "y": 33.21988448844885,
+              "x": 77.27690508021391,
+              "y": 61.071575907590756,
               "w": 10.695187165775401,
               "h": 13.201320132013201
             },
@@ -49,8 +49,8 @@
         {
           "cap": 0,
           "box": {
-            "x": 72.62282754010695,
-            "y": 35.488861386138616,
+            "x": 12.21173128342246,
+            "y": 36.28300330033003,
             "w": 10.695187165775401,
             "h": 13.201320132013201
           },
@@ -58,8 +58,8 @@
           "h": 302,
           "dark": {
             "box": {
-              "x": 48.450033422459896,
-              "y": 45.88490099009901,
+              "x": 45.21641042780749,
+              "y": 74.55136138613861,
               "w": 10.695187165775401,
               "h": 13.201320132013201
             },
@@ -69,13 +69,15 @@
         }
       ],
       "bytes": {
-        "light": 20696,
-        "dark": 37764
+        "light": 17860,
+        "dark": 31055
       },
       "sources": [
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
@@ -93,8 +95,8 @@
         "src/lib/spring.js",
         "src/pages/demos/AimTrainerDemo.jsx"
       ],
-      "sourceHash": "9e2f21da53a4",
-      "assetHash": "fb4df816d37b"
+      "sourceHash": "4453e66d2443",
+      "assetHash": "d2bf1bf2b9b1"
     },
     "airhockey": {
       "w": 190,
@@ -165,8 +167,8 @@
         }
       ],
       "bytes": {
-        "light": 39779,
-        "dark": 32874
+        "light": 26915,
+        "dark": 26706
       },
       "sources": [
         "src/components/AirHockeyTable.jsx",
@@ -188,8 +190,8 @@
         "src/lib/turnedCourtLogic.js",
         "src/pages/AirHockeyDemo.jsx"
       ],
-      "sourceHash": "9d461f88e2bf",
-      "assetHash": "7d7f30c572e4"
+      "sourceHash": "c90995103f32",
+      "assetHash": "63656a6e0042"
     },
     "animalstack": {
       "w": 202,
@@ -260,8 +262,8 @@
         }
       ],
       "bytes": {
-        "light": 61101,
-        "dark": 41529
+        "light": 44758,
+        "dark": 36669
       },
       "sources": [
         "src/components/AnimalStackArena.jsx",
@@ -295,8 +297,8 @@
         "src/lib/vendor/planck-det.js",
         "src/pages/AnimalStackDemo.jsx"
       ],
-      "sourceHash": "70edbee64aec",
-      "assetHash": "ebe1e230f316"
+      "sourceHash": "836370600271",
+      "assetHash": "b085e64c5499"
     },
     "archery": {
       "w": 168,
@@ -367,8 +369,8 @@
         }
       ],
       "bytes": {
-        "light": 63619,
-        "dark": 57665
+        "light": 49209,
+        "dark": 46927
       },
       "sources": [
         "src/components/ArcheryRange.jsx",
@@ -392,8 +394,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/ArcheryDemo.jsx"
       ],
-      "sourceHash": "dda026d92366",
-      "assetHash": "a9449c4eb652"
+      "sourceHash": "3971140fc7cf",
+      "assetHash": "3ac27de9702c"
     },
     "archery4": {
       "w": 154,
@@ -464,8 +466,8 @@
         }
       ],
       "bytes": {
-        "light": 53629,
-        "dark": 53182
+        "light": 39323,
+        "dark": 41573
       },
       "sources": [
         "src/components/ArcheryRange.jsx",
@@ -489,8 +491,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/ArcheryDemo.jsx"
       ],
-      "sourceHash": "dda026d92366",
-      "assetHash": "40e4c5e03378"
+      "sourceHash": "3971140fc7cf",
+      "assetHash": "1cb6fb0debba"
     },
     "artillery": {
       "w": 266,
@@ -561,14 +563,16 @@
         }
       ],
       "bytes": {
-        "light": 69754,
-        "dark": 45098
+        "light": 52652,
+        "dark": 37277
       },
       "sources": [
         "src/components/ArtilleryArena.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
@@ -596,8 +600,8 @@
         "src/lib/spring.js",
         "src/pages/ArtilleryDemo.jsx"
       ],
-      "sourceHash": "b0e4409ebaf0",
-      "assetHash": "85167dfcc7bf"
+      "sourceHash": "ac89518f77e4",
+      "assetHash": "39094fd3a5f0"
     },
     "ataxx": {
       "w": 244,
@@ -668,13 +672,14 @@
         }
       ],
       "bytes": {
-        "light": 60924,
-        "dark": 40552
+        "light": 60760,
+        "dark": 40605
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/AtaxxBoard.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -696,7 +701,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -715,6 +719,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -818,8 +829,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "019d33ed1229",
-      "assetHash": "243258873e6f"
+      "sourceHash": "f250818d2d7a",
+      "assetHash": "42b98c118f7d"
     },
     "battleship": {
       "w": 164,
@@ -890,8 +901,8 @@
         }
       ],
       "bytes": {
-        "light": 58933,
-        "dark": 43434
+        "light": 44732,
+        "dark": 38085
       },
       "sources": [
         "src/components/BattleshipBoard.jsx",
@@ -900,6 +911,8 @@
         "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/ZoomViewport.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBattleshipView.js",
         "src/hooks/useBoardCamera.js",
         "src/hooks/useBotDifficulty.js",
@@ -932,8 +945,8 @@
         "src/lib/spring.js",
         "src/pages/BattleshipDemo.jsx"
       ],
-      "sourceHash": "217b8b1a7b8a",
-      "assetHash": "b53c772ed4f9"
+      "sourceHash": "1ff9bfe1da50",
+      "assetHash": "1f394daadf6a"
     },
     "blockade": {
       "w": 214,
@@ -1004,12 +1017,13 @@
         }
       ],
       "bytes": {
-        "light": 60667,
-        "dark": 43079
+        "light": 60615,
+        "dark": 43074
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BlockadeBoard.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
@@ -1032,7 +1046,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/ZoomViewport.jsx",
         "src/components/focusFrameContext.js",
@@ -1052,6 +1065,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useBoardCamera.js",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
@@ -1156,8 +1176,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "911ea65b0958",
-      "assetHash": "42c47ab0383f"
+      "sourceHash": "32968eadff66",
+      "assetHash": "1771dd47e6c3"
     },
     "breakthrough": {
       "w": 246,
@@ -1228,12 +1248,13 @@
         }
       ],
       "bytes": {
-        "light": 70769,
-        "dark": 57354
+        "light": 70448,
+        "dark": 57552
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/BreakthroughBoard.jsx",
@@ -1256,7 +1277,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -1275,6 +1295,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -1378,8 +1405,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "da9765fd8d57",
-      "assetHash": "7413e46e5d1b"
+      "sourceHash": "6c3f7aed35db",
+      "assetHash": "c16c87169b0e"
     },
     "chainreaction": {
       "w": 214,
@@ -1450,12 +1477,13 @@
         }
       ],
       "bytes": {
-        "light": 64121,
-        "dark": 40046
+        "light": 63945,
+        "dark": 40884
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -1478,7 +1506,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/crColors.js",
         "src/components/focusFrameContext.js",
@@ -1498,6 +1525,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -1600,8 +1634,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "d0fef0b42b08",
-      "assetHash": "fd1c19e99302"
+      "sourceHash": "6d600c99f707",
+      "assetHash": "fb4bddd43567"
     },
     "chainreaction6": {
       "w": 204,
@@ -1672,12 +1706,13 @@
         }
       ],
       "bytes": {
-        "light": 49217,
-        "dark": 34150
+        "light": 48994,
+        "dark": 33750
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -1700,7 +1735,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/crColors.js",
         "src/components/focusFrameContext.js",
@@ -1720,6 +1754,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -1822,8 +1863,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "d0fef0b42b08",
-      "assetHash": "384812a42b55"
+      "sourceHash": "6d600c99f707",
+      "assetHash": "0d41db9376a2"
     },
     "checkers": {
       "w": 268,
@@ -1894,14 +1935,16 @@
         }
       ],
       "bytes": {
-        "light": 102962,
-        "dark": 80363
+        "light": 82417,
+        "dark": 63910
       },
       "sources": [
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CheckersBoard.jsx",
         "src/components/DifficultySlider.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
@@ -1929,8 +1972,8 @@
         "src/lib/spring.js",
         "src/pages/CheckersDemo.jsx"
       ],
-      "sourceHash": "63fe72bda9f6",
-      "assetHash": "ba187653d4a0"
+      "sourceHash": "0f1374c6e2b8",
+      "assetHash": "e4e0db9b2131"
     },
     "chimp": {
       "w": 264,
@@ -1981,19 +2024,19 @@
         {
           "cap": 1,
           "box": {
-            "x": 42.617814171122994,
+            "x": 9.893048128342246,
             "y": 79.79469854469855,
-            "w": 14.76019385026738,
-            "h": 11.476741164241163
+            "w": 14.756016042780749,
+            "h": 11.473492723492724
           },
           "w": 264,
           "h": 340,
           "dark": {
             "box": {
-              "x": 42.617814171122994,
-              "y": 79.79469854469855,
-              "w": 14.76019385026738,
-              "h": 11.476741164241163
+              "x": 9.893048128342246,
+              "y": 67.07055613305613,
+              "w": 14.756016042780749,
+              "h": 11.473492723492724
             },
             "w": 264,
             "h": 340
@@ -2001,8 +2044,8 @@
         }
       ],
       "bytes": {
-        "light": 54992,
-        "dark": 35647
+        "light": 54044,
+        "dark": 35983
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -2062,8 +2105,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "f389851f3aff",
-      "assetHash": "b025e68fce26"
+      "sourceHash": "d8d19b112343",
+      "assetHash": "f42b5d3712c7"
     },
     "chomp": {
       "w": 298,
@@ -2134,12 +2177,13 @@
         }
       ],
       "bytes": {
-        "light": 81799,
-        "dark": 37082
+        "light": 81768,
+        "dark": 37250
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -2162,7 +2206,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -2181,6 +2224,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -2283,8 +2333,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f2e7c318f455",
-      "assetHash": "b362d18c7be3"
+      "sourceHash": "82381522eaba",
+      "assetHash": "2293b2b2e3c2"
     },
     "connectfour": {
       "w": 312,
@@ -2394,12 +2444,13 @@
         }
       ],
       "bytes": {
-        "light": 42588,
+        "light": 42641,
         "dark": 49290
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -2422,7 +2473,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -2441,6 +2491,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -2544,8 +2601,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "041690baed8c",
-      "assetHash": "d3c0fa685a98"
+      "sourceHash": "dab4f833fbef",
+      "assetHash": "f17fccdd8a28"
     },
     "connectfourpop": {
       "w": 354,
@@ -2616,12 +2673,13 @@
         }
       ],
       "bytes": {
-        "light": 39196,
-        "dark": 37439
+        "light": 39332,
+        "dark": 37354
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -2644,7 +2702,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -2663,6 +2720,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -2766,8 +2830,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "041690baed8c",
-      "assetHash": "51968d1ae403"
+      "sourceHash": "dab4f833fbef",
+      "assetHash": "87d87d746a5f"
     },
     "dice": {
       "w": 248,
@@ -2838,12 +2902,13 @@
         }
       ],
       "bytes": {
-        "light": 25740,
-        "dark": 38193
+        "light": 25576,
+        "dark": 38257
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -2866,7 +2931,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -2885,6 +2949,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -2986,8 +3057,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "28c74b1cc6be",
-      "assetHash": "4e82c7b89b08"
+      "sourceHash": "fb2a07912061",
+      "assetHash": "2203d44b2519"
     },
     "dice-big": {
       "w": 248,
@@ -3058,12 +3129,13 @@
         }
       ],
       "bytes": {
-        "light": 27510,
-        "dark": 39978
+        "light": 27173,
+        "dark": 40274
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -3086,7 +3158,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -3105,6 +3176,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -3206,8 +3284,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "28c74b1cc6be",
-      "assetHash": "8b80ea673900"
+      "sourceHash": "fb2a07912061",
+      "assetHash": "a8a44ee06b08"
     },
     "dotsandboxes": {
       "w": 242,
@@ -3278,12 +3356,13 @@
         }
       ],
       "bytes": {
-        "light": 48644,
-        "dark": 37825
+        "light": 48626,
+        "dark": 38086
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -3306,7 +3385,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -3325,6 +3403,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -3428,8 +3513,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "5a4e0c80b1ea",
-      "assetHash": "c75b50646793"
+      "sourceHash": "4d85e4cf1d6a",
+      "assetHash": "42578921b6da"
     },
     "dotsandboxes4": {
       "w": 250,
@@ -3500,12 +3585,13 @@
         }
       ],
       "bytes": {
-        "light": 37986,
-        "dark": 35112
+        "light": 38299,
+        "dark": 35552
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -3528,7 +3614,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -3547,6 +3632,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -3650,12 +3742,12 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "5a4e0c80b1ea",
-      "assetHash": "88edb3f89680"
+      "sourceHash": "4d85e4cf1d6a",
+      "assetHash": "d9a02d77ef79"
     },
     "fibbage": {
       "w": 374,
-      "h": 278,
+      "h": 300,
       "steps": [
         {
           "cap": "objective",
@@ -3666,7 +3758,7 @@
             "h": 98
           },
           "w": 374,
-          "h": 278,
+          "h": 300,
           "dark": {
             "box": {
               "x": 1,
@@ -3682,12 +3774,12 @@
           "cap": 1,
           "box": {
             "x": 1.0695187165775402,
-            "y": 46.28136200716846,
+            "y": 50.083333333333336,
             "w": 97.86096256684492,
-            "h": 17.204301075268816
+            "h": 16
           },
           "w": 374,
-          "h": 278,
+          "h": 300,
           "dark": {
             "box": {
               "x": 1.0695187165775402,
@@ -3707,7 +3799,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 306,
+          "w": 292,
           "h": 340,
           "dark": {
             "box": {
@@ -3722,8 +3814,8 @@
         }
       ],
       "bytes": {
-        "light": 33084,
-        "dark": 42009
+        "light": 36605,
+        "dark": 39375
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -3731,6 +3823,8 @@
         "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/PartyBotSetup.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
@@ -3790,8 +3884,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/FibbageDemo.jsx"
       ],
-      "sourceHash": "fa8e89901ccc",
-      "assetHash": "9da204a92cf3"
+      "sourceHash": "171587dd053f",
+      "assetHash": "1009ffc8ab72"
     },
     "gomoku": {
       "w": 322,
@@ -3901,12 +3995,13 @@
         }
       ],
       "bytes": {
-        "light": 76412,
-        "dark": 42810
+        "light": 75857,
+        "dark": 42790
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -3929,7 +4024,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/ZoomViewport.jsx",
         "src/components/focusFrameContext.js",
@@ -3949,6 +4043,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useBoardCamera.js",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
@@ -4053,8 +4154,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "278bebb501f3",
-      "assetHash": "555d36cd4c42"
+      "sourceHash": "932ed25eb3da",
+      "assetHash": "ff19caf6e787"
     },
     "hangwoman": {
       "w": 202,
@@ -4125,8 +4226,8 @@
         }
       ],
       "bytes": {
-        "light": 54479,
-        "dark": 45694
+        "light": 45371,
+        "dark": 38341
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -4138,6 +4239,8 @@
         "src/components/WordDisplay.jsx",
         "src/components/WordFeedback.jsx",
         "src/components/WordSetter.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useBusy.js",
         "src/hooks/useFocusArena.js",
@@ -4183,8 +4286,8 @@
         "src/lib/wordraceLogic.js",
         "src/pages/HangmanDemo.jsx"
       ],
-      "sourceHash": "f38d9358eac6",
-      "assetHash": "d0d0bcf65e8c"
+      "sourceHash": "e33ff284cde7",
+      "assetHash": "383fe89327f1"
     },
     "herd": {
       "w": 316,
@@ -4240,7 +4343,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 270,
+          "w": 238,
           "h": 340,
           "dark": {
             "box": {
@@ -4249,14 +4352,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 214,
+            "w": 270,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 115520,
-        "dark": 61475
+        "light": 80399,
+        "dark": 53804
       },
       "sources": [
         "src/components/WordFeedback.jsx",
@@ -4282,8 +4385,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/HerdDemo.jsx"
       ],
-      "sourceHash": "91ec755a0a4d",
-      "assetHash": "9fedd38f1f28"
+      "sourceHash": "d754dc64c494",
+      "assetHash": "206eee3333bc"
     },
     "hex": {
       "w": 286,
@@ -4354,12 +4457,13 @@
         }
       ],
       "bytes": {
-        "light": 90682,
-        "dark": 56244
+        "light": 89868,
+        "dark": 56663
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -4382,7 +4486,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/ZoomViewport.jsx",
         "src/components/focusFrameContext.js",
@@ -4402,6 +4505,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useBoardCamera.js",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
@@ -4507,8 +4617,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ba534a570058",
-      "assetHash": "e6c7c3f39c8c"
+      "sourceHash": "c7d67e6ea8e6",
+      "assetHash": "0572d173782c"
     },
     "kamisado": {
       "w": 228,
@@ -4560,18 +4670,18 @@
           "cap": 1,
           "box": {
             "x": 4.545454545454546,
-            "y": 22.567954220314736,
+            "y": 22.43954480796586,
             "w": 10.89572192513369,
-            "h": 5.829756795422031
+            "h": 5.796586059743954
           },
           "w": 180,
           "h": 340,
           "dark": {
             "box": {
               "x": 4.545454545454546,
-              "y": 22.567954220314736,
+              "y": 22.43954480796586,
               "w": 10.89572192513369,
-              "h": 5.829756795422031
+              "h": 5.796586059743954
             },
             "w": 180,
             "h": 340
@@ -4579,12 +4689,13 @@
         }
       ],
       "bytes": {
-        "light": 50415,
-        "dark": 42059
+        "light": 50053,
+        "dark": 41933
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -4607,7 +4718,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -4626,6 +4736,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -4729,8 +4846,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "e396dea4a779",
-      "assetHash": "46cebe36e5e2"
+      "sourceHash": "0dfc7c91cbb5",
+      "assetHash": "1453ac82f5d1"
     },
     "loa": {
       "w": 244,
@@ -4801,12 +4918,13 @@
         }
       ],
       "bytes": {
-        "light": 71141,
-        "dark": 53085
+        "light": 71161,
+        "dark": 53064
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -4829,7 +4947,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -4848,6 +4965,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -4951,8 +5075,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "635d0d7c201d",
-      "assetHash": "7f39dd162d8e"
+      "sourceHash": "cce04451c00a",
+      "assetHash": "d83f4b840245"
     },
     "mancala": {
       "w": 374,
@@ -4982,19 +5106,19 @@
         {
           "cap": 0,
           "box": {
-            "x": 15.368338192210478,
-            "y": 46.7371756570381,
-            "w": 11.241933241247493,
-            "h": 22.12323640522204
+            "x": 15.508021390374331,
+            "y": 47.012061403508774,
+            "w": 10.962566844919786,
+            "h": 21.573464912280702
           },
           "w": 374,
           "h": 228,
           "dark": {
             "box": {
-              "x": 15.253171053799717,
-              "y": 46.51053579230057,
-              "w": 11.472267518069017,
-              "h": 22.576516134697094
+              "x": 15.508021390374331,
+              "y": 47.012061403508774,
+              "w": 10.962566844919786,
+              "h": 21.573464912280702
             },
             "w": 374,
             "h": 228
@@ -5013,24 +5137,26 @@
           "dark": {
             "box": {
               "x": 15.508021390374331,
-              "y": 47.012061403508774,
+              "y": 53.3542471042471,
               "w": 10.962566844919786,
-              "h": 21.573464912280702
+              "h": 18.99131274131274
             },
             "w": 374,
-            "h": 228
+            "h": 258
           }
         }
       ],
       "bytes": {
-        "light": 26862,
-        "dark": 35116
+        "light": 29028,
+        "dark": 44144
       },
       "sources": [
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/MancalaBoard.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
@@ -5058,8 +5184,8 @@
         "src/lib/spring.js",
         "src/pages/MancalaDemo.jsx"
       ],
-      "sourceHash": "fb59e3872cca",
-      "assetHash": "a5771e0f04c5"
+      "sourceHash": "cd2bc84412e9",
+      "assetHash": "f00250a2f363"
     },
     "math": {
       "w": 250,
@@ -5130,8 +5256,8 @@
         }
       ],
       "bytes": {
-        "light": 35087,
-        "dark": 32645
+        "light": 35033,
+        "dark": 32785
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -5157,6 +5283,8 @@
         "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useGameKeys.js",
         "src/hooks/useKeyboardInset.js",
@@ -5206,8 +5334,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "c9b76f105bfb",
-      "assetHash": "7e4feb1246ce"
+      "sourceHash": "b83e978053c4",
+      "assetHash": "e0d6acd20928"
     },
     "minesweeper": {
       "w": 338,
@@ -5237,17 +5365,17 @@
         {
           "cap": 1,
           "box": {
-            "x": 1.0695187165775402,
-            "y": 17.425,
-            "w": 7.662098930481283,
-            "h": 7.641666666666667
+            "x": 83.06316844919786,
+            "y": 25.604166666666668,
+            "w": 7.666276737967914,
+            "h": 7.645833333333333
           },
           "w": 338,
           "h": 340,
           "dark": {
             "box": {
-              "x": 74.86213235294117,
-              "y": 25.604166666666668,
+              "x": 33.86530748663102,
+              "y": 17.425,
               "w": 7.666276737967914,
               "h": 7.645833333333333
             },
@@ -5259,7 +5387,7 @@
           "cap": 2,
           "box": {
             "x": 74.86213235294117,
-            "y": 1.0666666666666667,
+            "y": 25.604166666666668,
             "w": 7.666276737967914,
             "h": 7.645833333333333
           },
@@ -5267,8 +5395,8 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 25.66427139037433,
-              "y": 1.0666666666666667,
+              "x": 33.86530748663102,
+              "y": 33.78333333333333,
               "w": 7.666276737967914,
               "h": 7.645833333333333
             },
@@ -5278,12 +5406,13 @@
         }
       ],
       "bytes": {
-        "light": 91247,
-        "dark": 41519
+        "light": 103755,
+        "dark": 47229
       },
       "sources": [
         "src/components/CpuDifficultyChips.jsx",
         "src/components/ZoomViewport.jsx",
+        "src/components/ui/choice-row.jsx",
         "src/hooks/useBoardCamera.js",
         "src/hooks/useBotDifficulty.js",
         "src/index.css",
@@ -5304,8 +5433,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/MineRaceDemo.jsx"
       ],
-      "sourceHash": "c0bf80ac5c69",
-      "assetHash": "ddd76ba3292e"
+      "sourceHash": "0dc142f2e4fc",
+      "assetHash": "ef53f939940d"
     },
     "numbermemory": {
       "w": 374,
@@ -5376,8 +5505,8 @@
         }
       ],
       "bytes": {
-        "light": 35552,
-        "dark": 31564
+        "light": 35497,
+        "dark": 31552
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -5437,8 +5566,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "f389851f3aff",
-      "assetHash": "4b151e561faa"
+      "sourceHash": "d8d19b112343",
+      "assetHash": "3cdd8eba6d73"
     },
     "onitama": {
       "w": 178,
@@ -5489,7 +5618,7 @@
         {
           "cap": 1,
           "box": {
-            "x": 22.459893048128343,
+            "x": 3.7433155080213902,
             "y": 50.98039215686274,
             "w": 17.647058823529413,
             "h": 9.243697478991596
@@ -5499,7 +5628,7 @@
           "dark": {
             "box": {
               "x": 3.7433155080213902,
-              "y": 41.1764705882353,
+              "y": 50.98039215686274,
               "w": 17.647058823529413,
               "h": 9.243697478991596
             },
@@ -5509,12 +5638,13 @@
         }
       ],
       "bytes": {
-        "light": 48042,
-        "dark": 44482
+        "light": 47502,
+        "dark": 44494
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -5537,7 +5667,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -5556,6 +5685,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -5658,8 +5794,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "bc568c134f25",
-      "assetHash": "e41a13c26f6c"
+      "sourceHash": "ecd57cf8602a",
+      "assetHash": "b31e7860b90b"
     },
     "orderchaos": {
       "w": 228,
@@ -5730,12 +5866,13 @@
         }
       ],
       "bytes": {
-        "light": 50460,
-        "dark": 36545
+        "light": 50765,
+        "dark": 37211
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -5758,7 +5895,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -5777,6 +5913,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -5879,8 +6022,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c74bb0585a88",
-      "assetHash": "e254b0ec9f88"
+      "sourceHash": "8c344bf29abc",
+      "assetHash": "6405dcc29d9b"
     },
     "pacmac": {
       "w": 192,
@@ -5924,7 +6067,7 @@
               "w": 98,
               "h": 98
             },
-            "w": 190,
+            "w": 192,
             "h": 340
           }
         },
@@ -5945,20 +6088,22 @@
               "w": 98,
               "h": 98
             },
-            "w": 192,
+            "w": 190,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 59779,
-        "dark": 43302
+        "light": 45439,
+        "dark": 35698
       },
       "sources": [
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/PacmacArena.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useFocusArena.js",
         "src/hooks/useKeyboardInset.js",
@@ -5987,8 +6132,8 @@
         "src/lib/spring.js",
         "src/pages/PacmacDemo.jsx"
       ],
-      "sourceHash": "0972e6c45f5b",
-      "assetHash": "d7f1c7e56818"
+      "sourceHash": "4dd3540ff622",
+      "assetHash": "b526695c090d"
     },
     "paint": {
       "w": 252,
@@ -6059,8 +6204,8 @@
         }
       ],
       "bytes": {
-        "light": 58186,
-        "dark": 37429
+        "light": 44334,
+        "dark": 32092
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -6068,6 +6213,8 @@
         "src/components/DifficultySlider.jsx",
         "src/components/PaintArena.jsx",
         "src/components/StartPrompt.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useFirstTouch.js",
         "src/hooks/useGameKeys.js",
@@ -6097,8 +6244,8 @@
         "src/lib/spring.js",
         "src/pages/PaintDemo.jsx"
       ],
-      "sourceHash": "a551717d7db1",
-      "assetHash": "56679a36a216"
+      "sourceHash": "559bfb81b0be",
+      "assetHash": "52d4de6e423f"
     },
     "pairs": {
       "w": 242,
@@ -6169,12 +6316,13 @@
         }
       ],
       "bytes": {
-        "light": 98664,
-        "dark": 78503
+        "light": 99888,
+        "dark": 78700
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -6198,7 +6346,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -6217,6 +6364,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -6322,8 +6476,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f985b0ecd491",
-      "assetHash": "309fb3b74e02"
+      "sourceHash": "3b34b6566fe8",
+      "assetHash": "1767a90fcf6f"
     },
     "pairs4": {
       "w": 242,
@@ -6394,12 +6548,13 @@
         }
       ],
       "bytes": {
-        "light": 89108,
-        "dark": 73450
+        "light": 90989,
+        "dark": 73399
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -6423,7 +6578,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -6442,6 +6596,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -6547,8 +6708,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f985b0ecd491",
-      "assetHash": "90a990faa1a2"
+      "sourceHash": "3b34b6566fe8",
+      "assetHash": "992d3ce03304"
     },
     "pong": {
       "w": 172,
@@ -6578,16 +6739,16 @@
         {
           "cap": 0,
           "box": {
-            "x": 79.46808185983211,
+            "x": 62.76737967914438,
             "y": 95.27747724887635,
-            "w": 19.46476063829787,
+            "w": 19.56885026737968,
             "h": 1.9780359565807326
           },
           "w": 172,
           "h": 340,
           "dark": {
             "box": {
-              "x": 71.08555758063169,
+              "x": 57.26270216671541,
               "y": 95.27747724887635,
               "w": 19.56885026737968,
               "h": 1.9780359565807326
@@ -6599,18 +6760,18 @@
         {
           "cap": 1,
           "box": {
-            "x": 42.4612279881768,
+            "x": 79.46808185983211,
             "y": 95.27747724887635,
-            "w": 19.56885026737968,
+            "w": 19.46476063829787,
             "h": 1.9780359565807326
           },
           "w": 172,
           "h": 340,
           "dark": {
             "box": {
-              "x": 21.54344976904558,
+              "x": 68.27205719157337,
               "y": 95.27747724887635,
-              "w": 19.56885230732474,
+              "w": 19.56885026737968,
               "h": 1.9780359565807326
             },
             "w": 172,
@@ -6619,8 +6780,8 @@
         }
       ],
       "bytes": {
-        "light": 20985,
-        "dark": 23579
+        "light": 20961,
+        "dark": 23237
       },
       "sources": [
         "src/components/PongArena.jsx",
@@ -6644,8 +6805,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/PongDemo.jsx"
       ],
-      "sourceHash": "4fcdc7fd594e",
-      "assetHash": "c0fcf9f28179"
+      "sourceHash": "571c6efe1a6f",
+      "assetHash": "482f94debfbf"
     },
     "quarto": {
       "w": 184,
@@ -6716,12 +6877,13 @@
         }
       ],
       "bytes": {
-        "light": 40934,
-        "dark": 30985
+        "light": 41010,
+        "dark": 31218
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -6744,7 +6906,6 @@
         "src/components/QuartoBoard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -6763,6 +6924,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -6865,8 +7033,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "179f3dfc7f0d",
-      "assetHash": "5ccaaaa36517"
+      "sourceHash": "5f5a5c5797bb",
+      "assetHash": "01e14853aa0b"
     },
     "reaction": {
       "w": 374,
@@ -6937,13 +7105,15 @@
         }
       ],
       "bytes": {
-        "light": 20287,
-        "dark": 30077
+        "light": 17126,
+        "dark": 25034
       },
       "sources": [
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
@@ -6961,8 +7131,8 @@
         "src/lib/spring.js",
         "src/pages/demos/ReactionDemo.jsx"
       ],
-      "sourceHash": "9d037b44e887",
-      "assetHash": "7f799103ede2"
+      "sourceHash": "e80a8d0b5f78",
+      "assetHash": "5ca3ed6009e2"
     },
     "reversi": {
       "w": 310,
@@ -7072,12 +7242,13 @@
         }
       ],
       "bytes": {
-        "light": 67349,
-        "dark": 38773
+        "light": 67951,
+        "dark": 38647
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -7100,7 +7271,6 @@
         "src/components/ResultCard.jsx",
         "src/components/SantoriniBoard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -7119,6 +7289,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -7221,8 +7398,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "133bd4997733",
-      "assetHash": "4cf80f4ab0ce"
+      "sourceHash": "a4a2b9911a4c",
+      "assetHash": "da2081796916"
     },
     "sim": {
       "w": 278,
@@ -7293,12 +7470,13 @@
         }
       ],
       "bytes": {
-        "light": 75707,
-        "dark": 54754
+        "light": 76637,
+        "dark": 54943
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -7321,7 +7499,6 @@
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SimBoard.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -7340,6 +7517,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -7442,8 +7626,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "49b514c94238",
-      "assetHash": "e72c51a274a5"
+      "sourceHash": "431457f9e9ca",
+      "assetHash": "3f592ae8baa1"
     },
     "simon": {
       "w": 218,
@@ -7474,7 +7658,7 @@
           "cap": 0,
           "box": {
             "x": 7.219251336898396,
-            "y": 67.28448275862068,
+            "y": 38.66379310344828,
             "w": 41.1764705882353,
             "h": 26.551724137931036
           },
@@ -7482,7 +7666,7 @@
           "h": 338,
           "dark": {
             "box": {
-              "x": 7.219251336898396,
+              "x": 51.60427807486631,
               "y": 38.66379310344828,
               "w": 41.1764705882353,
               "h": 26.551724137931036
@@ -7495,15 +7679,15 @@
           "cap": 0,
           "box": {
             "x": 6.395723475491937,
-            "y": 66.75345059098869,
+            "y": 38.13276093581627,
             "w": 42.82352223115809,
-            "h": 27.613793734846443
+            "h": 27.613788473195044
           },
           "w": 218,
           "h": 338,
           "dark": {
             "box": {
-              "x": 7.219251336898396,
+              "x": 51.60427807486631,
               "y": 38.66379310344828,
               "w": 41.1764705882353,
               "h": 26.551724137931036
@@ -7514,8 +7698,8 @@
         }
       ],
       "bytes": {
-        "light": 30771,
-        "dark": 25980
+        "light": 30655,
+        "dark": 25478
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -7575,8 +7759,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "f389851f3aff",
-      "assetHash": "2d0006e91128"
+      "sourceHash": "d8d19b112343",
+      "assetHash": "1994eba3c2a8"
     },
     "snake": {
       "w": 246,
@@ -7647,8 +7831,8 @@
         }
       ],
       "bytes": {
-        "light": 40348,
-        "dark": 30265
+        "light": 39951,
+        "dark": 30089
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -7656,6 +7840,8 @@
         "src/components/DifficultySlider.jsx",
         "src/components/SnakeArena.jsx",
         "src/components/StartPrompt.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useFirstTouch.js",
         "src/hooks/useGameKeys.js",
@@ -7685,8 +7871,8 @@
         "src/lib/spring.js",
         "src/pages/demos/SnakeDemo.jsx"
       ],
-      "sourceHash": "db7c4b5e0007",
-      "assetHash": "1b137eb84a19"
+      "sourceHash": "df0f998e46fb",
+      "assetHash": "5a405f5d939d"
     },
     "sos": {
       "w": 228,
@@ -7757,12 +7943,13 @@
         }
       ],
       "bytes": {
-        "light": 50983,
-        "dark": 36217
+        "light": 50921,
+        "dark": 36095
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -7785,7 +7972,6 @@
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
         "src/components/SosBoard.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
         "src/components/gameArtPoster/GameArtPoster.jsx",
@@ -7804,6 +7990,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -7906,8 +8099,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "bfa97c154cb9",
-      "assetHash": "5cc00d434c9b"
+      "sourceHash": "90453f180559",
+      "assetHash": "cafd885b52e6"
     },
     "spaceduel": {
       "w": 230,
@@ -7978,8 +8171,8 @@
         }
       ],
       "bytes": {
-        "light": 68445,
-        "dark": 41924
+        "light": 52516,
+        "dark": 34255
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -7987,6 +8180,8 @@
         "src/components/DifficultySlider.jsx",
         "src/components/SpaceduelArena.jsx",
         "src/components/StartPrompt.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useFirstTouch.js",
         "src/hooks/useGameKeys.js",
@@ -8016,8 +8211,8 @@
         "src/lib/spring.js",
         "src/pages/SpaceduelDemo.jsx"
       ],
-      "sourceHash": "c5b749073efb",
-      "assetHash": "526e5a43855b"
+      "sourceHash": "cd3e08b45fee",
+      "assetHash": "a2708a50030b"
     },
     "spyfair": {
       "w": 374,
@@ -8053,7 +8248,7 @@
             "h": 98
           },
           "w": 374,
-          "h": 244,
+          "h": 250,
           "dark": {
             "box": {
               "x": 1,
@@ -8073,7 +8268,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 320,
+          "w": 286,
           "h": 340,
           "dark": {
             "box": {
@@ -8088,8 +8283,8 @@
         }
       ],
       "bytes": {
-        "light": 37928,
-        "dark": 31337
+        "light": 22616,
+        "dark": 31604
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -8097,6 +8292,8 @@
         "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/PartyBotSetup.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
@@ -8156,8 +8353,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/SpyfairDemo.jsx"
       ],
-      "sourceHash": "f9e9ae50c610",
-      "assetHash": "dede79385136"
+      "sourceHash": "85256f624531",
+      "assetHash": "551e4ac8edd3"
     },
     "sumo": {
       "w": 240,
@@ -8228,14 +8425,16 @@
         }
       ],
       "bytes": {
-        "light": 95322,
-        "dark": 69472
+        "light": 70395,
+        "dark": 54138
       },
       "sources": [
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/SumoArena.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
@@ -8263,8 +8462,8 @@
         "src/lib/sumoLogic.js",
         "src/pages/SumoDemo.jsx"
       ],
-      "sourceHash": "38c387a9c083",
-      "assetHash": "4bcc191b1d14"
+      "sourceHash": "7ad8a853d514",
+      "assetHash": "dccbd3c240cb"
     },
     "tictactoe": {
       "w": 316,
@@ -8413,13 +8612,15 @@
         }
       ],
       "bytes": {
-        "light": 55347,
-        "dark": 47075
+        "light": 44147,
+        "dark": 38506
       },
       "sources": [
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
@@ -8453,8 +8654,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/TriviaDemo.jsx"
       ],
-      "sourceHash": "c5b0603c8f86",
-      "assetHash": "53177ab68176"
+      "sourceHash": "7009fbd25351",
+      "assetHash": "61c1a2ecda81"
     },
     "tron": {
       "w": 268,
@@ -8525,8 +8726,8 @@
         }
       ],
       "bytes": {
-        "light": 73197,
-        "dark": 40224
+        "light": 53847,
+        "dark": 32026
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -8534,6 +8735,8 @@
         "src/components/DifficultySlider.jsx",
         "src/components/StartPrompt.jsx",
         "src/components/TronArena.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useFirstTouch.js",
         "src/hooks/useGameKeys.js",
@@ -8563,8 +8766,8 @@
         "src/lib/tronLogic.js",
         "src/pages/TronDemo.jsx"
       ],
-      "sourceHash": "72148e0aa6be",
-      "assetHash": "31ae6bd95927"
+      "sourceHash": "8aa7858f3563",
+      "assetHash": "4a2e8e5e191e"
     },
     "typing": {
       "w": 338,
@@ -8635,14 +8838,16 @@
         }
       ],
       "bytes": {
-        "light": 135927,
-        "dark": 80329
+        "light": 107097,
+        "dark": 65283
       },
       "sources": [
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/DifficultySlider.jsx",
         "src/components/TypingKeyboard.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
@@ -8663,8 +8868,8 @@
         "src/lib/typingLogic.js",
         "src/pages/demos/TypingDemo.jsx"
       ],
-      "sourceHash": "aecd52ac572e",
-      "assetHash": "424a293dee1c"
+      "sourceHash": "21f00a3825aa",
+      "assetHash": "52ac9ac1923e"
     },
     "ultimatettt": {
       "w": 252,
@@ -8735,12 +8940,13 @@
         }
       ],
       "bytes": {
-        "light": 57861,
-        "dark": 35354
+        "light": 55846,
+        "dark": 35416
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -8762,7 +8968,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/UltimateTttBoard.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/focusFrameContext.js",
@@ -8782,6 +8987,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -8884,8 +9096,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c43ad1e2cb1d",
-      "assetHash": "d41dbd08dfc2"
+      "sourceHash": "fa60c5c39651",
+      "assetHash": "166c03c0b1ee"
     },
     "visualmemory": {
       "w": 262,
@@ -8915,8 +9127,8 @@
         {
           "cap": 1,
           "box": {
-            "x": 51.06951871657754,
-            "y": 60.41237113402062,
+            "x": 10.427807486631016,
+            "y": 29.072164948453608,
             "w": 18.181818181818183,
             "h": 14.02061855670103
           },
@@ -8924,7 +9136,7 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 30.74866310160428,
+              "x": 71.3903743315508,
               "y": 29.072164948453608,
               "w": 18.181818181818183,
               "h": 14.02061855670103
@@ -8936,8 +9148,8 @@
         {
           "cap": 1,
           "box": {
-            "x": 51.06951871657754,
-            "y": 76.08247422680412,
+            "x": 71.3903743315508,
+            "y": 60.41237113402062,
             "w": 18.181818181818183,
             "h": 14.02061855670103
           },
@@ -8946,7 +9158,7 @@
           "dark": {
             "box": {
               "x": 51.06951871657754,
-              "y": 76.08247422680412,
+              "y": 60.41237113402062,
               "w": 18.181818181818183,
               "h": 14.02061855670103
             },
@@ -8956,8 +9168,8 @@
         }
       ],
       "bytes": {
-        "light": 58795,
-        "dark": 35007
+        "light": 59674,
+        "dark": 35782
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -9017,8 +9229,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "f389851f3aff",
-      "assetHash": "1987ec969b51"
+      "sourceHash": "d8d19b112343",
+      "assetHash": "0560e1df07b9"
     },
     "wavelength": {
       "w": 198,
@@ -9041,8 +9253,8 @@
               "w": 98,
               "h": 98
             },
-            "w": 198,
-            "h": 338
+            "w": 210,
+            "h": 340
           }
         },
         {
@@ -9058,12 +9270,12 @@
           "dark": {
             "box": {
               "x": 5.614973262032086,
-              "y": 84.34579439252336,
+              "y": 83.36092715231788,
               "w": 88.77005347593582,
-              "h": 5.607476635514018
+              "h": 5.960264900662252
             },
-            "w": 198,
-            "h": 338
+            "w": 210,
+            "h": 340
           }
         },
         {
@@ -9083,14 +9295,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 304,
+            "w": 292,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 53003,
-        "dark": 49683
+        "light": 54200,
+        "dark": 50497
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -9099,6 +9311,8 @@
         "src/components/DifficultySlider.jsx",
         "src/components/PartyBotSetup.jsx",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
@@ -9157,8 +9371,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/WavelengthDemo.jsx"
       ],
-      "sourceHash": "f86916b52d8d",
-      "assetHash": "881e78deb092"
+      "sourceHash": "1c501143df81",
+      "assetHash": "4b55960749a4"
     },
     "wordhunt": {
       "w": 184,
@@ -9229,8 +9443,8 @@
         }
       ],
       "bytes": {
-        "light": 43886,
-        "dark": 34547
+        "light": 43125,
+        "dark": 34431
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -9241,6 +9455,8 @@
         "src/components/WordFeedback.jsx",
         "src/components/loading/LoadingLine.jsx",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
         "src/hooks/useBotDifficulty.js",
         "src/hooks/useBusy.js",
         "src/hooks/useGameKeys.js",
@@ -9284,8 +9500,8 @@
         "src/lib/wordraceLogic.js",
         "src/pages/WordHuntDemo.jsx"
       ],
-      "sourceHash": "8ce88edc3204",
-      "assetHash": "3a4e4dfe2925"
+      "sourceHash": "7af738c06cb7",
+      "assetHash": "242214913245"
     },
     "yavalath": {
       "w": 298,
@@ -9356,12 +9572,13 @@
         }
       ],
       "bytes": {
-        "light": 82718,
-        "dark": 61702
+        "light": 82695,
+        "dark": 61106
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
         "src/components/Avatar.jsx",
+        "src/components/BackChevron.jsx",
         "src/components/BottomSheet.jsx",
         "src/components/BottomSheetPanel.jsx",
         "src/components/CardTag.jsx",
@@ -9383,7 +9600,6 @@
         "src/components/PlayerCard.jsx",
         "src/components/ResultCard.jsx",
         "src/components/SearchEmpty.jsx",
-        "src/components/SwitchRow.jsx",
         "src/components/VariantChooser.jsx",
         "src/components/YavalathBoard.jsx",
         "src/components/focusFrameContext.js",
@@ -9403,6 +9619,13 @@
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/components/loading/PixelDots.jsx",
+        "src/components/ui/button-variants.js",
+        "src/components/ui/button.jsx",
+        "src/components/ui/choice-row.jsx",
+        "src/components/ui/icon-button.jsx",
+        "src/components/ui/panel.jsx",
+        "src/components/ui/switch-row.jsx",
+        "src/components/ui/text-box.jsx",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -9506,11 +9729,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f62bc6833f71",
-      "assetHash": "a7efb5c4b057"
+      "sourceHash": "d1f214cfb51d",
+      "assetHash": "24756d67663c"
     }
   },
-  "commit": "3e78247d",
+  "commit": "46cfd939",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",

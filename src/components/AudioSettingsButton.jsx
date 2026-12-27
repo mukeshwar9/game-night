@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import BottomSheet from './BottomSheet'
 import { sounds } from '../lib/sounds'
+import { CloseButton } from './ui/icon-button'
 
 export default function AudioSettingsButton({ className = '' }) {
   const [open, setOpen] = useState(false)
@@ -32,14 +33,7 @@ export default function AudioSettingsButton({ className = '' }) {
         <BottomSheet onClose={() => setOpen(false)} ariaLabel="Audio settings">
           <div className="flex items-center justify-between">
             <p className="font-pixel text-[10px] text-retro-cta text-glow-cta tracking-widest">AUDIO SETTINGS</p>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close audio settings"
-              className="font-pixel text-[10px] text-retro-dim hover:text-retro-text p-2 -m-2"
-            >
-              CLOSE
-            </button>
+            <CloseButton onClick={() => setOpen(false)} label="Close audio settings" />
           </div>
           <div className="space-y-4 pt-4">
             <label className="flex items-center justify-between gap-3 font-pixel text-[9px] text-retro-text tracking-widest">

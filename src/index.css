@@ -209,41 +209,6 @@
 @font-face { font-family: 'Kode Mono'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/kode-mono.woff2') format('woff2'); size-adjust: 125%; }
 @font-face { font-family: 'Lexend'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/lexend.woff2') format('woff2'); size-adjust: 125%; }
 @font-face { font-family: 'Sometype Mono'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/sometype-mono.woff2') format('woff2'); size-adjust: 135%; }
-@font-face { font-family: 'Tiny5'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/tiny5.woff2') format('woff2'); size-adjust: 140%; }
-@font-face { font-family: 'Micro 5'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/micro5.woff2') format('woff2'); size-adjust: 192%; }
-@font-face { font-family: 'Handjet'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/handjet.woff2') format('woff2'); size-adjust: 135%; }
-@font-face { font-family: 'DotGothic16'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/dotgothic16.woff2') format('woff2'); size-adjust: 111%; }
-@font-face { font-family: 'Sixtyfour'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/sixtyfour.woff2') format('woff2'); size-adjust: 102%; }
-@font-face { font-family: 'Sixtyfour Convergence'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/sixtyfour-convergence.woff2') format('woff2'); size-adjust: 102%; }
-@font-face { font-family: 'Workbench'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/workbench.woff2') format('woff2'); size-adjust: 102%; }
-@font-face { font-family: 'Jersey 15'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/jersey15.woff2') format('woff2'); size-adjust: 158%; }
-@font-face { font-family: 'Bytesized'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/bytesized.woff2') format('woff2'); size-adjust: 233%; }
-@font-face { font-family: 'Doto'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/doto.woff2') format('woff2'); size-adjust: 126%; }
-@font-face { font-family: 'Nabla'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/nabla.woff2') format('woff2'); size-adjust: 95%; }
-@font-face { font-family: 'Bungee'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/bungee.woff2') format('woff2'); size-adjust: 122%; }
-@font-face { font-family: 'Bungee Spice'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/bungee-spice.woff2') format('woff2'); size-adjust: 122%; }
-@font-face { font-family: 'Bungee Shade'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/bungee-shade.woff2') format('woff2'); size-adjust: 120%; }
-@font-face { font-family: 'Monoton'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/monoton.woff2') format('woff2'); size-adjust: 108%; }
-@font-face { font-family: 'Tilt Warp'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/tilt-warp.woff2') format('woff2'); size-adjust: 129%; }
-@font-face { font-family: 'Tilt Neon VF'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/tilt-neon-v.woff2') format('woff2'); size-adjust: 127%; }
-@font-face { font-family: 'Bitcount Prop Double'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/bitcount-prop-double.woff2') format('woff2'); size-adjust: 146%; }
-@font-face { font-family: 'Jacquard 12'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/jacquard12.woff2') format('woff2'); size-adjust: 153%; }
-@font-face { font-family: 'Coral Pixels'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/coral-pixels.woff2') format('woff2'); size-adjust: 126%; }
-@font-face { font-family: 'Big Shoulders Display'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/big-shoulders.woff2') format('woff2'); size-adjust: 109%; }
-@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/chakra-petch.woff2') format('woff2'); size-adjust: 125%; }
-@font-face { font-family: 'Orbitron'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('/fonts/orbitron.woff2') format('woff2'); size-adjust: 122%; }
-@font-face { font-family: 'Pixelify Sans VF'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/pixelify-v.woff2') format('woff2'); size-adjust: 139%; }
-@font-face { font-family: 'Departure Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/departure-mono.woff2') format('woff2'); size-adjust: 120%; }
-@font-face { font-family: 'Atkinson Hyperlegible Mono'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/fonts/atkinson-mono.woff2') format('woff2'); size-adjust: 131%; }
-@font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/fonts/atkinson-next.woff2') format('woff2'); size-adjust: 131%; }
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; font-display: swap; src: url('/fonts/jetbrains-mono.woff2') format('woff2'); size-adjust: 120%; }
-@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/ibm-plex-mono.woff2') format('woff2'); size-adjust: 125%; }
-@font-face { font-family: 'Space Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/space-mono.woff2') format('woff2'); size-adjust: 125%; }
-@font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist-mono.woff2') format('woff2'); size-adjust: 123%; }
-@font-face { font-family: 'Martian Mono'; font-style: normal; font-weight: 100 800; font-display: swap; src: url('/fonts/martian-mono.woff2') format('woff2'); size-adjust: 109%; }
-@font-face { font-family: 'Kode Mono'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/kode-mono.woff2') format('woff2'); size-adjust: 125%; }
-@font-face { font-family: 'Lexend'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/lexend.woff2') format('woff2'); size-adjust: 125%; }
-@font-face { font-family: 'Sometype Mono'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/sometype-mono.woff2') format('woff2'); size-adjust: 135%; }
 [data-font='silkscreen'] { --font-pixel: 'Silkscreen'; }
 [data-font='pixelify'] { --font-pixel: 'Pixelify Sans'; }
 [data-font='vt323'] { --font-pixel: 'VT323'; }
@@ -326,30 +291,8 @@
 [data-font='lexend'] { --font-pixel: 'Lexend'; }
 [data-font='sometype'] { --font-pixel: 'Sometype Mono'; }
 
-/* shadcn/ui CSS variables — retro palette */
 @layer base {
   [data-theme="midnight"], :root {
-    --background: 240 20% 4%;
-    --foreground: 240 20% 90%;
-    --card: 240 18% 8%;
-    --card-foreground: 240 20% 90%;
-    --popover: 240 18% 8%;
-    --popover-foreground: 240 20% 90%;
-    --primary: 54 100% 50%;
-    --primary-foreground: 240 20% 4%;
-    --secondary: 240 15% 15%;
-    --secondary-foreground: 240 20% 90%;
-    --muted: 240 15% 12%;
-    --muted-foreground: 240 10% 45%;
-    --accent: 186 100% 50%;
-    --accent-foreground: 240 20% 4%;
-    --destructive: 339 100% 60%;
-    --destructive-foreground: 240 20% 90%;
-    --border: 240 15% 16%;
-    --input: 240 15% 10%;
-    --ring: 186 100% 50%;
-    --radius: 0.25rem;
-
     /* ── Retro theme tokens (MIDNIGHT ARCADE — the cascade fallback) ── */
     /* Ground scheme. Dark grounds keep native controls/scrollbars dark, show
        the CRT overlay (body::before/::after) and run neon glows at full
@@ -3143,7 +3086,8 @@ html[data-theme-vt="reveal"]::view-transition-new(root) { animation: vt-theme-re
   text-shadow: 2px 2px 0 rgb(var(--c-border)), 3px 3px 0 rgb(var(--c-tint-cta));
 }
 /* Arcade material on light grounds: buttons sit on a ledge, cards on a 3 px base. */
-[data-theme='matcha'] .bg-retro-cta, [data-theme='cartridge'] .bg-retro-cta { box-shadow: 0 4px 0 rgb(var(--c-text) / .55); }
+[data-theme='matcha'] .bg-retro-cta:where(.ui-btn-main, button, a),
+[data-theme='cartridge'] .bg-retro-cta:where(.ui-btn-main, button, a) { box-shadow: 0 4px 0 rgb(var(--c-text) / .55); }
 [data-theme='matcha'] .bg-retro-card, [data-theme='matcha'] .bg-retro-surface,
 [data-theme='cartridge'] .bg-retro-card, [data-theme='cartridge'] .bg-retro-surface { box-shadow: 0 3px 0 rgb(var(--c-border)); }
 [data-theme='matcha'] .shadow-neon-cta, [data-theme='cartridge'] .shadow-neon-cta { box-shadow: 0 3px 0 rgb(var(--c-structure)); }
@@ -3299,6 +3243,9 @@ html[data-motion='reduced'][data-theme='cosy-jumper']::after { animation: none; 
 [data-theme='shoreline'] .bg-retro-tint-p2\/60 { background-color: rgb(var(--c-tint-p2)); }
 [data-theme='shoreline'] .bg-retro-cta { box-shadow: 0 4px 0 rgb(var(--c-text) / .28), 0 8px 16px rgb(var(--c-text) / .1); }
 [data-theme='shoreline'] .bg-retro-card, [data-theme='shoreline'] .bg-retro-surface { box-shadow: 0 3px 0 rgb(var(--c-border)), 0 6px 14px rgb(var(--c-text) / .07); }
+/* A panel (components/ui/panel.jsx) only groups, so it takes no theme's ledge.
+   Stays below every `[data-theme] .bg-retro-card` rule to win the tie. */
+[data-theme] .ui-panel { box-shadow: none; }
 
 /* The scene lies at the top of the page and scrolls with it, behind
    everything. The sea is the first --beach-sea px; the waves' foam line sits

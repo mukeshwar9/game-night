@@ -14,6 +14,9 @@ import { defaultAvatarForId } from '../lib/avatarKit'
 import { subscribeFriends, subscribeProfile } from '../lib/social'
 import { fetchFriendsLeaderboard, rankEntries } from '../lib/leaderboard'
 import { cn } from '@/lib/utils'
+import Button from '../components/ui/button'
+import Panel from '../components/ui/panel'
+import BackChevron from '../components/BackChevron'
 
 // Fullscreen hub: PlaygroundWorld fills the viewport, this page owns only the
 // HUD chrome (back/mute/theme + stats/friends launchers) and the two
@@ -64,25 +67,16 @@ export default function Playground() {
       {/* HUD — top-left: back + panel launchers (world's own HUD owns top-center hint,
           bottom-left goal chip, bottom-center enter-station, bottom-right emotes) */}
       <div className="absolute top-[max(0.5rem,env(safe-area-inset-top))] left-[max(0.5rem,env(safe-area-inset-left))] z-30 flex flex-col items-start gap-1.5">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 min-h-11 px-2.5 font-pixel text-[10px] text-retro-dim bg-retro-surface/80 rounded hover:text-retro-text transition press"
-        >
-          ← BACK
-        </Link>
+        <Button as={Link} kind="quiet" to="/" className="justify-start gap-1.5 bg-retro-surface/80 px-2.5">
+          <BackChevron size={14} /> BACK
+        </Button>
         <div className="flex gap-1.5">
-          <button
-            onClick={() => setOpenPanel('stats')}
-            className="min-h-11 px-2.5 bg-retro-surface/80 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text transition press"
-          >
+          <Button kind="second" onClick={() => setOpenPanel('stats')} className="bg-retro-surface/80 px-2.5 text-[9px]">
             STATS
-          </button>
-          <button
-            onClick={() => setOpenPanel('friends')}
-            className="min-h-11 px-2.5 bg-retro-surface/80 border border-retro-edge text-retro-dim font-pixel text-[9px] rounded hover:text-retro-text transition press"
-          >
+          </Button>
+          <Button kind="second" onClick={() => setOpenPanel('friends')} className="bg-retro-surface/80 px-2.5 text-[9px]">
             FRIENDS{friendUids?.length > 0 ? ` (${friendUids.length})` : ''}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -103,10 +97,10 @@ export default function Playground() {
                   { label: 'LOSSES', val: stats.losses, col: 'text-retro-p2' },
                   { label: 'BEST STREAK', val: stats.bestStreak, col: 'text-retro-cta' },
                 ].map(({ label, val, col }) => (
-                  <div key={label} className="bg-retro-bg border border-retro-border rounded py-2">
+                  <Panel key={label} className="bg-retro-bg px-0 py-2">
                     <p className={cn('font-pixel text-base', col)}>{val}</p>
                     <p className="font-pixel text-[8px] text-retro-dim mt-1 tracking-wider">{label}</p>
-                  </div>
+                  </Panel>
                 ))}
               </div>
             ) : (
@@ -120,7 +114,7 @@ export default function Playground() {
               {!rankedLeaderboard ? (
                 <div className="space-y-2">
                   {[0, 1].map(i => (
-                    <div key={i} className="flex items-center gap-2.5 bg-retro-bg border border-retro-border rounded p-2.5">
+                    <Panel key={i} className="flex items-center gap-2.5 bg-retro-bg p-2.5">
                       <Skeleton pulse className="h-3 w-5 shrink-0" />
                       <Skeleton pulse className="w-9 h-9 rounded-full shrink-0" />
                       <div className="flex-1 min-w-0 space-y-1.5">
@@ -128,7 +122,7 @@ export default function Playground() {
                         <Skeleton pulse className="h-2 w-16" />
                       </div>
                       <Skeleton pulse className="h-2.5 w-10 shrink-0" />
-                    </div>
+                    </Panel>
                   ))}
                 </div>
               ) : leaderboardAllZero ? (
@@ -176,13 +170,13 @@ export default function Playground() {
           {friendUids === null ? (
             <div className="space-y-2">
               {[0, 1, 2].map(i => (
-                <div key={i} className="flex items-center gap-3 bg-retro-bg border border-retro-border rounded p-2.5">
+                <Panel key={i} className="flex items-center gap-3 bg-retro-bg p-2.5">
                   <Skeleton pulse className="w-9 h-9 rounded-full shrink-0" />
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <Skeleton pulse className="h-3 w-24" />
                     <Skeleton pulse className="h-2 w-12" />
                   </div>
-                </div>
+                </Panel>
               ))}
             </div>
           ) : friendUids.length === 0 ? (
@@ -192,7 +186,7 @@ export default function Playground() {
               {friendUids.map(id => {
                 const p = profiles[id]
                 return (
-                  <div key={id} className="flex items-center gap-3 bg-retro-bg border border-retro-border rounded p-2.5">
+                  <Panel key={id} className="flex items-center gap-3 bg-retro-bg p-2.5">
                     <div className="relative shrink-0">
                       <Avatar id={p?.avatar} size={36} />
                       <span
@@ -204,7 +198,7 @@ export default function Playground() {
                       <p className="font-mono text-sm text-retro-text truncate">{p?.displayName || '…'}</p>
                       <p className="font-pixel text-[8px] text-retro-dim">{p?.online ? 'ONLINE' : 'OFFLINE'}</p>
                     </div>
-                  </div>
+                  </Panel>
                 )
               })}
             </div>

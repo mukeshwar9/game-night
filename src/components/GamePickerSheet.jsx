@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import GamePicker from './GamePicker'
 import BottomSheet from './BottomSheet'
+import { CloseButton } from './ui/icon-button'
 
 // The "play another game" popup: the compact GamePicker (search, category
 // tabs, game rows) on the shared BottomSheet. GameSwitcher opens it in rooms;
@@ -43,14 +44,7 @@ export default function GamePickerSheet({ onSwitch, onClose, title = 'PLAY ANOTH
     >
       <div className="flex items-center justify-between">
         <p className="font-pixel text-[10px] text-retro-dim tracking-widest">{title}</p>
-        <button
-          onClick={close}
-          disabled={!!switching}
-          aria-label="Close"
-          className="font-pixel text-[10px] text-retro-dim hover:text-retro-text transition-colors p-3 -m-2 disabled:opacity-40"
-        >
-          ✕
-        </button>
+        <CloseButton onClick={close} disabled={!!switching} />
       </div>
       <GamePicker onSelect={pick} loadingType={switching} {...pickerProps} />
     </BottomSheet>

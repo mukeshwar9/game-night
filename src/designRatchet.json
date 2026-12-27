@@ -1,0 +1,1556 @@
+{
+ "src/App.jsx": {
+  "buttons": 1,
+  "textSizes": 1
+ },
+ "src/components/AddFriendButton.jsx": {
+  "textSizes": 1
+ },
+ "src/components/AnagramTiles.jsx": {
+  "buttons": 4,
+  "textSizes": 3,
+  "durations": 1
+ },
+ "src/components/AnimalStackArena.jsx": {
+  "buttons": 3,
+  "textSizes": 5
+ },
+ "src/components/AnimalStackRail.jsx": {
+  "textSizes": 3,
+  "durations": 1
+ },
+ "src/components/ArcheryRange.jsx": {
+  "textSizes": 3
+ },
+ "src/components/ArcheryScorecard.jsx": {
+  "textSizes": 8
+ },
+ "src/components/ArrivalMoment.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/components/ArrowTypes.jsx": {
+  "buttons": 2,
+  "textSizes": 6
+ },
+ "src/components/ArrowsBoard.jsx": {
+  "buttons": 5,
+  "textSizes": 2
+ },
+ "src/components/ArrowsChapterMap.jsx": {
+  "buttons": 4,
+  "textSizes": 23
+ },
+ "src/components/ArrowsDifficultyPicker.jsx": {
+  "buttons": 1,
+  "textSizes": 4
+ },
+ "src/components/ArrowsHud.jsx": {
+  "textSizes": 3,
+  "durations": 1
+ },
+ "src/components/ArrowsLesson.jsx": {
+  "buttons": 5,
+  "textSizes": 7
+ },
+ "src/components/ArrowsPartySettings.jsx": {
+  "buttons": 5,
+  "textSizes": 16
+ },
+ "src/components/ArrowsRaceSetup.jsx": {
+  "buttons": 3,
+  "textSizes": 9
+ },
+ "src/components/ArrowsRewardMeter.jsx": {
+  "textSizes": 1
+ },
+ "src/components/ArrowsRewardSheet.jsx": {
+  "buttons": 2,
+  "textSizes": 6
+ },
+ "src/components/ArrowsTutorial.jsx": {
+  "buttons": 4,
+  "textSizes": 9
+ },
+ "src/components/AtaxxBoard.jsx": {
+  "buttons": 1,
+  "durations": 3
+ },
+ "src/components/AudioSettingsButton.jsx": {
+  "buttons": 1,
+  "textSizes": 4
+ },
+ "src/components/AuthErrorBanner.jsx": {
+  "buttons": 1,
+  "textSizes": 2
+ },
+ "src/components/AvatarPicker.jsx": {
+  "buttons": 2,
+  "textSizes": 15,
+  "durations": 1
+ },
+ "src/components/AvatarStudio.jsx": {
+  "textSizes": 3,
+  "durations": 1
+ },
+ "src/components/BamboozleMatch.jsx": {
+  "buttons": 3,
+  "textSizes": 10
+ },
+ "src/components/BamboozlePad.jsx": {
+  "buttons": 1,
+  "colours": 2,
+  "textSizes": 1
+ },
+ "src/components/BamboozleParts.jsx": {
+  "buttons": 1,
+  "textSizes": 6
+ },
+ "src/components/BattleshipBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 5,
+  "durations": 2
+ },
+ "src/components/BattleshipTabs.jsx": {
+  "buttons": 1,
+  "textSizes": 1
+ },
+ "src/components/BlockadeBoard.jsx": {
+  "buttons": 3,
+  "textSizes": 3,
+  "durations": 6
+ },
+ "src/components/BonkHud.jsx": {
+  "buttons": 1,
+  "textSizes": 8
+ },
+ "src/components/BonkPad.jsx": {
+  "buttons": 1,
+  "textSizes": 1
+ },
+ "src/components/BottomTabBar.jsx": {
+  "textSizes": 2
+ },
+ "src/components/BreakthroughBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 2,
+  "durations": 3
+ },
+ "src/components/CardTag.jsx": {
+  "textSizes": 1
+ },
+ "src/components/CategoryTabs.jsx": {
+  "textSizes": 1
+ },
+ "src/components/Cell.jsx": {
+  "buttons": 1,
+  "durations": 2
+ },
+ "src/components/ChainReactionBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 3,
+  "durations": 6
+ },
+ "src/components/ChallengeButton.jsx": {
+  "buttons": 1,
+  "textSizes": 1
+ },
+ "src/components/ChatLog.jsx": {
+  "buttons": 4,
+  "textSizes": 7
+ },
+ "src/components/ChatSheet.jsx": {
+  "buttons": 2,
+  "textSizes": 4
+ },
+ "src/components/CheckersBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 1
+ },
+ "src/components/ChimpBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 4,
+  "durations": 2
+ },
+ "src/components/ChompBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 2,
+  "durations": 2
+ },
+ "src/components/ChopScene.jsx": {
+  "buttons": 1,
+  "textSizes": 9,
+  "durations": 3
+ },
+ "src/components/ConfirmDialog.jsx": {
+  "textSizes": 2
+ },
+ "src/components/ConnectFourBoard.jsx": {
+  "buttons": 2,
+  "textSizes": 4,
+  "durations": 3
+ },
+ "src/components/ConnectionBanner.jsx": {
+  "buttons": 1,
+  "textSizes": 2
+ },
+ "src/components/ContinuePlaying.jsx": {
+  "buttons": 2,
+  "textSizes": 7
+ },
+ "src/components/CoopShell.jsx": {
+  "buttons": 2,
+  "textSizes": 6
+ },
+ "src/components/CpuDifficultyChips.jsx": {
+  "textSizes": 2
+ },
+ "src/components/DailyTile.jsx": {
+  "textSizes": 6
+ },
+ "src/components/DartsSetup.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/components/DartsTable.jsx": {
+  "buttons": 1,
+  "textSizes": 8
+ },
+ "src/components/DiceBoard.jsx": {
+  "buttons": 3,
+  "textSizes": 14,
+  "durations": 4
+ },
+ "src/components/DifficultySlider.jsx": {
+  "buttons": 1,
+  "textSizes": 6
+ },
+ "src/components/DotsAndBoxesBoard.jsx": {
+  "buttons": 2,
+  "textSizes": 3,
+  "durations": 3
+ },
+ "src/components/EmoteBar.jsx": {
+  "buttons": 6,
+  "textSizes": 10
+ },
+ "src/components/EmptyState.jsx": {
+  "textSizes": 1
+ },
+ "src/components/ErrorBoundary.jsx": {
+  "buttons": 2,
+  "textSizes": 3
+ },
+ "src/components/FaceOffBoard.jsx": {
+  "buttons": 3,
+  "textSizes": 13,
+  "durations": 1
+ },
+ "src/components/FenderBoard.jsx": {
+  "textSizes": 2
+ },
+ "src/components/FirstCutSettings.jsx": {
+  "buttons": 2,
+  "textSizes": 7
+ },
+ "src/components/FirstCutSprites.jsx": {
+  "colours": 150
+ },
+ "src/components/FirstCutTable.css": {
+  "colours": 19,
+  "textSizes": 9,
+  "durations": 37
+ },
+ "src/components/FirstCutTable.jsx": {
+  "buttons": 1
+ },
+ "src/components/FirstMoverModal.jsx": {
+  "textSizes": 1
+ },
+ "src/components/FocusStage.jsx": {
+  "buttons": 3,
+  "textSizes": 4
+ },
+ "src/components/GameCard.jsx": {
+  "buttons": 7,
+  "textSizes": 8
+ },
+ "src/components/GameFilters.jsx": {
+  "textSizes": 7
+ },
+ "src/components/GameIcons.jsx": {
+  "textSizes": 1
+ },
+ "src/components/GameOptionsSheet.jsx": {
+  "textSizes": 7
+ },
+ "src/components/GamePicker.jsx": {
+  "textSizes": 2,
+  "durations": 1
+ },
+ "src/components/GamePickerSheet.jsx": {
+  "textSizes": 1
+ },
+ "src/components/GameStatus.jsx": {
+  "textSizes": 4
+ },
+ "src/components/GameSwitcher.jsx": {
+  "buttons": 1,
+  "textSizes": 1
+ },
+ "src/components/GomokuBoard.jsx": {
+  "buttons": 2,
+  "textSizes": 5,
+  "durations": 3
+ },
+ "src/components/HangmanGallows.jsx": {
+  "durations": 3
+ },
+ "src/components/HeadlineGames.jsx": {
+  "textSizes": 3
+ },
+ "src/components/HexBoard.jsx": {
+  "buttons": 2,
+  "textSizes": 7,
+  "durations": 3
+ },
+ "src/components/HostControls.jsx": {
+  "buttons": 4,
+  "textSizes": 5
+ },
+ "src/components/IdentityEditor.jsx": {
+  "textSizes": 2
+ },
+ "src/components/IntroCard.jsx": {
+  "buttons": 3,
+  "textSizes": 4
+ },
+ "src/components/InviteFriendModal.jsx": {
+  "buttons": 2,
+  "textSizes": 6
+ },
+ "src/components/JoinRoomSheet.jsx": {
+  "textSizes": 3
+ },
+ "src/components/KamisadoBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 1,
+  "durations": 3
+ },
+ "src/components/LegalLinks.jsx": {
+  "textSizes": 1
+ },
+ "src/components/LetterKeyboard.jsx": {
+  "buttons": 1,
+  "textSizes": 2
+ },
+ "src/components/LoaBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 1,
+  "durations": 3
+ },
+ "src/components/LobbyInviteButton.jsx": {
+  "buttons": 1,
+  "textSizes": 1
+ },
+ "src/components/LookOffer.jsx": {
+  "buttons": 2,
+  "textSizes": 1
+ },
+ "src/components/MancalaBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 5,
+  "durations": 1
+ },
+ "src/components/MarkTile.jsx": {
+  "textSizes": 9,
+  "durations": 1
+ },
+ "src/components/MatchScoreRail.jsx": {
+  "textSizes": 4
+ },
+ "src/components/MathSettings.jsx": {
+  "buttons": 4,
+  "textSizes": 8
+ },
+ "src/components/MinigolfPlay.jsx": {
+  "buttons": 4,
+  "textSizes": 15
+ },
+ "src/components/MinigolfScorecard.jsx": {
+  "textSizes": 1
+ },
+ "src/components/MoreMenuButton.jsx": {
+  "buttons": 1
+ },
+ "src/components/MusicToggle.jsx": {
+  "buttons": 1
+ },
+ "src/components/NativeUpdateGate.jsx": {
+  "buttons": 1
+ },
+ "src/components/NavBar.jsx": {
+  "buttons": 1,
+  "textSizes": 1,
+  "durations": 1
+ },
+ "src/components/NewGamesRail.jsx": {
+  "buttons": 1,
+  "textSizes": 3
+ },
+ "src/components/NightPanel.jsx": {
+  "buttons": 3,
+  "textSizes": 8
+ },
+ "src/components/NightScoreboard.jsx": {
+  "buttons": 3,
+  "textSizes": 11
+ },
+ "src/components/NumberPad.jsx": {
+  "buttons": 1,
+  "textSizes": 1
+ },
+ "src/components/Onboarding.jsx": {
+  "colours": 4,
+  "textSizes": 13,
+  "durations": 1
+ },
+ "src/components/OnitamaBoard.jsx": {
+  "buttons": 2,
+  "textSizes": 3,
+  "durations": 5
+ },
+ "src/components/OpenInBrowserHint.jsx": {
+  "textSizes": 1
+ },
+ "src/components/OrderChaosBoard.jsx": {
+  "buttons": 2,
+  "textSizes": 4,
+  "durations": 3
+ },
+ "src/components/PacmacArena.jsx": {
+  "buttons": 1,
+  "textSizes": 5,
+  "durations": 1
+ },
+ "src/components/PaintArena.jsx": {
+  "textSizes": 4
+ },
+ "src/components/PairsBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 5,
+  "durations": 2
+ },
+ "src/components/PartyAccessNotice.jsx": {
+  "buttons": 2,
+  "textSizes": 2
+ },
+ "src/components/PartyBotSetup.jsx": {
+  "buttons": 3,
+  "textSizes": 3
+ },
+ "src/components/PartyShell.jsx": {
+  "buttons": 6,
+  "textSizes": 14
+ },
+ "src/components/PartyVote.jsx": {
+  "buttons": 4,
+  "textSizes": 15
+ },
+ "src/components/PasswordCard.jsx": {
+  "textSizes": 22
+ },
+ "src/components/PetPicker.jsx": {
+  "textSizes": 4,
+  "durations": 1
+ },
+ "src/components/PlayerCard.jsx": {
+  "textSizes": 3,
+  "durations": 1
+ },
+ "src/components/PlaygroundWorld.jsx": {
+  "buttons": 4,
+  "textSizes": 8,
+  "durations": 2
+ },
+ "src/components/PongArena.jsx": {
+  "textSizes": 7
+ },
+ "src/components/PongCourt.jsx": {
+  "durations": 2
+ },
+ "src/components/ProposalBanner.jsx": {
+  "buttons": 3,
+  "textSizes": 7
+ },
+ "src/components/PuckRushTable.jsx": {
+  "textSizes": 3
+ },
+ "src/components/PulpField.jsx": {
+  "textSizes": 1
+ },
+ "src/components/PulpRacer.jsx": {
+  "textSizes": 3
+ },
+ "src/components/PushNudge.jsx": {
+  "textSizes": 1
+ },
+ "src/components/PushToggle.jsx": {
+  "textSizes": 2
+ },
+ "src/components/QrCode.jsx": {
+  "colours": 3,
+  "textSizes": 1
+ },
+ "src/components/QuartoBoard.jsx": {
+  "buttons": 2,
+  "textSizes": 3,
+  "durations": 4
+ },
+ "src/components/QuiverTable.jsx": {
+  "buttons": 1,
+  "textSizes": 4
+ },
+ "src/components/RaceResults.jsx": {
+  "textSizes": 8,
+  "durations": 1
+ },
+ "src/components/RaceShell.jsx": {
+  "buttons": 3,
+  "textSizes": 21
+ },
+ "src/components/ReactionFloats.css": {
+  "durations": 1
+ },
+ "src/components/ReactionFloats.jsx": {
+  "textSizes": 3,
+  "durations": 1
+ },
+ "src/components/RecentlyPlayed.jsx": {
+  "buttons": 1,
+  "textSizes": 3
+ },
+ "src/components/ResultCard.jsx": {
+  "textSizes": 4
+ },
+ "src/components/ReversiBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 3,
+  "durations": 4
+ },
+ "src/components/RoomHeader.jsx": {
+  "textSizes": 3
+ },
+ "src/components/RoundEndPanel.jsx": {
+  "textSizes": 3
+ },
+ "src/components/RoundTimer.jsx": {
+  "textSizes": 1,
+  "durations": 1
+ },
+ "src/components/RowRowScene.jsx": {
+  "buttons": 3,
+  "colours": 2
+ },
+ "src/components/RuleClips.jsx": {
+  "durations": 1
+ },
+ "src/components/RuleMedia.jsx": {
+  "buttons": 4,
+  "textSizes": 4
+ },
+ "src/components/RulesModal.jsx": {
+  "buttons": 1,
+  "textSizes": 11
+ },
+ "src/components/SantoriniBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 3,
+  "durations": 3
+ },
+ "src/components/SaveCard.jsx": {
+  "textSizes": 4
+ },
+ "src/components/SeasonCard.jsx": {
+  "textSizes": 3
+ },
+ "src/components/SeatOffer.jsx": {
+  "buttons": 1,
+  "textSizes": 3
+ },
+ "src/components/SecretReveal.jsx": {
+  "buttons": 2,
+  "textSizes": 3
+ },
+ "src/components/SettingsPanel.jsx": {
+  "textSizes": 14
+ },
+ "src/components/SideKickBoard.jsx": {
+  "buttons": 7,
+  "textSizes": 11,
+  "durations": 1
+ },
+ "src/components/SideKickPlay.jsx": {
+  "textSizes": 2
+ },
+ "src/components/SideKickPrefs.jsx": {
+  "buttons": 5,
+  "textSizes": 4
+ },
+ "src/components/SideKickStandings.jsx": {
+  "textSizes": 8
+ },
+ "src/components/SimBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 1,
+  "durations": 2
+ },
+ "src/components/SimonBoard.jsx": {
+  "buttons": 2,
+  "textSizes": 6,
+  "durations": 1
+ },
+ "src/components/SketchCanvas.jsx": {
+  "buttons": 7,
+  "colours": 1,
+  "textSizes": 4
+ },
+ "src/components/SketchDrawing.jsx": {
+  "colours": 1
+ },
+ "src/components/SketchJoinBar.jsx": {
+  "buttons": 1,
+  "textSizes": 6
+ },
+ "src/components/SketchSetup.jsx": {
+  "buttons": 4,
+  "textSizes": 13
+ },
+ "src/components/SketchShare.jsx": {
+  "textSizes": 12
+ },
+ "src/components/SketchStage.jsx": {
+  "buttons": 5,
+  "textSizes": 28,
+  "durations": 1
+ },
+ "src/components/SketchWordsEditor.jsx": {
+  "buttons": 6,
+  "textSizes": 17
+ },
+ "src/components/SnakeArena.jsx": {
+  "textSizes": 3
+ },
+ "src/components/SoloHeader.jsx": {
+  "textSizes": 3
+ },
+ "src/components/SosBoard.jsx": {
+  "buttons": 2,
+  "textSizes": 4,
+  "durations": 3
+ },
+ "src/components/SpaceduelArena.jsx": {
+  "buttons": 2,
+  "textSizes": 6
+ },
+ "src/components/SpectatorCard.jsx": {
+  "textSizes": 2
+ },
+ "src/components/StartPrompt.jsx": {
+  "textSizes": 1
+ },
+ "src/components/StickyTable.jsx": {
+  "textSizes": 1
+ },
+ "src/components/SumoArena.jsx": {
+  "textSizes": 3,
+  "durations": 2
+ },
+ "src/components/TeamRoundShell.jsx": {
+  "buttons": 3,
+  "textSizes": 10
+ },
+ "src/components/ThemePreview.jsx": {
+  "textSizes": 13
+ },
+ "src/components/ThemeSwitcher.jsx": {
+  "buttons": 2,
+  "textSizes": 1
+ },
+ "src/components/TimerScalePicker.jsx": {
+  "buttons": 1,
+  "textSizes": 2
+ },
+ "src/components/TouchCoachmark.jsx": {
+  "textSizes": 1
+ },
+ "src/components/TronArena.jsx": {
+  "textSizes": 3
+ },
+ "src/components/TypingKeyboard.jsx": {
+  "buttons": 2,
+  "textSizes": 1
+ },
+ "src/components/TypingSettings.jsx": {
+  "buttons": 2,
+  "textSizes": 7
+ },
+ "src/components/UltimateTttBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 4,
+  "durations": 2
+ },
+ "src/components/UpdateNeeded.jsx": {
+  "buttons": 2
+ },
+ "src/components/UpdatePrompt.jsx": {
+  "buttons": 2,
+  "textSizes": 3
+ },
+ "src/components/UpdraftArena.jsx": {
+  "textSizes": 14
+ },
+ "src/components/UpdraftClimbChart.jsx": {
+  "textSizes": 5
+ },
+ "src/components/UpdraftControls.jsx": {
+  "buttons": 2,
+  "textSizes": 1
+ },
+ "src/components/UpdraftStage.jsx": {
+  "buttons": 1,
+  "textSizes": 1
+ },
+ "src/components/VariantChooser.jsx": {
+  "textSizes": 4
+ },
+ "src/components/VideoCallLayout.jsx": {
+  "buttons": 2,
+  "textSizes": 8
+ },
+ "src/components/VisualMemoryBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 2,
+  "durations": 2
+ },
+ "src/components/WaitingRoom.jsx": {
+  "buttons": 11,
+  "textSizes": 31
+ },
+ "src/components/WinEffect.jsx": {
+  "durations": 2
+ },
+ "src/components/WordDisplay.jsx": {
+  "textSizes": 3
+ },
+ "src/components/WordFeedback.jsx": {
+  "textSizes": 1,
+  "durations": 1
+ },
+ "src/components/WordKeyboard.jsx": {
+  "buttons": 3,
+  "textSizes": 2
+ },
+ "src/components/WordRaceBoards.jsx": {
+  "textSizes": 8,
+  "durations": 4
+ },
+ "src/components/WordSetter.jsx": {
+  "buttons": 3,
+  "textSizes": 7
+ },
+ "src/components/YachtBoard.jsx": {
+  "buttons": 6,
+  "textSizes": 18,
+  "durations": 3
+ },
+ "src/components/YavalathBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 2,
+  "durations": 3
+ },
+ "src/components/ZoomViewport.jsx": {
+  "buttons": 3,
+  "textSizes": 2
+ },
+ "src/components/birdseye/BirdseyeArena.jsx": {
+  "buttons": 3,
+  "textSizes": 8
+ },
+ "src/components/birdseye/birdseyeView.js": {
+  "colours": 3
+ },
+ "src/components/dartsScene.js": {
+  "colours": 25
+ },
+ "src/components/fenderRender.js": {
+  "colours": 82
+ },
+ "src/components/gameArtPoster/poster.css": {
+  "durations": 2
+ },
+ "src/components/gameArtToon/builders/sampleScenes.js": {
+  "colours": 41,
+  "textSizes": 1
+ },
+ "src/components/gameArtToon/toon.css": {
+  "durations": 1
+ },
+ "src/components/gameArtToon/toonSamples.css": {
+  "durations": 33
+ },
+ "src/components/loading/LoadingLine.jsx": {
+  "textSizes": 1
+ },
+ "src/components/loading/OfflineNotice.jsx": {
+  "textSizes": 1
+ },
+ "src/components/memory/CupShuffleBoard.jsx": {
+  "buttons": 1
+ },
+ "src/components/memory/KimsGameBoard.jsx": {
+  "buttons": 1,
+  "durations": 1
+ },
+ "src/components/memory/MemoryParts.jsx": {
+  "textSizes": 2,
+  "durations": 1
+ },
+ "src/components/memory/NBackBoard.jsx": {
+  "buttons": 1,
+  "textSizes": 2,
+  "durations": 1
+ },
+ "src/components/memory/NameTagsBoard.jsx": {
+  "buttons": 2,
+  "textSizes": 2
+ },
+ "src/components/memory/RunParts.jsx": {
+  "buttons": 3,
+  "textSizes": 9
+ },
+ "src/components/memory/VerbalMemoryBoard.jsx": {
+  "buttons": 2,
+  "textSizes": 4,
+  "durations": 1
+ },
+ "src/components/memory/WhatChangedBoard.jsx": {
+  "buttons": 1,
+  "durations": 1
+ },
+ "src/components/premium/PassPriceLadder.jsx": {
+  "buttons": 3,
+  "textSizes": 7
+ },
+ "src/components/premium/PassStatus.jsx": {
+  "textSizes": 3
+ },
+ "src/components/premium/PayCurrencySwitch.jsx": {
+  "buttons": 1,
+  "textSizes": 1
+ },
+ "src/components/premium/PaywallSheet.jsx": {
+  "textSizes": 4
+ },
+ "src/components/premium/PurchaseSheet.jsx": {
+  "textSizes": 11
+ },
+ "src/components/premium/ViewAsPlayer.jsx": {
+  "buttons": 1,
+  "textSizes": 4
+ },
+ "src/components/sideKickRender.js": {
+  "colours": 18
+ },
+ "src/components/ui/button-variants.js": {
+  "textSizes": 1
+ },
+ "src/components/ui/choice-row.jsx": {
+  "textSizes": 1
+ },
+ "src/components/ui/icon-button.jsx": {
+  "textSizes": 1
+ },
+ "src/components/ui/sonner.jsx": {
+  "textSizes": 1
+ },
+ "src/components/ui/switch-row.jsx": {
+  "textSizes": 1
+ },
+ "src/components/voice/BlockedNotice.jsx": {
+  "buttons": 2,
+  "textSizes": 4
+ },
+ "src/components/voice/VoicePanel.jsx": {
+  "buttons": 17,
+  "textSizes": 30
+ },
+ "src/components/voice/VoiceShell.jsx": {
+  "buttons": 13,
+  "textSizes": 15
+ },
+ "src/components/voice/YearField.jsx": {
+  "buttons": 2,
+  "textSizes": 1
+ },
+ "src/components/wire/ColorTag.jsx": {
+  "textSizes": 1
+ },
+ "src/components/wire/ModePicker.jsx": {
+  "buttons": 4,
+  "textSizes": 9
+ },
+ "src/components/wire/ModifierChips.jsx": {
+  "textSizes": 2
+ },
+ "src/components/wire/WireManual.jsx": {
+  "buttons": 1,
+  "textSizes": 4
+ },
+ "src/components/wire/manual/CallSignManual.jsx": {
+  "textSizes": 6
+ },
+ "src/components/wire/manual/GaugeManual.jsx": {
+  "textSizes": 5
+ },
+ "src/components/wire/manual/KeypadManual.jsx": {
+  "buttons": 1,
+  "textSizes": 3
+ },
+ "src/components/wire/manual/LeverManual.jsx": {
+  "textSizes": 4
+ },
+ "src/components/wire/manual/MazeManual.jsx": {
+  "textSizes": 6
+ },
+ "src/components/wire/manual/PatchManual.jsx": {
+  "textSizes": 3
+ },
+ "src/components/wire/manual/PulseManual.jsx": {
+  "textSizes": 3
+ },
+ "src/components/wire/manual/RelayManual.jsx": {
+  "textSizes": 3
+ },
+ "src/components/wire/manual/Section.jsx": {
+  "textSizes": 2
+ },
+ "src/components/wire/manual/SwitchManual.jsx": {
+  "textSizes": 7
+ },
+ "src/components/wire/manual/WiresManual.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/components/wire/panels/CallSignPanel.jsx": {
+  "buttons": 3,
+  "textSizes": 4
+ },
+ "src/components/wire/panels/GaugePanel.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/components/wire/panels/KeypadPanel.jsx": {
+  "buttons": 1,
+  "textSizes": 1
+ },
+ "src/components/wire/panels/LeverPanel.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/components/wire/panels/MazePanel.jsx": {
+  "buttons": 1,
+  "textSizes": 7
+ },
+ "src/components/wire/panels/PatchPanel.jsx": {
+  "buttons": 3,
+  "textSizes": 5
+ },
+ "src/components/wire/panels/PulsePanel.jsx": {
+  "buttons": 3,
+  "textSizes": 8
+ },
+ "src/components/wire/panels/RelayPanel.jsx": {
+  "buttons": 1,
+  "textSizes": 4
+ },
+ "src/components/wire/panels/SwitchPanel.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/components/wire/panels/WiresPanel.jsx": {
+  "buttons": 2,
+  "textSizes": 3
+ },
+ "src/index.css": {
+  "colours": 109,
+  "textSizes": 8,
+  "durations": 81
+ },
+ "src/lib/firstCutFx.js": {
+  "colours": 3
+ },
+ "src/lib/quiverDraw.js": {
+  "colours": 45
+ },
+ "src/lib/realtime/realtimeStatus.jsx": {
+  "buttons": 5,
+  "textSizes": 11
+ },
+ "src/lib/shareCard.js": {
+  "colours": 16
+ },
+ "src/lib/sideKickPalette.js": {
+  "colours": 4
+ },
+ "src/lib/sketchPalette.js": {
+  "colours": 8
+ },
+ "src/lib/sketchShareCard.js": {
+  "colours": 6
+ },
+ "src/lib/stickyDraw.js": {
+  "colours": 18
+ },
+ "src/pages/AimTrainerGame.jsx": {
+  "buttons": 1,
+  "textSizes": 3,
+  "durations": 1
+ },
+ "src/pages/AirHockeyDemo.jsx": {
+  "buttons": 2,
+  "textSizes": 5
+ },
+ "src/pages/AirHockeyGame.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/pages/AnagramsGame.jsx": {
+  "buttons": 3,
+  "textSizes": 26
+ },
+ "src/pages/AnagramsSolo.jsx": {
+  "buttons": 3,
+  "textSizes": 14
+ },
+ "src/pages/AnimalStackDemo.jsx": {
+  "buttons": 8,
+  "textSizes": 18
+ },
+ "src/pages/AnimalStackGame.jsx": {
+  "buttons": 3,
+  "textSizes": 15
+ },
+ "src/pages/ArcheryDemo.jsx": {
+  "buttons": 8,
+  "textSizes": 27
+ },
+ "src/pages/ArcheryGame.jsx": {
+  "buttons": 3,
+  "textSizes": 17
+ },
+ "src/pages/ArrowsGame.jsx": {
+  "textSizes": 12
+ },
+ "src/pages/ArrowsPartyGame.jsx": {
+  "textSizes": 4
+ },
+ "src/pages/ArrowsSolo.jsx": {
+  "buttons": 14,
+  "textSizes": 18
+ },
+ "src/pages/ArtDemo.jsx": {
+  "textSizes": 21
+ },
+ "src/pages/ArtilleryDemo.jsx": {
+  "buttons": 6,
+  "textSizes": 5
+ },
+ "src/pages/ArtilleryGame.jsx": {
+  "buttons": 5,
+  "textSizes": 7
+ },
+ "src/pages/BamboozleGame.jsx": {
+  "textSizes": 1
+ },
+ "src/pages/BattleshipDemo.jsx": {
+  "buttons": 6,
+  "textSizes": 15
+ },
+ "src/pages/BattleshipGame.jsx": {
+  "buttons": 9,
+  "textSizes": 29
+ },
+ "src/pages/BirdseyeGame.jsx": {
+  "textSizes": 4
+ },
+ "src/pages/BirdseyeSolo.jsx": {
+  "buttons": 8,
+  "textSizes": 20
+ },
+ "src/pages/BluffBattleGame.jsx": {
+  "buttons": 10,
+  "textSizes": 26,
+  "durations": 1
+ },
+ "src/pages/BonkBuggiesDemo.jsx": {
+  "buttons": 3,
+  "textSizes": 5
+ },
+ "src/pages/BonkBuggiesGame.jsx": {
+  "buttons": 1,
+  "textSizes": 6
+ },
+ "src/pages/ChainReaction4Game.jsx": {
+  "buttons": 4,
+  "textSizes": 13
+ },
+ "src/pages/ChameleonGame.jsx": {
+  "buttons": 10,
+  "textSizes": 38
+ },
+ "src/pages/ChameleonLocal.jsx": {
+  "buttons": 4,
+  "textSizes": 15
+ },
+ "src/pages/CheckersDemo.jsx": {
+  "buttons": 2,
+  "textSizes": 5
+ },
+ "src/pages/CheckersGame.jsx": {
+  "textSizes": 2
+ },
+ "src/pages/ChimpGame.jsx": {
+  "buttons": 1,
+  "textSizes": 4
+ },
+ "src/pages/ChopChopDemo.jsx": {
+  "buttons": 2,
+  "textSizes": 3
+ },
+ "src/pages/CodeWordsGame.jsx": {
+  "buttons": 11,
+  "textSizes": 44
+ },
+ "src/pages/ConvergeGame.jsx": {
+  "buttons": 3,
+  "textSizes": 21
+ },
+ "src/pages/DailyGame.jsx": {
+  "textSizes": 23
+ },
+ "src/pages/DailyMemory.jsx": {
+  "textSizes": 11
+ },
+ "src/pages/DartsDemo.jsx": {
+  "buttons": 5,
+  "textSizes": 11
+ },
+ "src/pages/DartsGame.jsx": {
+  "buttons": 2,
+  "textSizes": 14
+ },
+ "src/pages/Demo.jsx": {
+  "textSizes": 4
+ },
+ "src/pages/DockingGame.jsx": {
+  "buttons": 6,
+  "textSizes": 32
+ },
+ "src/pages/EmojiLab.jsx": {
+  "buttons": 2,
+  "textSizes": 6
+ },
+ "src/pages/FaceOffDemo.jsx": {
+  "buttons": 2,
+  "textSizes": 3
+ },
+ "src/pages/FaceOffGame.jsx": {
+  "buttons": 1,
+  "textSizes": 4
+ },
+ "src/pages/FenderBenderDemo.jsx": {
+  "buttons": 5,
+  "textSizes": 8
+ },
+ "src/pages/FenderBenderGame.jsx": {
+  "buttons": 1,
+  "textSizes": 7
+ },
+ "src/pages/FibbageDemo.jsx": {
+  "buttons": 4,
+  "textSizes": 24
+ },
+ "src/pages/FibbageGame.jsx": {
+  "buttons": 5,
+  "textSizes": 28,
+  "durations": 1
+ },
+ "src/pages/FirstCutDemo.jsx": {
+  "buttons": 5,
+  "textSizes": 13
+ },
+ "src/pages/FirstCutGame.jsx": {
+  "textSizes": 2
+ },
+ "src/pages/Friends.jsx": {
+  "buttons": 2,
+  "textSizes": 14
+ },
+ "src/pages/Game.jsx": {
+  "buttons": 8,
+  "textSizes": 18
+ },
+ "src/pages/Games.jsx": {
+  "textSizes": 2
+ },
+ "src/pages/HangmanDemo.jsx": {
+  "buttons": 2,
+  "textSizes": 7
+ },
+ "src/pages/HangmanGame.jsx": {
+  "buttons": 8,
+  "textSizes": 22,
+  "durations": 4
+ },
+ "src/pages/HeadsUpGame.jsx": {
+  "buttons": 8,
+  "textSizes": 30
+ },
+ "src/pages/HerdDemo.jsx": {
+  "buttons": 3,
+  "textSizes": 20
+ },
+ "src/pages/HerdGame.jsx": {
+  "buttons": 3,
+  "textSizes": 30,
+  "durations": 1
+ },
+ "src/pages/Home.jsx": {
+  "textSizes": 14
+ },
+ "src/pages/HunchGame.jsx": {
+  "buttons": 3,
+  "textSizes": 22
+ },
+ "src/pages/JustOneGame.jsx": {
+  "buttons": 6,
+  "textSizes": 50
+ },
+ "src/pages/LanternsGame.jsx": {
+  "buttons": 6,
+  "textSizes": 32
+ },
+ "src/pages/LazySusanDemo.jsx": {
+  "buttons": 4,
+  "textSizes": 13
+ },
+ "src/pages/LazySusanGame.jsx": {
+  "buttons": 3,
+  "textSizes": 15
+ },
+ "src/pages/Leaderboard.jsx": {
+  "textSizes": 6
+ },
+ "src/pages/LocalNight.jsx": {
+  "buttons": 13,
+  "textSizes": 24
+ },
+ "src/pages/MancalaDemo.jsx": {
+  "buttons": 1,
+  "textSizes": 3
+ },
+ "src/pages/MathGame.jsx": {
+  "textSizes": 17,
+  "durations": 1
+ },
+ "src/pages/MemoryDuelGame.jsx": {
+  "textSizes": 3
+ },
+ "src/pages/MemoryRunSolo.jsx": {
+  "textSizes": 1
+ },
+ "src/pages/MemorySoloDemos.jsx": {
+  "buttons": 2,
+  "textSizes": 8
+ },
+ "src/pages/MineRaceDemo.jsx": {
+  "buttons": 4,
+  "textSizes": 8
+ },
+ "src/pages/MineRaceGame.jsx": {
+  "buttons": 2,
+  "textSizes": 6
+ },
+ "src/pages/MinigolfGame.jsx": {
+  "buttons": 3,
+  "textSizes": 18
+ },
+ "src/pages/MinigolfLocal.jsx": {
+  "buttons": 6,
+  "textSizes": 18
+ },
+ "src/pages/Notes.jsx": {
+  "buttons": 6,
+  "textSizes": 30
+ },
+ "src/pages/NumberMemoryGame.jsx": {
+  "buttons": 3,
+  "textSizes": 16
+ },
+ "src/pages/OnePhone.jsx": {
+  "textSizes": 7
+ },
+ "src/pages/OnlineLobby.jsx": {
+  "textSizes": 12
+ },
+ "src/pages/PacmacDemo.jsx": {
+  "buttons": 2,
+  "textSizes": 6
+ },
+ "src/pages/PacmacGame.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/pages/PaintDemo.jsx": {
+  "buttons": 1,
+  "textSizes": 2
+ },
+ "src/pages/PaintGame.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/pages/PartyLobby.jsx": {
+  "buttons": 6,
+  "textSizes": 23
+ },
+ "src/pages/Pass.jsx": {
+  "buttons": 2,
+  "textSizes": 8
+ },
+ "src/pages/PasswordDemo.jsx": {
+  "buttons": 1,
+  "textSizes": 9
+ },
+ "src/pages/PasswordGame.jsx": {
+  "buttons": 1,
+  "textSizes": 14
+ },
+ "src/pages/Playground.jsx": {
+  "textSizes": 12
+ },
+ "src/pages/PongDemo.jsx": {
+  "buttons": 7,
+  "textSizes": 14
+ },
+ "src/pages/PongGame.jsx": {
+  "buttons": 1,
+  "textSizes": 6
+ },
+ "src/pages/Profile.jsx": {
+  "textSizes": 26
+ },
+ "src/pages/PuckRushDemo.jsx": {
+  "buttons": 3,
+  "textSizes": 4
+ },
+ "src/pages/PuckRushGame.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/pages/QuiverDemo.jsx": {
+  "buttons": 11,
+  "textSizes": 5
+ },
+ "src/pages/QuiverGame.jsx": {
+  "buttons": 1,
+  "textSizes": 3
+ },
+ "src/pages/ReactionGame.jsx": {
+  "buttons": 1,
+  "textSizes": 6,
+  "durations": 1
+ },
+ "src/pages/RowRowDemo.jsx": {
+  "buttons": 3,
+  "textSizes": 5
+ },
+ "src/pages/Shop.jsx": {
+  "buttons": 5,
+  "textSizes": 17
+ },
+ "src/pages/SideKickDemo.jsx": {
+  "buttons": 9,
+  "textSizes": 7
+ },
+ "src/pages/SideKickGame.jsx": {
+  "textSizes": 2
+ },
+ "src/pages/SketchGame.jsx": {
+  "buttons": 8,
+  "textSizes": 36
+ },
+ "src/pages/SnakeGame.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/pages/SpaceduelDemo.jsx": {
+  "buttons": 1,
+  "textSizes": 3
+ },
+ "src/pages/SpaceduelGame.jsx": {
+  "buttons": 1,
+  "textSizes": 5
+ },
+ "src/pages/SplitSignalGame.jsx": {
+  "buttons": 1,
+  "textSizes": 3,
+  "durations": 1
+ },
+ "src/pages/SpyfairDemo.jsx": {
+  "buttons": 10,
+  "textSizes": 38
+ },
+ "src/pages/SpyfairGame.jsx": {
+  "buttons": 11,
+  "textSizes": 56
+ },
+ "src/pages/StickyFingersDemo.jsx": {
+  "buttons": 8,
+  "textSizes": 4
+ },
+ "src/pages/StickyFingersGame.jsx": {
+  "buttons": 1,
+  "textSizes": 3
+ },
+ "src/pages/SumoDemo.jsx": {
+  "buttons": 2,
+  "textSizes": 3
+ },
+ "src/pages/SumoGame.jsx": {
+  "buttons": 2,
+  "textSizes": 4
+ },
+ "src/pages/TriviaDemo.jsx": {
+  "buttons": 3,
+  "textSizes": 19
+ },
+ "src/pages/TriviaGame.jsx": {
+  "buttons": 3,
+  "textSizes": 27,
+  "durations": 1
+ },
+ "src/pages/TronDemo.jsx": {
+  "buttons": 1,
+  "textSizes": 2
+ },
+ "src/pages/TronGame.jsx": {
+  "buttons": 1,
+  "textSizes": 4
+ },
+ "src/pages/TwoTruthsGame.jsx": {
+  "buttons": 10,
+  "textSizes": 34
+ },
+ "src/pages/TypingGame.jsx": {
+  "buttons": 1,
+  "textSizes": 14
+ },
+ "src/pages/UpdraftCoopGame.jsx": {
+  "textSizes": 8
+ },
+ "src/pages/UpdraftDemo.jsx": {
+  "buttons": 7,
+  "textSizes": 11
+ },
+ "src/pages/UpdraftGame.jsx": {
+  "buttons": 1,
+  "textSizes": 11
+ },
+ "src/pages/VisualMemoryGame.jsx": {
+  "textSizes": 2
+ },
+ "src/pages/WavelengthDemo.jsx": {
+  "buttons": 5,
+  "textSizes": 23
+ },
+ "src/pages/WavelengthGame.jsx": {
+  "buttons": 8,
+  "textSizes": 32,
+  "durations": 1
+ },
+ "src/pages/WireCrossedGame.jsx": {
+  "buttons": 6,
+  "textSizes": 35
+ },
+ "src/pages/WordCoopGame.jsx": {
+  "buttons": 2,
+  "textSizes": 15
+ },
+ "src/pages/WordDuelGame.jsx": {
+  "buttons": 6,
+  "textSizes": 3,
+  "durations": 1
+ },
+ "src/pages/WordHuntDemo.jsx": {
+  "buttons": 5,
+  "textSizes": 20,
+  "durations": 1
+ },
+ "src/pages/WordHuntGame.jsx": {
+  "buttons": 5,
+  "textSizes": 32,
+  "durations": 4
+ },
+ "src/pages/WordRaceGame.jsx": {
+  "buttons": 2,
+  "textSizes": 9
+ },
+ "src/pages/WordSoloRun.jsx": {
+  "buttons": 2,
+  "textSizes": 8
+ },
+ "src/pages/YachtDemo.jsx": {
+  "buttons": 2,
+  "textSizes": 4
+ },
+ "src/pages/YachtGame.jsx": {
+  "buttons": 2,
+  "textSizes": 13
+ },
+ "src/pages/demos/AimTrainerDemo.jsx": {
+  "buttons": 4,
+  "textSizes": 13,
+  "durations": 2
+ },
+ "src/pages/demos/BotBoardDemo.jsx": {
+  "buttons": 1,
+  "textSizes": 4
+ },
+ "src/pages/demos/MathDemo.jsx": {
+  "buttons": 1,
+  "textSizes": 18,
+  "durations": 2
+ },
+ "src/pages/demos/PartyGameCard.jsx": {
+  "textSizes": 1
+ },
+ "src/pages/demos/PulpRushDemo.jsx": {
+  "buttons": 3,
+  "textSizes": 22
+ },
+ "src/pages/demos/ReactionDemo.jsx": {
+  "buttons": 2,
+  "textSizes": 10,
+  "durations": 1
+ },
+ "src/pages/demos/SnakeDemo.jsx": {
+  "buttons": 2,
+  "textSizes": 5
+ },
+ "src/pages/demos/TypingDemo.jsx": {
+  "buttons": 2,
+  "textSizes": 14,
+  "durations": 1
+ }
+}

@@ -12,6 +12,7 @@ import { coPlayerUid } from '@/lib/addFriendLogic'
 import AddFriendButton from './AddFriendButton'
 import ResultCard, { ResultAction } from './ResultCard'
 import { toast } from 'sonner'
+import Button from './ui/button'
 
 const MATCH_WINS = 3
 // M-67: hold round-end CTAs briefly so an eager tap can't cut the WinEffect
@@ -20,18 +21,9 @@ const CTA_LOCK_MS = 450
 
 function PrimaryButton({ onClick, children, busy, busyLabel, locked }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={busy || locked}
-      className={cn(
-        'w-full min-h-12 px-4 bg-retro-cta text-retro-bg font-pixel text-xs',
-        'rounded transition press disabled:opacity-50',
-        !locked && 'hover:shadow-neon-cta',
-      )}
-    >
-      {busy ? busyLabel : children}
-    </button>
+    <Button only onClick={onClick} busy={busy} busyLabel={busyLabel} disabled={locked}>
+      {children}
+    </Button>
   )
 }
 

@@ -1,4 +1,5 @@
-import DeadEnd, { deadEndPrimaryClass } from './DeadEnd'
+import DeadEnd from './DeadEnd'
+import { deadEndPrimaryClass } from './ui/button-variants'
 import { isNative, nativePlatform } from '../lib/platform'
 import { openStoreListing } from '../lib/native/versionGate'
 

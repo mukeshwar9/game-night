@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { cn } from '@/lib/utils'
 import useBusy from '../hooks/useBusy'
 import BottomSheet from './BottomSheet'
+import Button from './ui/button'
+import ChoiceRow from './ui/choice-row'
 
 export default function FirstMoverModal({ players, defaultValue = 'X', title = 'WHO GOES FIRST', onConfirm, onCancel }) {
   const [goesFirst, setGoesFirst] = useState(
@@ -22,42 +23,31 @@ export default function FirstMoverModal({ players, defaultValue = 'X', title = '
       className="border-retro-cta/60 text-center space-y-4"
     >
       <p className="font-pixel text-[11px] text-retro-cta text-glow-cta tracking-widest">{title}</p>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2" role="radiogroup" aria-label="Who goes first">
         {[
           { id: 'X', label: nameX },
           { id: 'O', label: nameO },
           { id: 'random', label: 'RANDOM' },
         ].map(opt => (
-          <button
+          <ChoiceRow
             key={opt.id}
+            role="radio"
+            selected={goesFirst === opt.id}
             disabled={busy}
             onClick={() => setGoesFirst(opt.id)}
-            className={cn(
-              'min-h-11 px-3 font-pixel text-[9px] rounded border-2 transition press truncate',
-              goesFirst === opt.id
-                ? 'border-retro-cta bg-retro-tint-cta text-retro-cta shadow-neon-cta'
-                : 'border-retro-edge bg-retro-surface text-retro-dim hover:border-retro-cta',
-            )}
+            className="truncate"
           >
             {opt.label}
-          </button>
+          </ChoiceRow>
         ))}
       </div>
       <div className="flex gap-2">
-        <button
-          onClick={onCancel}
-          disabled={busy}
-          className="flex-1 px-4 py-2.5 border border-retro-edge text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 transition press disabled:opacity-50"
-        >
+        <Button kind="second" onClick={onCancel} disabled={busy} className="flex-1">
           CANCEL
-        </button>
-        <button
-          onClick={() => run(() => onConfirm(goesFirst))}
-          disabled={busy}
-          className="flex-1 px-4 py-2.5 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta transition press disabled:opacity-50"
-        >
-          {busy ? 'STARTING…' : 'START'}
-        </button>
+        </Button>
+        <Button onClick={() => run(() => onConfirm(goesFirst))} busy={busy} busyLabel="STARTING…" className="flex-1">
+          START
+        </Button>
       </div>
     </BottomSheet>
   )

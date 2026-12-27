@@ -2,6 +2,7 @@ import { toast } from 'sonner'
 import useBusy from '../hooks/useBusy'
 import { inAppBrowserName, isInAppBrowser, openInBrowserUrl } from '../lib/uaLogic'
 import { isNative } from '../lib/platform'
+import Button from './ui/button'
 
 // Shown in place of a feature that cannot work inside an in-app browser
 // (Instagram, TikTok, Facebook, ...): Google sign-in, install, push. Play
@@ -20,7 +21,7 @@ export default function OpenInBrowserHint({ feature = 'Google sign-in', classNam
     toast.success('LINK COPIED — PASTE IT IN SAFARI OR CHROME.')
   }, () => toast.error('COULD NOT COPY — USE THE ⋯ MENU → OPEN IN BROWSER.'))
 
-  const btn = 'font-pixel text-[10px] underline decoration-dotted underline-offset-4 min-h-11 px-2 disabled:opacity-50'
+  const btn = 'px-2 text-retro-p1 underline decoration-dotted underline-offset-4'
   return (
     <div
       role="note"
@@ -30,11 +31,11 @@ export default function OpenInBrowserHint({ feature = 'Google sign-in', classNam
         {feature} does not work inside {app}. Open this page in your browser to use it. Playing works here.
       </p>
       {intent ? (
-        <a href={intent} className={`${btn} inline-flex items-center text-retro-p1`}>OPEN IN CHROME</a>
+        <Button as="a" kind="quiet" href={intent} className={btn}>OPEN IN CHROME</Button>
       ) : (
-        <button type="button" onClick={copy} disabled={busy} className={`${btn} text-retro-p1`}>
-          {busy ? 'COPYING…' : 'COPY LINK'}
-        </button>
+        <Button kind="quiet" onClick={copy} busy={busy} busyLabel="COPYING…" className={btn}>
+          COPY LINK
+        </Button>
       )}
     </div>
   )

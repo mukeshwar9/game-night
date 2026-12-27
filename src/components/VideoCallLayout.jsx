@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- provider, hook, and shell share one context seam. */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import BottomSheet from './BottomSheet'
-import SwitchRow from './SwitchRow'
+import SwitchRow from './ui/switch-row'
 import {
   DEFAULT_VIDEO_CALL_LAYOUT,
   VIDEO_CALL_CORNERS,
@@ -12,6 +12,8 @@ import {
   writeVideoCallLayout,
 } from '../lib/videoCallLayout'
 import { setMusicBlock } from '../lib/music'
+import ChoiceRow from './ui/choice-row'
+import { CloseButton } from './ui/icon-button'
 
 const VideoCallContext = createContext(null)
 
@@ -96,7 +98,7 @@ export function VideoCallSettingsPanel({ onClose, embedded = false }) {
   return <div className={embedded ? 'space-y-4' : undefined}>
     {!embedded && <div className="flex items-center justify-between">
       <p className="font-pixel text-[10px] text-retro-cta text-glow-cta tracking-widest">VIDEO CALL LAYOUT</p>
-      <button type="button" onClick={onClose} className="font-pixel text-[10px] text-retro-dim p-2 -m-2">CLOSE</button>
+      <CloseButton onClick={onClose} />
     </div>}
     <div className={embedded ? 'space-y-4' : 'space-y-4 pt-4'}>
       {embedded && <p className="font-mono text-[11px] text-retro-dim leading-relaxed">Keep part of the screen clear for a floating call window.</p>}
@@ -117,7 +119,7 @@ export function VideoCallSettingsPanel({ onClose, embedded = false }) {
       <div>
         <p className="font-pixel text-[9px] text-retro-text tracking-widest mb-2">RESERVED SPACE</p>
         <div className="grid grid-cols-3 gap-2">
-          {Object.entries(VIDEO_CALL_SIZES).map(([size, config]) => <button key={size} type="button" onClick={() => updateLayout({ size })} className={`border px-2 py-2 rounded font-pixel text-[9px] ${layout.size === size ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : 'border-retro-edge text-retro-dim'}`}>{config.label}</button>)}
+          {Object.entries(VIDEO_CALL_SIZES).map(([size, config]) => <ChoiceRow key={size} selected={layout.size === size} onClick={() => updateLayout({ size })} className="px-2">{config.label}</ChoiceRow>)}
         </div>
       </div>
       {cramped && <p className="border border-retro-danger/60 bg-retro-tint-danger text-retro-danger p-2 font-mono text-[10px] leading-relaxed">SPACE IS TIGHT. CHOOSE A SMALLER WINDOW OR ANOTHER CORNER.</p>}

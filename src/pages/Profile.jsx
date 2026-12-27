@@ -31,6 +31,9 @@ import useAccess from '../hooks/useAccess'
 import useArrowsStars from '../hooks/useArrowsStars'
 import { ARROWS_REWARD_GOAL, ARROWS_REWARD_LADDER } from '../lib/arrowsRewardsLogic'
 import { cn } from '@/lib/utils'
+import Button from '../components/ui/button'
+import TextBox from '../components/ui/text-box'
+import Panel from '../components/ui/panel'
 
 const DEEP_LINKS = { '#look': openAvatarStudio, '#pet': openPetPicker }
 
@@ -138,7 +141,7 @@ export default function Profile() {
         {/* Identity card — the avatar is drawn once, full body with the pet
             beside it, and both editors start here: the look and, separately,
             the pet. */}
-        <div id="look" className="bg-retro-card border border-retro-border rounded p-4 space-y-3 scroll-mt-20">
+        <Panel id="look" className="space-y-3 p-4 scroll-mt-20">
           <div className="flex items-center gap-4">
             <Avatar id={savedAvatar} size={96} view="hero" />
             <div className="min-w-0 flex-1">
@@ -157,28 +160,28 @@ export default function Profile() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
+            <Button
+              kind="second"
               onClick={openAvatarStudio}
               aria-haspopup="dialog"
-              className="min-h-12 px-3 border border-retro-edge rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
+              className="px-3 text-retro-cta"
             >
               EDIT AVATAR
-            </button>
+            </Button>
             {isKitAvatar(savedAvatar) && (
-              <button
-                type="button"
+              <Button
+                kind="second"
                 onClick={openPetPicker}
                 aria-haspopup="dialog"
                 aria-label={pet === 'none' ? 'Pick a pet' : `Pet: ${optionInfo('pet', pet).label}. Change pet`}
-                className="min-h-12 px-3 flex items-center justify-center gap-2 border border-retro-edge rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
+                className="px-3 text-retro-cta"
               >
                 {pet !== 'none' && <PetSprite id={pet} scale={3} />}
                 <span className="truncate">{pet === 'none' ? 'PICK A PET' : optionInfo('pet', pet).label}</span>
-              </button>
+              </Button>
             )}
           </div>
-        </div>
+        </Panel>
 
         {/* Account, right under the identity card. A guest with no sign-in
             method on offer (native shell while the launch flags are off)
@@ -192,17 +195,15 @@ export default function Profile() {
             <SaveCard surface="profile" />
           )}
           {!isAnonymous && (
-            <button
+            <Button
+              kind={confirmSignOut ? 'danger' : 'second'}
               onClick={handleSignOutClick}
-              disabled={busy}
-              className={`w-full py-2.5 border font-pixel text-[10px] rounded transition press disabled:opacity-50 ${
-                confirmSignOut
-                  ? 'border-retro-p2 bg-retro-p2/10 text-retro-p2'
-                  : 'border-retro-edge bg-retro-card text-retro-dim hover:text-retro-text hover:border-retro-p2'
-              }`}
+              busy={busy}
+              busyLabel="SIGNING OUT…"
+              className="w-full"
             >
-              {busy ? 'SIGNING OUT…' : confirmSignOut ? 'TAP AGAIN TO CONFIRM' : 'SIGN OUT'}
-            </button>
+              {confirmSignOut ? 'TAP AGAIN TO CONFIRM' : 'SIGN OUT'}
+            </Button>
           )}
         </div>
         )}
@@ -211,7 +212,7 @@ export default function Profile() {
         <div className="space-y-2">
           <label htmlFor="profile-name" className="font-pixel text-[10px] text-retro-dim tracking-wider">DISPLAY NAME</label>
           <div className="flex gap-2">
-            <input
+            <TextBox
               id="profile-name"
               aria-invalid={!!nameError}
               aria-describedby={nameError ? 'profile-name-error' : undefined}
@@ -221,17 +222,11 @@ export default function Profile() {
               maxLength={20}
               placeholder="your name"
               aria-label="Display name"
-              className="flex-1 bg-retro-card border border-retro-edge rounded px-3 py-2 font-mono text-sm
-                text-retro-text placeholder:text-retro-dim focus:outline-none focus:border-retro-p1"
+              className="flex-1 font-mono text-sm"
             />
-            <button
-              onClick={saveName}
-              disabled={!dirty || nameBusy}
-              className="px-4 py-2 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded
-                hover:shadow-neon-cta transition press disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {nameBusy ? 'SAVING…' : 'SAVE'}
-            </button>
+            <Button onClick={saveName} disabled={!dirty} busy={nameBusy} busyLabel="SAVING…">
+              SAVE
+            </Button>
           </div>
           {nameError && (
             <p id="profile-name-error" role="alert" className="font-pixel text-[9px] text-retro-p2 leading-relaxed">{nameError}</p>
@@ -264,17 +259,12 @@ export default function Profile() {
           ) : (
             <div className="space-y-2">
               {muted.map(m => (
-                <div key={m.uid} className="flex items-center gap-3 bg-retro-card border border-retro-border rounded p-2.5">
+                <Panel key={m.uid} className="flex items-center gap-3 p-2.5">
                   <p className="flex-1 min-w-0 font-mono text-sm text-retro-text truncate">{m.name || 'Player'}</p>
-                  <button
-                    type="button"
-                    onClick={() => unmute(m.uid)}
-                    className="min-h-11 px-4 border border-retro-edge text-retro-dim font-pixel text-[10px] rounded
-                      hover:text-retro-text hover:border-retro-p1 transition press"
-                  >
+                  <Button kind="second" onClick={() => unmute(m.uid)}>
                     UNBLOCK
-                  </button>
-                </div>
+                  </Button>
+                </Panel>
               ))}
             </div>
           )}
@@ -298,15 +288,15 @@ export default function Profile() {
                 { label: 'LOSSES', val: stats.losses, col: 'text-retro-p2' },
                 { label: 'BEST STREAK', val: stats.bestStreak, col: 'text-retro-cta' },
               ].map(({ label, val, col }) => (
-                <div key={label} className="bg-retro-card border border-retro-border rounded py-2">
+                <Panel key={label} className="px-0 py-2">
                   <p className={cn('font-pixel text-base', col)}>{val}</p>
                   <p className="font-pixel text-[8px] text-retro-dim mt-1 tracking-wider">{label}</p>
-                </div>
+                </Panel>
               ))}
             </div>
 
             {byGame.length > 0 && (
-              <div className="bg-retro-card border border-retro-border rounded p-3 space-y-1.5">
+              <Panel className="space-y-1.5">
                 <p className="font-pixel text-[8px] text-retro-dim tracking-wider mb-1">BY GAME</p>
                 {byGame.map(([type, g]) => (
                   <div key={type} className="flex justify-between items-center">
@@ -318,11 +308,11 @@ export default function Profile() {
                     </span>
                   </div>
                 ))}
-              </div>
+              </Panel>
             )}
 
             {vs.length > 0 && (
-              <div className="bg-retro-card border border-retro-border rounded p-3 space-y-1.5">
+              <Panel className="space-y-1.5">
                 <p className="font-pixel text-[8px] text-retro-dim tracking-wider mb-1">HEAD TO HEAD</p>
                 {vs.map(([opp, v]) => (
                   <div key={opp} className="flex justify-between items-center">
@@ -334,7 +324,7 @@ export default function Profile() {
                     </span>
                   </div>
                 ))}
-              </div>
+              </Panel>
             )}
           </>
           )}
@@ -350,7 +340,7 @@ export default function Profile() {
               {recentMatches.map((m, i) => {
                 const Icon = m.gameType ? getGameConfig(m.gameType)?.Icon : null
                 return (
-                  <div key={`${m.ts}-${i}`} className="flex items-center gap-3 bg-retro-card border border-retro-border rounded p-2.5">
+                  <Panel key={`${m.ts}-${i}`} className="flex items-center gap-3 p-2.5">
                     <div className="w-7 h-7 shrink-0 flex items-center justify-center text-retro-dim">
                       {Icon && <Icon />}
                     </div>
@@ -362,7 +352,7 @@ export default function Profile() {
                     <span className={cn('font-pixel text-[10px] shrink-0', m.won ? 'text-retro-win' : 'text-retro-p2')}>
                       {m.won ? 'WIN' : 'LOSS'}
                     </span>
-                  </div>
+                  </Panel>
                 )
               })}
             </div>
@@ -374,13 +364,10 @@ export default function Profile() {
         {access.shop && <div className="space-y-2 border-t border-retro-border pt-4">
           <label className="font-pixel text-[10px] text-retro-dim tracking-wider">SHOP &amp; PASS</label>
           <PassStatus linkToPass />
-          <Link
-            to="/shop"
-            className="flex min-h-11 items-center justify-between rounded border border-retro-cta px-3 font-pixel text-[9px] tracking-widest text-retro-cta hover:border-retro-cta transition-colors"
-          >
+          <Button as={Link} kind="second" to="/shop" className="w-full justify-between border-retro-cta px-3 text-retro-cta">
             <span>OPEN THE SHOP</span>
             <span className="text-retro-dim" aria-hidden="true">→</span>
-          </Link>
+          </Button>
         </div>}
 
         {/* Privacy: policy links and account deletion */}
@@ -388,14 +375,13 @@ export default function Profile() {
           <label className="font-pixel text-[10px] text-retro-dim tracking-wider">PRIVACY</label>
           <LegalLinks contact className="text-left" />
           {!confirmDelete ? (
-            <button
-              type="button"
+            <Button
+              kind="second"
               onClick={() => setConfirmDelete(true)}
-              className="w-full min-h-11 border border-retro-edge bg-retro-card text-retro-dim font-pixel text-[10px] rounded
-                hover:text-retro-danger hover:border-retro-danger transition press"
+              className="w-full hover:border-retro-danger hover:text-retro-danger"
             >
               DELETE MY DATA
-            </button>
+            </Button>
           ) : (
             <div role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-body" className="space-y-3 border-2 border-retro-danger bg-retro-tint-danger rounded p-3">
               <p id="delete-title" className="font-pixel text-[10px] text-retro-danger tracking-wider">DELETE EVERYTHING?</p>
@@ -403,22 +389,17 @@ export default function Profile() {
                 This removes your profile, friend code, friends, invites, stats, purchases and sign-in account, cancels any Game Night Pass subscription, and cannot be undone. Chat you already sent leaves with its room within a day.
               </p>
               <div className="flex gap-2">
-                <button
-                  type="button"
+                <Button
                   onClick={handleDelete}
-                  disabled={deleteBusy}
-                  className="flex-1 min-h-11 bg-retro-danger text-retro-bg font-pixel text-[10px] rounded transition press disabled:opacity-50"
+                  busy={deleteBusy}
+                  busyLabel="DELETING…"
+                  className="flex-1 bg-retro-danger [&:where(:not(:disabled))]:hover:shadow-neon-danger"
                 >
-                  {deleteBusy ? 'DELETING…' : 'YES, DELETE'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(false)}
-                  disabled={deleteBusy}
-                  className="flex-1 min-h-11 border border-retro-edge text-retro-text font-pixel text-[10px] rounded transition press disabled:opacity-50"
-                >
+                  YES, DELETE
+                </Button>
+                <Button kind="second" onClick={() => setConfirmDelete(false)} disabled={deleteBusy} className="flex-1">
                   CANCEL
-                </button>
+                </Button>
               </div>
             </div>
           )}

@@ -4,6 +4,8 @@ import { pairedFont, pickTheme, seasonalOffer, getStoredTheme } from '../lib/the
 import { seasonYear } from '../lib/season'
 import { setProfile } from '../lib/social'
 import { syncMusic } from '../lib/music'
+import { CloseButton } from './ui/icon-button'
+import Button from './ui/button'
 
 const DISMISS_KEY = 'gn-season-dismissed'
 
@@ -35,7 +37,7 @@ export default function SeasonCard() {
     return (
       <div className="max-w-md mx-auto w-full flex items-center gap-3 border border-retro-border bg-retro-card rounded p-3" data-testid="season-ended">
         <p className="flex-1 font-mono text-[11px] text-retro-dim">Christmas is over, so you are back on {ended.to}. See you next December.</p>
-        <button type="button" onClick={() => setNoticeGone(true)} aria-label="Dismiss" className="min-h-11 min-w-11 font-pixel text-[9px] text-retro-dim hover:text-retro-text press">✕</button>
+        <CloseButton onClick={() => setNoticeGone(true)} label="Dismiss" className="m-0" />
       </div>
     )
   }
@@ -59,8 +61,8 @@ export default function SeasonCard() {
         <p className="font-mono text-[11px] text-retro-dim mt-1">Snow, a knitted screen and festive sounds.</p>
       </div>
       <div className="flex flex-col gap-1 shrink-0">
-        <button type="button" onClick={apply} className="min-h-11 px-3 bg-retro-cta text-retro-bg font-pixel text-[9px] rounded press">TRY IT</button>
-        <button type="button" onClick={later} className="min-h-11 px-3 font-pixel text-[8px] text-retro-dim hover:text-retro-text press">NOT NOW</button>
+        <Button onClick={apply} className="px-3">TRY IT</Button>
+        <Button kind="quiet" onClick={later} className="px-3">NOT NOW</Button>
       </div>
     </section>
   )

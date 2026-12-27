@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import useBusy from '../hooks/useBusy'
 import { pushAvailable, checkPushPermission, enablePush } from '../lib/push'
 import { shouldShowPushNudge } from '../lib/pushNudgeLogic'
+import Button from './ui/button'
 
 // Asks for notifications where they pay off right away (lib/pushNudgeLogic.js):
 // a host waiting for a friend, or someone looking at their friends. The full
@@ -52,16 +53,12 @@ export default function PushNudge({ spot, text, className = '' }) {
     <div className={`w-full bg-retro-card border border-retro-border rounded p-3 flex items-center gap-3 ${className}`} data-testid="push-nudge">
       <p className="flex-1 font-mono text-[11px] text-retro-dim">{text}</p>
       <div className="flex flex-col gap-1.5 shrink-0">
-        <button
-          onClick={enable}
-          disabled={busy}
-          className="px-3 py-2 bg-retro-cta text-retro-bg font-pixel text-[9px] rounded hover:shadow-neon-cta transition press disabled:opacity-50"
-        >
-          {busy ? 'TURNING ON…' : 'TURN ON'}
-        </button>
-        <button onClick={dismiss} disabled={busy} className="px-3 py-1 font-pixel text-[8px] text-retro-dim hover:text-retro-text">
+        <Button onClick={enable} busy={busy} busyLabel="TURNING ON…" className="px-3">
+          TURN ON
+        </Button>
+        <Button kind="quiet" onClick={dismiss} disabled={busy} className="px-3">
           NOT NOW
-        </button>
+        </Button>
       </div>
     </div>
   )

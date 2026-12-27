@@ -6,6 +6,8 @@ import BottomSheet from './BottomSheet'
 import RuleMedia from './RuleMedia'
 import { getRuleMedia } from '../lib/ruleMediaLogic'
 import { quickStart } from '../lib/rulesQuickStart'
+import { CloseButton } from './ui/icon-button'
+import Button from './ui/button'
 
 // A small "?" icon button — the trigger that opens the rules modal. Styled to
 // match the header icon buttons (mute / ThemeSwitcher) in Game.jsx. p-3.5/-m-2.5
@@ -48,13 +50,7 @@ export default function RulesModal({ gameType, onClose }) {
     <BottomSheet onClose={onClose} ariaLabel={`${title} rules`} className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="font-pixel text-[10px] text-retro-cta text-glow-cta tracking-widest">{title}</p>
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="font-pixel text-[10px] text-retro-dim hover:text-retro-text transition-colors p-3 -m-2"
-        >
-          ✕
-        </button>
+        <CloseButton onClick={onClose} />
       </div>
 
       {rules ? (
@@ -134,12 +130,9 @@ export default function RulesModal({ gameType, onClose }) {
         <p className="font-mono text-[11px] leading-relaxed text-retro-dim">Rules coming soon.</p>
       )}
 
-      <button
-        onClick={onClose}
-        className="w-full px-6 py-2.5 bg-retro-cta text-retro-bg font-pixel text-xs rounded hover:shadow-neon-cta transition press"
-      >
+      <Button only onClick={onClose}>
         GOT IT
-      </button>
+      </Button>
     </BottomSheet>
   )
 }

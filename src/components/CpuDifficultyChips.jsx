@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import ChoiceRow from './ui/choice-row'
 
 // EASY / NORMAL / HARD chips. Solo CPU levels use DifficultySlider; this row is
 // left for pickers that are not a CPU level (Mine Race's mine count, via its own
@@ -9,20 +10,9 @@ export default function CpuDifficultyChips({ levels, value, onChange, note, clas
       <div role="group" aria-label={ariaLabel} className="flex items-center justify-center gap-1.5">
         <span className="font-pixel text-[8px] text-retro-dim tracking-widest mr-1">{label}</span>
         {levels.map(level => (
-          <button
-            key={level}
-            type="button"
-            onClick={() => onChange(level)}
-            aria-pressed={value === level}
-            className={cn(
-              'min-h-11 px-4 py-1 font-pixel text-[9px] uppercase rounded border-2 transition press',
-              value === level
-                ? 'border-retro-cta text-retro-cta shadow-neon-cta'
-                : 'border-retro-edge text-retro-dim hover:border-retro-p1',
-            )}
-          >
+          <ChoiceRow key={level} selected={value === level} onClick={() => onChange(level)} className="border-2 px-4 uppercase">
             {level}
-          </button>
+          </ChoiceRow>
         ))}
       </div>
       {note && <p className="text-center font-mono text-[9px] text-retro-dim">{note}</p>}

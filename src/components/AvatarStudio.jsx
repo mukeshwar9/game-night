@@ -11,6 +11,7 @@ import useModalHistory from '../hooks/useModalHistory'
 import { setProfile } from '../lib/social'
 import { getPremiumUi } from '../lib/premiumUi'
 import { cn } from '@/lib/utils'
+import Button from './ui/button'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
@@ -112,29 +113,21 @@ export default function AvatarStudio({ saved, name, onSaved, onClose }) {
     >
       <header className="shrink-0 border-b border-retro-border bg-retro-card pt-[env(safe-area-inset-top)]">
         <div className="max-w-3xl mx-auto h-14 px-3 flex items-center gap-2">
-          <button
-            type="button"
+          <Button
+            kind={confirmDiscard ? 'danger' : 'second'}
             onClick={requestClose}
             disabled={saving}
-            className={cn(
-              'min-h-11 min-w-20 px-3 rounded border font-pixel text-[9px] tracking-wider transition press',
-              confirmDiscard ? 'border-retro-p2 text-retro-p2' : 'border-retro-edge text-retro-dim hover:text-retro-text',
-            )}
+            className="min-w-20 px-3"
           >
             {confirmDiscard ? 'DISCARD?' : 'CANCEL'}
-          </button>
+          </Button>
           <div className="min-w-0 flex-1 text-center">
             <h2 id="avatar-studio-title" className="font-pixel text-[10px] tracking-widest text-retro-text">EDIT AVATAR</h2>
             <p className="font-pixel text-[7px] tracking-wider text-retro-dim mt-1" aria-live="polite">{dirty ? 'UNSAVED CHANGES' : 'NO CHANGES YET'}</p>
           </div>
-          <button
-            type="button"
-            onClick={save}
-            disabled={saving || !dirty}
-            className="min-h-11 min-w-20 px-3 rounded bg-retro-cta text-retro-bg font-pixel text-[9px] tracking-widest hover:shadow-neon-cta press transition disabled:opacity-40"
-          >
-            {saving ? 'SAVING…' : 'SAVE'}
-          </button>
+          <Button onClick={save} disabled={!dirty} busy={saving} busyLabel="SAVING…" className="min-w-20 px-3">
+            SAVE
+          </Button>
         </div>
       </header>
       {outsideSave && (
@@ -143,21 +136,12 @@ export default function AvatarStudio({ saved, name, onSaved, onClose }) {
             <p className="min-w-0 flex-1 font-pixel text-[8px] leading-relaxed text-retro-text">
               SAVED ON ANOTHER DEVICE. <span className="text-retro-dim">YOUR EDITS ARE KEPT.</span>
             </p>
-            <button
-              type="button"
-              onClick={() => { setDraft(saved); setOutsideSave(false) }}
-              className="shrink-0 min-h-9 px-2 rounded border border-retro-edge font-pixel text-[8px] tracking-wider text-retro-cta hover:border-retro-cta press"
-            >
+            <Button kind="second" onClick={() => { setDraft(saved); setOutsideSave(false) }} className="shrink-0 px-2">
               USE SAVED
-            </button>
-            <button
-              type="button"
-              onClick={() => setOutsideSave(false)}
-              aria-label="Dismiss notice"
-              className="shrink-0 min-h-9 min-w-9 px-2 rounded font-pixel text-[8px] text-retro-dim hover:text-retro-text press"
-            >
+            </Button>
+            <Button kind="quiet" onClick={() => setOutsideSave(false)} aria-label="Dismiss notice" className="min-w-11 shrink-0 px-2">
               OK
-            </button>
+            </Button>
           </div>
         </div>
       )}

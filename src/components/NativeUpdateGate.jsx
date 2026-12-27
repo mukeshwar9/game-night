@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { deadEndPrimaryClass } from './DeadEnd'
+import { deadEndPrimaryClass } from './ui/button-variants'
 import { isNative, nativePlatform } from '../lib/platform'
 import { watchMinVersion, openStoreListing } from '../lib/native/versionGate'
 

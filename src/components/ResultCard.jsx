@@ -2,6 +2,7 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { ResultRoomContext } from '@/lib/resultRoomContext'
 import { setResultCardHeight } from '@/lib/shellBridge'
+import Button from './ui/button'
 
 const SEEN_KEY = 'gn.result-seen'
 
@@ -102,18 +103,6 @@ export default function ResultCard({ tone, title, subtitle, score, note, extra, 
 }
 
 /** One button of the card's quiet row. */
-export function ResultAction({ className, children, ...props }) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        'min-h-11 px-1.5 py-2 border-2 border-retro-edge rounded font-pixel text-[9px] leading-tight text-retro-text',
-        'transition press disabled:opacity-50 hover:border-retro-cta',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </button>
-  )
+export function ResultAction({ className, ...props }) {
+  return <Button kind="second" className={cn('border-2 px-1.5 py-2 text-[9px] leading-tight', className)} {...props} />
 }
