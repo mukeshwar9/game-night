@@ -23,7 +23,7 @@ test('long game names fit in the switch-game sheet without splitting a word', as
   await createRoom(page, 'TIC TAC TOE')
   await roomMenuPick(page, 'SWITCH GAME')
   const sheet = page.getByRole('dialog', { name: 'Play another game' })
-  for (const name of ['BREAKTHROUGH', 'CONNECT FOUR', 'CHAIN REACTION']) {
+  for (const name of ['BATTLESHIP', 'CONNECT FOUR', 'CHAIN REACTION']) {
     await sheet.getByRole('textbox').first().fill(name.toLowerCase())
     const label = sheet.locator('span.font-pixel', { hasText: new RegExp(`^${name}$`) }).first()
     await expect(label).toBeVisible()
