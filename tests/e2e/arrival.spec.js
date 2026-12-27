@@ -3,7 +3,7 @@
 // when the guest joins; moves wait for the countdown on both phones, which read
 // one server timestamp. Two browser contexts = two uids.
 import { test, expect } from '@playwright/test'
-import { completeOnboarding, createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard, ROOM_URL } from './helpers.js'
+import { completeOnboarding, createRoom, databaseLine, expectNoPageErrors, joinViaInvite, newPlayer, onboard, ROOM_URL } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
 
 const NS = 'demo-game-night-default-rtdb'
@@ -210,4 +210,42 @@ test('a party lobby stays still as friends join, step away and return', async ({
 
   expectNoPageErrors(...players)
   for (const { context } of players) await context.close()
+})
+
+// Intent: a friend who leaves a page before the database has answered still
+// comes back to the party. The client then starts its next page on long polling,
+// which the served policy has to allow, as the live site's does.
+test('a friend who leaves Home as its database line opens is seen back', async ({ browser }) => {
+  const alice = await newPlayer(browser)
+  const bob = await newPlayer(browser)
+  const away = alice.page.getByTestId('party-away')
+  // The client's own note that a websocket has not proved itself yet.
+  const marker = () => localStorage.getItem('firebase:previous_websocket_failure')
+  const line = await databaseLine(bob.page)
+  await bob.page.addInitScript(`window.markerAtStart = (${marker})()`)
+
+  await onboard(alice.page, 'Alice')
+  await alice.page.getByTestId('start-party').click()
+  await alice.page.waitForURL(ROOM_URL)
+  const url = alice.page.url()
+  await joinViaInvite(bob.page, url, 'Bob')
+  await expect(alice.page.getByTestId('party-count')).toHaveText('2 / 4')
+  // With the note still there, Home would open no websocket at all.
+  await expect.poll(() => bob.page.evaluate(marker)).toBeNull()
+
+  // Unanswered, the note cannot clear before the page is left.
+  line.lost = 'answers'
+  line.socket = null
+  await bob.page.goto('/', { waitUntil: 'commit' })
+  await expect.poll(() => line.socket).not.toBeNull()
+  await expect(away).toHaveText('BOB STEPPED AWAY')
+
+  line.lost = null
+  await bob.page.goto(url)
+  expect(await bob.page.evaluate(() => window.markerAtStart)).not.toBeNull()
+  await expect(away).toHaveCount(0)
+
+  expectNoPageErrors(alice, bob)
+  await alice.context.close()
+  await bob.context.close()
 })
