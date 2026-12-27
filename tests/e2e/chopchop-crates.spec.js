@@ -5,6 +5,7 @@
 import { test, expect } from '@playwright/test'
 import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
+import { firstBeam } from './chopchop.js'
 import { applyChop, sideDanger } from '../../src/lib/chopLogic.js'
 
 test.describe.configure({ timeout: 180_000 })
@@ -39,32 +40,28 @@ test('Chop Chop: the same stack for both racers and one shared ranking', async (
   const room = await readRoom(alice.page.url())
   const seed = room.round.seed
   expect(Number.isFinite(seed)).toBe(true)
+  const beam = firstBeam(seed)
+  const goal = beam.row + 12
 
-  await test.step('Alice reads the stack and chops 12 crates without a beam', async () => {
+  await test.step('Alice reads the stack and chops 12 crates past the first beam without being hit', async () => {
     let stats = null
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < goal; i++) {
       const side = sideDanger(seed, stats, 'L') ? 'R' : 'L'
       await alice.page.keyboard.press(side === 'L' ? 'ArrowLeft' : 'ArrowRight')
       stats = applyChop(seed, stats, side).stats
       await expect(crates(alice.page, i + 1)).toBeVisible()
     }
-    expect(stats).toMatchObject({ chops: 12, bonks: 0 })
-    await expect(alice.page.getByText('STREAK ×12')).toBeVisible()
+    expect(stats).toMatchObject({ chops: goal, bonks: 0 })
+    await expect(alice.page.getByText(`STREAK ×${goal}`)).toBeVisible()
   })
 
-  await test.step('Bob stays on one side until a beam lands on him', async () => {
-    let stats = null
-    let bonked = false
-    for (let i = 0; i < 40 && !bonked; i++) {
-      const res = applyChop(seed, stats, 'L')
-      await bob.page.getByRole('button', { name: /^Chop from the left/ }).dispatchEvent('pointerdown')
-      stats = res.stats
-      bonked = res.bonk
-    }
-    expect(bonked).toBe(true)
+  await test.step('Bob stays on one side until the first beam lands on him', async () => {
+    const button = bob.page.getByRole('button', { name: beam.side === 'L' ? /^Chop from the left/ : /^Chop from the right/ })
+    for (let i = 0; i < beam.row; i++) await button.dispatchEvent('pointerdown')
     await expect(bob.page.getByText('BONK!')).toBeVisible()
-    // He is ahead of nobody: Alice's screen shows her lead over him.
+    await expect(crates(bob.page, beam.row)).toBeVisible()
     await expect(alice.page.getByText(/VS BOB/)).toBeVisible()
+    await expect(alice.page.getByText('+12 AHEAD')).toBeVisible()
   })
 
   await test.step('time runs out: both screens rank Alice first, as the room recorded', async () => {
@@ -72,12 +69,12 @@ test('Chop Chop: the same stack for both racers and one shared ranking', async (
     const final = await readRoom(alice.page.url())
     const aliceUid = Object.values(final.players).find((p) => p.name === 'Alice').playerId
     expect(final.raceResult.order[0]).toBe(aliceUid)
-    expect(final.raceResult.scores[aliceUid]).toBe(12)
+    expect(final.raceResult.scores[aliceUid]).toBe(goal)
     for (const { page } of [alice, bob]) {
       const rows = page.getByRole('list', { name: 'Race results' }).getByRole('listitem')
       await expect(rows).toHaveCount(2)
       await expect(rows.first()).toHaveAttribute('aria-label', /alice/i)
-      await expect(rows.first()).toHaveAttribute('aria-label', /12/)
+      await expect(rows.first()).toHaveAttribute('aria-label', new RegExp(`\\b${goal}\\b`))
     }
   })
 

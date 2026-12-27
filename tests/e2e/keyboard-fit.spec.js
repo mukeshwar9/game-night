@@ -37,7 +37,11 @@ for (const { label, type } of [
       // Duel opens on the setter step; both set a word, then the guess keyboard shows.
       for (const { page } of [host, guest]) {
         await expect(page.getByRole('heading', { name: 'PICK A WORD' })).toBeVisible({ timeout: 15_000 })
-        await page.keyboard.type('crane')
+        // Physical keys count only once the page has added its key listener, a
+        // moment after the heading shows; the on-screen keys work as they appear.
+        const keys = page.getByRole('group', { name: 'Keyboard' })
+        for (const letter of 'CRANE') await keys.getByRole('button', { name: letter, exact: true }).tap()
+        await expect(page.getByLabel('Your word: CRANE')).toBeVisible()
         await page.getByRole('button', { name: 'LOCK IN', exact: true }).click()
       }
       await expect(host.page.getByRole('heading', { name: 'PICK A WORD' })).toBeHidden({ timeout: 15_000 })
