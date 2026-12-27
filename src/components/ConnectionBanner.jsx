@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useConnectionSlot } from '../lib/shellBridge'
 import { ref, onValue } from 'firebase/database'
 import { db } from '../lib/firebase'
+import { watchReconnect } from '../lib/reconnect'
 import { CONNECTION_COPY, INITIAL_GRACE_MS, LOST_GRACE_MS, connectionBannerState } from '../lib/connectionLogic'
 import PixelDots from './loading/PixelDots'
 
@@ -12,8 +13,9 @@ import PixelDots from './loading/PixelDots'
 // false value only counts as a LOST connection once we've been connected and
 // then stayed disconnected past a grace window; a FIRST connection that never
 // succeeds gets its own longer window and then says so, with a reload hint,
-// instead of staying silent. Either way Firebase keeps retrying on its own —
-// the banner only explains, and hides the moment the connection comes up.
+// instead of staying silent. Either way Firebase keeps retrying on its own,
+// and watchReconnect restarts it once the network answers again; the banner
+// only explains, and hides the moment the connection comes up.
 // (Firebase missing/misconfigured is the room's configuration error instead.)
 // It sits just under the header (--app-header-h includes the safe-area inset),
 // so on a notched phone it no longer covers the header and the page heading.
@@ -36,6 +38,8 @@ export default function ConnectionBanner() {
       window.removeEventListener('offline', handleOffline)
     }
   }, [])
+
+  useEffect(() => (db ? watchReconnect(db) : undefined), [])
 
   useEffect(() => {
     if (!db) return
