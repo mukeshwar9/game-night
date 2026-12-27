@@ -1,7 +1,7 @@
 // Memory shelf flows that only show up in a real browser: the pass-and-play
 // handoff gate, the pause after a slip in a solo run, and the Simon pad identity.
 import { test, expect } from '@playwright/test'
-import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard, openLevel } from './helpers.js'
+import { createRoom, databaseLine, expectNoPageErrors, joinViaInvite, newPlayer, onboard, openLevel } from './helpers.js'
 
 const litLabels = page => page.locator('button[aria-label$=", lit"]').evaluateAll(els => els.map(e => e.getAttribute('aria-label')))
 
@@ -312,4 +312,85 @@ test('Lost & Found solo: a wrong pick shows what was missing and waits on TRY AG
   await expect(page.getByRole('button', { name: 'TRY AGAIN · 2 LIVES LEFT' })).toBeVisible()
   await page.getByRole('button', { name: 'TRY AGAIN · 2 LIVES LEFT' }).click()
   await expect(page.getByText(/^REMEMBER ALL \d+$/)).toBeVisible()
+})
+
+// Two players in a memory room, each with a database line a test can slow.
+async function slowRoom(browser, label) {
+  const host = await newPlayer(browser)
+  const guest = await newPlayer(browser)
+  const lines = [await databaseLine(host.page), await databaseLine(guest.page)]
+  await onboard(host.page, 'Ada')
+  const roomUrl = await createRoom(host.page, label)
+  await joinViaInvite(guest.page, roomUrl, 'Bo')
+  return { host, guest, lines, roomUrl }
+}
+
+async function closeDuel(...players) {
+  expectNoPageErrors(...players)
+  for (const player of players) await player.context.close()
+}
+
+// B06-05: a cleared CHIMP TEST level leads to the next one, however slowly the
+// database answers.
+test('clearing a Chimp Test duel level moves both players up exactly one', async ({ browser }) => {
+  const { host, guest, lines } = await slowRoom(browser, 'CHIMP TEST')
+  const cells = []
+  for (let n = 1; n <= 4; n++) {
+    const label = await host.page.getByRole('button', { name: new RegExp(`, tile ${n}$`) }).getAttribute('aria-label')
+    cells.push(label.replace(/, tile \d+$/, ''))
+  }
+  const tap = (page, cell) => page.getByRole('button', { name: new RegExp(`^${cell}, (hidden )?tile`) }).click()
+  for (const player of [host, guest]) {
+    await expect(player.page.getByRole('button', { name: /, tile 1$/ })).toBeEnabled()
+  }
+  for (const cell of cells) await tap(host.page, cell)
+  for (const cell of cells.slice(0, 3)) await tap(guest.page, cell)
+  await expect(host.page.getByText('OP 3/4')).toBeVisible()
+  for (const line of lines) line.delayMs = 1000
+  await tap(guest.page, cells[3])
+
+  for (const { page } of [host, guest]) {
+    await expect(page.getByText(/^MEMORIZE/)).toBeVisible()
+    await expect(page.getByText('LEVEL 5', { exact: true })).toBeVisible()
+  }
+  await closeDuel(host, guest)
+})
+
+const answerBox = page => page.getByRole('textbox', { name: 'Your answer' })
+const skipReveal = async (...players) => {
+  for (const { page } of players) await page.getByRole('button', { name: /^GOT IT/ }).click()
+}
+
+// B15-01: a tie replays the level, and both players can answer the new number.
+test('a tied Number Memory round can be answered again', async ({ browser }) => {
+  const { host, guest } = await slowRoom(browser, 'NUMBER MEMORY')
+  await skipReveal(host, guest)
+  // No number starts with 0, so both miss at the first digit.
+  for (const { page } of [host, guest]) {
+    await answerBox(page).fill('0')
+    await page.getByRole('button', { name: 'SUBMIT' }).click()
+  }
+  await expect(host.page.getByText(/^TIE/)).toBeVisible()
+  await skipReveal(host, guest)
+
+  for (const { page } of [host, guest]) {
+    await expect(answerBox(page)).toBeEditable()
+    await expect(page.getByText(/SUBMITTED/)).toHaveCount(0)
+  }
+  await closeDuel(host, guest)
+})
+
+// B15-02: both players put the phone down during the reveal and come back late.
+test('opening a Number Memory duel after the reveal ran out goes to the answer', async ({ browser }) => {
+  const { host, guest, roomUrl } = await slowRoom(browser, 'NUMBER MEMORY')
+  // The reveal's deadline is stored once the number is on screen.
+  await expect(host.page.getByText('MEMORIZE THIS NUMBER')).toBeVisible()
+  await host.page.goto('about:blank')
+  await guest.page.goto('about:blank')
+  // Level 1 shows its number for 3 s.
+  await host.page.waitForTimeout(4000)
+  await host.page.goto(roomUrl)
+
+  await expect(answerBox(host.page)).toBeEditable()
+  await closeDuel(host, guest)
 })

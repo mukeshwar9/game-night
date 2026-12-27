@@ -206,10 +206,11 @@ export default function TriviaGame({
   const deadline = round && !needsOrder ? questionDeadline(round.qStartAt, timerScale) : null
   const remainingMs = deadline != null ? Math.max(0, deadline - serverNow) : null
   const timeUp = remainingMs != null && remainingMs <= 0
-  // Joined mid-match (seat wasn't part of the roster snapshotted at Q1, past
-  // question 0): spectate until next match. Computed from seat membership, not
-  // `scores` — a seated player who simply never answers Q1 must not be benched.
-  const joinedLate = isPlayer && (round?.qNum ?? 0) > 0 && !seatedAtStart.has(mySeat)
+  // Joined mid-match (past question 0, neither seated at Q1 as this page saw it
+  // nor holding a score): spectate until next match. The roster covers a player
+  // who never answers Q1; the score the coordinator seeds at Q1 covers one who
+  // reloads and so never saw it.
+  const joinedLate = isPlayer && (round?.qNum ?? 0) > 0 && !seatedAtStart.has(mySeat) && scores[mySeat] == null
 
   // ---- COORDINATOR: question → reveal + score, one idempotent transaction -------
   useEffect(() => {

@@ -120,43 +120,29 @@ export default function ChimpGame({
     })
   }, () => toast.error('CLAIM FAILED — CHECK CONNECTION'))
 
-  // When both players are done, one client advances the level. The whole
-  // patch (level + fresh layout + reset progress/done) is written in a
-  // single update() call so it lands atomically — no window where chimpLevel
-  // has moved on but chimpLayout/progress/done still describe the old round
-  // (that mismatch previously meant `layout[progress]` pointed past the new,
-  // shorter/older array and both players insta-lost next round).
-  // Deduplication across the two clients calling this concurrently is via a
-  // CAS on chimpLevel first: only the client that wins the CAS proceeds to
-  // write the round patch, so at most one patch is written per advance.
+  // When both players are done, one client advances the level. The level, the
+  // fresh layout and the reset progress/done land in one update(), so no window
+  // has the new level with the old round's layout. The two clients are
+  // deduplicated by a CAS on the start stamp, never on chimpLevel: this client
+  // sees its own write at once, and a level that moved before the layout did
+  // reads as another finished round and advances again.
   const tryAdvanceLevel = async () => {
     // Pre-condition from local state (watcher always has fresh values here)
     if (!(game.chimpDoneX ?? false) || !(game.chimpDoneO ?? false)) return
     const currentLevel = game.chimpLevel ?? CHIMP_START_LEVEL
+    const started = game.chimpRoundStartedAt ?? null
+    const nextStart = serverNow() + LEVEL_COUNTDOWN_MS
     let claimed = false
-    try {
-      await runTransaction(ref(db, `games/${gameId}/chimpLevel`), lvl => {
-        if ((lvl ?? CHIMP_START_LEVEL) !== currentLevel) return  // abort — already advanced
-        claimed = true
-        return currentLevel + 1
-      })
-    } catch { /* other client already advanced */ }
+    await runTransaction(ref(db, `games/${gameId}/chimpRoundStartedAt`), cur => {
+      if ((cur ?? null) !== started) return  // abort — already advanced
+      claimed = true
+      return nextStart
+    })
     if (!claimed) return
-    try {
-      await update(ref(db, `games/${gameId}`), {
-        ...buildChimpAdvance(currentLevel),
-        chimpRoundStartedAt: serverNow() + LEVEL_COUNTDOWN_MS,
-      })
-    } catch {
-      // The round patch failed to land after the level CAS succeeded — revert
-      // the level so the game doesn't sit on an advanced level with the old
-      // round's layout/progress/done still in place (the insta-lose bug).
-      try {
-        await runTransaction(ref(db, `games/${gameId}/chimpLevel`), lvl =>
-          lvl === currentLevel + 1 ? currentLevel : undefined)
-      } catch { /* best-effort revert */ }
-      toast.error('ROUND ADVANCE FAILED — CHECK CONNECTION')
-    }
+    await update(ref(db, `games/${gameId}`), {
+      ...buildChimpAdvance(currentLevel),
+      chimpRoundStartedAt: nextStart,
+    })
   }
 
   // The level resolves once both players have an outcome (resolveChimpLevel). Every

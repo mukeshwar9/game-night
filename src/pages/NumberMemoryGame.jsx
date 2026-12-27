@@ -64,15 +64,17 @@ export default function NumberMemoryGame({
   }, [])
   const serverNow = () => Date.now() + clockOffset
 
-  // Reset local state when round advances (level changes)
-  useEffect(() => {
-    if (round.level !== prevLevel.current) {
+  // Every new number opens with a reveal, a tie's replay of the same level
+  // included, so the answer box resets on the reveal rather than on the level.
+  const [prevPhase, setPrevPhase] = useState(round.phase)
+  if (prevPhase !== round.phase) {
+    setPrevPhase(round.phase)
+    if (round.phase === 'showing') {
       setLocalSubmitted(false)
       setGuessInput('')
       setInputError('')
-      prevLevel.current = round.level
     }
-  }, [round.level])
+  }
 
   // Arm the shared reveal deadline once, via CAS — whichever client gets here
   // first wins, so both players see the same absolute end time.
@@ -102,6 +104,7 @@ export default function NumberMemoryGame({
     }
     const showMs = showMsForLevel(round.level)
     const showUntil = round.showUntil ?? (serverNow() + LEVEL_COUNTDOWN_MS + showMs) // fallback until the CAS above lands
+    let interval = null
     const tick = () => {
       const remaining = showUntil - serverNow()
       setLeadIn(Math.max(0, Math.ceil((remaining - showMs) / 1000)))
@@ -112,9 +115,10 @@ export default function NumberMemoryGame({
         update(ref(db, `games/${gameId}/numRound`), { phase: 'recall' }).catch(() => {})
       }
     }
-    tick()
-    const interval = setInterval(tick, 100)
+    // The interval exists before the first tick: a reveal already over clears it.
+    interval = setInterval(tick, 100)
     timerRef.current = interval
+    tick()
     return () => clearInterval(interval)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- serverNow reads clockOffset via closure; recreating the ticker on every offset update would jitter the visible countdown
   }, [round.phase, round.level, round.showUntil, gameId])
