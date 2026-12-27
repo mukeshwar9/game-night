@@ -6,7 +6,7 @@
 //   page first.
 // - The button moves between press and release, which makes the tap no click.
 import { test, expect } from '@playwright/test'
-import { expectNoPageErrors, newPlayer, uidOf } from './helpers.js'
+import { databaseLine, expectNoPageErrors, newPlayer, uidOf } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
 
 const NS = 'demo-game-night-default-rtdb'
@@ -17,22 +17,9 @@ async function readNode(request, path) {
   return res.json()
 }
 
-// Passes the database's websocket through until `answering` is false, then
-// loses every message both ways while the socket stays open.
-async function databaseLine(page) {
-  const line = { answering: true, socket: null }
-  await page.routeWebSocket(/\/\.ws\?/, (socket) => {
-    const server = socket.connectToServer()
-    line.socket = socket
-    socket.onMessage((m) => { if (line.answering) server.send(m) })
-    server.onMessage((m) => { if (line.answering) socket.send(m) })
-  })
-  return line
-}
-
 const COMEBACKS = {
-  'the connection comes back': async (page, line) => { line.answering = true; await line.socket.close() },
-  'they reopen the page': async (page, line) => { line.answering = true; await page.reload() },
+  'the connection comes back': async (page, line) => { line.lost = null; await line.socket.close() },
+  'they reopen the page': async (page, line) => { line.lost = null; await page.reload() },
 }
 
 for (const [when, comeBack] of Object.entries(COMEBACKS)) {
@@ -52,7 +39,7 @@ for (const [when, comeBack] of Object.entries(COMEBACKS)) {
     })
 
     await test.step("LET'S PLAY leads Home although nothing answers", async () => {
-      line.answering = false
+      line.lost = 'everything'
       await page.getByRole('button', { name: "LET'S PLAY", exact: true }).click()
       await expect(page.getByText('HI, NOVA!')).toBeVisible()
       await expect(page.getByRole('heading', { name: 'PICK YOUR LOOK' })).toBeHidden()

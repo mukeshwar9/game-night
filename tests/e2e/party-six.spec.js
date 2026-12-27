@@ -3,23 +3,9 @@
 // their own face in the party header.
 import { test, expect } from '@playwright/test'
 import { DB_ORIGIN } from './emulator.js'
-import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } from './helpers.js'
+import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard, recordToasts, toastsSeen } from './helpers.js'
 
 const NAMES = ['Asha', 'Ben', 'Caro', 'Dev', 'Eli', 'Fay']
-
-// Keeps the words of every toast a page shows: one that came and went between
-// two checks still counts.
-const recordToasts = (page) => page.addInitScript(() => {
-  window.toastsSeen = []
-  new MutationObserver((records) => {
-    for (const node of records.flatMap(r => [...r.addedNodes])) {
-      if (!(node instanceof Element)) continue
-      // The first toast arrives inside its list, later ones on their own.
-      const toasts = node.matches('[data-sonner-toast]') ? [node] : node.querySelectorAll('[data-sonner-toast]')
-      for (const toast of toasts) window.toastsSeen.push(toast.textContent)
-    }
-  }).observe(document, { childList: true, subtree: true })
-})
 
 // Asked for: a member waiting while two others play is told their place in
 // line, in view below the party's faces, and never that the room is full.
@@ -29,7 +15,7 @@ async function expectPlaceInLine(page, words) {
   const faces = await page.getByTestId('shell-header').boundingBox()
   expect((await notice.boundingBox()).y).toBeGreaterThanOrEqual(faces.y + faces.height)
 }
-const roomFullToasts = (page) => page.evaluate(() => window.toastsSeen.filter(words => /ROOM'S FULL/.test(words)))
+const roomFullToasts = async (page) => (await toastsSeen(page)).filter(words => /ROOM'S FULL/.test(words))
 
 test('six friends stay together through a two-player game and BACK TO PARTY', async ({ browser }) => {
   test.setTimeout(300_000)
