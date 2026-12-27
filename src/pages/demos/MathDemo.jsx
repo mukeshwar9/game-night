@@ -75,15 +75,18 @@ export default function MathDemo() {
       setStreak(outcome.stats.streak)
       return { by, correct: outcome.correct, pts: outcome.pts, answer: cq.answer, explanation: cq.explanation }
     }
+    // Only a right answer moves its own player on inside scoreMathAnswer, so
+    // both are advanced here: a player left behind is marked against old sums.
     if (by === 'you') {
       const outcome = scoreMathAnswer(youStatsRef.current, { seed, answer: submitted, elapsed, config: DEMO_CONFIG })
       setLastResult(pitch(outcome, setYouScore, setYouStreak, youStatsRef))
-      // The non-answerer still advances so both keep the shared question stream.
+      youStatsRef.current = advanceMathQuestion(youStatsRef.current, qIndex)
       botStatsRef.current = advanceMathQuestion(botStatsRef.current, qIndex)
       setBotScore(botStatsRef.current.score)
     } else {
       const outcome = scoreMathAnswer(botStatsRef.current, { seed, answer: submitted, elapsed, config: DEMO_CONFIG })
       setLastResult(pitch(outcome, setBotScore, setBotStreak, botStatsRef))
+      botStatsRef.current = advanceMathQuestion(botStatsRef.current, qIndex)
       youStatsRef.current = advanceMathQuestion(youStatsRef.current, qIndex)
       setYouScore(youStatsRef.current.score)
     }

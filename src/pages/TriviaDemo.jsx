@@ -123,6 +123,8 @@ export default function TriviaDemo() {
     const t = setTimeout(() => {
       if (qNum + 1 >= MATCH_QUESTIONS) setPhase('end')
       else {
+        // lockIn refuses a second answer, so the ref must not carry over.
+        answersRef.current = {}
         setQNum(n => n + 1)
         setPhase('question')
       }

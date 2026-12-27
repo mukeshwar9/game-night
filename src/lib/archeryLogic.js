@@ -82,6 +82,13 @@ export function archerySeats(seatUids = {}) {
   return ARCHERY_SEATS.filter(seat => typeof seatUids?.[seat] === 'string' && seatUids[seat].length > 0)
 }
 
+// The room's WHO GOES FIRST pick (or the last loser, on a rematch) opens every
+// end: the archer of the first arrow, or whoever is on turn before it.
+function shootingOrder(game, seats) {
+  const first = seats.indexOf(normalizeShots(game.archeryShots)[0]?.by ?? game.currentTurn)
+  return first > 0 ? [...seats.slice(first), ...seats.slice(0, first)] : seats
+}
+
 export function arrowTurn(shotCount, seats, format = 'standard') {
   const order = seats.length ? seats : ARCHERY_SEATS.slice(0, 2)
   const ends = ARCHERY_FORMATS[archeryFormat(format)].ends
@@ -182,7 +189,7 @@ export function advanceArcheryTimeout(game, seats) {
   let next = game
   let count = 0
   while (count < ARROWS_PER_END && next.status === 'playing' && (next.archeryPhase || 'main') === 'main') {
-    const slot = arrowTurn(normalizeShots(next.archeryShots).length, seats, archeryFormat(next.archeryFormat))
+    const slot = arrowTurn(normalizeShots(next.archeryShots).length, shootingOrder(next, seats), archeryFormat(next.archeryFormat))
     if (slot.seat !== next.currentTurn) break
     const delta = advanceArcheryShot(next, { by: next.currentTurn, ax: 900, ay: 900, dr: 600, sway: 0 }, seats)
     if (!delta) break
@@ -226,7 +233,8 @@ export function advanceArcheryShot(game, shot, seats) {
     return { archeryShootOffShots: shootOffShots, currentTurn: tied[shootOffShots.length % tied.length] }
   }
 
-  const turn = arrowTurn(mainShots.length, seats, format)
+  const order = shootingOrder(game, seats)
+  const turn = arrowTurn(mainShots.length, order, format)
   if (shot.by !== turn.seat || turn.complete) return null
   const config = ARCHERY_FORMATS[format]
   const distance = config.distances[turn.end] ?? 70
@@ -237,7 +245,7 @@ export function advanceArcheryShot(game, shot, seats) {
   }
   const archeryShots = appendShot(game.archeryShots, savedShot)
   const nextCount = mainShots.length + 1
-  const nextTurn = arrowTurn(nextCount, seats, format)
+  const nextTurn = arrowTurn(nextCount, order, format)
   if (!nextTurn.complete) return { archeryShots, currentTurn: nextTurn.seat }
 
   const decision = matchResult(archeryShots, seats, seed, format)

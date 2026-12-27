@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import {
   COURT_W, COURT_H, PUCK_R, MALLET_R, MAX_MALLET_SPEED,
   createState, step, computeAI, getWinner,
 } from './airhockeyLogic'
+import { mulberry32 } from './detMath'
 
 const IDLE = () => ({
   X: { x: COURT_W / 2, y: COURT_H - 0.25 },
@@ -252,5 +253,46 @@ describe('computeAI', () => {
     const easyDist = Math.hypot(easy.x - s.mallets.O.x, easy.y - s.mallets.O.y)
     const hardDist = Math.hypot(hard.x - s.mallets.O.x, hard.y - s.mallets.O.y)
     expect(hardDist).toBeGreaterThanOrEqual(easyDist)
+  })
+})
+
+// B01-01: solo AIR HOCKEY must go on after a goal. The re-served puck rests in
+// the CPU half, where only the CPU's mallet can reach it.
+describe('the CPU plays a puck that rests in its own half', () => {
+  const DT = 1 / 120
+  afterEach(() => vi.restoreAllMocks())
+
+  // The CPU alone, as the solo page drives it, while the player stands still.
+  // True once the puck is in the player's reach or in a goal.
+  function puckLeaves(start, difficulty) {
+    // The CPU aims with a random error; a seeded one replays the same shots.
+    vi.spyOn(Math, 'random').mockImplementation(mulberry32(1))
+    let s = start
+    for (let i = 0; i < 20 * 120; i++) {
+      const r = step(s, { X: { x: 0.06, y: COURT_H - MALLET_R }, O: computeAI(s, difficulty, DT) }, DT)
+      s = r.state
+      if (r.events.some(e => e.type === 'goal')) return true
+      if (s.puck.y > COURT_H / 2 - PUCK_R) return true
+    }
+    return false
+  }
+
+  it.each(['easy', 'normal', 'hard'])('%s: restarts play after the player scores', (difficulty) => {
+    const shot = { ...createState(), serveTimer: 0, puck: { x: COURT_W / 2, y: PUCK_R, vx: 0, vy: -1 } }
+    const goal = run(shot, () => ({ X: { x: 0.06, y: COURT_H - MALLET_R }, O: { x: 0.9, y: 0.4 } }), 20)
+    expect(goal.state.score.X).toBe(1)
+    expect(puckLeaves(goal.state, difficulty)).toBe(true)
+  })
+
+  it.each(['easy', 'normal', 'hard'])('%s: moves a puck stopped anywhere the player cannot reach', (difficulty) => {
+    const stuck = []
+    for (let x = PUCK_R; x <= COURT_W - PUCK_R; x += 0.093) {
+      // A mallet in the lower half reaches no puck above H/2 - PUCK_R.
+      for (let y = PUCK_R; y < COURT_H / 2 - PUCK_R; y += 0.085) {
+        const s = { ...createState(), serveTimer: 0, puck: { x, y, vx: 0, vy: 0 } }
+        if (!puckLeaves(s, difficulty)) stuck.push([x.toFixed(3), y.toFixed(3)])
+      }
+    }
+    expect(stuck).toEqual([])
   })
 })

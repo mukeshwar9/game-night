@@ -121,14 +121,20 @@ export async function roomMenuPick(page, name) {
 // The page's websocket to the database, able to lose messages while it stays
 // open, as a phone that drops off the network does: 'everything' both ways, or
 // only the 'answers', so that a write lands without the page hearing of it.
+// `delayMs` holds every answer back that long, in order, as a slow network does.
 // Call before the page navigates.
 export async function databaseLine(page) {
-  const line = { lost: null, socket: null }
+  const line = { lost: null, delayMs: 0, socket: null }
   await page.routeWebSocket(/\/\.ws\?/, (socket) => {
     const server = socket.connectToServer()
     line.socket = socket
+    let last = Promise.resolve()
     socket.onMessage((m) => { if (line.lost !== 'everything') server.send(m) })
-    server.onMessage((m) => { if (!line.lost) socket.send(m) })
+    server.onMessage((m) => {
+      if (line.lost) return
+      const due = new Promise(resolve => setTimeout(resolve, line.delayMs))
+      last = Promise.all([last, due]).then(() => { try { socket.send(m) } catch { /* page closed */ } })
+    })
   })
   return line
 }

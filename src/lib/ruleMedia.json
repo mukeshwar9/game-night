@@ -165,8 +165,8 @@
         }
       ],
       "bytes": {
-        "light": 36360,
-        "dark": 32073
+        "light": 39779,
+        "dark": 32874
       },
       "sources": [
         "src/components/AirHockeyTable.jsx",
@@ -188,8 +188,8 @@
         "src/lib/turnedCourtLogic.js",
         "src/pages/AirHockeyDemo.jsx"
       ],
-      "sourceHash": "0cc11d40ebb7",
-      "assetHash": "6a4a5c840eb4"
+      "sourceHash": "9d461f88e2bf",
+      "assetHash": "7d7f30c572e4"
     },
     "animalstack": {
       "w": 202,
@@ -367,8 +367,8 @@
         }
       ],
       "bytes": {
-        "light": 61505,
-        "dark": 58784
+        "light": 63619,
+        "dark": 57665
       },
       "sources": [
         "src/components/ArcheryRange.jsx",
@@ -392,8 +392,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/ArcheryDemo.jsx"
       ],
-      "sourceHash": "3f18432f1662",
-      "assetHash": "b9bc1924c027"
+      "sourceHash": "dda026d92366",
+      "assetHash": "a9449c4eb652"
     },
     "archery4": {
       "w": 154,
@@ -464,8 +464,8 @@
         }
       ],
       "bytes": {
-        "light": 40128,
-        "dark": 41895
+        "light": 53629,
+        "dark": 53182
       },
       "sources": [
         "src/components/ArcheryRange.jsx",
@@ -489,8 +489,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/ArcheryDemo.jsx"
       ],
-      "sourceHash": "3f18432f1662",
-      "assetHash": "7ec3bc303f16"
+      "sourceHash": "dda026d92366",
+      "assetHash": "40e4c5e03378"
     },
     "artillery": {
       "w": 266,
@@ -4954,8 +4954,8 @@
         }
       ],
       "bytes": {
-        "light": 42559,
-        "dark": 38547
+        "light": 44746,
+        "dark": 39076
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -5030,8 +5030,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "4df6521c9e7c",
-      "assetHash": "c138c8ef342e"
+      "sourceHash": "af8330408f69",
+      "assetHash": "efa753934624"
     },
     "minesweeper": {
       "w": 338,
@@ -8084,7 +8084,7 @@
     },
     "trivia": {
       "w": 374,
-      "h": 288,
+      "h": 306,
       "steps": [
         {
           "cap": "objective",
@@ -8095,7 +8095,7 @@
             "h": 98
           },
           "w": 374,
-          "h": 288,
+          "h": 306,
           "dark": {
             "box": {
               "x": 1,
@@ -8137,7 +8137,7 @@
             "h": 98
           },
           "w": 374,
-          "h": 288,
+          "h": 306,
           "dark": {
             "box": {
               "x": 1,
@@ -8151,8 +8151,8 @@
         }
       ],
       "bytes": {
-        "light": 55403,
-        "dark": 45082
+        "light": 55347,
+        "dark": 47075
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -8191,8 +8191,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/TriviaDemo.jsx"
       ],
-      "sourceHash": "958ffd9fe0ae",
-      "assetHash": "e2384021c8ba"
+      "sourceHash": "c5b0603c8f86",
+      "assetHash": "53177ab68176"
     },
     "tron": {
       "w": 268,
@@ -9226,7 +9226,7 @@
       "assetHash": "493abb518476"
     }
   },
-  "commit": "5b3e03bd",
+  "commit": "a4e46b19",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",
