@@ -34,7 +34,9 @@ export default function RoomHeader({ label, gameId, watching = 0, onHome, onFocu
       <BackButton as={Link} to="/" onClick={onHome} label="Home" />
       <div className={cn('flex-1 min-w-0', !compact && 'game-room-meta')}>
         <p className="font-pixel text-[11px] leading-tight tracking-wider text-retro-text truncate">{label}</p>
-        <p className="mt-1 flex items-center gap-2 font-pixel text-[8px] leading-tight tracking-widest text-retro-dim whitespace-nowrap">
+        {/* On a narrow phone the watcher count takes a third line. The three lines
+            stay within the buttons' 44 px, so the row keeps its height. */}
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 font-pixel text-[8px] leading-tight tracking-widest text-retro-dim whitespace-nowrap">
           <span>ROOM <span className="text-retro-p1">{gameId}</span></span>
           {watching > 0 && <span>{watching} WATCHING</span>}
         </p>
