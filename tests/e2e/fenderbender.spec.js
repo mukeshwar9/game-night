@@ -63,3 +63,29 @@ test('Fender Bender: three people on one phone, pads drive their own cars', asyn
   await page.mouse.up()
   expect(errors).toEqual([])
 })
+
+// Intent (speed hunt): the night-and-day vignette never moves, so it is not repainted every frame.
+test('Fender Bender: the still layers are painted once, and again only when the theme changes', async ({ page }) => {
+  // The vignette is the one centred gradient from 35% to 75% of the court, so it counts repaints.
+  await page.addInitScript(() => {
+    window.__vignette = 0
+    const radial = CanvasRenderingContext2D.prototype.createRadialGradient
+    CanvasRenderingContext2D.prototype.createRadialGradient = function (...args) {
+      if (args[0] === args[3] && args[1] === args[4] && Math.abs(args[2] / args[5] - 0.35 / 0.75) < 1e-9) window.__vignette += 1
+      return radial.apply(this, args)
+    }
+  })
+  await page.goto('/local/fenderbender')
+  await page.getByTestId('fender-play').click()
+  await expect(page.getByTestId('fender-arena')).toBeVisible()
+  const vignettesInOneSecond = () => page.evaluate(() => new Promise((done) => {
+    const before = window.__vignette
+    setTimeout(() => done(window.__vignette - before), 1000)
+  }))
+  await expect.poll(() => page.evaluate(() => window.__vignette)).toBeGreaterThan(0)
+  await expect.poll(vignettesInOneSecond).toBe(0)
+
+  const painted = await page.evaluate(() => window.__vignette)
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'midnight'))
+  await expect.poll(() => page.evaluate(() => window.__vignette)).toBeGreaterThan(painted)
+})
