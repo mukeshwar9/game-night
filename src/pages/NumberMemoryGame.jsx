@@ -38,7 +38,6 @@ export default function NumberMemoryGame({
   const [submitting, runSubmit] = useBusy()
   const [clockOffset, setClockOffset] = useState(0)
   const timerRef = useRef(null)
-  const prevLevel = useRef(round.level)
   const prevAnswerX = useRef(round.answerX)
   const prevAnswerO = useRef(round.answerO)
   const [claimBusy, runClaim] = useBusy()
