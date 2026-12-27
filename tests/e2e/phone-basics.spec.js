@@ -201,7 +201,7 @@ test('a tab tapped while a closed sheet is still stepping back opens and stays',
       document.querySelector('nav[aria-label="Primary"] a[href="/profile"]').click()
     }
   })
-  await sheet.getByRole('button', { name: 'CLOSE', exact: true }).tap()
+  await sheet.getByRole('button', { name: 'Close', exact: true }).tap()
   // Before the step lands PROFILE may be showing either way.
   await page.waitForFunction(() => window.steppedBack)
   await expect(page).toHaveURL(/\/profile$/)
