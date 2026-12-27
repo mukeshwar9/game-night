@@ -4,6 +4,7 @@
 // them (a scene edit without a regenerate fails here).
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { CUT_PAPER, cutPaperLoopUrl, cutPaperLoopUrlFor, cutPaperStillAt, cutPaperStillUrl } from './gameArtLogic'
 import { GLYPHS } from './artGlyphs'
@@ -11,7 +12,7 @@ import { OUT, sourceHash } from '../../scripts/cut-paper-art/build.mjs'
 
 const gameArtSrc = readFileSync(new URL('../components/GameArt.jsx', import.meta.url), 'utf8')
 const types = [...gameArtSrc.match(/const ART_TYPES = new Set\(\[([\s\S]*?)\]\)/)[1].matchAll(/'([a-z0-9]+)'/g)].map(m => m[1])
-const scenesDir = new URL('../../scripts/cut-paper-art/scenes/', import.meta.url).pathname
+const scenesDir = fileURLToPath(new URL('../../scripts/cut-paper-art/scenes/', import.meta.url))
 const sceneSrc = readdirSync(scenesDir).filter(f => f.endsWith('.js')).map(f => readFileSync(join(scenesDir, f), 'utf8')).join('\n')
 
 // width × height from a WebP's first chunk (lossy VP8, lossless VP8L or extended VP8X).
@@ -85,7 +86,7 @@ describe('cut paper art', () => {
   })
 
   it('vendors only the pinned MIT kit files, with their licence', () => {
-    const vendor = new URL('../../scripts/cut-paper-art/vendor/', import.meta.url).pathname
+    const vendor = fileURLToPath(new URL('../../scripts/cut-paper-art/vendor/', import.meta.url))
     expect(readdirSync(vendor).sort()).toEqual(['LICENSE', 'README.md', 'core.js', 'cut-paper-kit.js'])
     expect(readFileSync(join(vendor, 'LICENSE'), 'utf8')).toMatch(/MIT License/)
     expect(readFileSync(join(vendor, 'README.md'), 'utf8')).toMatch(/7e5eb56feb2dd573f890e1b7b34748af43d58263/)
