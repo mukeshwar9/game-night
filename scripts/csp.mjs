@@ -28,7 +28,11 @@ export function inlineScripts(html) {
 }
 
 // The e2e app talks to the local emulators on 127.0.0.1, which the production
-// policy (rightly) does not allow: add them for that run only.
+// policy (rightly) does not allow: add them for that run only. script-src and
+// frame-src are for the database client's long polling fallback, which loads
+// scripts in a frame; the policy allows the hosted database both.
 export function withEmulatorOrigins(csp) {
-  return csp.replace(/connect-src /, "connect-src http://127.0.0.1:* ws://127.0.0.1:* ")
+  return csp
+    .replace(/connect-src /, 'connect-src http://127.0.0.1:* ws://127.0.0.1:* ')
+    .replace(/(script|frame)-src /g, '$1-src http://127.0.0.1:* ')
 }
