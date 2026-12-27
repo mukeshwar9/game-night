@@ -13,6 +13,8 @@ The room/invite/Firebase/presence layer is game-agnostic. `src/lib/games.js` is 
 
 For full step-by-step detail (tests, sounds/presence you get for free, when to reach for the hooks below) see the `add-a-game` skill.
 
+A game with `hidden: true` is offered in no list but still resolves through `getGameConfig` and `isKnownGameType`. A new list of games must read `LISTED_GAMES`, never `GAME_TYPES`.
+
 ## `applyMove` / `boardProps` hooks
 
 For games that don't fit the standard place-symbol → flip-turn → check-winner shape (extra turn on completion, multiple state arrays, non-turn-based state), supply these instead of `getWinner`:

@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest'
+import { getGameConfig } from './games'
 if (typeof globalThis.localStorage === 'undefined') globalThis.localStorage = { getItem: () => null, setItem: () => {} }
-let PUBLIC_ROOM_TTL_MS, getPublicGameTypes, normalizePublicRooms, publicRoomEntry, isListableRoom, listingHost, isPublicGameType
+let PUBLIC_ROOM_TTL_MS, getPublicGameTypes, normalizePublicRooms, publicRoomEntry, isListableRoom, listingHost, isPublicGameType, offersPublicPlay
 beforeAll(async () => {
-  ;({ PUBLIC_ROOM_TTL_MS, getPublicGameTypes, normalizePublicRooms, publicRoomEntry, isListableRoom, listingHost, isPublicGameType } = await import('./matchmaking'))
+  ;({ PUBLIC_ROOM_TTL_MS, getPublicGameTypes, normalizePublicRooms, publicRoomEntry, isListableRoom, listingHost, isPublicGameType, offersPublicPlay } = await import('./matchmaking'))
 })
 describe('matchmaking helpers', () => {
   it('exposes base two-player games and the N-player races only', () => {
@@ -30,6 +31,13 @@ describe('matchmaking helpers', () => {
       expect(getPublicGameTypes().some(g => g.type === type)).toBe(false)
     }
     expect(isPublicGameType('tictactoe')).toBe(true)
+  })
+  // Intent: the v1 line-up. A hidden or folded game's link still opens, and must
+  // not offer a public room the lobby would refuse to create.
+  it('offers public play from a card, never from a hidden game or a mode', () => {
+    expect(offersPublicPlay(getGameConfig('sim'))).toBe(false)
+    expect(offersPublicPlay(getGameConfig('gomoku'))).toBe(false)
+    expect(offersPublicPlay(getGameConfig('tictactoe'))).toBe(true)
   })
   it('sets a bounded expiry for public rooms', () => {
     const entry = publicRoomEntry({ gameId: 'A', gameType: 'tictactoe', hostUid: 'u1', now: 500 })

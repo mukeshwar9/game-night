@@ -12,12 +12,12 @@ test('jump back in follows a switch that keeps the same seats', async ({ browser
   const host = await newPlayer(browser)
   const guest = await newPlayer(browser)
 
-  await test.step('a party of two starts Sim', async () => {
+  await test.step('a party of two starts Connect Four', async () => {
     await onboard(host.page, 'Hana')
     await host.page.getByTestId('start-party').click()
     await host.page.waitForURL(ROOM_URL)
     await joinViaInvite(guest.page, host.page.url(), 'Gus')
-    await host.page.locator('[data-game="sim"]').click()
+    await host.page.locator('[data-game="connectfour"]').click()
     await expect(host.page.getByText('YOUR TURN')).toBeVisible()
     await expect(guest.page.getByText("HANA'S TURN")).toBeVisible()
   })
@@ -35,11 +35,11 @@ test('jump back in follows a switch that keeps the same seats', async ({ browser
     await expect(host.page.getByText('YOU WIN!').first()).toBeVisible()
   })
 
-  await test.step('both Homes offer Tic Tac Toe and not Sim', async () => {
+  await test.step('both Homes offer Tic Tac Toe and not Connect Four', async () => {
     for (const { page } of [host, guest]) {
       await page.goto('/')
       await expect(tiles(page).first()).toContainText('TIC TAC TOE')
-      await expect(tiles(page).filter({ hasText: /^SIM/ })).toHaveCount(0)
+      await expect(tiles(page).filter({ hasText: /^CONNECT FOUR/ })).toHaveCount(0)
     }
   })
 

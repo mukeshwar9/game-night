@@ -1,5 +1,5 @@
 // @ts-check
-import { GAME_TYPES, getGameConfig } from './games'
+import { LISTED_GAMES, getGameConfig } from './games'
 
 // Which registry entries a GamePicker may offer. Pure, so the in-room
 // switcher's seat-family rule and the solo hub's allow-list are unit-tested
@@ -19,13 +19,16 @@ export function makePickerScope({ excludeType = null, allowTypes = null, crossFa
   const excludeCfg = excludeType ? getGameConfig(excludeType) : null
   const wrongFamily = (t) => !allowed && !!excludeCfg && !crossFamily && !!t.nPlayer !== !!excludeCfg.nPlayer
   // Shared by the grid and search: off-limits whether listed or found by name.
-  const isOffLimits = (t) => t.type === excludeType || (allowed ? !allowed.has(t.type) : wrongFamily(t))
+  const isOffLimits = (t) => !!t.hidden || t.type === excludeType || (allowed ? !allowed.has(t.type) : wrongFamily(t))
+  // A card that holds folded games leaves the grid while its own game is on, so
+  // the others are listed by themselves then, or they could not be switched to.
+  const orphaned = (t) => t.variantOf === excludeType && !!excludeCfg?.holdsFolds
   return {
     // Grid entries: variants are never listed on their own — they are reached
     // through their base game's MODES button (or by search).
-    isHidden: (t) => !!t.variantOf || isOffLimits(t),
+    isHidden: (t) => (!!t.variantOf && !orphaned(t)) || isOffLimits(t),
     isOffLimits,
     // A base game's variants that this picker may offer.
-    variantsFor: (baseType) => GAME_TYPES.filter(t => t.variantOf === baseType && !isOffLimits(t)),
+    variantsFor: (baseType) => LISTED_GAMES.filter(t => t.variantOf === baseType && !isOffLimits(t)),
   }
 }

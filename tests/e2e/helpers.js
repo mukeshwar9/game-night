@@ -2,6 +2,7 @@
 // context, so it has its own localStorage/IndexedDB and therefore its own
 // anonymous Auth-emulator uid — exactly like two people on two devices.
 import { expect } from '@playwright/test'
+import { readGameTypes } from './registry.js'
 
 export const ROOM_URL = /\/game\/[A-Z0-9]{6}$/
 // ErrorBoundary.jsx's heading — seeing it means a render crashed.
@@ -46,10 +47,13 @@ export async function onboard(page, name) {
 
 // GAMES (friend intent) → game card → INVITE FRIEND: a single-game room, the
 // path Home's PLAY WITH FRIENDS used before START A PARTY. Returns the room URL.
+// A game with no card of its own (hidden or folded) opens by its link.
 export async function createRoom(page, gameLabel) {
-  await page.goto('/games?intent=friend')
+  const entry = readGameTypes().find(g => g.label === gameLabel)
+  const link = entry?.offCard ? `&game=${entry.type}` : ''
+  await page.goto(`/games?intent=friend${link}`)
   await expect(page.getByRole('heading', { name: 'CHOOSE YOUR GAME' })).toBeVisible()
-  await page.getByRole('button', { name: new RegExp(`^${gameLabel}\\b`) }).first().click()
+  if (!link) await page.getByRole('button', { name: new RegExp(`^${gameLabel}\\b`) }).first().click()
   const sheet = page.getByRole('dialog', { name: new RegExp(`^${gameLabel}\\b`) })
   await sheet.getByRole('button', { name: /^INVITE FRIEND/ }).click()
   await page.waitForURL(ROOM_URL)

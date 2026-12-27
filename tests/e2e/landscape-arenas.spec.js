@@ -4,6 +4,10 @@
 // stay as they were upright and on a computer.
 import { test, expect } from '@playwright/test'
 import { newPlayer, createRoom, joinViaInvite, completeOnboarding, onboard, expectNoPageErrors, ROOM_URL } from './helpers'
+import { DB_ORIGIN } from './emulator.js'
+
+const NS = 'demo-game-night-default-rtdb'
+const roomId = (url) => new URL(url).pathname.split('/').pop()
 
 // What Chrome leaves of a Pixel 4a's screen on its side, and upright.
 const SIDEWAYS = { viewport: { width: 801, height: 308 }, isMobile: true, hasTouch: true }
@@ -82,6 +86,20 @@ async function startParty(browser, options) {
 async function playInParty({ page }, label) {
   await page.getByLabel('Search games').fill(label.toLowerCase())
   await page.getByRole('button', { name: `Play ${label}` }).click()
+}
+
+// A hidden game is in no list, so no lobby starts it, while a room already on
+// it still runs: the party picks TRON, whose seats and scores are the same
+// shape, and the room is then moved on in the database.
+async function moveToHidden(alice, bob, type) {
+  await playInParty(alice, 'TRON')
+  await expect(bob.page.getByTestId('start-prompt')).toBeVisible({ timeout: 30_000 })
+  const moved = await fetch(`${DB_ORIGIN}/games/${roomId(alice.page.url())}.json?ns=${NS}`, {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer owner' },
+    body: JSON.stringify({ gameType: type, [`${type}ScoreX`]: 0, [`${type}ScoreO`]: 0, tronScoreX: null, tronScoreO: null }),
+  })
+  expect(moved.ok).toBe(true)
 }
 
 test.describe('phone held sideways', () => {
@@ -207,7 +225,7 @@ test.describe('phone held sideways', () => {
 
   test('in a party the SUMO ring is whole and PUSH stands above the chat', async ({ browser }) => {
     const { alice, bob } = await startParty(browser, SIDEWAYS)
-    await playInParty(alice, 'SUMO')
+    await moveToHidden(alice, bob, 'sumo')
     const push = bob.page.getByRole('button', { name: 'PUSH', exact: true })
     await expect(push).toBeVisible({ timeout: 30_000 })
     const court = await courtOf(bob.page).boundingBox()
@@ -227,7 +245,8 @@ test.describe('phone held sideways', () => {
   // court shorter than the lines beside it.
   test('in a party the start prompt stays in the court and the SPACE DUEL buttons above the chat', async ({ browser }) => {
     const { alice, bob } = await startParty(browser, SIDEWAYS)
-    await playInParty(alice, 'SPACE DUEL')
+    await moveToHidden(alice, bob, 'spaceduel')
+    await expect(bob.page.getByRole('button', { name: 'thrust', exact: true })).toBeVisible({ timeout: 30_000 })
 
     const prompt = bob.page.getByTestId('start-prompt')
     await expect(prompt).toContainText('TO START', { timeout: 30_000 })

@@ -13,7 +13,10 @@ export const PUBLIC_ROOM_TTL_MS = 24 * 60 * 60 * 1000
 // Peer-to-peer real-time games (`p2p`) stay out of the public lobby: without a
 // TURN relay they often fail to connect on mobile carriers, and strangers would
 // see each other's IP address. Friends and private invite links still work.
-const isPublicCfg = cfg => !!cfg && !cfg.variantOf && !cfg.p2p && (!cfg.nPlayer || !!cfg.race)
+const isPublicCfg = cfg => !!cfg && !cfg.hidden && !cfg.variantOf && !cfg.p2p && (!cfg.nPlayer || !!cfg.race)
+// PLAY PUBLIC preselects its game in the public lobby, which refuses to create a
+// room for a hidden game or a mode. A link still opens either one's options.
+export const offersPublicPlay = game => !game.hidden && !game.variantOf
 export function getPublicGameTypes() { return GAME_TYPES.filter(isPublicCfg) }
 export function isPublicGameType(gameType) { return isPublicCfg(getGameConfig(gameType)) }
 // Who a public room is waiting with: the X seat of a 2P room with O still

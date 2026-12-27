@@ -9,17 +9,12 @@ import { posterTypeFor } from './posterTypes'
 import { renderPoster } from './renderPoster'
 import { POSTER_SCENES } from './scenes'
 
-// The v1 line-up's answer: these games are hidden, or folded into another game's
-// card, so they get no drawing.
-const HIDDEN = 'ataxx bluff breakthrough connectfour5 chomp docking hex kamisado lanterns loa nback orderchaos quarto santorini sim spaceduel splitsignal sumo tictactoe4 twotruths verbalmemory yavalath'.split(' ')
-const FOLDED = 'archery4 chainreaction6 chimp cupshuffle dotsandboxes4 dustkick gomoku kimsgame nametags numbermemory pairs4 dice-big pulpharvest updraftduo visualmemory whatchanged wordcoop wordrace'.split(' ')
-
 const drawn = Object.keys(POSTER_SCENES)
 
 describe('POP POSTER drawings', () => {
   it('has a drawing for every game that keeps its card', () => {
     const missing = GAME_TYPES
-      .filter(g => !HIDDEN.includes(g.type) && !FOLDED.includes(g.type))
+      .filter(g => !g.hidden && !g.variantOf)
       .filter(g => !posterTypeFor(g.type) && !posterTypeFor(g.variantOf))
       .map(g => g.type)
     expect(missing).toEqual([])

@@ -1,4 +1,4 @@
-import { getPlayerTag, getGameConfig } from '../lib/games'
+import { cardName, getPlayerTag, getGameConfig } from '../lib/games'
 import { GameArt } from './GameArt'
 import { cn } from '@/lib/utils'
 import PixelDots from './loading/PixelDots'
@@ -8,8 +8,8 @@ import CardTag from './CardTag'
 // (players · duration, plus the blurb from sm up). Two columns on a phone
 // keep the 60-game catalog to about half the old tile grid's scroll.
 // Variant entries (`game.variantOf` set — e.g. ULTIMATE TTT surfaced
-// directly via search) display their own label/blurb but fall back to the
-// base game's icon since variants don't carry one.
+// directly via search) display their own label/blurb, and their base game's
+// picture when they have none. A base card can carry a wider name (`cardLabel`).
 // Tapping the row opens GameOptionsSheet on the Games page (see `handleTap`
 // in GamePicker.jsx); in GameSwitcher's in-room picker it proposes the
 // switch, and `onModes` (optional) adds a MODES button for games with
@@ -19,10 +19,9 @@ import CardTag from './CardTag'
 export default function GameCard({ game, onTap, onModes, loadingType, disabled, isFav, onToggleFav, layout = 'row', tag = null }) {
   const { type, variantOf } = game
   const base = variantOf ? getGameConfig(variantOf) : null
-  const label = variantOf ? (game.variantLabel || game.label) : game.label
-  const desc = variantOf ? (game.variantBlurb || game.desc) : game.desc
-  const Icon = variantOf ? (base?.Icon || game.Icon) : game.Icon
-  const artType = variantOf || type
+  const label = variantOf ? (game.variantLabel || game.label) : cardName(game)
+  const desc = variantOf ? (game.variantBlurb || game.desc) : (game.cardDesc || game.desc)
+  const Icon = game.Icon || base?.Icon
   // Settings → LOOK & FEEL → GAME ART (PIXEL SCENE default, OBJECT, CAST, ICONS).
   const isBusy = disabled ?? !!loadingType
   const isLoading = loadingType === type
@@ -53,7 +52,7 @@ export default function GameCard({ game, onTap, onModes, loadingType, disabled, 
             <span className={'absolute inset-0 flex items-center justify-center text-retro-text [&_svg]:w-1/2 [&_svg]:h-1/2 sm:[&_svg]:w-2/3 sm:[&_svg]:h-2/3'}>
               {Icon && <Icon />}
             </span>
-            <GameArt type={artType} className="absolute inset-0 w-full h-full block" />
+            <GameArt type={game.type} base={game.variantOf} className="absolute inset-0 w-full h-full block" />
           </span>
           {tag && <CardTag tag={tag} className="absolute top-3.5 left-3.5" />}
           <span className="block px-1 pt-2 pb-1">
@@ -171,7 +170,7 @@ export default function GameCard({ game, onTap, onModes, loadingType, disabled, 
           {/* Mono icon underneath; the illustrated art tile covers it when
               this game has one (GameArt returns null otherwise). */}
           {Icon && <Icon />}
-          <GameArt type={artType} className="absolute inset-0 w-full h-full block" />
+          <GameArt type={game.type} base={game.variantOf} className="absolute inset-0 w-full h-full block" />
         </span>
         <span className="flex-1 min-w-0">
           <span className="block font-pixel text-[9px] text-retro-text leading-snug line-clamp-2 [overflow-wrap:anywhere]">{label}</span>

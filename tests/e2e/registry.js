@@ -12,7 +12,13 @@ export function readGameTypes() {
   const starts = [...source.matchAll(/^ {4}type: '([a-z0-9-]+)'/gm)]
   return starts.map((match, i) => {
     const entry = source.slice(match.index, starts[i + 1]?.index ?? source.length)
-    return { type: match[1], solo: /\bsolo:\s*true\b/.test(entry) }
+    return {
+      type: match[1],
+      solo: /\bsolo:\s*true\b/.test(entry),
+      label: /^.*?label: '([^']+)'/.exec(entry)?.[1] ?? null,
+      // No card carries this label: hidden, folded into another card, or renamed on it.
+      offCard: /^ {4}(hidden: true|variantOf:|cardLabel:)/m.test(entry),
+    }
   })
 }
 

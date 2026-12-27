@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { configError, db } from '../lib/firebase'
 import { ref, get } from 'firebase/database'
 import useBusy from '../hooks/useBusy'
-import { getGameConfig, GAME_TYPES, supportsLocalPlay } from '../lib/games'
+import { getGameConfig, LISTED_GAMES, supportsLocalPlay } from '../lib/games'
 import { getPlayerId } from '../lib/playerId'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 import useCreateGame from '../hooks/useCreateGame'
@@ -120,7 +120,7 @@ export default function Home() {
 
   const recentCfg = recentGame ? getGameConfig(recentGame) : null
   const recentGameWithModes = recentCfg
-    ? { ...recentCfg, hasVariants: GAME_TYPES.some(t => t.variantOf === recentCfg.type) }
+    ? { ...recentCfg, hasVariants: LISTED_GAMES.some(t => t.variantOf === recentCfg.type) }
     : null
   const handleRecentInvite = (game) => { setRecentGame(null); createGame(game.type) }
   const handleRecentSolo = (game) => { setRecentGame(null); navigate('/solo/' + game.type) }

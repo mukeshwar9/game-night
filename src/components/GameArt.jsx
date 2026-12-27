@@ -28,7 +28,7 @@ const ART_TYPES = new Set([
   'darts', 'bamboozle', 'bonkbuggies', 'firstcut', 'quiver', 'sidekick',
 ])
 
-const ART_ALIAS = { chainreaction4: 'chainreaction', pairs4: 'pairs', arrowsparty: 'arrows' }
+const ART_ALIAS = { chainreaction4: 'chainreaction', pairs4: 'pairs', arrowsparty: 'arrows', gomokuswap: 'gomoku' }
 
 const resolveArt = (type) => ART_ALIAS[type] || type
 
@@ -54,7 +54,9 @@ export function GameArtPixel({ type, style = 'scene', className }) {
 }
 
 // One look, whatever the player's setting (the dev ArtDemo shows them side by side).
-export function GameArtOf({ type, style, className }) {
+// `base` is the game a mode belongs to: a mode with no picture of its own shows that one.
+export function GameArtOf({ type: own, base, style, className }) {
+  const type = base && !ART_TYPES.has(resolveArt(own)) ? base : own
   const poster = style === 'poster' && posterTypeFor(type)
   if (poster) return <Suspense fallback={null}><GameArtPoster type={poster} className={className} /></Suspense>
   const t = resolveArt(type)
@@ -67,7 +69,7 @@ export function GameArtOf({ type, style, className }) {
   return <GameArtPixel type={t} style={style} className={className} />
 }
 
-export function GameArt({ type, className }) {
+export function GameArt({ type, base, className }) {
   const style = useGameArtStyle()
-  return <GameArtOf type={type} style={style} className={className} />
+  return <GameArtOf type={type} base={base} style={style} className={className} />
 }

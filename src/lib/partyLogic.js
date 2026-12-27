@@ -45,7 +45,7 @@ export function playableAt(cfg, n) {
  * only (variants are picked through their base card). A `standsForBase`
  * variant takes a two-player card's place when it seats the whole party.
  * Each group keeps the registry's order.
- * @template {{ type: string, variantOf?: string, standsForBase?: boolean, nPlayer?: boolean, minPlayers?: number, maxPlayers?: number }} T
+ * @template {{ type: string, variantOf?: string, hidden?: boolean, standsForBase?: boolean, nPlayer?: boolean, minPlayers?: number, maxPlayers?: number }} T
  * @param {T[]} types
  * @param {number} n
  * @returns {{ all: T[], rotate: T[], short: { cfg: T, short: number }[] }}
@@ -54,7 +54,7 @@ export function groupPickerForParty(types, n) {
   /** @type {{ all: T[], rotate: T[], short: { cfg: T, short: number }[] }} */
   const out = { all: [], rotate: [], short: [] }
   for (const cfg of types || []) {
-    if (!cfg || cfg.variantOf) continue
+    if (!cfg || cfg.hidden || cfg.variantOf) continue
     const { fit, short } = playableAt(cfg, n)
     const everyone = fit === 'rotate' &&
       types.find(v => v.standsForBase && v.variantOf === cfg.type && playableAt(v, n).fit === 'all')
@@ -68,6 +68,20 @@ export function groupPickerForParty(types, n) {
 }
 
 /**
+ * The other games folded under `cfg`'s card that `n` people can start: the
+ * lobby asks which one, having no MORE MODES of its own.
+ * @template {{ type: string, variantOf?: string, hidden?: boolean, holdsFolds?: boolean, nPlayer?: boolean, minPlayers?: number, maxPlayers?: number }} T
+ * @param {T[]} types
+ * @param {T | undefined} cfg
+ * @param {number} n
+ * @returns {T[]}
+ */
+export function partyModes(types, cfg, n) {
+  if (!cfg?.holdsFolds) return []
+  return types.filter(t => t.variantOf === cfg.type && !t.hidden && playableAt(t, n).fit !== 'short')
+}
+
+/**
  * Narrow the grouped picker to a search query (same matching as the catalog's
  * search, lib/gameSearch.js). Groups keep their shape so the lobby's per-group
  * chips and headers still apply; a blank query returns the groups untouched.
@@ -77,7 +91,8 @@ export function groupPickerForParty(types, n) {
  */
 export function filterPartyGroups(groups, query) {
   if (!(query || '').trim()) return groups
-  const hits = new Set(searchGames(query).map(t => t.type))
+  // A game folded under a card is found through that card.
+  const hits = new Set(searchGames(query).flatMap(t => (t.variantOf ? [t.type, t.variantOf] : [t.type])))
   return {
     all: groups.all.filter(g => hits.has(g.type)),
     rotate: groups.rotate.filter(g => hits.has(g.type)),

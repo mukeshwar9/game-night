@@ -41,7 +41,7 @@ function ContinueRow({ room: r, onDismissed }) {
       >
         <div className="relative w-8 h-8 shrink-0 rounded-lg overflow-hidden flex items-center justify-center text-retro-dim border border-retro-border">
           {Icon && <Icon />}
-          <GameArt type={cfg?.variantOf || r.gameType} className="absolute inset-0 w-full h-full block" />
+          <GameArt type={r.gameType} base={cfg?.variantOf} className="absolute inset-0 w-full h-full block" />
         </div>
         <div className="flex-1 min-w-[40%] flex items-center gap-2">
           {r.opponent ? (

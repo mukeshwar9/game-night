@@ -49,7 +49,7 @@ export function cleanName(raw, fallback) {
  * out so one base game cannot be dealt twice.
  */
 export function canDeal(cfg, supportsLocal, playerCount) {
-  if (!cfg || !supportsLocal || cfg.variantOf) return false
+  if (!cfg || !supportsLocal || cfg.hidden || cfg.variantOf) return false
   if (cfg.nPlayer && (cfg.minPlayers || 2) > playerCount) return false
   if (playerCount <= 2) return true
   return (cfg.localMaxPlayers || 2) >= playerCount

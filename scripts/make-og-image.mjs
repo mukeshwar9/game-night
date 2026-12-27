@@ -7,13 +7,13 @@
 //
 // Colours come straight from the Matcha theme block in src/index.css (the app's
 // default theme), so the card never drifts from the real palette. The game
-// count comes from the GAME_TYPES registry (entries without `variantOf`),
-// rounded down to a "N+" figure; the script warns when index.html's copy
+// count is the registry's GAME_COUNT; the script warns when index.html's copy
 // quotes a different figure.
 
 import { readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
+import { createServer } from 'vite'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const OUT = `${root}public/og-image.png`
@@ -36,24 +36,24 @@ function readMatchaTokens() {
   return tokens
 }
 
-// ── copy: game count from the registry (source text; games.js imports JSX) ──
-function countGames() {
-  const src = readFileSync(`${root}src/lib/games.js`, 'utf8')
-  const entries = (src.match(/^ {4}type: '/gm) || []).length
-  const variants = (src.match(/^\s*variantOf:/gm) || []).length
-  const visible = entries - variants
-  if (visible < 10) throw new Error(`Suspicious game count ${visible} — registry format changed?`)
-  return { visible, rounded: Math.floor(visible / 10) * 10 }
+// ── copy: the registry's own game count (games.js imports JSX, so through vite) ──
+async function countGames() {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' })
+  try {
+    return (await vite.ssrLoadModule('/src/lib/games.js')).GAME_COUNT
+  } finally {
+    await vite.close()
+  }
 }
 
 const c = readMatchaTokens()
-const { visible, rounded } = countGames()
+const count = await countGames()
 const fontUrl = `data:font/woff2;base64,${readFileSync(`${root}public/fonts/press-start-2p-latin.woff2`).toString('base64')}`
 
 const indexHtml = readFileSync(`${root}index.html`, 'utf8')
-const quoted = indexHtml.match(/(\d+)\+ quick games/)
-if (!quoted || Number(quoted[1]) !== rounded) {
-  console.warn(`! index.html quotes "${quoted?.[0] ?? 'no N+ figure'}" but the registry has ${visible} games (${rounded}+). Update the og/twitter copy.`)
+const quoted = indexHtml.match(/(\d+) quick games/)
+if (!quoted || Number(quoted[1]) !== count) {
+  console.warn(`! index.html quotes "${quoted?.[0] ?? 'no figure'}" but the registry has ${count} games. Update the og/twitter copy.`)
 }
 
 // Tiny pixel-art boards: a won Tic Tac Toe and a Connect Four stack.
@@ -127,7 +127,7 @@ h1 {
   <div class="copy">
     <div class="kicker">PLAY WITH FRIENDS</div>
     <h1>GAME<br>NIGHT</h1>
-    <p class="tag"><b>${rounded}+ quick games</b><br>for <i>2–8 friends</i></p>
+    <p class="tag"><b>${count} quick games</b><br>for <i>2–8 friends</i></p>
     <p class="sub">Share a link. Play instantly.<br>No account needed.</p>
   </div>
   <div class="boards">
@@ -150,7 +150,7 @@ try {
 }
 
 const bytes = statSync(OUT).size
-console.log(`wrote ${OUT} (${WIDTH}×${HEIGHT}, ${(bytes / 1024).toFixed(1)} KB, ${visible} games → "${rounded}+")`)
+console.log(`wrote ${OUT} (${WIDTH}×${HEIGHT}, ${(bytes / 1024).toFixed(1)} KB, ${count} games)`)
 if (bytes > MAX_BYTES) {
   console.error(`og-image.png is ${bytes} bytes, over the ${MAX_BYTES}-byte budget`)
   process.exit(1)

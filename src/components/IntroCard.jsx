@@ -40,7 +40,7 @@ export default function IntroCard({
     <section aria-label={`${name} intro`} className="flex flex-col gap-4 text-left flex-1" data-testid="intro-card">
       <div className="relative h-32 rounded-xl border-2 border-retro-cta/40 bg-retro-tint-cta text-retro-cta overflow-hidden flex items-center justify-center">
         {Icon && <span className="w-16 h-16 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"><Icon /></span>}
-        <GameArt type={cfg?.variantOf || cfg?.type} className="absolute inset-0 w-full h-full block object-contain" />
+        <GameArt type={cfg?.type} base={cfg?.variantOf} className="absolute inset-0 w-full h-full block object-contain" />
         <button
           type="button"
           onClick={() => setRulesOpen(true)}

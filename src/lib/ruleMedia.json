@@ -668,8 +668,8 @@
         }
       ],
       "bytes": {
-        "light": 84509,
-        "dark": 51053
+        "light": 60924,
+        "dark": 40552
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -720,6 +720,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -743,10 +744,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -767,16 +770,21 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/interact.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -786,8 +794,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -808,8 +818,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "249a2d202a47",
-      "assetHash": "38adfe569aef"
+      "sourceHash": "019d33ed1229",
+      "assetHash": "243258873e6f"
     },
     "battleship": {
       "w": 164,
@@ -994,8 +1004,8 @@
         }
       ],
       "bytes": {
-        "light": 83160,
-        "dark": 53572
+        "light": 60667,
+        "dark": 43079
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1048,6 +1058,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -1072,10 +1083,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -1096,15 +1109,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -1114,8 +1132,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -1136,8 +1156,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "e74c7fe7f89f",
-      "assetHash": "5679f6f646a7"
+      "sourceHash": "911ea65b0958",
+      "assetHash": "42c47ab0383f"
     },
     "breakthrough": {
       "w": 246,
@@ -1208,8 +1228,8 @@
         }
       ],
       "bytes": {
-        "light": 95979,
-        "dark": 69874
+        "light": 70769,
+        "dark": 57354
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1260,6 +1280,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -1283,10 +1304,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -1307,16 +1330,21 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/interact.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -1326,8 +1354,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -1348,8 +1378,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "291b93a2c1fa",
-      "assetHash": "054c92019feb"
+      "sourceHash": "da9765fd8d57",
+      "assetHash": "7413e46e5d1b"
     },
     "chainreaction": {
       "w": 214,
@@ -1420,8 +1450,8 @@
         }
       ],
       "bytes": {
-        "light": 88225,
-        "dark": 50579
+        "light": 64121,
+        "dark": 40046
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1473,6 +1503,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -1496,10 +1527,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -1520,15 +1553,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -1538,8 +1576,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -1560,8 +1600,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "97368f1ac3bc",
-      "assetHash": "534825ecc1a4"
+      "sourceHash": "d0fef0b42b08",
+      "assetHash": "fd1c19e99302"
     },
     "chainreaction6": {
       "w": 204,
@@ -1632,8 +1672,8 @@
         }
       ],
       "bytes": {
-        "light": 63232,
-        "dark": 42092
+        "light": 49217,
+        "dark": 34150
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1685,6 +1725,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -1708,10 +1749,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -1732,15 +1775,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -1750,8 +1798,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -1772,8 +1822,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "97368f1ac3bc",
-      "assetHash": "2093c535bf3e"
+      "sourceHash": "d0fef0b42b08",
+      "assetHash": "384812a42b55"
     },
     "checkers": {
       "w": 268,
@@ -1940,10 +1990,10 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 9.893048128342246,
+              "x": 42.617814171122994,
               "y": 79.79469854469855,
-              "w": 14.756016042780749,
-              "h": 11.473492723492724
+              "w": 14.76019385026738,
+              "h": 11.476741164241163
             },
             "w": 264,
             "h": 340
@@ -1951,8 +2001,8 @@
         }
       ],
       "bytes": {
-        "light": 74780,
-        "dark": 43684
+        "light": 54992,
+        "dark": 35647
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -2012,8 +2062,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "5a8230569ed9",
-      "assetHash": "150fb64d161c"
+      "sourceHash": "f389851f3aff",
+      "assetHash": "b025e68fce26"
     },
     "chomp": {
       "w": 298,
@@ -2084,8 +2134,8 @@
         }
       ],
       "bytes": {
-        "light": 127434,
-        "dark": 47221
+        "light": 81799,
+        "dark": 37082
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2136,6 +2186,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -2159,10 +2210,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -2183,15 +2236,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -2201,8 +2259,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -2223,8 +2283,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "932a50642dff",
-      "assetHash": "6a9da5029a55"
+      "sourceHash": "f2e7c318f455",
+      "assetHash": "b362d18c7be3"
     },
     "connectfour": {
       "w": 312,
@@ -2334,8 +2394,8 @@
         }
       ],
       "bytes": {
-        "light": 46840,
-        "dark": 55095
+        "light": 42588,
+        "dark": 49290
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2386,6 +2446,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
@@ -2410,10 +2471,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -2434,15 +2497,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -2452,8 +2520,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -2474,8 +2544,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "595528c4a656",
-      "assetHash": "3d741b06a712"
+      "sourceHash": "041690baed8c",
+      "assetHash": "d3c0fa685a98"
     },
     "connectfourpop": {
       "w": 354,
@@ -2546,8 +2616,8 @@
         }
       ],
       "bytes": {
-        "light": 46005,
-        "dark": 36741
+        "light": 39196,
+        "dark": 37439
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2598,6 +2668,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
@@ -2622,10 +2693,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -2646,15 +2719,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -2664,8 +2742,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -2686,8 +2766,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "595528c4a656",
-      "assetHash": "addb75e2635b"
+      "sourceHash": "041690baed8c",
+      "assetHash": "51968d1ae403"
     },
     "dice": {
       "w": 248,
@@ -2758,8 +2838,8 @@
         }
       ],
       "bytes": {
-        "light": 30952,
-        "dark": 47787
+        "light": 25740,
+        "dark": 38193
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2810,6 +2890,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/afterStartup.js",
         "src/lib/analytics.js",
@@ -2832,10 +2913,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -2856,15 +2939,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -2874,8 +2962,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -2896,8 +2986,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4545fe060f0b",
-      "assetHash": "8212a03fc3b9"
+      "sourceHash": "28c74b1cc6be",
+      "assetHash": "4e82c7b89b08"
     },
     "dice-big": {
       "w": 248,
@@ -2968,8 +3058,8 @@
         }
       ],
       "bytes": {
-        "light": 32335,
-        "dark": 48962
+        "light": 27510,
+        "dark": 39978
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3020,6 +3110,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/afterStartup.js",
         "src/lib/analytics.js",
@@ -3042,10 +3133,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -3066,15 +3159,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -3084,8 +3182,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -3106,8 +3206,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4545fe060f0b",
-      "assetHash": "3121961d1ebc"
+      "sourceHash": "28c74b1cc6be",
+      "assetHash": "8b80ea673900"
     },
     "dotsandboxes": {
       "w": 242,
@@ -3178,8 +3278,8 @@
         }
       ],
       "bytes": {
-        "light": 60101,
-        "dark": 47162
+        "light": 48644,
+        "dark": 37825
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3230,6 +3330,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
@@ -3254,10 +3355,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -3278,15 +3381,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -3296,8 +3404,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -3318,8 +3428,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "5db4705561a8",
-      "assetHash": "bf4a853799cf"
+      "sourceHash": "5a4e0c80b1ea",
+      "assetHash": "c75b50646793"
     },
     "dotsandboxes4": {
       "w": 250,
@@ -3379,7 +3489,7 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 22.994652406417114,
+              "x": 1.8716577540106951,
               "y": 18.81188118811881,
               "w": 11.764705882352942,
               "h": 13.663366336633663
@@ -3390,8 +3500,8 @@
         }
       ],
       "bytes": {
-        "light": 53951,
-        "dark": 43380
+        "light": 37986,
+        "dark": 35112
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3442,6 +3552,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
@@ -3466,10 +3577,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -3490,15 +3603,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -3508,8 +3626,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -3530,12 +3650,12 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "5db4705561a8",
-      "assetHash": "de4a051d4baf"
+      "sourceHash": "5a4e0c80b1ea",
+      "assetHash": "88edb3f89680"
     },
     "fibbage": {
       "w": 374,
-      "h": 300,
+      "h": 278,
       "steps": [
         {
           "cap": "objective",
@@ -3546,7 +3666,7 @@
             "h": 98
           },
           "w": 374,
-          "h": 300,
+          "h": 278,
           "dark": {
             "box": {
               "x": 1,
@@ -3562,12 +3682,12 @@
           "cap": 1,
           "box": {
             "x": 1.0695187165775402,
-            "y": 50.083333333333336,
+            "y": 46.28136200716846,
             "w": 97.86096256684492,
-            "h": 16
+            "h": 17.204301075268816
           },
           "w": 374,
-          "h": 300,
+          "h": 278,
           "dark": {
             "box": {
               "x": 1.0695187165775402,
@@ -3587,7 +3707,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 292,
+          "w": 306,
           "h": 340,
           "dark": {
             "box": {
@@ -3602,8 +3722,8 @@
         }
       ],
       "bytes": {
-        "light": 54605,
-        "dark": 47115
+        "light": 33084,
+        "dark": 42009
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -3670,8 +3790,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/FibbageDemo.jsx"
       ],
-      "sourceHash": "8271802080bb",
-      "assetHash": "89bfdb74c17c"
+      "sourceHash": "fa8e89901ccc",
+      "assetHash": "9da204a92cf3"
     },
     "gomoku": {
       "w": 322,
@@ -3781,8 +3901,8 @@
         }
       ],
       "bytes": {
-        "light": 109806,
-        "dark": 50526
+        "light": 76412,
+        "dark": 42810
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3835,6 +3955,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -3859,10 +3980,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -3883,15 +4006,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -3901,8 +4029,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -3923,8 +4053,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4f25f4e0b3c4",
-      "assetHash": "0102d02da467"
+      "sourceHash": "278bebb501f3",
+      "assetHash": "555d36cd4c42"
     },
     "hangwoman": {
       "w": 202,
@@ -4224,8 +4354,8 @@
         }
       ],
       "bytes": {
-        "light": 118266,
-        "dark": 69264
+        "light": 90682,
+        "dark": 56244
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4278,6 +4408,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
@@ -4303,10 +4434,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -4327,15 +4460,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -4345,8 +4483,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -4367,8 +4507,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "8b70082dcdcb",
-      "assetHash": "983cd52315df"
+      "sourceHash": "ba534a570058",
+      "assetHash": "e6c7c3f39c8c"
     },
     "kamisado": {
       "w": 228,
@@ -4439,8 +4579,8 @@
         }
       ],
       "bytes": {
-        "light": 66263,
-        "dark": 50437
+        "light": 50415,
+        "dark": 42059
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4491,6 +4631,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -4514,10 +4655,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -4538,16 +4681,21 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/interact.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -4557,8 +4705,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -4579,8 +4729,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "e4050383c0b0",
-      "assetHash": "0b39a3650d43"
+      "sourceHash": "e396dea4a779",
+      "assetHash": "46cebe36e5e2"
     },
     "loa": {
       "w": 244,
@@ -4651,8 +4801,8 @@
         }
       ],
       "bytes": {
-        "light": 93213,
-        "dark": 65631
+        "light": 71141,
+        "dark": 53085
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4703,6 +4853,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -4726,10 +4877,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -4750,16 +4903,21 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/interact.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -4769,8 +4927,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -4791,8 +4951,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ceec0dca11b0",
-      "assetHash": "dae80b9d41de"
+      "sourceHash": "635d0d7c201d",
+      "assetHash": "7f39dd162d8e"
     },
     "mancala": {
       "w": 374,
@@ -4970,8 +5130,8 @@
         }
       ],
       "bytes": {
-        "light": 44168,
-        "dark": 38505
+        "light": 35087,
+        "dark": 32645
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -5046,8 +5206,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "44c6d964023f",
-      "assetHash": "e442a6670d15"
+      "sourceHash": "c9b76f105bfb",
+      "assetHash": "7e4feb1246ce"
     },
     "minesweeper": {
       "w": 338,
@@ -5169,7 +5329,7 @@
               "h": 98
             },
             "w": 374,
-            "h": 286
+            "h": 280
           }
         },
         {
@@ -5216,8 +5376,8 @@
         }
       ],
       "bytes": {
-        "light": 46358,
-        "dark": 37663
+        "light": 35552,
+        "dark": 31564
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -5277,8 +5437,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "5a8230569ed9",
-      "assetHash": "58e37f88b4c2"
+      "sourceHash": "f389851f3aff",
+      "assetHash": "4b151e561faa"
     },
     "onitama": {
       "w": 178,
@@ -5329,7 +5489,7 @@
         {
           "cap": 1,
           "box": {
-            "x": 3.7433155080213902,
+            "x": 22.459893048128343,
             "y": 50.98039215686274,
             "w": 17.647058823529413,
             "h": 9.243697478991596
@@ -5339,7 +5499,7 @@
           "dark": {
             "box": {
               "x": 3.7433155080213902,
-              "y": 50.98039215686274,
+              "y": 41.1764705882353,
               "w": 17.647058823529413,
               "h": 9.243697478991596
             },
@@ -5349,8 +5509,8 @@
         }
       ],
       "bytes": {
-        "light": 55994,
-        "dark": 52326
+        "light": 48042,
+        "dark": 44482
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5401,6 +5561,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -5424,10 +5585,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -5448,15 +5611,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -5466,8 +5634,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -5488,8 +5658,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "7ccc3623d139",
-      "assetHash": "cf73b55e495c"
+      "sourceHash": "bc568c134f25",
+      "assetHash": "e41a13c26f6c"
     },
     "orderchaos": {
       "w": 228,
@@ -5560,8 +5730,8 @@
         }
       ],
       "bytes": {
-        "light": 70565,
-        "dark": 44189
+        "light": 50460,
+        "dark": 36545
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5612,6 +5782,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -5635,10 +5806,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -5659,15 +5832,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -5677,8 +5855,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -5699,8 +5879,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c57cddbab4bc",
-      "assetHash": "571a82a2e6e6"
+      "sourceHash": "c74bb0585a88",
+      "assetHash": "e254b0ec9f88"
     },
     "pacmac": {
       "w": 192,
@@ -5989,8 +6169,8 @@
         }
       ],
       "bytes": {
-        "light": 124230,
-        "dark": 98541
+        "light": 98664,
+        "dark": 78503
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6066,10 +6246,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -6090,15 +6272,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -6110,8 +6297,10 @@
         "src/lib/playerId.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -6133,8 +6322,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2d1556407e8d",
-      "assetHash": "a0632df23f96"
+      "sourceHash": "f985b0ecd491",
+      "assetHash": "309fb3b74e02"
     },
     "pairs4": {
       "w": 242,
@@ -6205,8 +6394,8 @@
         }
       ],
       "bytes": {
-        "light": 115517,
-        "dark": 95909
+        "light": 89108,
+        "dark": 73450
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6282,10 +6471,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -6306,15 +6497,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -6326,8 +6522,10 @@
         "src/lib/playerId.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -6349,8 +6547,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2d1556407e8d",
-      "assetHash": "2720447ea193"
+      "sourceHash": "f985b0ecd491",
+      "assetHash": "90a990faa1a2"
     },
     "pong": {
       "w": 172,
@@ -6518,8 +6716,8 @@
         }
       ],
       "bytes": {
-        "light": 55923,
-        "dark": 38303
+        "light": 40934,
+        "dark": 30985
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6570,6 +6768,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -6593,10 +6792,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -6617,15 +6818,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -6635,8 +6841,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -6657,8 +6865,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "1c28bbdcca3d",
-      "assetHash": "95b80f3126b5"
+      "sourceHash": "179f3dfc7f0d",
+      "assetHash": "5ccaaaa36517"
     },
     "reaction": {
       "w": 374,
@@ -6864,8 +7072,8 @@
         }
       ],
       "bytes": {
-        "light": 89448,
-        "dark": 46430
+        "light": 67349,
+        "dark": 38773
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6916,6 +7124,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -6939,10 +7148,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -6963,15 +7174,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -6981,8 +7197,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -7003,8 +7221,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "245e424b397e",
-      "assetHash": "b18133498e23"
+      "sourceHash": "133bd4997733",
+      "assetHash": "4cf80f4ab0ce"
     },
     "sim": {
       "w": 278,
@@ -7075,8 +7293,8 @@
         }
       ],
       "bytes": {
-        "light": 98064,
-        "dark": 67551
+        "light": 75707,
+        "dark": 54754
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7127,6 +7345,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -7150,10 +7369,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -7174,15 +7395,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -7192,8 +7418,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -7214,8 +7442,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "3f8519b0dc3c",
-      "assetHash": "9d029bd88c69"
+      "sourceHash": "49b514c94238",
+      "assetHash": "e72c51a274a5"
     },
     "simon": {
       "w": 218,
@@ -7246,7 +7474,7 @@
           "cap": 0,
           "box": {
             "x": 7.219251336898396,
-            "y": 38.66379310344828,
+            "y": 67.28448275862068,
             "w": 41.1764705882353,
             "h": 26.551724137931036
           },
@@ -7254,8 +7482,8 @@
           "h": 338,
           "dark": {
             "box": {
-              "x": 51.60427807486631,
-              "y": 67.28448275862068,
+              "x": 7.219251336898396,
+              "y": 38.66379310344828,
               "w": 41.1764705882353,
               "h": 26.551724137931036
             },
@@ -7266,17 +7494,17 @@
         {
           "cap": 0,
           "box": {
-            "x": 7.219251336898396,
-            "y": 38.66379310344828,
-            "w": 41.1764705882353,
-            "h": 26.551724137931036
+            "x": 6.395723475491937,
+            "y": 66.75345059098869,
+            "w": 42.82352223115809,
+            "h": 27.613793734846443
           },
           "w": 218,
           "h": 338,
           "dark": {
             "box": {
-              "x": 51.60427807486631,
-              "y": 67.28448275862068,
+              "x": 7.219251336898396,
+              "y": 38.66379310344828,
               "w": 41.1764705882353,
               "h": 26.551724137931036
             },
@@ -7286,8 +7514,8 @@
         }
       ],
       "bytes": {
-        "light": 44649,
-        "dark": 30346
+        "light": 30771,
+        "dark": 25980
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -7347,8 +7575,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "5a8230569ed9",
-      "assetHash": "772175476e2f"
+      "sourceHash": "f389851f3aff",
+      "assetHash": "2d0006e91128"
     },
     "snake": {
       "w": 246,
@@ -7529,8 +7757,8 @@
         }
       ],
       "bytes": {
-        "light": 68781,
-        "dark": 41400
+        "light": 50983,
+        "dark": 36217
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7581,6 +7809,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -7604,10 +7833,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -7628,15 +7859,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -7646,8 +7882,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -7668,8 +7906,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "770018c4c990",
-      "assetHash": "6f90a22ff022"
+      "sourceHash": "bfa97c154cb9",
+      "assetHash": "5cc00d434c9b"
     },
     "spaceduel": {
       "w": 230,
@@ -7850,8 +8088,8 @@
         }
       ],
       "bytes": {
-        "light": 53328,
-        "dark": 37429
+        "light": 37928,
+        "dark": 31337
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -7918,8 +8156,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/SpyfairDemo.jsx"
       ],
-      "sourceHash": "50b635954e7a",
-      "assetHash": "3b2da518b2e8"
+      "sourceHash": "f9e9ae50c610",
+      "assetHash": "dede79385136"
     },
     "sumo": {
       "w": 240,
@@ -8497,8 +8735,8 @@
         }
       ],
       "bytes": {
-        "light": 81412,
-        "dark": 44019
+        "light": 57861,
+        "dark": 35354
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -8549,6 +8787,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
         "src/lib/afterStartup.js",
@@ -8572,10 +8811,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -8596,15 +8837,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -8614,8 +8860,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -8636,8 +8884,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "23ddabb00a2b",
-      "assetHash": "017ca35b9b19"
+      "sourceHash": "c43ad1e2cb1d",
+      "assetHash": "d41dbd08dfc2"
     },
     "visualmemory": {
       "w": 262,
@@ -8667,8 +8915,8 @@
         {
           "cap": 1,
           "box": {
-            "x": 30.74866310160428,
-            "y": 29.072164948453608,
+            "x": 51.06951871657754,
+            "y": 60.41237113402062,
             "w": 18.181818181818183,
             "h": 14.02061855670103
           },
@@ -8688,8 +8936,8 @@
         {
           "cap": 1,
           "box": {
-            "x": 10.427807486631016,
-            "y": 60.41237113402062,
+            "x": 51.06951871657754,
+            "y": 76.08247422680412,
             "w": 18.181818181818183,
             "h": 14.02061855670103
           },
@@ -8698,7 +8946,7 @@
           "dark": {
             "box": {
               "x": 51.06951871657754,
-              "y": 29.072164948453608,
+              "y": 76.08247422680412,
               "w": 18.181818181818183,
               "h": 14.02061855670103
             },
@@ -8708,8 +8956,8 @@
         }
       ],
       "bytes": {
-        "light": 85000,
-        "dark": 40142
+        "light": 58795,
+        "dark": 35007
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -8769,8 +9017,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "5a8230569ed9",
-      "assetHash": "c4bd6fd2c665"
+      "sourceHash": "f389851f3aff",
+      "assetHash": "1987ec969b51"
     },
     "wavelength": {
       "w": 198,
@@ -8793,8 +9041,8 @@
               "w": 98,
               "h": 98
             },
-            "w": 210,
-            "h": 340
+            "w": 198,
+            "h": 338
           }
         },
         {
@@ -8810,12 +9058,12 @@
           "dark": {
             "box": {
               "x": 5.614973262032086,
-              "y": 83.36092715231788,
+              "y": 84.34579439252336,
               "w": 88.77005347593582,
-              "h": 5.960264900662252
+              "h": 5.607476635514018
             },
-            "w": 210,
-            "h": 340
+            "w": 198,
+            "h": 338
           }
         },
         {
@@ -8826,7 +9074,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 304,
+          "w": 292,
           "h": 340,
           "dark": {
             "box": {
@@ -8835,14 +9083,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 292,
+            "w": 304,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 68898,
-        "dark": 57415
+        "light": 53003,
+        "dark": 49683
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -8909,8 +9157,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/WavelengthDemo.jsx"
       ],
-      "sourceHash": "097627bde965",
-      "assetHash": "f46901711874"
+      "sourceHash": "f86916b52d8d",
+      "assetHash": "881e78deb092"
     },
     "wordhunt": {
       "w": 184,
@@ -9108,8 +9356,8 @@
         }
       ],
       "bytes": {
-        "light": 113641,
-        "dark": 81105
+        "light": 82718,
+        "dark": 61702
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -9160,6 +9408,7 @@
         "src/hooks/useKeyboardInset.js",
         "src/hooks/useModalHistory.js",
         "src/hooks/useMotionPref.js",
+        "src/hooks/useServerClock.js",
         "src/hooks/useTapConfirm.js",
         "src/index.css",
         "src/lib/a11yLabels.js",
@@ -9184,10 +9433,12 @@
         "src/lib/botWorkerLogic.js",
         "src/lib/breakthroughLogic.js",
         "src/lib/catalogTags.js",
+        "src/lib/chainReaction4Logic.js",
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
         "src/lib/connectFourPopLogic.js",
+        "src/lib/coordinator.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -9208,15 +9459,20 @@
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
         "src/lib/hexLogic.js",
+        "src/lib/holdRoom.js",
         "src/lib/inView.js",
         "src/lib/kamisadoLogic.js",
         "src/lib/lazyWithRetry.js",
         "src/lib/loaLogic.js",
+        "src/lib/matchmaking.js",
+        "src/lib/moderationDenylist.js",
+        "src/lib/moderationLogic.js",
         "src/lib/monitoring.js",
         "src/lib/motion.js",
         "src/lib/moveFeedback.js",
         "src/lib/native/nativeAuth.js",
         "src/lib/nativeAuthLogic.js",
+        "src/lib/nightLogic.js",
         "src/lib/onePhoneLogic.js",
         "src/lib/onitamaLogic.js",
         "src/lib/orderChaosLogic.js",
@@ -9226,8 +9482,10 @@
         "src/lib/playerCacheLogic.js",
         "src/lib/posthogClient.js",
         "src/lib/posthogExtensions.js",
+        "src/lib/presenceLogic.js",
         "src/lib/quartoLogic.js",
         "src/lib/reversiLogic.js",
+        "src/lib/roomLogic.js",
         "src/lib/roomSwitchContext.js",
         "src/lib/rules.js",
         "src/lib/santoriniLogic.js",
@@ -9248,11 +9506,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c78e0ebd4b8c",
-      "assetHash": "345cf098d918"
+      "sourceHash": "f62bc6833f71",
+      "assetHash": "a7efb5c4b057"
     }
   },
-  "commit": "9b62db4c",
+  "commit": "3e78247d",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",
