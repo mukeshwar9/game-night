@@ -6,7 +6,8 @@
 // Intent (steady list): a vote must not move the host's full list, "so a tap
 // opens the game it was aimed at". Nor must a new deal: "the host's game list
 // keeps its height when the three vote cards are dealt again, after someone
-// joins or stays away, or on DEAL 3 MORE."
+// joins or stays away, or on DEAL 3 MORE." Nor "when someone leaves a party and
+// a suggested game no longer fits the people left".
 import { test, expect } from '@playwright/test'
 import { completeOnboarding, expectNoPageErrors, newPlayer, onboard, ROOM_URL } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
@@ -182,7 +183,7 @@ test('three players vote on the next game', async ({ browser, request }) => {
   for (const p of all) await p.context.close()
 })
 
-test("a new deal never moves the host's list", async ({ browser, request }) => {
+test("neither a new deal nor a suggestion that stops fitting moves the host's list", async ({ browser, request }) => {
   const alice = await newPlayer(browser, { viewport: PIXEL_4A })
   const bob = await newPlayer(browser)
   const carol = await newPlayer(browser)
@@ -242,6 +243,27 @@ test("a new deal never moves the host's list", async ({ browser, request }) => {
     await expect(page.getByText('DEALING…')).toHaveCount(2)
     await goneFrom(['herd', 'fibbage'])
     expect(await places()).toEqual(still)
+  })
+
+  await test.step('she comes back, suggests a game for three, and leaves again', async () => {
+    await carol.page.goto(url)
+    await expect(page.getByTestId('party-away')).toBeHidden()
+    await table(['reaction', 'trivia', 'sketch']) // two can play all of these, so nothing is dealt again
+    await carol.page.getByRole('button', { name: 'SUGGEST A GAME' }).click()
+    const sheet = carol.page.getByRole('dialog', { name: 'Suggest a game' })
+    await sheet.getByTestId('suggest-search').fill('herd mind')
+    await sheet.getByRole('button', { name: 'Suggest HERD MIND', exact: true }).click()
+    await expect(card(page, 'herd')).toContainText('all 3 play')
+    await page.evaluate(() => window.listPlaces.clear())
+    await expect.poll(async () => (await places()).length).toBe(1)
+    const withSuggestion = await places()
+
+    await carol.page.goto('/')
+    await expect(page.getByTestId('party-away')).toBeVisible()
+    expect(await places()).toEqual(withSuggestion)
+    await expect(card(page, 'herd')).toContainText('needs 1 more player')
+    await expect(card(page, 'herd')).toContainText('Carol suggested this')
+    await expect(card(page, 'herd')).toBeDisabled()
   })
 
   expectNoPageErrors(alice, bob, carol)

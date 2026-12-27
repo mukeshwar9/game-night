@@ -6,7 +6,7 @@ import { GameArt } from './GameArt'
 import useBusy from '../hooks/useBusy'
 import { db } from '../lib/firebase'
 import { GAME_TYPES, getGameConfig } from '../lib/games'
-import { normalizeVote, redeal, refreshDeal, tableCards, tally, withOpenPlaces } from '../lib/partyVoteLogic'
+import { isWaiting, normalizeVote, redeal, refreshDeal, tableCards, tally, withOpenPlaces } from '../lib/partyVoteLogic'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 
@@ -63,7 +63,8 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
     else await set(at, type)
   }, failed)
 
-  const nameOf = (uid) => present.find(p => p.uid === uid)?.name || 'Someone'
+  // A suggestion can outlast the visit of whoever made it.
+  const nameOf = (uid) => present.find(p => p.uid === uid)?.name || game.players?.[uid]?.name || 'Someone'
 
   return (
     <section className="space-y-3" data-testid="party-vote" aria-labelledby="party-vote-title">
@@ -75,8 +76,9 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
       </div>
 
       {/* Every card is as tall as one with a two-line description, so a new deal
-          never moves the host's list below. A minimum, not a height: larger
-          system text may still grow a card. */}
+          never moves the host's list below; a suggestion that stops fitting keeps
+          its card for the same reason. A minimum, not a height: larger system
+          text may still grow a card. */}
       <ul className="space-y-2">
         {withOpenPlaces(game.vote, cards).map((card, i) => {
           if (!card) {
@@ -89,32 +91,41 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
           const cfg = getGameConfig(card.type)
           const Icon = cfg.Icon
           const faces = voters[card.type]
+          const waiting = isWaiting(card)
           return (
             <li key={card.type}>
               <button
                 type="button"
                 data-card={card.type}
                 onClick={() => castVote(card.type)}
-                disabled={voteBusy || !!starting}
-                aria-pressed={mine === card.type}
-                aria-label={`Vote for ${cfg.label}${faces.length ? `, ${faces.map(nameOf).join(' and ')} voted` : ''}`}
+                disabled={voteBusy || !!starting || waiting}
+                aria-pressed={waiting ? undefined : mine === card.type}
+                // A waiting card is read out by its own text, which says what it waits for.
+                aria-label={waiting ? undefined : `Vote for ${cfg.label}${faces.length ? `, ${faces.map(nameOf).join(' and ')} voted` : ''}`}
                 className={cn(
                   'w-full flex items-center gap-3 px-2.5 py-1.5 text-left border-2 rounded-lg transition press-card',
                   card.by.length ? 'min-h-[139px]' : 'min-h-[120px]',
                   // No hover tint: it sticks after a tap on a phone and reads as a second leader.
-                  leaders.includes(card.type) ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-edge bg-retro-card',
+                  leaders.includes(card.type) ? 'border-retro-cta bg-retro-tint-cta'
+                    : waiting ? 'border-dashed border-retro-edge'
+                      : 'border-retro-edge bg-retro-card',
                 )}
               >
-                <span aria-hidden="true" className="relative w-20 h-20 shrink-0 rounded-lg overflow-hidden flex items-center justify-center border border-retro-border text-retro-text">
+                <span aria-hidden="true" className={cn('relative w-20 h-20 shrink-0 rounded-lg overflow-hidden flex items-center justify-center border border-retro-border text-retro-text', waiting && 'opacity-50')}>
                   {Icon && <Icon />}
                   <GameArt type={card.type} className="absolute inset-0 w-full h-full block" />
                 </span>
                 <span className="flex-1 min-w-0 space-y-1">
-                  <span className="block font-pixel text-[11px] text-retro-text leading-snug">{cfg.label}</span>
-                  <span className="line-clamp-2 font-mono text-[11px] text-retro-text">{cfg.desc}</span>
-                  <span className="block font-mono text-[10px] text-retro-dim">
-                    {card.rotate ? '2 play · winner stays' : `all ${n} play`}
-                    {cfg.durationMin != null && ` · about ${cfg.durationMin} min`}
+                  <span className={cn('block font-pixel text-[11px] leading-snug', waiting ? 'text-retro-dim' : 'text-retro-text')}>{cfg.label}</span>
+                  <span className={cn('line-clamp-2 font-mono text-[11px]', waiting ? 'text-retro-dim' : 'text-retro-text')}>{cfg.desc}</span>
+                  <span className={cn('block font-mono text-[10px]', waiting ? 'text-retro-text' : 'text-retro-dim')}>
+                    {{
+                      short: `needs ${card.short} more ${card.short === 1 ? 'player' : 'players'}`,
+                      over: `for up to ${cfg.maxPlayers} players`,
+                      rotate: '2 play · winner stays',
+                      all: `all ${n} play`,
+                    }[card.fit]}
+                    {!waiting && cfg.durationMin != null && ` · about ${cfg.durationMin} min`}
                   </span>
                   {card.by.length > 0 && (
                     <span className="block font-mono text-[10px] text-retro-dim truncate">{card.by.map(uid => (uid === myUid ? 'you' : nameOf(uid))).join(', ')} suggested this</span>
@@ -126,7 +137,7 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
                         <Avatar id={present.find(p => p.uid === uid)?.avatar} size={24} />
                       </span>
                     ))}
-                    {!faces.length && <span className="font-mono text-[10px] text-retro-dim">no votes yet</span>}
+                    {!faces.length && !waiting && <span className="font-mono text-[10px] text-retro-dim">no votes yet</span>}
                   </span>
                 </span>
               </button>
