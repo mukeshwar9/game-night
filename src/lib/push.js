@@ -11,8 +11,7 @@
 // worker does it for web ones.
 //
 // Inside the Capacitor shell there is no service worker or Notification API, so
-// the same four entry points (enablePush, resyncPush, disablePush,
-// checkPushPermission) delegate to native/nativePush.js, which loads
+// the FCM wrappers below delegate to native/nativePush.js, which loads
 // @capacitor-firebase/messaging with a dynamic import; nothing here imports
 // it, so the web bundle never carries it. Native push stays off behind
 // NATIVE_PUSH until the APNs key and real FCM config exist (docs/MOBILE.md).

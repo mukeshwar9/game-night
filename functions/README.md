@@ -63,13 +63,14 @@ The trigger reads the room each time its `status` changes, and all the decisions
 - Scores move +1 only by a seated player, and any member can reset them to 0.
 - `winner` can only be set while `status` is `playing`.
 - For the `VERIFIERS` game types, a changed board cell must come from `players[currentTurn]` while the round is `playing`. The only other cell writes are a fresh board for a new room, rematch, game switch or 0–0 reset, with no `lastMove` or winner.
-- While such a round is `playing`, the player waiting for their turn cannot change `currentTurn`, `lastMove`, `winner`, `status` or who sits in X and O. The exceptions are claiming the round once the player on turn has left, the party starter swap during the countdown, and removing a player, which restarts the match.
+- While such a round is `playing`, the player waiting for their turn cannot change `currentTurn`, `lastMove`, `winner`, `status` or who sits in X and O. The exceptions are claiming the round once the player on turn has left, the party starter swap during the countdown, and removing a player. The app restarts the match after a removal; the rules do not require it.
 
 ### Trust limits (documented, not solved)
 
 - **Custom and real-time games** (Pong, Snake, the word games, Battleship, …) keep no board the server could replay. They are credited when both seats are distinct profiles and the finish came through the normal path (`status` → `finished` with scores that end the match). A modified client can still forge these.
 - **A game switch can still hand over a turn.** Rules cannot tell which cells a write left alone, so a seated player who switches the room to another game and back keeps the old stones and can set `currentTurn` to themselves. The finish check still requires alternating stone counts.
 - **A finished round can be reopened** by setting `status` back to `playing`; the stones stay.
+- **A removal can keep the stones.** A modified client can remove the opponent without clearing the board. In a party room it can then clear the removal mark, wait for the opponent's app to queue again and seat them over the old stones.
 - **Board games are checked at the finish, not move by move.** The turn-gated rules stop a player writing on the opponent's turn. The stone-count check at the finish catches extra stones, and cells blanked with `null` (RTDB rules can't validate deletes). What's left: on their own turn, a player can rearrange stones while keeping the counts consistent, for example moving one of their stones instead of placing a new one. Closing that needs per-move validation.
 - **Sybil accounts.** Anyone can make a second anonymous account and farm wins against it. Profile-required crediting only stops made-up uids.
 - **A very fast rematch.** If a new round starts before the function reads the finished room (a cold start plus an instant PLAY AGAIN), that round counts as "unknown" for either side. If the next match starts that fast, the previous match may not be credited. Neither case over-credits.
