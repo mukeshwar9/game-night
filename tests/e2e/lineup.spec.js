@@ -7,7 +7,7 @@ test('a hidden game is not listed or found, and its link still opens a room', as
   const host = await newPlayer(browser)
   await onboard(host.page, 'Asha')
   await host.page.goto('/games')
-  await host.page.getByPlaceholder('Search 66 games').fill('sumo')
+  await host.page.getByPlaceholder('Search 65 games').fill('sumo')
   await expect(host.page.getByTestId('catalog-search-empty')).toBeVisible()
 
   await host.page.goto('/games?game=sumo')

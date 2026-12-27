@@ -139,10 +139,10 @@ describe('folded games sit on one card', () => {
 })
 
 describe('one game count', () => {
-  it('is 66 cards', () => {
-    expect(games.GAME_COUNT).toBe(66)
+  it('is 65 cards', () => {
+    expect(games.GAME_COUNT).toBe(65)
     const s = scope.makePickerScope()
-    expect(games.GAME_TYPES.filter(t => !s.isHidden(t))).toHaveLength(66)
+    expect(games.GAME_TYPES.filter(t => !s.isHidden(t))).toHaveLength(65)
   })
 
   it('is the figure the link preview and the install manifest quote', () => {

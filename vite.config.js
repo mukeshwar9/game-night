@@ -251,7 +251,7 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: 'Game Night',
         short_name: 'Game Night',
-        description: '66 quick games for 2–8 friends, or play the CPU. No account needed.',
+        description: '65 quick games for 2–8 friends, or play the CPU. No account needed.',
         // Mirror the default theme (MATCHA): theme_color matches --c-cta and the
         // index.html theme-color meta, background_color matches --c-bg, so an
         // installed app's splash is the same light ground the app paints.
