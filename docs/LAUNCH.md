@@ -25,7 +25,7 @@ What the launch-hardening pass changed, the switches it left, and what is still 
 
 ## Push
 
-The FCM worker registers under its own scope (`/firebase-cloud-messaging-push-scope`), so it no longer replaces the Workbox worker; enabled users are re-registered on boot (`resyncPush`). `sendInvitePush` sends data-only messages linking to `/game/{id}`. The Cloudflare worker in `worker/` is no longer called by the client.
+The FCM worker registers under its own scope (`/firebase-cloud-messaging-push-scope`), so it no longer replaces the Workbox worker; enabled users are re-registered on boot (`resyncPush`). `sendInvitePush` sends data-only messages linking to `/game/{id}`. The Cloudflare push worker that sent invites before was removed from the repository; the client never calls it.
 
 ## Still open
 
