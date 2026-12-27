@@ -128,3 +128,108 @@ test('four players play a Code Words board to a win', async ({ browser }) => {
   expectNoPageErrors(...everyone)
   for (const { context } of everyone) await context.close()
 })
+
+// Intent (the ask): waiting players pencil-mark words their team likes,
+// teammates see who marked them, a mark is never a guess and never gives the
+// key away, and a new board starts clean.
+test('waiting players pencil-mark words for their team', async ({ browser }) => {
+  const hana = await newPlayer(browser) // host → ALPHA spymaster (seat 1)
+  const gus = await newPlayer(browser)  // BRAVO spymaster (seat 2)
+  const gia = await newPlayer(browser)  // ALPHA guesser (seat 3)
+  const gil = await newPlayer(browser)  // BRAVO guesser (seat 4)
+  const ada = await newPlayer(browser)  // ALPHA guesser (seat 5)
+  const everyone = [hana, gus, gia, gil, ada]
+  const marks = (page, i) => page.getByTestId(`cw-marks-${i}`)
+  const list = (page) => page.getByTestId('cw-pencil-list')
+
+  await onboard(hana.page, 'Hana')
+  await createRoom(hana.page, 'CODE WORDS')
+  for (const [player, name] of [[gus, 'Gus'], [gia, 'Gia'], [gil, 'Gil'], [ada, 'Ada']]) {
+    await joinViaInvite(player.page, hana.page.url(), name)
+    await expect(hana.page.getByText(new RegExp(`${name}$`)).first()).toBeVisible()
+  }
+  await expect(hana.page.getByText(/★ Gus/).first()).toBeVisible()
+  await hana.page.getByRole('button', { name: 'START GAME' }).click()
+  await expect(hana.page.getByRole('textbox', { name: 'Your one-word clue' })).toBeVisible()
+  await expect(card(hana.page, 0)).not.toHaveAttribute('data-identity', '')
+
+  const identities = []
+  for (let i = 0; i < 25; i++) identities.push(await card(hana.page, i).getAttribute('data-identity'))
+  const [agent, second, third] = identities.flatMap((t, i) => (t === 'A' ? [i] : []))
+  const word = (await card(hana.page, agent).getAttribute('data-word')).toLowerCase()
+
+  await test.step('guessers on both teams mark while the spymaster thinks', async () => {
+    await card(gia.page, agent).click()
+    await card(gia.page, second).click()
+    await card(ada.page, agent).click()
+    await card(gil.page, third).click()
+  })
+
+  await test.step('teammates see who marked each word; the other team does not', async () => {
+    for (const { page } of [hana, gia, ada]) {
+      await expect(marks(page, agent)).toHaveText('✎2')
+      await expect(marks(page, second)).toHaveText('✎GIA')
+      await expect(list(page)).toContainText(new RegExp(`Ada( \\(YOU\\))?: ${word}`, 'i'))
+      await expect(marks(page, third)).toHaveCount(0)
+    }
+    for (const { page } of [gus, gil]) {
+      await expect(marks(page, third)).toHaveText('✎GIL')
+      await expect(marks(page, agent)).toHaveCount(0)
+      await expect(list(page)).not.toContainText('Gia')
+    }
+  })
+
+  await test.step('spymasters cannot mark, and marks leave the game and its key alone', async () => {
+    await expect(card(hana.page, agent)).toBeDisabled()
+    await expect(card(gus.page, agent)).toBeDisabled()
+    const { round } = await readRoom(hana.page.url())
+    expect(round.phase).toBe('clue')
+    expect(round.pending).toBeUndefined()
+    expect(round.revealed).toBeUndefined()
+    expect(round.picks).toBeUndefined()
+    expect(round.seed).toBeUndefined()
+  })
+
+  await test.step('a second tap takes a mark off', async () => {
+    await card(gia.page, second).click()
+    await expect(marks(hana.page, second)).toHaveCount(0)
+  })
+
+  await test.step('on its own turn a guesser pencils instead of pointing, and marks outlast the clue', async () => {
+    await hana.page.getByRole('textbox', { name: 'Your one-word clue' }).fill('Zyzzyva')
+    await hana.page.getByRole('radio', { name: '2 cards' }).click()
+    await hana.page.getByRole('button', { name: 'GIVE CLUE' }).click()
+    await expect(gia.page.getByTestId('cw-clue')).toHaveText('ZYZZYVA · 2')
+    await expect(marks(gia.page, agent)).toHaveText('✎2')
+    await gia.page.getByRole('button', { name: '✎ PENCIL' }).click()
+    await card(gia.page, second).click()
+    await card(gia.page, second).click()
+    await card(gia.page, second).click()
+    await expect(marks(ada.page, second)).toHaveText('✎GIA')
+    await expect(gia.page.getByRole('button', { name: /^GUESS / })).toHaveCount(0)
+    const { round } = await readRoom(hana.page.url())
+    expect(round.pending).toBeUndefined()
+    expect(round.picks).toBeUndefined()
+    expect(round.guessesLeft).toBe(3)
+    await gia.page.getByRole('button', { name: '✎ PENCIL' }).click()
+  })
+
+  await test.step('a revealed word drops its marks and the next board starts clean', async () => {
+    const assassin = identities.indexOf('X')
+    await card(ada.page, assassin).click()
+    await ada.page.getByRole('button', { name: /^GUESS / }).click()
+    await expect(hana.page.getByText(/ASSASSIN FOUND!/)).toBeVisible()
+    await expect(card(gia.page, assassin)).toBeDisabled()
+    await hana.page.getByRole('button', { name: 'NEXT BOARD' }).click()
+    await expect(gia.page.getByText(/BRAVO|ALPHA/).first()).toBeVisible()
+    await expect.poll(async () => (await readRoom(hana.page.url())).round.board).toBe(2)
+    for (const { page } of everyone) {
+      await expect(list(page)).toHaveCount(0)
+      await expect(page.locator('[data-testid^="cw-marks-"]')).toHaveCount(0)
+    }
+    expect((await readRoom(hana.page.url())).round.marks).toBeUndefined()
+  })
+
+  expectNoPageErrors(...everyone)
+  for (const { context } of everyone) await context.close()
+})
