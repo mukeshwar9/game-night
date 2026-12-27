@@ -22,6 +22,8 @@ function makeCtx() {
       if (k in t) return t[k]
       if (k === 'createLinearGradient' || k === 'createRadialGradient') return gradient
       if (k === 'lineTo') return () => { calls++; edges++ }
+      if (k === 'canvas') return { width: 720, height: 940 }
+      if (k === 'getTransform') return () => ({ a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 })
       if (k === 'measureText') return () => ({ width: 24 })
       if (k === 'fillText') return (t) => { calls++; texts.push(String(t)) }
       if (k === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
@@ -33,7 +35,7 @@ function makeCtx() {
     },
   })
 }
-const makeCanvas = () => ({ width: 0, height: 0, getContext: () => makeCtx() })
+const makeCanvas = () => ({ width: 0, height: 0, getContext: () => makeCtx(), addEventListener() {} })
 
 let data = 'glass'
 const saved = {}
