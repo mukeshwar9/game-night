@@ -115,12 +115,12 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
       return s
     }
     const put = (c, s) => c.drawImage(s.cv, s.x0, s.y0, s.w, s.h)
-    // The camera's usual zoom in each view, and how far the painted sky reaches above the horizon.
+    // The camera's usual zoom in each view.
     const lens = () => camMode === 'first' ? 1.015 : 1.06
-    const SKY_UP = 230
-    // Large soft light (sky, sun glow, lens) is painted once at the canvas's own pixel size and copied
-    // pixel for pixel. The camera's roll is a few degrees at most, so these layers stay level and only
-    // their centre follows it; a gradient fill or a turned image costs about fifteen times as much.
+    // Large round light (sun glow, road glare, lens) is painted once at the canvas's own pixel size and
+    // copied pixel for pixel: a gradient fill costs about fifteen times as much. The copies stay level
+    // while the camera rolls; round light looks the same turned, and only its centre follows the camera.
+    // The sky is not round, so it is still filled with the camera's roll.
     function soft(c, key, w, h, paint) {
       const k = c.canvas.width / W, id = `soft-${key}@${k}${camMode}`
       let cv = sprCache.get(id)
@@ -664,14 +664,6 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
       for (let x = 0; x <= W; x += 6) { const u = (x + off) * f; c.lineTo(x, base - amp * (0.5 + 0.34 * Math.sin(u) + 0.16 * Math.sin(u * 2.7 + 1.3))) }
       c.lineTo(W, HORIZ + 2); c.closePath(); c.fillStyle = lg(c, 0, base - amp, 0, HORIZ, 0, P.dark ? css(a) : li(a, 0.3), 1, da(a, 0.12)); c.fill()
     }
-    // The sky is laid flat with its horizon on the scene's, and runs past it both ways, so a rolled or
-    // shaken view never uncovers a gap.
-    function paintSky(c, fill) {
-      const cv = soft(c, 'sky', W, SKY_UP + 40, (g) => { g.translate(0, SKY_UP - HORIZ * lens()); g.scale(lens(), lens()); g.fillStyle = fill(g); g.fillRect(0, -SKY_UP, W, SKY_UP * 3) })
-      const m = c.getTransform()
-      c.save(); c.setTransform(1, 0, 0, 1, 0, 0)
-      c.drawImage(cv, 0, Math.min(0, Math.round(m.b * (W / 2) + m.d * HORIZ + m.f - SKY_UP * c.canvas.width / W))); c.restore()
-    }
     // An additive round glow centred on (x, y), radius r, cut off below `floor`.
     function glow(c, x, y, r, floor, fill) {
       const cv = soft(c, `glow${r}`, r * 2, Math.min(r * 2, floor - y + r), (g) => { g.fillStyle = fill(g, r); g.fillRect(0, 0, r * 2, r * 2) })
@@ -680,7 +672,8 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
     function backdrop(c, time) {
       if (dust) return dustBackdrop(c, time)
       const R = P.raw
-      paintSky(c, (g) => P.dark ? lg(g, 0, 0, 0, HORIZ, 0, P.sky0, 0.6, css(mx(R.sky0, R.sky1, 0.35)), 1, P.sky1) : lg(g, 0, 0, 0, HORIZ, 0, da(R.sky0, 0.22), 0.4, P.sky0, 0.8, P.sky1, 1, css(mx(R.sky1, P.sunC, 0.45))))
+      c.fillStyle = P.dark ? lg(c, 0, 0, 0, HORIZ, 0, P.sky0, 0.6, css(mx(R.sky0, R.sky1, 0.35)), 1, P.sky1) : lg(c, 0, 0, 0, HORIZ, 0, da(R.sky0, 0.22), 0.4, P.sky0, 0.8, P.sky1, 1, css(mx(R.sky1, P.sunC, 0.45)))
+      c.fillRect(0, 0, W, HORIZ + 2)
       const sx = 262 - ((skyOff * 0.05) % 40 + 40) % 40
       if (P.dark) {
         for (const s of stars) { c.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(time * 1.3 + s[3])); circ(c, s[0], s[1], s[2], P.paper) } c.globalAlpha = 1
@@ -716,7 +709,8 @@ export function createSideKickRenderer(canvas, { dust = false } = {}) {
     }
     function dustBackdrop(c, time) {
       const R = P.raw
-      paintSky(c, (g) => lg(g, 0, 0, 0, HORIZ, 0, P.sky0, 0.55, css(mx(R.sky0, R.sky1, 0.55)), 1, P.sky1))
+      c.fillStyle = lg(c, 0, 0, 0, HORIZ, 0, P.sky0, 0.55, css(mx(R.sky0, R.sky1, 0.55)), 1, P.sky1)
+      c.fillRect(0, 0, W, HORIZ + 2)
       const sx = 238 - ((skyOff * 0.05) % 30 + 30) % 30, sy = HORIZ - 40
       glow(c, sx, sy, 190, HORIZ + 2, (g, r) => rg(g, r, r, 6, r, 0, css(R.sun0, P.dark ? 0.45 : 0.5), 0.4, css(R.sun1, 0.16), 1, css(R.sun1, 0)))
       circ(c, sx, sy, 30, lg(c, 0, sy - 30, 0, sy + 30, 0, css(R.sun0), 1, css(R.sun1)))
