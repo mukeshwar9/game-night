@@ -74,7 +74,9 @@ test('two guessers heart a drawing and it is the CROWD FAVOURITE at the end', as
       await kai.page.waitForTimeout(30)
     }
     await kai.page.mouse.up()
-    await expect(gus.page.getByTestId('sketch-canvas').locator('polyline').first()).toBeVisible()
+    // A line arrives in pieces, one per tenth of a second; on a slow computer the
+    // first can be a single point, which paints nothing.
+    await expect(gus.page.getByTestId('sketch-canvas').locator('polyline').filter({ visible: true }).first()).toBeVisible()
   })
 
   await test.step('no heart while still guessing; Gus guesses it and hearts it during the drawing', async () => {
