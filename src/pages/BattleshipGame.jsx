@@ -19,6 +19,7 @@ import {
   remainingShips,
   verifyTranscript,
   canPlace,
+  placementError,
 } from '../lib/battleshipLogic'
 import { commit } from '../lib/commit'
 import { sounds } from '../lib/sounds'
@@ -86,13 +87,35 @@ export default function BattleshipGame({
   const [secret, setSecret] = useState(() => readSecret(gameId))
   // Placement draft
   const [draft, setDraft] = useState({})
+  // Kept apart from the draft: every ship in the draft counts as deployed.
+  const [orients, setOrients] = useState({})
   const [selected, setSelected] = useState('carrier')
   const [placeError, setPlaceError] = useState('')
   const [hoverCell, setHoverCell] = useState(null)
   const [readying, runReady] = useBusy()
   const [conceding, runConcede] = useBusy()
 
-  const prevShotCount = useRef(0)
+  // PLAY AGAIN replaces the round without remounting the page, so the last
+  // round's draft has to be dropped here.
+  const [draftPhase, setDraftPhase] = useState(phase)
+  if (draftPhase !== phase) {
+    setDraftPhase(phase)
+    if (phase === 'placing') {
+      setDraft({}); setOrients({}); setSelected('carrier'); setPlaceError(''); setHoverCell(null)
+    }
+  }
+
+  // A saved fleet belongs to this round only while its hash is committed. The
+  // write shows in `commits` at once, so without one the fleet is left over
+  // from an earlier round (or the write was refused) and must not block READY.
+  const staleSecret = phase === 'placing' && !commits[me] && !!secret
+  useEffect(() => {
+    if (!staleSecret) return
+    try { localStorage.removeItem(fleetKey(gameId)) } catch { /* private mode */ }
+    setSecret(null)
+  }, [staleSecret, gameId])
+
+  const heardShots = useRef(null)
   const gradingRef = useRef(false)
   const verifyingRef = useRef(false)
 
@@ -146,7 +169,8 @@ export default function BattleshipGame({
           // Hit (or sink without ending the battle) = shoot again; miss flips.
           updates['round/turn'] = result === 'miss' ? (target.by === 'X' ? 'O' : 'X') : target.by
         }
-        await update(ref(db, `games/${gameId}/round`), updates)
+        // Keys carry their own `round/` prefix.
+        await update(ref(db, `games/${gameId}`), updates)
       } finally {
         gradingRef.current = false
       }
@@ -155,18 +179,18 @@ export default function BattleshipGame({
   }, [phase, shots, myFleet, me, gameId, isSpectator]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Battle sounds (page-driven audio, hangwoman precedent) ───────────────
+  // A shot lands ungraded and gets its result later, so the cue follows the
+  // result. Results already there on opening the page stay silent.
   useEffect(() => {
-    const n = shots.length
-    if (n === prevShotCount.current) return
-    const fresh = shots.slice(prevShotCount.current)
-    prevShotCount.current = n
-    for (const s of fresh) {
-      if (!s.result) continue
-      if (s.by === me) {
-        if (s.result.startsWith('sunk:')) sounds.bust()
-        else if (s.result === 'hit') sounds.hit(4)
-        else sounds.miss()
-      }
+    const graded = shots.filter(s => s.result)
+    const heard = heardShots.current
+    heardShots.current = new Set(graded.map(s => s.key))
+    if (!heard) return
+    for (const s of graded) {
+      if (s.by !== me || heard.has(s.key)) continue
+      if (s.result.startsWith('sunk:')) sounds.bust()
+      else if (s.result === 'hit') sounds.hit(4)
+      else sounds.miss()
     }
   }, [shots, me])
 
@@ -221,7 +245,8 @@ export default function BattleshipGame({
       try {
         const verdict = await verifyTranscript(
           theirs.fleet, theirs.salt, commits[opp],
-          shots.filter(s => s.by === opp).map(s => ({ cell: s.cell, result: s.result })),
+          // My shots: the ones the opponent graded from the fleet revealed here.
+          shots.filter(s => s.by === me).map(s => ({ cell: s.cell, result: s.result })),
         )
         await update(ref(db, `games/${gameId}/round/verified`), { [me]: verdict.ok })
         if (!verdict.ok) {
@@ -264,18 +289,17 @@ export default function BattleshipGame({
   // ── Placement actions ─────────────────────────────────────────────────────
   const placeShip = useCallback((cell) => {
     if (!selected) return
-    const orient = draft[selected]?.orient ?? 'h'
-    const candidate = { ...draft, [selected]: { orient, cell } }
-    const err = validateFleet(candidate)
-    if (err && err.includes('overlap')) { setPlaceError('SHIPS OVERLAP'); return }
-    if (err && err.includes('overflows')) { setPlaceError("DOESN'T FIT — ROTATE OR MOVE LEFT/UP"); return }
+    const orient = orients[selected] ?? 'h'
+    const err = placementError(draft, selected, orient, cell)
+    if (err === 'overlap') { setPlaceError('SHIPS OVERLAP'); return }
+    if (err === 'overflows') { setPlaceError("DOESN'T FIT — ROTATE OR MOVE LEFT/UP"); return }
     setPlaceError('')
-    const next = { ...candidate }
+    const next = { ...draft, [selected]: { orient, cell } }
     setDraft(next)
     const nextMissing = FLEET_SPEC.find(s => !next[s.ship])
     setSelected(nextMissing?.ship ?? null)
     setHoverCell(null)
-  }, [draft, selected])
+  }, [draft, orients, selected])
 
   // Hover preview — whole-ship footprint while placing, live-updates on rotate.
   const selectedSize = selected ? FLEET_SPEC.find(s => s.ship === selected)?.size : null
@@ -283,20 +307,17 @@ export default function BattleshipGame({
   const previewCell = confirm.pending ?? hoverCell
   const preview = useMemo(() => {
     if (!selected || previewCell == null || selectedSize == null) return null
-    const orient = draft[selected]?.orient ?? 'h'
+    const orient = orients[selected] ?? 'h'
     const row = Math.floor(previewCell / 10)
     const cells = shipCells(selectedSize, orient, previewCell)
       .filter(c => c >= 0 && c < 100 && (orient !== 'h' || Math.floor(c / 10) === row))
     const valid = canPlace(draft, selected, orient, previewCell)
     return { cells, valid }
-  }, [selected, previewCell, selectedSize, draft])
+  }, [selected, previewCell, selectedSize, draft, orients])
 
   const rotateSelected = () => {
     if (!selected) return
-    setDraft(d => ({
-      ...d,
-      [selected]: { orient: d[selected]?.orient === 'v' ? 'h' : 'v', cell: d[selected]?.cell ?? 0 },
-    }))
+    setOrients(o => ({ ...o, [selected]: o[selected] === 'v' ? 'h' : 'v' }))
   }
 
   const randomize = () => {
@@ -306,7 +327,7 @@ export default function BattleshipGame({
     setPlaceError('')
   }
 
-  const clearDock = () => { setDraft({}); setSelected('carrier'); setPlaceError('') }
+  const clearDock = () => { setDraft({}); setOrients({}); setSelected('carrier'); setPlaceError('') }
 
   const draftValid = validateFleet(draft) === null
 

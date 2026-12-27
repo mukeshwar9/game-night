@@ -13,6 +13,7 @@ import {
   remainingShips,
   pickShot,
   canPlace,
+  placementError,
 } from '../lib/battleshipLogic'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
@@ -51,6 +52,8 @@ function fleetCellMap(fleet) {
 export default function BattleshipDemo() {
   const [phase, setPhase] = useState('placing')
   const [draft, setDraft] = useState({})
+  // Kept apart from the draft: every ship in the draft counts as deployed.
+  const [orients, setOrients] = useState({})
   const [selected, setSelected] = useState('carrier')
   const [placeError, setPlaceError] = useState('')
   const [hoverCell, setHoverCell] = useState(null)
@@ -84,13 +87,13 @@ export default function BattleshipDemo() {
   const selectedSize = selected ? FLEET_SPEC.find(s => s.ship === selected)?.size : null
   const preview = useMemo(() => {
     if (phase !== 'placing' || !selected || previewCell == null || selectedSize == null) return null
-    const orient = draft[selected]?.orient ?? 'h'
+    const orient = orients[selected] ?? 'h'
     const row = Math.floor(previewCell / 10)
     const cells = shipCells(selectedSize, orient, previewCell)
       .filter(c => c >= 0 && c < 100 && (orient !== 'h' || Math.floor(c / 10) === row))
     const valid = canPlace(draft, selected, orient, previewCell)
     return { cells, valid }
-  }, [phase, selected, previewCell, selectedSize, draft])
+  }, [phase, selected, previewCell, selectedSize, draft, orients])
 
   // Bot driver: fires whenever it's the bot's turn. A hit keeps `turn` on
   // 'bot', which React treats as no change, so the effect also keys on
@@ -121,13 +124,12 @@ export default function BattleshipDemo() {
   // ── Placement ──────────────────────────────────────────────────────────────
   const placeShip = (cell) => {
     if (!selected) return
-    const orient = draft[selected]?.orient ?? 'h'
-    const candidate = { ...draft, [selected]: { orient, cell } }
-    const err = validateFleet(candidate)
-    if (err?.includes('overlap')) { setPlaceError('SHIPS OVERLAP'); return }
-    if (err?.includes('overflows')) { setPlaceError("DOESN'T FIT THERE"); return }
+    const orient = orients[selected] ?? 'h'
+    const err = placementError(draft, selected, orient, cell)
+    if (err === 'overlap') { setPlaceError('SHIPS OVERLAP'); return }
+    if (err === 'overflows') { setPlaceError("DOESN'T FIT THERE"); return }
     setPlaceError('')
-    const next = { ...candidate }
+    const next = { ...draft, [selected]: { orient, cell } }
     setDraft(next)
     setSelected(FLEET_SPEC.find(s => !next[s.ship])?.ship ?? null)
     setHoverCell(null)
@@ -135,10 +137,7 @@ export default function BattleshipDemo() {
 
   const rotateSelected = () => {
     if (!selected) return
-    setDraft(d => ({
-      ...d,
-      [selected]: { orient: d[selected]?.orient === 'v' ? 'h' : 'v', cell: d[selected]?.cell ?? 0 },
-    }))
+    setOrients(o => ({ ...o, [selected]: o[selected] === 'v' ? 'h' : 'v' }))
   }
 
   const handleReady = () => {
@@ -171,7 +170,7 @@ export default function BattleshipDemo() {
 
   const reset = () => {
     clearTimeout(botTimerRef.current)
-    setPhase('placing'); setDraft({}); setSelected('carrier'); setPlaceError('')
+    setPhase('placing'); setDraft({}); setOrients({}); setSelected('carrier'); setPlaceError('')
     setPlayerFleet(null); setBotFleet(null)
     setPlayerShots([]); setBotShots([]); setTurn('me'); setBanner(null)
   }
@@ -337,7 +336,7 @@ export default function BattleshipDemo() {
               ⚄ RANDOM
             </button>
             <button
-              onClick={() => { setDraft({}); setSelected('carrier'); setPlaceError('') }}
+              onClick={() => { setDraft({}); setOrients({}); setSelected('carrier'); setPlaceError('') }}
               className="flex-1 py-2 font-pixel text-[9px] border border-retro-edge text-retro-dim rounded hover:border-retro-p2 press"
             >
               ✕ CLEAR

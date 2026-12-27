@@ -12,6 +12,7 @@ import {
   pickShot,
   verifyTranscript,
   canPlace,
+  placementError,
 } from './battleshipLogic'
 import { commit } from './commit'
 
@@ -192,6 +193,19 @@ describe('canPlace', () => {
   })
   it('allows self-replacement — a ship never blocks its own current spot', () => {
     expect(canPlace(fleet, 'carrier', 'h', 0)).toBe(true)
+  })
+})
+
+// Ask: a ship must not be placed illegally because an earlier one is missing.
+describe('placementError', () => {
+  const draft = { destroyer: { orient: 'h', cell: 90 } } // J1, J2; carrier and the rest unplaced
+
+  it('refuses a ship over a later one while an earlier ship is missing', () => {
+    expect(placementError(draft, 'cruiser', 'h', 90)).toBe('overlap')
+  })
+  it('tells an overflow from an overlap', () => {
+    expect(placementError(draft, 'carrier', 'h', 6)).toBe('overflows')
+    expect(placementError(draft, 'carrier', 'h', 5)).toBe(null)
   })
 })
 
