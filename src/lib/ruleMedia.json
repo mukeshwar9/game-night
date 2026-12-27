@@ -165,8 +165,8 @@
         }
       ],
       "bytes": {
-        "light": 36360,
-        "dark": 32073
+        "light": 39662,
+        "dark": 32829
       },
       "sources": [
         "src/components/AirHockeyTable.jsx",
@@ -188,8 +188,8 @@
         "src/lib/turnedCourtLogic.js",
         "src/pages/AirHockeyDemo.jsx"
       ],
-      "sourceHash": "0cc11d40ebb7",
-      "assetHash": "6a4a5c840eb4"
+      "sourceHash": "a3c752b7d39d",
+      "assetHash": "53659aae47a8"
     },
     "animalstack": {
       "w": 202,
@@ -367,8 +367,8 @@
         }
       ],
       "bytes": {
-        "light": 61505,
-        "dark": 58784
+        "light": 63518,
+        "dark": 57564
       },
       "sources": [
         "src/components/ArcheryRange.jsx",
@@ -392,8 +392,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/ArcheryDemo.jsx"
       ],
-      "sourceHash": "3f18432f1662",
-      "assetHash": "b9bc1924c027"
+      "sourceHash": "1c8299d71b35",
+      "assetHash": "da2efa21e1bc"
     },
     "archery4": {
       "w": 154,
@@ -464,8 +464,8 @@
         }
       ],
       "bytes": {
-        "light": 40128,
-        "dark": 41895
+        "light": 53701,
+        "dark": 53104
       },
       "sources": [
         "src/components/ArcheryRange.jsx",
@@ -489,8 +489,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/ArcheryDemo.jsx"
       ],
-      "sourceHash": "3f18432f1662",
-      "assetHash": "7ec3bc303f16"
+      "sourceHash": "1c8299d71b35",
+      "assetHash": "5777776a8c04"
     },
     "artillery": {
       "w": 266,
@@ -4954,8 +4954,8 @@
         }
       ],
       "bytes": {
-        "light": 42559,
-        "dark": 38547
+        "light": 44030,
+        "dark": 38452
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -4966,19 +4966,6 @@
         "src/components/GameArtCutPaper.jsx",
         "src/components/IntroCard.jsx",
         "src/components/NumberPad.jsx",
-        "src/components/gameArtPoster/GameArtPoster.jsx",
-        "src/components/gameArtPoster/grounds.js",
-        "src/components/gameArtPoster/posterKit.js",
-        "src/components/gameArtPoster/posterTypes.js",
-        "src/components/gameArtPoster/renderPoster.js",
-        "src/components/gameArtPoster/scenes.js",
-        "src/components/gameArtPoster/scenes/arcade.js",
-        "src/components/gameArtPoster/scenes/board.js",
-        "src/components/gameArtPoster/scenes/party.js",
-        "src/components/gameArtPoster/scenes/puzzles.js",
-        "src/components/gameArtPoster/scenes/reflex.js",
-        "src/components/gameArtPoster/scenes/strategy.js",
-        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/hooks/useBotDifficulty.js",
@@ -5030,8 +5017,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "4df6521c9e7c",
-      "assetHash": "c138c8ef342e"
+      "sourceHash": "7b63f5c57a13",
+      "assetHash": "8e2a7b9bf104"
     },
     "minesweeper": {
       "w": 338,
@@ -8137,7 +8124,7 @@
             "h": 98
           },
           "w": 374,
-          "h": 288,
+          "h": 306,
           "dark": {
             "box": {
               "x": 1,
@@ -8151,8 +8138,8 @@
         }
       ],
       "bytes": {
-        "light": 55403,
-        "dark": 45082
+        "light": 55126,
+        "dark": 48117
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -8191,8 +8178,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/TriviaDemo.jsx"
       ],
-      "sourceHash": "958ffd9fe0ae",
-      "assetHash": "e2384021c8ba"
+      "sourceHash": "49b6397a933a",
+      "assetHash": "1c6b91bf8f90"
     },
     "tron": {
       "w": 268,
