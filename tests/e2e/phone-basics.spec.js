@@ -1,8 +1,8 @@
 // Phone basics (Android and iPhone review, December 2026): Back in a party
 // lobby asks first, the Sketch drawing stays on screen over the keyboard, the
 // open chat drawer is all text box, a scrolled page never prints under the
-// status bar, the offline message has its own row in a party, and JOIN ROOM
-// opens ready to type.
+// status bar, the offline message has its own row in a party, JOIN ROOM opens
+// ready to type, and a tab tapped just as a sheet closes opens and stays.
 import { test, expect } from '@playwright/test'
 import { completeOnboarding, expectNoPageErrors, newPlayer, onboard, ROOM_URL } from './helpers.js'
 
@@ -178,5 +178,33 @@ test('JOIN ROOM opens with the code box focused', async ({ browser }) => {
   // The sheet's own effects have run by the time it has animated in.
   await page.waitForTimeout(400)
   await expect(code).toBeFocused()
+  await close(player)
+})
+
+// Closing a sheet asks the browser for one step back, which lands a few
+// milliseconds later (useModalHistory.js). A tab tapped before it landed opened
+// its page and was then stepped back to Home.
+test('a tab tapped while a closed sheet is still stepping back opens and stays', async ({ browser }) => {
+  const player = await newPlayer(browser, PHONE)
+  const { page } = player
+  await onboard(page, 'Asha')
+  await page.getByRole('button', { name: 'Settings', exact: true }).tap()
+  const sheet = page.getByRole('dialog', { name: 'Settings', exact: true })
+  await expect(sheet).toBeVisible()
+  // The moment is too short to hit from outside, so the page itself taps
+  // PROFILE as soon as the step is asked for.
+  await page.evaluate(() => {
+    const back = window.history.back.bind(window.history)
+    window.addEventListener('popstate', () => { window.steppedBack = true }, { once: true })
+    window.history.back = () => {
+      back()
+      document.querySelector('nav[aria-label="Primary"] a[href="/profile"]').click()
+    }
+  })
+  await sheet.getByRole('button', { name: 'Close', exact: true }).tap()
+  // Before the step lands PROFILE may be showing either way.
+  await page.waitForFunction(() => window.steppedBack)
+  await expect(page).toHaveURL(/\/profile$/)
+  await expect(page.getByRole('heading', { name: 'PROFILE' })).toBeVisible()
   await close(player)
 })
