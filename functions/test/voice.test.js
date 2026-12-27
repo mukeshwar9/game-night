@@ -4,6 +4,7 @@
 // in-memory database and a fake Cloudflare API.
 const { test, describe, beforeEach } = require('node:test')
 const assert = require('node:assert/strict')
+const logger = require('firebase-functions/logger')
 const { _test } = require('../voice')
 
 function fakeDb(initial = {}) {
@@ -314,26 +315,31 @@ describe('camera: camOn, camOff and friends-first video pulls', () => {
   })
 })
 
+// a pulls the voice and camera of b and c; `land` runs to its end before
+// Cloudflare answers.
+async function pullDuring(land, { closeTracks } = {}) {
+  const everyone = { on: true, cam: true, camAll: true, at: 1 }
+  const db = fakeDb({ ...seed(), voice: { ROOM01: { b: everyone, c: everyone } } })
+  const cf = fakeCf()
+  for (const [u, att] of [['a', 'att1'], ['b', 'att2'], ['c', 'att3']]) await call(db, cf, u, { op: 'join', sdp: SDP, mid: '0', attempt: att })
+  await call(db, cf, 'b', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att2' })
+  await call(db, cf, 'c', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att3' })
+  if (closeTracks) cf.closeTracks = closeTracks
+  const answer = cf.pullTracks
+  cf.pullTracks = async (...args) => {
+    await land(db, cf)
+    return answer(...args)
+  }
+  return { db, cf, pulling: call(db, cf, 'a', { op: 'pull', uids: ['b', 'c'], videoUids: ['b', 'c'], attempt: 'att1' }) }
+}
+
 // voice.js promises that a block stops audio and video both ways, whenever it lands.
 describe('a block that lands while a pull is waiting on Cloudflare', () => {
-  // a pulls the voice and camera of b and c; before Cloudflare answers, `from`
-  // blocks `to` and the block trigger runs to its end.
-  async function pullDuringBlock({ from, to, closeTracks }) {
-    const everyone = { on: true, cam: true, camAll: true, at: 1 }
-    const db = fakeDb({ ...seed(), voice: { ROOM01: { b: everyone, c: everyone } } })
-    const cf = fakeCf()
-    for (const [u, att] of [['a', 'att1'], ['b', 'att2'], ['c', 'att3']]) await call(db, cf, u, { op: 'join', sdp: SDP, mid: '0', attempt: att })
-    await call(db, cf, 'b', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att2' })
-    await call(db, cf, 'c', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att3' })
-    if (closeTracks) cf.closeTracks = closeTracks
-    const answer = cf.pullTracks
-    cf.pullTracks = async (...args) => {
-      await db.ref().update({ [`blocks/${from}/${to}`]: { at: NOW } })
-      await _test.closePullsBetween({ a: from, b: to, db, cf })
-      return answer(...args)
-    }
-    return { db, cf, pulling: call(db, cf, 'a', { op: 'pull', uids: ['b', 'c'], videoUids: ['b', 'c'], attempt: 'att1' }) }
-  }
+  // `from` blocks `to` and the block trigger runs.
+  const pullDuringBlock = ({ from, to, closeTracks }) => pullDuring(async (db, cf) => {
+    await db.ref().update({ [`blocks/${from}/${to}`]: { at: NOW } })
+    await _test.closePullsBetween({ a: from, b: to, db, cf })
+  }, { closeTracks })
 
   test('closes the blocked voice and camera in either direction and keeps everyone else', async () => {
     for (const [from, to] of [['a', 'b'], ['b', 'a']]) {
@@ -367,6 +373,32 @@ describe('a block that lands while a pull is waiting on Cloudflare', () => {
   })
 })
 
+// voice.js promises that a removed member is dropped from voice, whenever the removal lands.
+describe('a removal that lands while a pull is waiting on Cloudflare', () => {
+  // The host removes `who` and the removal trigger runs.
+  const pullDuringRemoval = (who) => pullDuring(async (db, cf) => {
+    await db.ref().update({ [`games/ROOM01/players/${who}`]: null, [`games/ROOM01/removed/${who}`]: true })
+    await _test.dropFromVoice({ gameId: 'ROOM01', uid: who, db, cf })
+  })
+
+  test('closes the removed player’s voice and camera and keeps everyone else', async () => {
+    const { db, cf, pulling } = await pullDuringRemoval('b')
+    const res = await pulling
+    assert.deepEqual(res.tracks, [{ uid: 'c', mid: '2', kind: 'audio' }, { uid: 'c', mid: '4', kind: 'video' }])
+    assert.deepEqual(cf.log.filter(l => l[0] === 'close'), [['close', 'S1', ['1', '3']]])
+    assert.deepEqual(db.root.voiceSessions.ROOM01.a.pulls, { c: { mid: '2' } })
+    assert.deepEqual(db.root.voiceSessions.ROOM01.a.vpulls, { c: { mid: '4' } })
+    assert.equal(res.sdp, 'v=0 offer', 'the session takes no other change until this offer is answered')
+  })
+
+  test('refuses the removed player’s own pull, closes all of it and leaves no session record', async () => {
+    const { db, cf, pulling } = await pullDuringRemoval('a')
+    assert.equal(await code(pulling), 'removed')
+    assert.deepEqual(cf.log.filter(l => l[0] === 'close'), [['close', 'S1', ['1', '2', '3', '4']]])
+    assert.deepEqual(Object.keys(db.root.voiceSessions.ROOM01), ['b', 'c'])
+  })
+})
+
 describe('server-side block and removal', () => {
   test('a new block closes both pulls between the two', async () => {
     const db = fakeDb(seed())
@@ -393,6 +425,29 @@ describe('server-side block and removal', () => {
     assert.equal(db.root.voiceSessions.ROOM01.c.pulls, undefined)
     assert.equal(db.root.voiceUsers.b, undefined)
     assert.equal(cf.log.filter(l => l[0] === 'close').length, 2)
+  })
+
+  // A removal can land after a pull is saved and before its answer arrives; only the trigger can close that one.
+  test('a removed member’s own saved pulls of voices and cameras are closed', async () => {
+    const db = fakeDb({ ...seed(), friends: { a: { b: { since: 1 } } } })
+    const cf = fakeCf()
+    for (const [u, att] of [['a', 'att1'], ['b', 'att2'], ['c', 'att3']]) await call(db, cf, u, { op: 'join', sdp: SDP, mid: '0', attempt: att })
+    await call(db, cf, 'a', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att1' })
+    await call(db, cf, 'b', { op: 'pull', uids: ['a', 'c'], videoUids: ['a'], attempt: 'att2' })
+    await _test.dropFromVoice({ gameId: 'ROOM01', uid: 'b', db, cf })
+    assert.deepEqual(cf.log.filter(l => l[0] === 'close'), [['close', 'S2', ['1', '2', '3']]])
+  })
+
+  // Cloudflare can answer 200 and still list a track it failed to close.
+  test('a close that Cloudflare refuses on a removal is logged', async (t) => {
+    const db = fakeDb(seed())
+    const cf = fakeCf()
+    for (const [u, att] of [['a', 'att1'], ['b', 'att2']]) await call(db, cf, u, { op: 'join', sdp: SDP, mid: '0', attempt: att })
+    await call(db, cf, 'a', { op: 'pull', uids: ['b'], attempt: 'att1' })
+    cf.closeTracks = async (sid, mids) => ({ tracks: mids.map(mid => ({ mid, errorCode: 'internal_error' })) })
+    const warn = t.mock.method(logger, 'warn', () => {})
+    await _test.dropFromVoice({ gameId: 'ROOM01', uid: 'b', db, cf })
+    assert.deepEqual(warn.mock.calls.map(c => c.arguments[0]), ['voice close failed'])
   })
 })
 

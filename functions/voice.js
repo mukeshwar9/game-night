@@ -126,6 +126,16 @@ async function readBlocks(db, uid, others) {
 }
 
 /**
+ * Closes `mids` in `sessionId`, and throws unless the SFU says all are closed.
+ * It reports a failed track inside a 200; close_track_error means the track
+ * was already closed.
+ */
+async function closeForGood(cf, sessionId, mids) {
+  const closed = await cf.closeTracks(sessionId, mids)
+  if (closed?.tracks?.some(t => t.errorCode && t.errorCode !== 'close_track_error')) throw new Error('voice close refused')
+}
+
+/**
  * One voiceSfu request. `db` (admin Database), `cf` (makeCf) and `now` are
  * injected so the whole flow is unit-tested against fakes.
  */
@@ -277,20 +287,26 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
 
   const pullPath = (t) => `voiceSessions/${gameId}/${uid}/${t.kind === 'video' ? 'vpulls' : 'pulls'}/${t.uid}`
   await db.ref().update(Object.fromEntries(pulled.map(t => [pullPath(t), { mid: t.mid }])))
-  // voiceOnBlock can only close a pull that is already saved, so the blocks are
-  // read again here. The save must stay first: a block is then either seen by
-  // this read or comes late enough for voiceOnBlock to find the pull.
-  const blockedNow = await readBlocks(db, uid, [...new Set(pulled.map(t => t.uid))])
-  const isCut = (t) => blockedNow(uid, t.uid) || blockedNow(t.uid, uid)
+  // voiceOnBlock and voiceOnRemove can only close a pull that is already saved,
+  // so blocks and removals are read again here. The save must stay first: a
+  // block or removal is then either seen by this read or comes late enough for
+  // its trigger to find the pull.
+  const [blockedNow, removedSnap] = await Promise.all([
+    readBlocks(db, uid, [...new Set(pulled.map(t => t.uid))]),
+    db.ref(`games/${gameId}/removed`).get(),
+  ])
+  const removed = removedSnap.val() || {}
+  const isCut = (t) => removed[uid] || removed[t.uid] || blockedNow(uid, t.uid) || blockedNow(t.uid, uid)
   const cut = pulled.filter(isCut)
   if (cut.length) {
     // A close that fails has to fail the pull, so that the offer is never
-    // handed out. The SFU reports a failed track inside a 200;
-    // close_track_error means voiceOnBlock had already closed it.
-    const closed = await cf.closeTracks(mine.sessionId, cut.map(t => t.mid))
-    if (closed?.tracks?.some(t => t.errorCode && t.errorCode !== 'close_track_error')) throw new Error('voice close refused')
+    // handed out.
+    await closeForGood(cf, mine.sessionId, cut.map(t => t.mid))
+    // Path by path: a removed caller's record may hold older pulls that
+    // voiceOnRemove has yet to close. Once it has run, only these paths exist.
     await db.ref().update(Object.fromEntries(cut.map(t => [pullPath(t), null])))
   }
+  if (removed[uid]) throw new HttpsError('permission-denied', 'removed')
   return { sdp, tracks: pulled.filter(t => !isCut(t)) }
 }
 
@@ -317,15 +333,19 @@ async function closePullsBetween({ a, b, db, cf }) {
 }
 
 /**
- * A member removed from the party leaves voice: everyone's pull of them is
- * closed, and their own session record (so they can't pull again) is dropped.
+ * A member removed from the party leaves voice: everyone's pull of them and
+ * their own pulls of everyone are closed, and their session record (so they
+ * can't pull again) is dropped.
  */
 async function dropFromVoice({ gameId, uid, db, cf }) {
   const all = (await db.ref(`voiceSessions/${gameId}`).get()).val() || {}
   for (const [puller, s] of Object.entries(all)) {
-    const mids = [s?.pulls?.[uid]?.mid, s?.vpulls?.[uid]?.mid].filter(Boolean)
-    if (puller === uid || !s?.sessionId || !mids.length) continue
-    try { await cf.closeTracks(s.sessionId, mids) } catch (e) { logger.warn('voice close failed', { error: e?.message }) }
+    const pulls = puller === uid
+      ? [...Object.values(s?.pulls || {}), ...Object.values(s?.vpulls || {})]
+      : [s?.pulls?.[uid], s?.vpulls?.[uid]]
+    const mids = pulls.map(p => p?.mid).filter(Boolean)
+    if (!s?.sessionId || !mids.length) continue
+    try { await closeForGood(cf, s.sessionId, mids) } catch (e) { logger.warn('voice close failed', { error: e?.message }) }
   }
   const updates = { [`voiceSessions/${gameId}/${uid}`]: null, [`voice/${gameId}/${uid}`]: null }
   for (const puller of Object.keys(all)) {
