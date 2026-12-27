@@ -105,10 +105,13 @@ describe('runPigSeedProtocol', () => {
   })
 
   it('re-arms the coin flip once a reset clears the seed state', async () => {
-    const memo = { coinFlipStarted: true }
+    const memo = {}
     const write = vi.fn(() => Promise.resolve())
-    runPigSeedProtocol({ game: { status: 'playing', players: { O: {} } }, gameId: 'G', mySymbol: 'X', memo, write })
-    await vi.waitFor(() => expect(write).toHaveBeenCalledTimes(1))
-    expect(Object.keys(write.mock.calls[0][0])).toEqual(['diceSeedCommitX'])
+    const cleared = { status: 'playing', players: { O: {} } }
+    runPigSeedProtocol({ game: cleared, gameId: 'G', mySymbol: 'X', memo, write })
+    await vi.waitFor(() => expect(memo.busy).toBe(false))
+    runPigSeedProtocol({ game: cleared, gameId: 'G', mySymbol: 'X', memo, write })
+    await vi.waitFor(() => expect(write).toHaveBeenCalledTimes(2))
+    expect(Object.keys(write.mock.calls[1][0])).toEqual(['diceSeedCommitX'])
   })
 })

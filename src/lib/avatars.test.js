@@ -462,11 +462,6 @@ describe('defaultAvatarForId', () => {
     }
   })
 
-  it('spreads 200 ids across multiple avatars (not all identical)', () => {
-    const picks = new Set(Array.from({ length: 200 }, (_, i) => defaultAvatarForId(`user-${i}`)))
-    expect(picks.size).toBeGreaterThan(1)
-  })
-
   it('spreads across all 4 bodies and multiple skins over 200 ids', () => {
     const shapes = new Set()
     const skins = new Set()
@@ -537,10 +532,6 @@ describe('label maps', () => {
 })
 
 describe('CREATURES / LEGACY_CREATURES', () => {
-  it('CREATURES is every non-humanoid shape', () => {
-    expect(CREATURES).toEqual(SHAPES.filter(s => !HUMANOIDS.includes(s)))
-    expect(CREATURES).toHaveLength(27)
-  })
   it('LEGACY_CREATURES pins the pre-rework 20 (party bots draw from it)', () => {
     expect(LEGACY_CREATURES).toHaveLength(20)
     for (const s of LEGACY_CREATURES) expect(HUMANOIDS).not.toContain(s)

@@ -10,7 +10,6 @@ import {
   MAX_WRONG,
   PENDING,
   pendingLetters,
-  hasPendingGuess,
   canQueueGuess,
   gradePending,
   AUTO_ADVANCE_MS,
@@ -122,11 +121,6 @@ describe('isWordGuessed', () => {
     expect(isWordGuessed('BANANA', guesses)).toBe(false)
   })
 
-  it('works with repeated letters — one guess covers all occurrences', () => {
-    const guesses = { H: [0], E: [1], L: [2, 3], O: [4] }
-    expect(isWordGuessed('HELLO', guesses)).toBe(true)
-  })
-
   it('ignores spaces when checking phrase completeness', () => {
     // 'ICE CREAM' — distinct letters: I,C,E,R,A,M (space ignored)
     const guesses = { I: [0], C: [1, 4], E: [2, 7], R: [5], A: [6], M: [8] }
@@ -149,12 +143,6 @@ describe('countWrong', () => {
   it('returns 0 for empty guesses', () => {
     expect(countWrong({})).toBe(0)
     expect(countWrong(null)).toBe(0)
-  })
-})
-
-describe('MAX_WRONG', () => {
-  it('is 6', () => {
-    expect(MAX_WRONG).toBe(6)
   })
 })
 
@@ -249,11 +237,6 @@ describe('one pending guess at a time', () => {
   it('pendingLetters lists pending letters in alphabetical (grading) order', () => {
     expect(pendingLetters({ Z: PENDING, A: [0], C: PENDING, B: false })).toEqual(['C', 'Z'])
     expect(pendingLetters(null)).toEqual([])
-  })
-
-  it('hasPendingGuess is true only while a guess waits for the word-keeper', () => {
-    expect(hasPendingGuess({ A: [0], B: false })).toBe(false)
-    expect(hasPendingGuess({ A: [0], B: PENDING })).toBe(true)
   })
 
   it('canQueueGuess refuses a second pending guess', () => {

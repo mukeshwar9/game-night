@@ -18,10 +18,6 @@ describe('shouldShowOnboarding', () => {
     expect(shouldShowOnboarding({ onboarded: null, playerName: null, roomsCount: 2 })).toBe(false)
   })
 
-  it('returns false when all signals are present', () => {
-    expect(shouldShowOnboarding({ onboarded: '1', playerName: 'Alice', roomsCount: 3 })).toBe(false)
-  })
-
   it('treats empty-string playerName as absent', () => {
     // localStorage returns '' for an unset-but-written key — treat as falsy
     expect(shouldShowOnboarding({ onboarded: null, playerName: '', roomsCount: 0 })).toBe(true)

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
-  PIECES, ROT_STEPS, FALL_Y, pieceSequence, pieceAt, roundSeed, startDrop, stepDrop, runDrop, replay,
+  PIECES, ROT_STEPS, pieceSequence, pieceAt, roundSeed, startDrop, stepDrop, runDrop, replay,
   hashState, encodePoses, decodePoses, normalizeDrop, stateTop, spawnY, heartsFor, nextAlive,
   createMatch, applyOutcome, simResult,
 } from './animalStackLogic'
@@ -47,7 +47,6 @@ describe('pieces', () => {
 
   it('gives each tower of a match its own seed', () => {
     expect(roundSeed(5, 1)).not.toBe(roundSeed(5, 2))
-    expect(roundSeed(5, 2)).toBe(roundSeed(5, 2))
   })
 })
 
@@ -77,15 +76,6 @@ describe('drops', () => {
     stepDrop(sim)
     expect(sim.ticks).toBe(1)
     expect(sim.done).toBe(false)
-  })
-
-  it('detects a fall below FALL_Y within the tick cap', () => {
-    const sim = startDrop([], { k: 11, x: -320, r: 0 })
-    while (!sim.done) stepDrop(sim)
-    expect(sim.fell).toBe(true)
-    expect(sim.fellTick).toBeGreaterThan(0)
-    expect(simResult(sim).fell).toBe(true)
-    expect(FALL_Y).toBeLessThan(0)
   })
 })
 

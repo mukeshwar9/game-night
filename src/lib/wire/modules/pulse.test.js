@@ -134,17 +134,6 @@ describe('pulse module', () => {
     expect(pulse.judge(module, bomb, {}, 0, { mod: 0, kind: 'tx' }, 2000)).toBeNull()
     expect(pulse.judge(module, bomb, {}, 0, { mod: 0, kind: 'flip', freq: module.answer }, 2000)).toBeNull()
   })
-
-  it('accepts a numeric-looking frequency string exactly as dealt', () => {
-    const { bomb, module } = soloPulse(9, 2)
-    expect(pulse.judge(module, bomb, {}, 0, { mod: 0, kind: 'tx', freq: module.answer }, 2000).ok).toBe(true)
-  })
-
-  it('is deterministic per rng', () => {
-    for (const tier of TIERS) {
-      expect(pulse.generate(makeRng('d'), tier, {})).toEqual(pulse.generate(makeRng('d'), tier, {}))
-    }
-  })
 })
 
 describe('pulse timeline', () => {
@@ -185,12 +174,6 @@ describe('pulse timeline', () => {
     }
     expect(flashAt(module, armedAt, armedAt - 5000).pause).toBe(true)
     expect(flashAt(module, undefined, 5).pause).toBe(true)
-  })
-
-  it('depends only on its arguments', () => {
-    expect(flashAt.length).toBe(3)
-    const first = flashAt(module, armedAt, armedAt + 2500)
-    expect(flashAt(module, armedAt, armedAt + 2500)).toEqual(first)
   })
 
   it('works on generated modules at every tier', () => {

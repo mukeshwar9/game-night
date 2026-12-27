@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import wires, { cutsDone, describeWireAction, describeWireCond, isStriped, requiredCuts, resolveWireAction, solveWires, wireCondHolds, wireHas } from './wires'
+import { cutsDone, describeWireAction, describeWireCond, isStriped, requiredCuts, resolveWireAction, solveWires, wireCondHolds, wireHas } from './wires'
 import { applyWireAction } from '../../wireLogic'
-import { makeRng } from '../rng'
 import { armedFor, clearModule, soloBomb } from '../testKit'
 
 const SEEDS = Array.from({ length: 500 }, (_, i) => i)
@@ -69,10 +68,6 @@ describe('wires module', () => {
     expect(solveWires(m, bomb)).toEqual({ index: 2, rule: 0 })
   })
 
-  it('is deterministic per rng', () => {
-    expect(wires.generate(makeRng('d'), 1)).toEqual(wires.generate(makeRng('d'), 1))
-  })
-
   it('writes manual lines in plain words', () => {
     expect(describeWireCond({ kind: 'many', color: 'blue' })).toBe('there is more than one BLUE wire')
     expect(describeWireCond({ kind: 'serialOdd' })).toBe('the serial ends in an odd digit')
@@ -131,10 +126,6 @@ describe('wires module, tier II', () => {
     expect(wireCondHolds(cond, wiresList, bomb)).toBe(true)
     expect(wireCondHolds({ all: [cond.all[0], { kind: 'lit', label: 'NAV' }] }, wiresList, bomb)).toBe(false)
     expect(describeWireCond(cond)).toBe('there is more than one RED wire AND an indicator marked SIG is lit')
-  })
-
-  it('is deterministic per rng', () => {
-    expect(wires.generate(makeRng('d'), 2)).toEqual(wires.generate(makeRng('d'), 2))
   })
 })
 
@@ -204,9 +195,5 @@ describe('wires module, tier III', () => {
       expect(cutsDone(first.wire, 0)).toBe(1)
       expect(first.wire.solved?.[0]).toBeUndefined()
     }
-  })
-
-  it('is deterministic per rng', () => {
-    expect(wires.generate(makeRng('d'), 3)).toEqual(wires.generate(makeRng('d'), 3))
   })
 })

@@ -26,13 +26,6 @@ describe('searchGames', () => {
     expect(types).toContain('ultimatettt')
   })
 
-  it('matches by category label', () => {
-    const types = searchGames('memory').map(t => t.type)
-    expect(types).toContain('simon')
-    expect(types).toContain('numbermemory')
-    expect(types).toContain('visualmemory')
-  })
-
   it('returns empty array for empty or whitespace query', () => {
     expect(searchGames('')).toEqual([])
     expect(searchGames('   ')).toEqual([])

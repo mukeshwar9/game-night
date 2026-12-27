@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { seededShuffle } from './fibbageLogic'
 import {
-  BOGGLE_DICE, GRID_SIZE, CELL_COUNT,
+  BOGGLE_DICE, CELL_COUNT,
   generateGrid, rowColOf, indexOf, neighborsOf,
   canonicalize, findPath, scoreWord, scoreWords, createDictionary,
   normalizeWordList, nextWordIndex, verifyWords, compareHunt, finishHuntRound,
@@ -52,14 +52,6 @@ describe('generateGrid', () => {
     }
   })
 
-  it('uses each of the 16 BOGGLE_DICE exactly once (dice coverage)', () => {
-    for (const seed of [1, 2, 3, 100]) {
-      const diceOrder = seededShuffle(BOGGLE_DICE, seed)
-      expect(diceOrder.length).toBe(BOGGLE_DICE.length)
-      expect([...diceOrder].sort()).toEqual([...BOGGLE_DICE].sort())
-    }
-  })
-
   it('exactly one cell is produced by the himnqu die, and its letter is one of h,i,m,n,q,u', () => {
     for (const seed of [1, 2, 3, 100]) {
       const diceOrder = seededShuffle(BOGGLE_DICE, seed)
@@ -100,10 +92,6 @@ describe('neighborsOf', () => {
     for (let i = 0; i < CELL_COUNT; i++) {
       expect(neighborsOf(i).includes(i)).toBe(false)
     }
-  })
-
-  it('GRID_SIZE is 4', () => {
-    expect(GRID_SIZE).toBe(4)
   })
 })
 

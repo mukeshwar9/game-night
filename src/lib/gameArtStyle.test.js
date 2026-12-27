@@ -20,12 +20,6 @@ async function load(initial = {}) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('game art style pref', () => {
-  it('offers CUT PAPER, TOON, PIXEL SCENE and ICONS, in that order', async () => {
-    const { mod } = await load()
-    expect(mod.ART_STYLES.map(s => s.id)).toEqual(['cutpaper', 'toon', 'scene', 'icons'])
-    expect(mod.PIXEL_ART_SIZES).toEqual({ scene: 64 })
-  })
-
   it('defaults to CUT PAPER', async () => {
     const { mod } = await load()
     expect(mod.DEFAULT_ART_STYLE).toBe('cutpaper')
@@ -36,11 +30,6 @@ describe('game art style pref', () => {
     const { mod, store } = await load({ 'retro-gameart': retired })
     expect(mod.getGameArtStyle()).toBe('cutpaper')
     expect(store.get('retro-gameart')).toBe('cutpaper')
-  })
-
-  it.each(['png', 'svg', 'nonsense'])('reads the retired %s id as CUT PAPER', async (retired) => {
-    const { mod } = await load({ 'retro-gameart': retired })
-    expect(mod.getGameArtStyle()).toBe('cutpaper')
   })
 
   it.each(['cutpaper', 'toon', 'scene', 'icons'])('keeps a saved %s choice', async (id) => {

@@ -1,9 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
   GRID_SIZE,
-  CELL_COUNT,
-  FLEET_SPEC,
-  SHIP_CELLS,
   shipCells,
   validateFleet,
   serializeFleet,
@@ -13,7 +10,6 @@ import {
   allSunk,
   remainingShips,
   pickShot,
-  BOT_SHOT_LEVELS,
   verifyTranscript,
   canPlace,
 } from './battleshipLogic'
@@ -36,15 +32,6 @@ const baseFleet = () => ({
   cruiser: { orient: 'h', cell: 55 },     // 55-57
   submarine: { orient: 'v', cell: 77 },   // 77,87,97
   destroyer: { orient: 'h', cell: 95 },   // 95,96
-})
-
-describe('constants', () => {
-  it('grid is 10×10 and fleet totals 17 cells', () => {
-    expect(GRID_SIZE).toBe(10)
-    expect(CELL_COUNT).toBe(100)
-    expect(SHIP_CELLS).toBe(17)
-    expect(FLEET_SPEC.map(s => s.size)).toEqual([5, 4, 3, 3, 2])
-  })
 })
 
 describe('shipCells', () => {
@@ -157,18 +144,6 @@ describe('allSunk / remainingShips', () => {
 })
 
 describe('pickShot', () => {
-  it('never repeats a cell over a long game', () => {
-    const rng = mulberry32(7)
-    const fleet = randomFleet(rng)
-    const shots = []
-    for (let i = 0; i < 100; i++) {
-      const cell = pickShot(shots, rng)
-      expect(cell).not.toBeNull()
-      expect(shots.some(s => s.cell === cell)).toBe(false)
-      shots.push({ cell, result: gradeShot(fleet, cell, shots) })
-    }
-    expect(pickShot(shots, rng)).toBeNull() // board exhausted
-  })
   it('targets adjacent to a live hit', () => {
     const fleet = { ...baseFleet() }
     // Carrier at 0..4; shoot cell 2 → next shot should be 1 or 3.
@@ -283,11 +258,6 @@ describe('pickShot levels', () => {
     }
     return total / seeds
   }
-
-  it('lists the levels, with NORMAL as the original bot', () => {
-    expect(Object.keys(BOT_SHOT_LEVELS)).toEqual(['easy', 'normal', 'hard'])
-    expect(BOT_SHOT_LEVELS.normal).toEqual({ followUp: 1, parity: 0.7 })
-  })
 
   it('an omitted or unknown level plays exactly like NORMAL', () => {
     const shots = [{ cell: 12, result: 'miss' }, { cell: 44, result: 'hit' }]

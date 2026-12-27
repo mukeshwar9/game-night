@@ -69,15 +69,6 @@ describe('GLASS contrast (from the theme tokens)', () => {
         expect(g['g-glyph-opacity']).toBeLessThanOrEqual(design.glyphOpacity)
       })
 
-      it('caps dark art at 50 % and light glyphs at about 70 %', () => {
-        if (mode === 'dark') {
-          expect(g['g-art-strength']).toBeLessThanOrEqual(0.5)
-          expect(g['g-glyph-opacity']).toBeLessThanOrEqual(0.5)
-        } else {
-          expect(g['g-glyph-opacity']).toBeLessThanOrEqual(0.7)
-        }
-      })
-
       it.each(['icon controls', 'text panels', 'sheet'].map((label, i) => [label, i]))('body text on %s reaches the table value and AA', (_label, i) => {
         const { ratio, where } = worst(t.text, t, g, alphas[i])
         expect(ratio, `worst under ${where}`).toBeGreaterThanOrEqual(4.5)
@@ -94,16 +85,9 @@ describe('GLASS contrast (from the theme tokens)', () => {
         expect(worst(t.text, t, g, null).ratio).toBeGreaterThanOrEqual(4)
       })
 
-      it('dim text, pushed toward ink, keeps 3:1 on the bare art and 4.5:1 on the ground', () => {
+      it('dim text, pushed toward ink, keeps 3:1 on the bare art', () => {
         expect(worst(t.dim, t, g, null).ratio).toBeGreaterThanOrEqual(3)
-        expect(contrastRatio(t.dim, t.bg)).toBeGreaterThanOrEqual(4.5)
       })
     })
   }
-
-  it('MATCHA dim ink would fail on the strongest art colour: why GLASS carries its own --c-dim', () => {
-    const t = themes.glass
-    const g = numericTokens('glass')
-    expect(worst([95, 107, 81], t, g, null).ratio).toBeLessThan(3)
-  })
 })

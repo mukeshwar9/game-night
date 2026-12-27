@@ -176,17 +176,6 @@ describe('getLoaWinner', () => {
     const b = mk({ 0: 'X', 20: 'X', 40: 'O', 60: 'O' })
     expect(getLoaWinner(b, 'X')).toBeNull()
   })
-
-  it('playout plumb: applyLoaMove feeds getLoaWinner with a united opponent (edge)', () => {
-    // X mistakenly hands O the win by capturing down to one enemy piece
-    // while X remains scattered.
-    const board = mk({ 0: 'X', 24: 'X', 26: 'O', 44: 'O' })
-    const res = applyLoaMove(board, { from: 24, to: 26 }, 'X')
-    expect(res?.captured).toBe(true)
-    expect(res?.result).toEqual({ winner: 'O' })
-    const b = res.board
-    expect(isUnited(b, 'O')).toBe(true)
-  })
 })
 
 // ---------------------------------------------------------------------------

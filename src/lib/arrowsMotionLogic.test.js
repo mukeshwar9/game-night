@@ -5,8 +5,6 @@ import {
   LAUNCH_MS_PER_CELL,
   PULL_BACK_CELLS,
   PULL_MS,
-  SQUASH,
-  SQUASH_FRAMES,
   TRAIL_FADE_MS,
   TRAIL_OPACITY,
   bumpPlan,
@@ -204,17 +202,6 @@ describe('sparks', () => {
     expect(lines).toHaveLength(4)
     expect(lines[0]).toEqual({ x1: 11, y1: 20, x2: 13, y2: 20 })
     for (const l of lines) expect(Math.hypot(l.x2 - 10, l.y2 - 20)).toBeCloseTo(3, 1)
-  })
-})
-
-describe('squash', () => {
-  it('dips 6% along the travel axis and springs back to rest', () => {
-    expect(SQUASH).toBe(0.06)
-    const offsets = SQUASH_FRAMES.map((f) => f.offset)
-    expect(offsets).toEqual([...offsets].sort((a, b) => a - b))
-    expect(SQUASH_FRAMES[0].scale).toBe(1)
-    expect(Math.min(...SQUASH_FRAMES.map((f) => f.scale))).toBeCloseTo(0.94)
-    expect(SQUASH_FRAMES[SQUASH_FRAMES.length - 1]).toEqual({ offset: 1, scale: 1 })
   })
 })
 

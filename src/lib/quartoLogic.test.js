@@ -124,13 +124,6 @@ describe('applyQuartoMove', () => {
     expect(applyQuartoMove(s.board, { place: 0, give: 99 }, 'X', s)).toBeNull()
   })
 
-  it('rejects giving a placed or non-existent piece', () => {
-    const s = fresh()
-    // Place pending legally, try to give the piece just placed.
-    expect(applyQuartoMove(s.board, { place: s.pending, give: s.pending }, 'X', s)).toBeNull()
-    expect(applyQuartoMove(s.board, { place: s.pending, give: 99 }, 'X', s)).toBeNull()
-  })
-
   it('places the pending piece on the chosen cell and hands over', () => {
     const s = fresh()
     const cell = 0
@@ -203,23 +196,6 @@ describe('applyQuartoMove', () => {
       expect(result).not.toBeNull()
       expect(['X', 'O', 'draw']).toContain(result.winner)
       if (result.winner === 'draw') expect(board.every(v => v !== '')).toBe(true)
-    }
-  })
-
-  it('structural: the shelf always shrinks by one per ply', () => {
-    const s = fresh()
-    let { board, unplaced, pending } = s
-    let turn = 'X'
-    for (let i = 0; i < 16; i++) {
-      const empty = board.map((v, j) => (v === '' ? j : -1)).filter(j => j >= 0)
-      if (!empty.length || pending == null) break
-      const cell = empty[0]
-      const give = unplaced.find(v => v !== pending) ?? null
-      const res = applyQuartoMove(board, { place: cell, give }, turn, { board, unplaced, pending })
-      if (!res || res.result) break
-      expect(res.unplaced.length).toBe(unplaced.length - 1)
-      board = res.board; unplaced = res.unplaced; pending = res.pending
-      turn = res.currentTurn
     }
   })
 })

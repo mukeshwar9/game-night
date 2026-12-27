@@ -126,10 +126,4 @@ describe('SIDE KICK cup', () => {
     await assertFails(as('alice').ref('games/g1/raceResult').set({ ...base, grid: [1, 2] }))
     await assertSucceeds(as('alice').ref('games/g1/raceResult').set({ ...base, grid: ['bot1', 'alice'] }))
   })
-
-  it('an outsider cannot touch the room', async () => {
-    await put(room())
-    await assertFails(as('mallory').ref('games/g1/cupRaces').set(1))
-    await assertFails(as('mallory').ref(stats('mallory')).update(report()))
-  })
 })

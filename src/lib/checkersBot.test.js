@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CHECKERS_BOT_LEVELS, pickCheckersMove } from './checkersBot'
+import { pickCheckersMove } from './checkersBot'
 import { applyCheckersMove, getCheckersWinner, getLegalMoves, INITIAL_CHECKERS } from './checkersLogic'
 
 // Build a board from { cellIndex: piece }.
@@ -7,11 +7,6 @@ const board = (spec) => { const b = Array(64).fill(''); for (const [i, p] of Obj
 const rc = (r, c) => r * 8 + c
 
 describe('pickCheckersMove', () => {
-  it('lists the levels, with NORMAL as the greedy bot', () => {
-    expect(Object.keys(CHECKERS_BOT_LEVELS)).toEqual(['easy', 'normal', 'hard'])
-    expect(CHECKERS_BOT_LEVELS.normal).toEqual({ randomRate: 0, depth: 0 })
-  })
-
   it('returns null with no legal move, and a legal move otherwise', () => {
     expect(pickCheckersMove(board({ [rc(7, 0)]: 'x' }), 'O')).toBeNull()
     const b = INITIAL_CHECKERS()

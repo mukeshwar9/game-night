@@ -674,7 +674,15 @@ describe('bots', () => {
     expect(kicks).toBeGreaterThan(0)
   })
   it('slow down when far ahead of the people, and the band shrinks on harder levels', () => {
-    expect(getDifficulty('easy').band).toBeGreaterThan(getDifficulty('hard').band)
+    for (const [difficulty, top] of [['easy', 0.68], ['hard', 0.74]]) {
+      const w = lab(four(), { difficulty })
+      for (const s of w.track.segs) { s.curve = 0; s.y1 = 0; s.y2 = 0; s.spr = [] }
+      const bot = w.riders[1]
+      w.riders[0].z = 10000; bot.z = 30000; bot.base = 0.8
+      run(w, 0.5)
+      // Base 0.8, less the level's band (easy 0.12, hard 0.06).
+      expect(bot.speed, difficulty).toBeCloseTo(top * MAXSPD)
+    }
   })
   it('is deterministic for a seed', () => {
     const go = () => {

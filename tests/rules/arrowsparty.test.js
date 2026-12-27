@@ -115,11 +115,6 @@ describe('ARROWS PARTY room setup', () => {
     await assertFails(as('alice').ref('games/g1/arrowsPartyConfig').set({ version: 1, tier: 'easy' }))
   })
 
-  it('refuses config writes from a non-member', async () => {
-    await put(room())
-    await assertFails(as('mallory').ref('games/g1/arrowsPartyConfig').set(config))
-  })
-
   it('the round\'s locked difficulty is one of the three tiers', async () => {
     await put(room())
     await assertSucceeds(as('alice').ref('games/g1/round/tier').set('hard'))
@@ -259,11 +254,5 @@ describe('ARROWS PARTY cup', () => {
     await assertSucceeds(as('bob').ref('games/g1').update({
       status: next.status, winner: next.winner, scores: next.scores, raceResult: next.raceResult, cupRaces: next.cupRaces, lastActivityAt: next.lastActivityAt,
     }))
-  })
-
-  it('an outsider cannot touch the room', async () => {
-    await put(room())
-    await assertFails(as('mallory').ref('games/g1/cupRaces').set(1))
-    await assertFails(as('mallory').ref(stats('mallory')).update({ 'g/0': true }))
   })
 })

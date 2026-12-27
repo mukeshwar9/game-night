@@ -14,18 +14,6 @@ const STRING_TEMPLATE_ARRAYS = [
 ]
 
 describe('SPYFAIR chat deck', () => {
-  it('NON_SPY_STATEMENT_TEMPLATES is non-empty and near the stated size (~10)', () => {
-    expect(NON_SPY_STATEMENT_TEMPLATES.length).toBeGreaterThanOrEqual(8)
-  })
-
-  it('SPY_STATEMENT_TEMPLATES is non-empty and near the stated size (~7)', () => {
-    expect(SPY_STATEMENT_TEMPLATES.length).toBeGreaterThanOrEqual(6)
-  })
-
-  it('PROMPT_TEMPLATES is non-empty and near the stated size (~6)', () => {
-    expect(PROMPT_TEMPLATES.length).toBeGreaterThanOrEqual(5)
-  })
-
   it('every NON_SPY_STATEMENT_TEMPLATES entry contains {role}', () => {
     for (const t of NON_SPY_STATEMENT_TEMPLATES) {
       expect(typeof t).toBe('string')

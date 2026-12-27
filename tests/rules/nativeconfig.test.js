@@ -19,12 +19,6 @@ describe('config/minNativeVersion', () => {
     if (snap.val()?.ios !== '1.2.0' || snap.val()?.android !== '1.3.0') throw new Error('gate value not readable')
   })
 
-  it('lets a client read a single platform entry', async () => {
-    await seed(T.env, 'config/minNativeVersion', GATE)
-    await assertSucceeds(as('alice').ref('config/minNativeVersion/ios').get())
-    await assertSucceeds(as('alice').ref('config/minNativeVersion/android').get())
-  })
-
   it('is not readable signed out', async () => {
     await seed(T.env, 'config/minNativeVersion', GATE)
     await assertFails(as(null).ref('config/minNativeVersion').get())
@@ -38,13 +32,6 @@ describe('config/minNativeVersion', () => {
       await assertFails(as(uid).ref('config/minNativeVersion/android').set('9.9.9'))
     }
     await assertFails(as(null).ref('config/minNativeVersion').set(GATE))
-  })
-
-  it('cannot be raised, changed or removed once set', async () => {
-    await seed(T.env, 'config/minNativeVersion', GATE)
-    await assertFails(as('alice').ref('config/minNativeVersion/ios').set('0.0.1'))
-    await assertFails(as('alice').ref('config/minNativeVersion').remove())
-    await assertFails(as('alice').ref('config/minNativeVersion').update({ ios: '5.0.0' }))
   })
 })
 

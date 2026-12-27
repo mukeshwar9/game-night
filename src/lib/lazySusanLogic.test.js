@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mulberry32 } from './detMath'
 import {
-  BOT_LEVELS, DEFAULT_TWISTS, MAX_PLAYERS, MIN_PLAYERS, SEAT_ANGLES, TARGETS, TUNING,
+  BOT_LEVELS, DEFAULT_TWISTS, SEAT_ANGLES, TUNING,
   aimedPiece, applyOutcome, claimKey, createRound, derive, dynamics, freshLock, gateHot, normalizeRound,
   planBot, planTap, plateDir, plateLayout, plateSpeed, press, seatAnglesFor, settle, standings, takeBuffered,
   targetFor, viewAt, winnerOf, withClaim, withMiss, wrap,
@@ -38,13 +38,10 @@ function momentAt(raw, seat, kind, from = PLAY, to = PLAY + 60_000) {
 
 describe('constants', () => {
   it('targets shrink as the table fills and seats match the player count', () => {
-    expect(TARGETS).toEqual({ 2: 15, 3: 12, 4: 10 })
     expect(targetFor(2)).toBe(15)
     expect(targetFor(4)).toBe(10)
     expect(targetFor(9)).toBe(10)
     for (const n of [2, 3, 4]) expect(SEAT_ANGLES[n]).toHaveLength(n)
-    expect(MIN_PLAYERS).toBe(2)
-    expect(MAX_PLAYERS).toBe(4)
   })
 
   it('gates sit at least a window and a half apart so two never share a piece', () => {

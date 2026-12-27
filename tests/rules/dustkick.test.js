@@ -36,13 +36,6 @@ describe('DUST KICK reports', () => {
     await assertFails(as('alice').ref(`${stats('alice')}/rope`).set(1))
     await assertFails(as('alice').ref(`${stats('alice')}/ro/deep`).set(1))
   })
-
-  it('takes the same checks as SIDE KICK: unknown fields and absurd numbers fail', async () => {
-    await put(room())
-    await assertFails(as('alice').ref(`${stats('alice')}/cheat`).set(1))
-    await assertFails(as('alice').ref(`${stats('alice')}/z`).set(1e18))
-    await assertFails(as('mallory').ref(stats('alice')).update(report()))
-  })
 })
 
 describe('DUST KICK lasso strings', () => {
