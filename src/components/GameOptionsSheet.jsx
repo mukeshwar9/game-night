@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils'
 import { GameArt } from './GameArt'
 import { supportsLocalPlay } from '../lib/games'
 import { localPlayerRange } from '../lib/onePhoneLogic'
+import { offersPublicPlay } from '../lib/matchmaking'
 import BottomSheet from './BottomSheet'
 
 // ••• sheet for a catalog card — replaces the old floating VS CPU / ONE PHONE /
@@ -70,7 +71,7 @@ export default function GameOptionsSheet({ game, onInvite, onPublic, onSolo, onL
   const Icon = game.Icon
   const isBusy = loadingType === game.type
   const showInvite = !!onInvite
-  const showPublic = !!onPublic
+  const showPublic = !!onPublic && offersPublicPlay(game)
   const showVsAi = !!(onSolo && game.solo)
   const showLocal = !!(onLocal && supportsLocalPlay(game.type))
   const showModes = !!(onModes && game.hasVariants)
