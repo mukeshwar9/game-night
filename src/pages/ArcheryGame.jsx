@@ -51,8 +51,10 @@ export default function ArcheryGame(props) {
   const me = party
     ? ARCHERY_SEATS.find(seat => seatUids[seat] === mySeat) ?? null
     : twoPlayerSymbol
-  const shots = normalizeShots(game.archeryShots)
-  const tieShots = normalizeShots(game.archeryShootOffShots)
+  // Kept while the room's data is unchanged: a fresh list each render makes the range repaint its
+  // whole still layer on every finger move.
+  const shots = useMemo(() => normalizeShots(game.archeryShots), [game.archeryShots])
+  const tieShots = useMemo(() => normalizeShots(game.archeryShootOffShots), [game.archeryShootOffShots])
   const mainShots = shots.filter(Boolean)
   const format = archeryFormat(game.archeryFormat)
   const phase = game.archeryPhase || 'main'

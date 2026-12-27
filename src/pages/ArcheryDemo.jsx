@@ -106,8 +106,10 @@ function OfflineMatch({ setup, onExit }) {
   const [handoff, setHandoff] = useState(null)
   const [steady, setSteady] = useState(setup.steady ?? true)
   const seats = game.seats
-  const shots = normalizeShots(game.archeryShots)
-  const tieShots = normalizeShots(game.archeryShootOffShots)
+  // Kept while the match is unchanged: a fresh list each render makes the range repaint its whole
+  // still layer on every finger move.
+  const shots = useMemo(() => normalizeShots(game.archeryShots), [game.archeryShots])
+  const tieShots = useMemo(() => normalizeShots(game.archeryShootOffShots), [game.archeryShootOffShots])
   const format = archeryFormat(game.archeryFormat)
   const phase = game.archeryPhase || 'main'
   const isShootOff = phase === 'shootOff'
