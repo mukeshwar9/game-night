@@ -385,10 +385,12 @@ function StepDots({ step }) {
 function InviteCard({ invite, cfg, headingId, headingRef }) {
   const Icon = cfg?.Icon
   const seats = inviteSeatsLine(invite)
-  // The host is already there: say so before the guest has committed.
-  const waiting = invite.party || !invite.hostName ? null : hostWaitingLine({ hostName: displayNameFor(invite.hostName), gameLabel: cfg?.label })
+  // The host is already there: say so before the guest has committed. Not with
+  // the seat taken or the room locked: nobody waits for a guest who will watch.
+  const waiting = invite.party || !invite.hostName || invite.seatsLeft <= 0 ? null : hostWaitingLine({ hostName: displayNameFor(invite.hostName), gameLabel: cfg?.label })
+  // aria-live: the card can change after a guest has read it and gone on to the name.
   return (
-    <div className="bg-retro-card border-2 border-retro-cta/60 rounded p-4 space-y-3 text-center">
+    <div aria-live="polite" className="bg-retro-card border-2 border-retro-cta/60 rounded p-4 space-y-3 text-center">
       <h1 id={headingId} ref={headingRef} tabIndex={-1} className="font-pixel text-sm text-retro-cta text-glow-cta tracking-wider outline-none">YOU&apos;RE INVITED!</h1>
       {cfg && (
         <div className="flex items-center justify-center gap-2 text-retro-p1">

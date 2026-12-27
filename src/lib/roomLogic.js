@@ -2,7 +2,7 @@
 // party room, whether a latecomer gets a seat, what the invite screen shows,
 // how many people are watching, and the turn/result line read to screen
 // readers. Pure — no DOM/Firebase/React.
-import { partyMembers } from './nightLogic'
+import { partyMembers, roomHostUid } from './nightLogic'
 import { isGhost, isSeatOnline } from './presenceLogic'
 
 const PARTY_DEFAULT_MAX = 8
@@ -154,6 +154,7 @@ export function inviteSeatsLine(invite) {
     return `${players} · ${invite.seatsLeft} ${invite.seatsLeft === 1 ? 'SEAT' : 'SEATS'} LEFT`
   }
   if (invite.seatsLeft == null) return null
+  if (invite.locked) return "ROOM LOCKED — YOU'LL WATCH"
   if (invite.seatsLeft <= 0) return "ROOM FULL — YOU'LL WATCH"
   return `${invite.seatsLeft} ${invite.seatsLeft === 1 ? 'SEAT' : 'SEATS'} LEFT`
 }
@@ -164,48 +165,38 @@ export function inviteSeatsLine(invite) {
 export function inviteSummary(game, cfg) {
   const nPlayer = !!cfg?.nPlayer
   const players = game?.players || {}
+  const hostUid = roomHostUid(game, nPlayer)
+  const host = partyMembers(game, nPlayer).find(m => m.uid === hostUid)
+  const summary = {
+    party: nPlayer || !!game?.partyRoom,
+    hostName: host?.name || null,
+    hostAvatar: host?.avatar || null,
+    seatsLeft: seatsLeft(game, cfg),
+    locked: !!game?.locked,
+  }
   if (nPlayer) {
-    const order = partyJoinOrder(players)
-    const host = players[pickRoomHost(players) ?? order[0]] || null
     return {
-      party: true,
-      hostName: host?.name || null,
-      hostAvatar: host?.avatar || null,
+      ...summary,
       playerCount: sizedByItsSeats(game, cfg) ? partyMembers(game, true).length : activePartySeats(players).length,
       capacity: effectiveCap(game, cfg),
-      seatsLeft: seatsLeft(game, cfg),
-      locked: !!game.locked,
       // Party latecomers are seated at the next lobby, not mid-round —
       // except in games that take a guesser mid-match (registry `midJoin`).
       joinsNextRound: game?.status !== 'waiting',
       midJoin: !!cfg.midJoin && game?.status === 'playing',
     }
   }
-  const host = players.X || players.O || null
-  if (game?.partyRoom) {
+  const playerCount = partyMembers(game, false).length
+  if (summary.party) {
     return {
-      party: true,
-      hostName: host?.name || null,
-      hostAvatar: host?.avatar || null,
-      playerCount: partyMembers(game, false).length,
+      ...summary,
+      playerCount,
       capacity: effectiveCap(game, cfg),
-      seatsLeft: seatsLeft(game, cfg),
-      locked: !!game.locked,
       // A guest sits down at once only in the second seat; otherwise they line up.
       joinsLine: !!players.O,
       joinsNextRound: false,
     }
   }
-  const count = (players.X ? 1 : 0) + (players.O ? 1 : 0)
-  return {
-    party: false,
-    hostName: host?.name || null,
-    hostAvatar: host?.avatar || null,
-    playerCount: count,
-    capacity: 2,
-    seatsLeft: 2 - count,
-    joinsNextRound: false,
-  }
+  return { ...summary, playerCount, capacity: 2, joinsNextRound: false }
 }
 
 // Unique spectators with at least one open connection, excluding anyone who

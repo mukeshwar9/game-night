@@ -124,13 +124,20 @@ describe('inviteSummary', () => {
   it('describes a 2P room with a free seat', () => {
     const game = { status: 'waiting', players: { X: { name: 'Ann', avatar: 'cat', playerId: 'a' } } }
     expect(inviteSummary(game, { nPlayer: false })).toEqual({
-      party: false, hostName: 'Ann', hostAvatar: 'cat', playerCount: 1, capacity: 2, seatsLeft: 1, joinsNextRound: false,
+      party: false, hostName: 'Ann', hostAvatar: 'cat', playerCount: 1, capacity: 2, seatsLeft: 1, locked: false, joinsNextRound: false,
     })
   })
 
   it('reports a full 2P room', () => {
-    const game = { status: 'playing', players: { X: { name: 'Ann' }, O: { name: 'Bo' } } }
+    const game = { status: 'playing', players: { X: seat('ann', 1), O: seat('bo', 2) } }
     expect(inviteSummary(game, {}).seatsLeft).toBe(0)
+  })
+
+  // Asked for: the database rules refuse a seat in a room its host locked
+  // (tests/rules/join.test.js), so the invite offers none.
+  it('offers no seat in a 2P room its host locked', () => {
+    const room = { gameType: 'connectfour', status: 'waiting', locked: true, players: { X: seat('ann', 1) } }
+    expect(inviteSeatsLine(inviteSummary(room, getGameConfig('connectfour')))).toBe("ROOM LOCKED — YOU'LL WATCH")
   })
 
   it('describes a party room, counting only present seats', () => {
@@ -175,6 +182,19 @@ describe('the invite screen of a party of four', () => {
 
   it('offers the free second seat of a two-player game', () => {
     expect(line(party('connectfour', { players: { X: duel.X } }))).toBe('1/4 PLAYERS · 3 SEATS LEFT')
+  })
+
+  // Asked for: HOSTED BY is the party's host, not whoever has the first seat.
+  it('names its host, who may be in line or have been handed the party', () => {
+    const hostName = (room) => inviteSummary(room, getGameConfig(room.gameType)).hostName
+    const round = {
+      players: { X: seat('ben', 1_001), O: seat('cara', 1_002) }, queue: inLine('asha'), status: 'playing',
+      presence: { X: { online: true }, O: { online: true } }, spectators: { asha: { c1: { name: 'asha', at: 2_000 } } },
+    }
+    round.queue.asha.joinedAt = 1_000
+    expect(hostName(party('connectfour', round))).toBe('asha')
+    expect(hostName(party('connectfour', { ...round, hostUid: 'cara' }))).toBe('CARA')
+    expect(hostName(party('trivia', { players: inSeats('asha', 'ben'), hostUid: 'ben' }))).toBe('BEN')
   })
 
   it('is full at four, whatever it plays', () => {

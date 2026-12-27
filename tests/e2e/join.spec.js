@@ -103,6 +103,7 @@ test('a room that is gone by the time of JOIN GAME says so', async ({ browser, r
 const ROOMS = {
   'a duel': {
     create: (page) => createRoom(page, 'TIC TAC TOE'),
+    places: '1 SEAT LEFT',
     joined: (guest) => expect(guest.getByTestId('arrival-title')).toHaveText("YOU'RE IN!"),
   },
   'a party': {
@@ -111,11 +112,12 @@ const ROOMS = {
       await page.waitForURL(ROOM_URL)
       return page.url()
     },
+    places: '1/4 PLAYERS · 3 SEATS LEFT',
     joined: (guest) => expect(guest.getByTestId('party-count')).toHaveText('2 / 4'),
   },
 }
 
-for (const [kind, { create, joined }] of Object.entries(ROOMS)) {
+for (const [kind, { create, places, joined }] of Object.entries(ROOMS)) {
   const guestSeats = async (request, gameId, uid) => {
     const players = await readNode(request, `games/${gameId}/players`)
     return Object.values(players).filter(p => p.playerId === uid).map(p => p.name)
@@ -132,6 +134,8 @@ for (const [kind, { create, joined }] of Object.entries(ROOMS)) {
     line.lost = lost
     await join(bob)
     await expect(bob.page.getByRole('alert')).toContainText('CHECK YOUR CONNECTION', { timeout: 8000 })
+    // The unanswered claim is the guest's own: the card still offers that place.
+    await expect(bob.page.getByText(places, { exact: true })).toBeVisible()
     return { alice, bob, line, uid, gameId: roomUrl.split('/').pop() }
   }
 
