@@ -20,6 +20,9 @@ import {
   CF5,
 } from './connectFourLogic'
 import {
+  applyConnectFourPopMove, canPop, hasLegalPop, popColumn,
+} from './connectFourPopLogic'
+import {
   legalCells, miniBoardWinner, normalizeUWon, applyUltimateMove, getUltimateWinner,
 } from './ultimateTttLogic'
 import {
@@ -621,11 +624,49 @@ function botChainReaction(game, botSymbol) {
   return pickRandom(top).i
 }
 
-// Connect Four Pop Out — the bot only ever drops (never pops); good enough for
-// casual solo practice. Emits the { col, action } payload the pop board expects.
+// Connect Four Pop Out. Moves are the { col, action } payload the pop board
+// emits.
+function popOutMoves(board, symbol) {
+  const drops = []
+  const pops = []
+  for (const col of colPref(7)) {
+    if (getConnectFourDrop(board, col) !== -1) drops.push({ col, action: 'drop' })
+    if (canPop(board, col, symbol)) pops.push({ col, action: 'pop' })
+  }
+  return [...drops, ...pops]
+}
+
+const popOutWins = (board, symbol) => popOutMoves(board, symbol)
+  .filter(m => applyConnectFourPopMove(board, m, symbol).result?.winner === symbol)
+
+// A move is safe when it neither completes the opponent's four (a pop can) nor
+// leaves them a winning reply.
+function popOutIsSafe(board, move, symbol) {
+  const { board: next, result } = applyConnectFourPopMove(board, move, symbol)
+  if (result) return result.winner !== opponent(symbol)
+  return popOutWins(next, opponent(symbol)).length === 0
+}
+
+// NORMAL: win, else answer a threat, else drop as in classic Connect Four. It
+// pops to win, to answer a threat, or when no column has room.
 function botConnectFourPop(game, botSymbol) {
-  const col = botConnectFour(game, botSymbol)
-  return col == null ? null : { col, action: 'drop' }
+  const board = game.board.map(c => c || '')
+  const moves = popOutMoves(board, botSymbol)
+  if (!moves.length) return null
+  const wins = popOutWins(board, botSymbol)
+  if (wins.length) return wins[0]
+  const col = botConnectFour({ ...game, board }, botSymbol)
+  const usual = col == null ? null : { col, action: 'drop' }
+  const threatened = popOutWins(board, opponent(botSymbol)).length > 0
+  if (usual && !threatened) return usual
+  const safe = moves.filter(m => popOutIsSafe(board, m, botSymbol))
+  const safeDrops = safe.filter(m => m.action === 'drop')
+  if (safeDrops.length) return safeDrops.find(m => m.col === col) ?? pickRandom(safeDrops)
+  if (safe.length) return pickRandom(safe)
+  if (usual) return usual
+  // Every move leaves a reply that wins; still never complete their four.
+  const notGifts = moves.filter(m => applyConnectFourPopMove(board, m, botSymbol).result?.winner !== opponent(botSymbol))
+  return pickRandom(notGifts.length ? notGifts : moves)
 }
 
 // Ultimate Tic-Tac-Toe — respects the active-board constraint, grabs a miniboard
@@ -1090,6 +1131,8 @@ export const DEFAULT_BOT_DIFFICULTY = 'normal'
 // Share of EASY turns that ignore strategy and play a random legal move; the
 // rest fall through to the normal bot, so easy still lands the odd good move.
 export const EASY_RANDOM_RATE = 0.7
+// Share of random Pop Out turns that pop while a column still has room.
+export const EASY_POP_RATE = 0.15
 
 export const normalizeDifficulty = d => (BOT_DIFFICULTIES.includes(d) ? d : DEFAULT_BOT_DIFFICULTY)
 
@@ -1151,12 +1194,12 @@ export function legalBotMoves(type, game, botSymbol) {
     case 'ultimatettt':
       return legalCells(normalizeBoard(board, 81), normalizeUWon(game.uWon), game.uActiveBoard ?? -1)
     case 'connectfour':
-    case 'connectfour5':
-    case 'connectfourpop': {
+    case 'connectfour5': {
       const config = type === 'connectfour5' ? CF5 : undefined
-      const cols = [...Array(config?.cols ?? 7).keys()].filter(c => getConnectFourDrop(board, c, config) !== -1)
-      return type === 'connectfourpop' ? cols.map(col => ({ col, action: 'drop' })) : cols
+      return [...Array(config?.cols ?? 7).keys()].filter(c => getConnectFourDrop(board, c, config) !== -1)
     }
+    case 'connectfourpop':
+      return popOutMoves(board, botSymbol)
     case 'reversi':
       return legalMoves(board, botSymbol)
     case 'orderchaos':
@@ -1258,7 +1301,14 @@ function botDiceHard(game, botSymbol) {
 function pickEasyMove(type, game, botSymbol) {
   if (type === 'dice' || type === 'dice-big') return botDiceEasy(game, botSymbol)
   if (Math.random() >= EASY_RANDOM_RATE) return undefined
-  const legal = legalBotMoves(type, game, botSymbol)
+  let legal = legalBotMoves(type, game, botSymbol)
+  if (type === 'connectfourpop' && legal.length) {
+    // Half of all legal moves can be pops; picking evenly among them reads as
+    // broken rather than easy.
+    const pops = legal.filter(m => m.action === 'pop')
+    const drops = legal.filter(m => m.action === 'drop')
+    legal = pops.length && (!drops.length || Math.random() < EASY_POP_RATE) ? pops : drops
+  }
   return legal?.length ? pickRandom(legal) : undefined
 }
 
@@ -1491,6 +1541,69 @@ function botConnectFourHard(game, botSymbol, config = null) {
     if (s > best) { best = s; bestCols = [col] } else if (s === best) bestCols.push(col)
   }
   return pickRandom(bestCols)
+}
+
+// ─── HARD: Pop Out — the same search over drops and pops ─────────────────────
+
+const POP_GEOMETRY = { cols: 7, rows: 6, need: 4, order: colPref(7) }
+const POP_DEPTH = 6
+
+// Plays `move` on `board` in place. Returns the winner (the mover first, as
+// popWinner rules) and the undo. A drop can only complete a line through its
+// own cell; a pop only through the column that slid down.
+function popOutPlay(board, move, sym) {
+  const { cols, rows, need } = POP_GEOMETRY
+  const wins = (i, s) => board[i] === s && c4WinsAt(board, i, s, cols, rows, need)
+  if (move.action === 'drop') {
+    const at = c4Landing(board, move.col, cols, rows)
+    board[at] = sym
+    return { winner: wins(at, sym) ? sym : null, undo: () => { board[at] = '' } }
+  }
+  const column = []
+  for (let r = 0; r < rows; r++) column.push(r * cols + move.col)
+  const before = column.map(i => board[i])
+  const after = popColumn(board, move.col)
+  for (const i of column) board[i] = after[i]
+  const opp = opponent(sym)
+  const winner = column.some(i => wins(i, sym)) ? sym : column.some(i => wins(i, opp)) ? opp : null
+  return { winner, undo: () => column.forEach((i, n) => { board[i] = before[n] }) }
+}
+
+// The value of `move` to `sym`, who makes it.
+function popOutScore(board, move, sym, depth, alpha, beta) {
+  const { winner, undo } = popOutPlay(board, move, sym)
+  const opp = opponent(sym)
+  let score
+  if (winner) score = winner === sym ? 100000 + depth : -(100000 + depth)
+  else if (board.every(c => c) && !hasLegalPop(board, opp)) score = 0
+  else if (depth === 0) score = c4Eval(board, sym, POP_GEOMETRY)
+  else score = -popOutSearch(board, opp, depth - 1, -beta, -alpha)
+  undo()
+  return score
+}
+
+function popOutSearch(board, sym, depth, alpha, beta) {
+  let best = -Infinity
+  for (const move of popOutMoves(board, sym)) {
+    const s = popOutScore(board, move, sym, depth, alpha, beta)
+    if (s > best) best = s
+    if (s > alpha) alpha = s
+    if (alpha >= beta) break
+  }
+  return best === -Infinity ? 0 : best
+}
+
+function botConnectFourPopHard(game, botSymbol) {
+  const board = game.board.map(c => c || '')
+  const wins = popOutWins(board, botSymbol)
+  if (wins.length) return wins[0]
+  let best = -Infinity
+  let bestMoves = []
+  for (const move of popOutMoves(board, botSymbol)) {
+    const s = popOutScore(board, move, botSymbol, POP_DEPTH - 1, -Infinity, Infinity)
+    if (s > best) { best = s; bestMoves = [move] } else if (s === best) bestMoves.push(move)
+  }
+  return bestMoves.length ? pickRandom(bestMoves) : null
 }
 
 // ─── HARD: Gomoku — threat-pattern scoring (attack + defence) ────────────────
@@ -1788,11 +1901,7 @@ const HARD_BOTS = {
   ultimatettt: botUltimateHard,
   connectfour: (game, sym) => botConnectFourHard(game, sym),
   connectfour5: (game, sym) => botConnectFourHard(game, sym, CF5),
-  // Pop Out: searches drops only (like the normal bot, it never pops).
-  connectfourpop: (game, sym) => {
-    const col = botConnectFourHard(game, sym)
-    return col == null ? null : { col, action: 'drop' }
-  },
+  connectfourpop: botConnectFourPopHard,
   gomoku: botGomokuHard,
   gomokuswap: (game, sym) => botGomokuSwap(game, sym, botGomokuHard),
   reversi: botReversiHard,

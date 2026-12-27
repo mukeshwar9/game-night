@@ -1909,9 +1909,9 @@ export const GAME_TYPES = [
     category: 'word',
     addedAt: '2026-09-18',
     // Co-op since the D1 decision: partners share one team score over 12
-    // rounds, so there is no opponent to claim a win from. solo: false —
-    // the /solo/password demo's bot guesser ignores the clue, so VS AI is not
-    // offered and the demo stays off the solo shelf (OFF_SHELF, pages/demos/partyBlurbs.js).
+    // rounds, so there is no opponent to claim a win from. solo: false keeps VS AI
+    // unoffered and the /solo/password demo off the solo shelf (OFF_SHELF,
+    // pages/demos/partyBlurbs.js); the demo stays reachable at its URL.
     durationMin: 12, tags: ['thinky'], solo: false,
     custom: true, coop: true, hidePlayerCards: true,
     Page: lazyWithRetry(() => import('../pages/PasswordGame')),

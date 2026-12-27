@@ -7,8 +7,7 @@ export const PARTY_BLURB = {
 }
 
 // Demos kept off the solo shelf (still reachable at /solo/<type>): the party
-// cards above have no bot, so their tiles were dead ends, and Password's bot
-// guesser ignores the clue, so it stays off until the registry can say
-// solo: true (audit J1). Every other shelf tile must be a solo: true game
+// cards above have no bot, so their tiles were dead ends, and the registry
+// marks Password solo: false. Every other shelf tile must be a solo: true game
 // (games.test.js checks both directions).
 export const OFF_SHELF = new Set([...Object.keys(PARTY_BLURB), 'password'])

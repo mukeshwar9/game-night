@@ -668,8 +668,8 @@
         }
       ],
       "bytes": {
-        "light": 80048,
-        "dark": 52250
+        "light": 84509,
+        "dark": 51053
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -746,6 +746,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -807,8 +808,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "a0d6fb0851d0",
-      "assetHash": "533273761358"
+      "sourceHash": "249a2d202a47",
+      "assetHash": "38adfe569aef"
     },
     "battleship": {
       "w": 164,
@@ -993,8 +994,8 @@
         }
       ],
       "bytes": {
-        "light": 82173,
-        "dark": 54812
+        "light": 83160,
+        "dark": 53572
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1074,6 +1075,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -1134,8 +1136,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "3ac2574a0fed",
-      "assetHash": "8883d1f58185"
+      "sourceHash": "e74c7fe7f89f",
+      "assetHash": "5679f6f646a7"
     },
     "breakthrough": {
       "w": 246,
@@ -1206,8 +1208,8 @@
         }
       ],
       "bytes": {
-        "light": 90648,
-        "dark": 72669
+        "light": 95979,
+        "dark": 69874
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1284,6 +1286,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -1345,8 +1348,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "bbdf233f58fd",
-      "assetHash": "bad24469c51c"
+      "sourceHash": "291b93a2c1fa",
+      "assetHash": "054c92019feb"
     },
     "chainreaction": {
       "w": 214,
@@ -1417,8 +1420,8 @@
         }
       ],
       "bytes": {
-        "light": 83565,
-        "dark": 51812
+        "light": 88225,
+        "dark": 50579
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1496,6 +1499,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -1556,8 +1560,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "5c6a8b200bea",
-      "assetHash": "3616c8d81387"
+      "sourceHash": "97368f1ac3bc",
+      "assetHash": "534825ecc1a4"
     },
     "chainreaction6": {
       "w": 204,
@@ -1628,8 +1632,8 @@
         }
       ],
       "bytes": {
-        "light": 61602,
-        "dark": 43666
+        "light": 63232,
+        "dark": 42092
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1707,6 +1711,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -1767,8 +1772,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "5c6a8b200bea",
-      "assetHash": "650c3db8b03a"
+      "sourceHash": "97368f1ac3bc",
+      "assetHash": "2093c535bf3e"
     },
     "checkers": {
       "w": 268,
@@ -1927,7 +1932,7 @@
           "cap": 1,
           "box": {
             "x": 42.617814171122994,
-            "y": 28.8981288981289,
+            "y": 79.79469854469855,
             "w": 14.76019385026738,
             "h": 11.476741164241163
           },
@@ -1935,10 +1940,10 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 26.253342245989305,
-              "y": 41.62227130977131,
-              "w": 14.76019385026738,
-              "h": 11.476741164241163
+              "x": 9.893048128342246,
+              "y": 79.79469854469855,
+              "w": 14.756016042780749,
+              "h": 11.473492723492724
             },
             "w": 264,
             "h": 340
@@ -1946,8 +1951,8 @@
         }
       ],
       "bytes": {
-        "light": 71368,
-        "dark": 44270
+        "light": 74780,
+        "dark": 43684
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -2007,8 +2012,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "aa69ed5f808b",
-      "assetHash": "e43801af4ee8"
+      "sourceHash": "5a8230569ed9",
+      "assetHash": "150fb64d161c"
     },
     "chomp": {
       "w": 298,
@@ -2079,8 +2084,8 @@
         }
       ],
       "bytes": {
-        "light": 117621,
-        "dark": 47384
+        "light": 127434,
+        "dark": 47221
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2157,6 +2162,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -2217,8 +2223,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c725988550d6",
-      "assetHash": "760a32f721f3"
+      "sourceHash": "932a50642dff",
+      "assetHash": "6a9da5029a55"
     },
     "connectfour": {
       "w": 312,
@@ -2328,8 +2334,8 @@
         }
       ],
       "bytes": {
-        "light": 47155,
-        "dark": 55628
+        "light": 46840,
+        "dark": 55095
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2407,6 +2413,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -2467,8 +2474,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "7e59fcded76f",
-      "assetHash": "19037d634ebf"
+      "sourceHash": "595528c4a656",
+      "assetHash": "3d741b06a712"
     },
     "connectfourpop": {
       "w": 354,
@@ -2539,8 +2546,8 @@
         }
       ],
       "bytes": {
-        "light": 52592,
-        "dark": 44792
+        "light": 46005,
+        "dark": 36741
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2618,6 +2625,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -2678,8 +2686,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "7e59fcded76f",
-      "assetHash": "21bc73e80bae"
+      "sourceHash": "595528c4a656",
+      "assetHash": "addb75e2635b"
     },
     "dice": {
       "w": 248,
@@ -2750,8 +2758,8 @@
         }
       ],
       "bytes": {
-        "light": 31118,
-        "dark": 47072
+        "light": 30952,
+        "dark": 47787
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2827,6 +2835,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -2887,8 +2896,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c861045f9b44",
-      "assetHash": "c85c9d76024d"
+      "sourceHash": "4545fe060f0b",
+      "assetHash": "8212a03fc3b9"
     },
     "dice-big": {
       "w": 248,
@@ -2959,8 +2968,8 @@
         }
       ],
       "bytes": {
-        "light": 32948,
-        "dark": 49886
+        "light": 32335,
+        "dark": 48962
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3036,6 +3045,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -3096,8 +3106,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c861045f9b44",
-      "assetHash": "adcd3b12cdd4"
+      "sourceHash": "4545fe060f0b",
+      "assetHash": "3121961d1ebc"
     },
     "dotsandboxes": {
       "w": 242,
@@ -3168,8 +3178,8 @@
         }
       ],
       "bytes": {
-        "light": 60286,
-        "dark": 47847
+        "light": 60101,
+        "dark": 47162
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3247,6 +3257,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -3307,8 +3318,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "1fed0a04599c",
-      "assetHash": "2f1a10e66544"
+      "sourceHash": "5db4705561a8",
+      "assetHash": "bf4a853799cf"
     },
     "dotsandboxes4": {
       "w": 250,
@@ -3368,7 +3379,7 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 1.8716577540106951,
+              "x": 22.994652406417114,
               "y": 18.81188118811881,
               "w": 11.764705882352942,
               "h": 13.663366336633663
@@ -3379,8 +3390,8 @@
         }
       ],
       "bytes": {
-        "light": 49138,
-        "dark": 44286
+        "light": 53951,
+        "dark": 43380
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3458,6 +3469,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -3518,12 +3530,12 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "1fed0a04599c",
-      "assetHash": "42e89a03c05f"
+      "sourceHash": "5db4705561a8",
+      "assetHash": "de4a051d4baf"
     },
     "fibbage": {
       "w": 374,
-      "h": 278,
+      "h": 300,
       "steps": [
         {
           "cap": "objective",
@@ -3534,7 +3546,7 @@
             "h": 98
           },
           "w": 374,
-          "h": 278,
+          "h": 300,
           "dark": {
             "box": {
               "x": 1,
@@ -3543,28 +3555,28 @@
               "h": 98
             },
             "w": 374,
-            "h": 278
+            "h": 320
           }
         },
         {
           "cap": 1,
           "box": {
             "x": 1.0695187165775402,
-            "y": 46.28136200716846,
+            "y": 50.083333333333336,
             "w": 97.86096256684492,
-            "h": 17.204301075268816
+            "h": 16
           },
           "w": 374,
-          "h": 278,
+          "h": 300,
           "dark": {
             "box": {
               "x": 1.0695187165775402,
-              "y": 46.28136200716846,
+              "y": 53.38785046728972,
               "w": 97.86096256684492,
-              "h": 17.204301075268816
+              "h": 14.953271028037383
             },
             "w": 374,
-            "h": 278
+            "h": 320
           }
         },
         {
@@ -3575,7 +3587,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 306,
+          "w": 292,
           "h": 340,
           "dark": {
             "box": {
@@ -3584,14 +3596,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 306,
+            "w": 278,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 38840,
-        "dark": 40346
+        "light": 54605,
+        "dark": 47115
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -3658,8 +3670,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/FibbageDemo.jsx"
       ],
-      "sourceHash": "aa6bbbf4ac30",
-      "assetHash": "c776da817bfa"
+      "sourceHash": "8271802080bb",
+      "assetHash": "89bfdb74c17c"
     },
     "gomoku": {
       "w": 322,
@@ -3769,8 +3781,8 @@
         }
       ],
       "bytes": {
-        "light": 108059,
-        "dark": 54722
+        "light": 109806,
+        "dark": 50526
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3850,6 +3862,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -3910,8 +3923,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ed246674f66f",
-      "assetHash": "72ea87e0e1e3"
+      "sourceHash": "4f25f4e0b3c4",
+      "assetHash": "0102d02da467"
     },
     "hangwoman": {
       "w": 202,
@@ -4211,8 +4224,8 @@
         }
       ],
       "bytes": {
-        "light": 116690,
-        "dark": 71990
+        "light": 118266,
+        "dark": 69264
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4293,6 +4306,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -4353,8 +4367,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "d1a8c3c064ed",
-      "assetHash": "190ea2b48630"
+      "sourceHash": "8b70082dcdcb",
+      "assetHash": "983cd52315df"
     },
     "kamisado": {
       "w": 228,
@@ -4425,8 +4439,8 @@
         }
       ],
       "bytes": {
-        "light": 65421,
-        "dark": 51223
+        "light": 66263,
+        "dark": 50437
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4503,6 +4517,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -4564,8 +4579,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "20a2ce00513b",
-      "assetHash": "7b1e8a3a9df6"
+      "sourceHash": "e4050383c0b0",
+      "assetHash": "0b39a3650d43"
     },
     "loa": {
       "w": 244,
@@ -4636,8 +4651,8 @@
         }
       ],
       "bytes": {
-        "light": 90944,
-        "dark": 67697
+        "light": 93213,
+        "dark": 65631
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4714,6 +4729,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -4775,8 +4791,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "11bf6fdbe0a6",
-      "assetHash": "db7fd7a814e8"
+      "sourceHash": "ceec0dca11b0",
+      "assetHash": "dae80b9d41de"
     },
     "mancala": {
       "w": 374,
@@ -4954,8 +4970,8 @@
         }
       ],
       "bytes": {
-        "light": 44746,
-        "dark": 39076
+        "light": 44168,
+        "dark": 38505
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -5030,8 +5046,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "af8330408f69",
-      "assetHash": "efa753934624"
+      "sourceHash": "44c6d964023f",
+      "assetHash": "e442a6670d15"
     },
     "minesweeper": {
       "w": 338,
@@ -5153,7 +5169,7 @@
               "h": 98
             },
             "w": 374,
-            "h": 280
+            "h": 286
           }
         },
         {
@@ -5185,8 +5201,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 374,
-          "h": 280,
+          "w": 350,
+          "h": 340,
           "dark": {
             "box": {
               "x": 1,
@@ -5200,8 +5216,8 @@
         }
       ],
       "bytes": {
-        "light": 18776,
-        "dark": 38298
+        "light": 46358,
+        "dark": 37663
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -5261,8 +5277,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "aa69ed5f808b",
-      "assetHash": "a377e0aced4f"
+      "sourceHash": "5a8230569ed9",
+      "assetHash": "58e37f88b4c2"
     },
     "onitama": {
       "w": 178,
@@ -5333,8 +5349,8 @@
         }
       ],
       "bytes": {
-        "light": 57632,
-        "dark": 54306
+        "light": 55994,
+        "dark": 52326
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5411,6 +5427,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -5471,8 +5488,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "06061fe22189",
-      "assetHash": "db304dedce90"
+      "sourceHash": "7ccc3623d139",
+      "assetHash": "cf73b55e495c"
     },
     "orderchaos": {
       "w": 228,
@@ -5543,8 +5560,8 @@
         }
       ],
       "bytes": {
-        "light": 69573,
-        "dark": 46710
+        "light": 70565,
+        "dark": 44189
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5621,6 +5638,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -5681,8 +5699,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f973e5eebe79",
-      "assetHash": "7e511ad7ceff"
+      "sourceHash": "c57cddbab4bc",
+      "assetHash": "571a82a2e6e6"
     },
     "pacmac": {
       "w": 192,
@@ -5971,8 +5989,8 @@
         }
       ],
       "bytes": {
-        "light": 123937,
-        "dark": 102121
+        "light": 124230,
+        "dark": 98541
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6051,6 +6069,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -6114,8 +6133,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "bd5b7062e9ef",
-      "assetHash": "526fe2a1ba85"
+      "sourceHash": "2d1556407e8d",
+      "assetHash": "a0632df23f96"
     },
     "pairs4": {
       "w": 242,
@@ -6186,8 +6205,8 @@
         }
       ],
       "bytes": {
-        "light": 115482,
-        "dark": 96198
+        "light": 115517,
+        "dark": 95909
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6266,6 +6285,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -6329,8 +6349,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "bd5b7062e9ef",
-      "assetHash": "711b4bd8f801"
+      "sourceHash": "2d1556407e8d",
+      "assetHash": "2720447ea193"
     },
     "pong": {
       "w": 172,
@@ -6498,8 +6518,8 @@
         }
       ],
       "bytes": {
-        "light": 54681,
-        "dark": 38447
+        "light": 55923,
+        "dark": 38303
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6576,6 +6596,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -6636,8 +6657,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "725f3ba0fc4b",
-      "assetHash": "6ea4e89a591d"
+      "sourceHash": "1c28bbdcca3d",
+      "assetHash": "95b80f3126b5"
     },
     "reaction": {
       "w": 374,
@@ -6843,8 +6864,8 @@
         }
       ],
       "bytes": {
-        "light": 92344,
-        "dark": 48203
+        "light": 89448,
+        "dark": 46430
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6921,6 +6942,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -6981,8 +7003,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "95d7987dd22e",
-      "assetHash": "28865fd6cab0"
+      "sourceHash": "245e424b397e",
+      "assetHash": "b18133498e23"
     },
     "sim": {
       "w": 278,
@@ -7053,8 +7075,8 @@
         }
       ],
       "bytes": {
-        "light": 95664,
-        "dark": 68970
+        "light": 98064,
+        "dark": 67551
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7131,6 +7153,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -7191,8 +7214,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ef9d1642e913",
-      "assetHash": "f3c74284fd8a"
+      "sourceHash": "3f8519b0dc3c",
+      "assetHash": "9d029bd88c69"
     },
     "simon": {
       "w": 218,
@@ -7223,7 +7246,7 @@
           "cap": 0,
           "box": {
             "x": 7.219251336898396,
-            "y": 67.28448275862068,
+            "y": 38.66379310344828,
             "w": 41.1764705882353,
             "h": 26.551724137931036
           },
@@ -7231,8 +7254,8 @@
           "h": 338,
           "dark": {
             "box": {
-              "x": 7.219251336898396,
-              "y": 38.66379310344828,
+              "x": 51.60427807486631,
+              "y": 67.28448275862068,
               "w": 41.1764705882353,
               "h": 26.551724137931036
             },
@@ -7243,17 +7266,17 @@
         {
           "cap": 0,
           "box": {
-            "x": 6.395723475491937,
-            "y": 66.75345059098869,
-            "w": 42.82352223115809,
-            "h": 27.613793734846443
+            "x": 7.219251336898396,
+            "y": 38.66379310344828,
+            "w": 41.1764705882353,
+            "h": 26.551724137931036
           },
           "w": 218,
           "h": 338,
           "dark": {
             "box": {
-              "x": 7.219251336898396,
-              "y": 38.66379310344828,
+              "x": 51.60427807486631,
+              "y": 67.28448275862068,
               "w": 41.1764705882353,
               "h": 26.551724137931036
             },
@@ -7263,8 +7286,8 @@
         }
       ],
       "bytes": {
-        "light": 41433,
-        "dark": 31820
+        "light": 44649,
+        "dark": 30346
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -7324,8 +7347,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "aa69ed5f808b",
-      "assetHash": "5b918640c9bd"
+      "sourceHash": "5a8230569ed9",
+      "assetHash": "772175476e2f"
     },
     "snake": {
       "w": 246,
@@ -7506,8 +7529,8 @@
         }
       ],
       "bytes": {
-        "light": 71446,
-        "dark": 45403
+        "light": 68781,
+        "dark": 41400
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7584,6 +7607,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -7644,8 +7668,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "69b488c6efd0",
-      "assetHash": "b5d465b6391b"
+      "sourceHash": "770018c4c990",
+      "assetHash": "6f90a22ff022"
     },
     "spaceduel": {
       "w": 230,
@@ -7826,8 +7850,8 @@
         }
       ],
       "bytes": {
-        "light": 50688,
-        "dark": 40615
+        "light": 53328,
+        "dark": 37429
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -7894,8 +7918,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/SpyfairDemo.jsx"
       ],
-      "sourceHash": "9eb6b45bc643",
-      "assetHash": "b939bb8bc31a"
+      "sourceHash": "50b635954e7a",
+      "assetHash": "3b2da518b2e8"
     },
     "sumo": {
       "w": 240,
@@ -8473,8 +8497,8 @@
         }
       ],
       "bytes": {
-        "light": 78569,
-        "dark": 46748
+        "light": 81412,
+        "dark": 44019
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -8551,6 +8575,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -8611,8 +8636,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "793a1ace448f",
-      "assetHash": "70b7744cc708"
+      "sourceHash": "23ddabb00a2b",
+      "assetHash": "017ca35b9b19"
     },
     "visualmemory": {
       "w": 262,
@@ -8642,7 +8667,7 @@
         {
           "cap": 1,
           "box": {
-            "x": 51.06951871657754,
+            "x": 30.74866310160428,
             "y": 29.072164948453608,
             "w": 18.181818181818183,
             "h": 14.02061855670103
@@ -8651,8 +8676,8 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 71.3903743315508,
-              "y": 44.74226804123711,
+              "x": 30.74866310160428,
+              "y": 29.072164948453608,
               "w": 18.181818181818183,
               "h": 14.02061855670103
             },
@@ -8663,8 +8688,8 @@
         {
           "cap": 1,
           "box": {
-            "x": 51.06951871657754,
-            "y": 76.08247422680412,
+            "x": 10.427807486631016,
+            "y": 60.41237113402062,
             "w": 18.181818181818183,
             "h": 14.02061855670103
           },
@@ -8672,8 +8697,8 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 71.3903743315508,
-              "y": 60.41237113402062,
+              "x": 51.06951871657754,
+              "y": 29.072164948453608,
               "w": 18.181818181818183,
               "h": 14.02061855670103
             },
@@ -8683,8 +8708,8 @@
         }
       ],
       "bytes": {
-        "light": 80821,
-        "dark": 43921
+        "light": 85000,
+        "dark": 40142
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -8744,8 +8769,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "aa69ed5f808b",
-      "assetHash": "653ffbef74b7"
+      "sourceHash": "5a8230569ed9",
+      "assetHash": "c4bd6fd2c665"
     },
     "wavelength": {
       "w": 198,
@@ -8816,8 +8841,8 @@
         }
       ],
       "bytes": {
-        "light": 70515,
-        "dark": 60910
+        "light": 68898,
+        "dark": 57415
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -8884,8 +8909,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/WavelengthDemo.jsx"
       ],
-      "sourceHash": "498aaa06f28a",
-      "assetHash": "0d2c3a28dfd5"
+      "sourceHash": "097627bde965",
+      "assetHash": "f46901711874"
     },
     "wordhunt": {
       "w": 184,
@@ -9083,8 +9108,8 @@
         }
       ],
       "bytes": {
-        "light": 109817,
-        "dark": 81887
+        "light": 113641,
+        "dark": 81105
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -9162,6 +9187,7 @@
         "src/lib/chainReactionLogic.js",
         "src/lib/chompLogic.js",
         "src/lib/connectFourLogic.js",
+        "src/lib/connectFourPopLogic.js",
         "src/lib/demoBots.js",
         "src/lib/diceLogic.js",
         "src/lib/difficultySliderLogic.js",
@@ -9222,11 +9248,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "28da1c1d7485",
-      "assetHash": "493abb518476"
+      "sourceHash": "c78e0ebd4b8c",
+      "assetHash": "345cf098d918"
     }
   },
-  "commit": "a4e46b19",
+  "commit": "9b62db4c",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",
