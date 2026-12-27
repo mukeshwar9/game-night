@@ -2,10 +2,12 @@
 // pulls resolved by uid (never by a client-supplied session id), blocks in
 // either direction and removals stop audio on the server. Runs against an
 // in-memory database and a fake Cloudflare API.
-const { test, describe, beforeEach } = require('node:test')
+const { test, describe, beforeEach, afterEach, mock } = require('node:test')
 const assert = require('node:assert/strict')
 const logger = require('firebase-functions/logger')
-const { _test } = require('../voice')
+const voice = require('../voice')
+
+const { _test } = voice
 
 function fakeDb(initial = {}) {
   const root = JSON.parse(JSON.stringify(initial))
@@ -46,7 +48,7 @@ function fakeCf() {
       return { requiresImmediateRenegotiation: true, sessionDescription: { type: 'offer', sdp: 'v=0 offer' }, tracks: remotes.map((r, i) => ({ trackName: r.trackName, sessionId: r.sessionId, mid: String(i + 1) })) }
     },
     renegotiate: async (sid) => { log.push(['reneg', sid]) },
-    closeTracks: async (sid, mids) => { log.push(['close', sid, mids]) },
+    closeTracks: async (sid, mids) => { log.push(['close', sid, mids]); return { requiresImmediateRenegotiation: false, tracks: mids.map(mid => ({ mid })) } },
     iceServers: async () => [{ urls: 'stun:stun.cloudflare.com:3478' }],
   }
 }
@@ -354,11 +356,12 @@ describe('a block that lands while a pull is waiting on Cloudflare', () => {
     }
   })
 
-  // Cloudflare can answer 200 and still list a track it failed to close.
+  // Cloudflare can answer 200 and still list a track it failed to close, or leave one out.
   test('returns nothing when Cloudflare does not confirm the close', async () => {
     const failures = [
       async () => { throw new Error('cloudflare PUT 500') },
       async (sid, mids) => ({ tracks: mids.map((mid, i) => (i ? { mid } : { mid, errorCode: 'internal_error' })) }),
+      async (sid, mids) => ({ tracks: mids.slice(1).map(mid => ({ mid })) }),
     ]
     for (const closeTracks of failures) {
       const { pulling } = await pullDuringBlock({ from: 'a', to: 'b', closeTracks })
@@ -444,10 +447,149 @@ describe('server-side block and removal', () => {
     const cf = fakeCf()
     for (const [u, att] of [['a', 'att1'], ['b', 'att2']]) await call(db, cf, u, { op: 'join', sdp: SDP, mid: '0', attempt: att })
     await call(db, cf, 'a', { op: 'pull', uids: ['b'], attempt: 'att1' })
-    cf.closeTracks = async (sid, mids) => ({ tracks: mids.map(mid => ({ mid, errorCode: 'internal_error' })) })
+    const closes = cf.closeTracks
+    cf.closeTracks = async (sid, mids) => {
+      cf.closeTracks = closes
+      return { tracks: mids.map(mid => ({ mid, errorCode: 'internal_error' })) }
+    }
     const warn = t.mock.method(logger, 'warn', () => {})
-    await _test.dropFromVoice({ gameId: 'ROOM01', uid: 'b', db, cf })
+    await _test.dropFromVoice({ gameId: 'ROOM01', uid: 'b', db, cf, wait: async () => {} })
     assert.deepEqual(warn.mock.calls.map(c => c.arguments[0]), ['voice close failed'])
+  })
+})
+
+// A failed close is tried again until the pull is closed or a stated limit is
+// reached, and the pull stays saved until then: an ordinary app does not know
+// that its player was blocked, so nothing else would end that pull.
+describe('a close that Cloudflare fails after a block or a removal', () => {
+  const http = (status, body) => ({ ok: status < 400, status, json: async () => body })
+  const closedAll = (mids) => http(200, { requiresImmediateRenegotiation: false, tracks: mids.map(mid => ({ mid })) })
+  const FAILURES = {
+    'an error answer': () => http(500, { errorCode: 'internal_error', errorDescription: 'Backend error' }),
+    'a track refused in a 200': (mids) => http(200, { tracks: mids.map(mid => ({ mid, errorCode: 'internal_error', errorDescription: 'Backend error' })) }),
+    'a track left out of a 200': () => http(200, { tracks: [] }),
+  }
+
+  /**
+   * a (S1) pulls the voices of b and c and b's camera, b (S2) and c (S3) pull
+   * a's and b's voice. `answer(sessionId, mids, n, signal)` is Cloudflare's
+   * reply to the nth close in that session; `during` runs in each wait.
+   */
+  async function party({ answer, during = () => {} }) {
+    const db = fakeDb({ ...seed(), voice: { ROOM01: { b: { on: true, cam: true, camAll: true, at: 1 } } } })
+    const cf = fakeCf()
+    for (const [u, att] of [['a', 'att1'], ['b', 'att2'], ['c', 'att3']]) await call(db, cf, u, { op: 'join', sdp: SDP, mid: '0', attempt: att })
+    await call(db, cf, 'b', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att2' })
+    await call(db, cf, 'a', { op: 'pull', uids: ['b', 'c'], videoUids: ['b'], attempt: 'att1' })
+    await call(db, cf, 'b', { op: 'pull', uids: ['a'], attempt: 'att2' })
+    await call(db, cf, 'c', { op: 'pull', uids: ['b'], attempt: 'att3' })
+    const tries = {}
+    cf.closeTracks = _test.makeCf({ appId: 'app', secret: 'sek' }, async (url, { body, signal }) => {
+      const sid = url.match(/sessions\/(S\d)\/tracks\/close$/)[1]
+      const mids = JSON.parse(body).tracks.map(t => t.mid)
+      tries[sid] = (tries[sid] || 0) + 1
+      return answer(sid, mids, tries[sid], signal)
+    }).closeTracks
+    const waits = []
+    const wait = async (ms) => { waits.push(ms); await during(db) }
+    const block = async () => {
+      await db.ref().update({ 'blocks/a/b': { at: NOW } })
+      await _test.closePullsBetween({ a: 'a', b: 'b', db, cf, wait })
+    }
+    const removeB = async () => {
+      await db.ref().update({ 'games/ROOM01/players/b': null, 'games/ROOM01/removed/b': true })
+      await _test.dropFromVoice({ gameId: 'ROOM01', uid: 'b', db, cf, wait })
+    }
+    return { db, tries, waits, block, removeB, sessions: () => db.root.voiceSessions.ROOM01 }
+  }
+
+  beforeEach(() => {
+    mock.method(logger, 'warn', () => {})
+    mock.method(logger, 'error', () => {})
+  })
+  afterEach(() => mock.restoreAll())
+
+  test('a block tries again until the blocked player’s pull is closed, and keeps it saved until then', async () => {
+    for (const [name, failure] of Object.entries(FAILURES)) {
+      const saved = []
+      const { tries, block, sessions } = await party({
+        answer: (sid, mids, n) => (sid === 'S2' && n <= 2 ? failure(mids) : closedAll(mids)),
+        during: (db) => saved.push(structuredClone(db.root.voiceSessions.ROOM01.b.pulls)),
+      })
+      await block()
+      assert.deepEqual(saved, [{ a: { mid: '1' } }, { a: { mid: '1' } }], name)
+      assert.deepEqual(tries, { S1: 1, S2: 3 }, `${name}: only the failed close is tried again`)
+      assert.equal(sessions().b.pulls, undefined, name)
+      assert.deepEqual(sessions().a.pulls, { c: { mid: '2' } }, name)
+      assert.equal(sessions().a.vpulls, undefined, name)
+    }
+  })
+
+  test('a removal tries again both ways, and keeps the removed player’s session saved until then', async () => {
+    const saved = []
+    const { db, tries, removeB, sessions } = await party({
+      answer: (sid, mids, n) => ((sid === 'S1' && n <= 1) || (sid === 'S2' && n <= 2) ? FAILURES['an error answer']() : closedAll(mids)),
+      during: ({ root }) => saved.push(structuredClone({ own: root.voiceSessions.ROOM01.b.pulls, ofB: root.voiceSessions.ROOM01.a.pulls.b, listed: root.voice?.ROOM01?.b })),
+    })
+    await removeB()
+    assert.deepEqual(saved, [
+      { own: { a: { mid: '1' } }, ofB: { mid: '1' }, listed: undefined },
+      { own: { a: { mid: '1' } }, ofB: undefined, listed: undefined },
+    ])
+    assert.deepEqual(tries, { S1: 2, S2: 3, S3: 1 })
+    assert.equal(sessions().b, undefined)
+    assert.deepEqual(sessions().a.pulls, { c: { mid: '2' } })
+    assert.equal(sessions().a.vpulls, undefined)
+    assert.equal(sessions().c.pulls, undefined)
+    assert.equal(db.root.voiceUsers.b, undefined)
+  })
+
+  test('gives up after eight tries in about two minutes, says so, and forgets the pull', async () => {
+    const cutOff = mock.method(AbortSignal, 'timeout')
+    for (const [trigger, fn] of [['block', voice.voiceOnBlock], ['removeB', voice.voiceOnRemove]]) {
+      logger.error.mock.resetCalls()
+      const run = await party({ answer: (sid, mids) => (sid === 'S2' ? FAILURES['an error answer']() : closedAll(mids)) })
+      await run[trigger]()
+      assert.equal(run.tries.S2, 8, trigger)
+      assert.deepEqual(run.waits, [1000, 2000, 4000, 8000, 16000, 32000, 60000], trigger)
+      assert.equal(run.sessions().b?.pulls, undefined, trigger)
+      assert.deepEqual(logger.error.mock.calls.map(c => c.arguments), [['voice close given up', { pulls: 1, tries: 8 }]], trigger)
+      const longest = run.waits.reduce((sum, ms) => sum + ms) + 8 * cutOff.mock.calls[0].arguments[0]
+      assert.ok(longest < fn.__endpoint.timeoutSeconds * 1000, `${trigger}: the function has to outlive its last try`)
+    }
+  })
+
+  test('a close that never answers is cut off and tried again', async (t) => {
+    const cutOff = AbortSignal.timeout
+    mock.method(AbortSignal, 'timeout', () => cutOff.call(AbortSignal, 5))
+    // Holds the event loop open, as a live socket would; the cut-off timer does not.
+    const socket = setInterval(() => {}, 1000)
+    t.after(() => clearInterval(socket))
+    const { tries, block, sessions } = await party({
+      answer: (sid, mids, n, signal) => (n > 1 ? closedAll(mids) : new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)))),
+    })
+    await block()
+    assert.deepEqual(tries, { S1: 2, S2: 2 })
+    assert.equal(sessions().b.pulls, undefined)
+  })
+
+  // Cloudflare’s error codes page says to discard a session that answers 410; nothing is left in it to close.
+  test('a session Cloudflare no longer has counts as closed', async () => {
+    const { waits, block, sessions } = await party({ answer: () => http(410, { errorCode: 'session_error' }) })
+    await block()
+    assert.deepEqual(waits, [])
+    assert.equal(sessions().b.pulls, undefined)
+  })
+
+  // Two players may hear each other when neither blocks the other.
+  test('an unblock ends the tries and leaves the pull alone', async () => {
+    const { tries, block, sessions } = await party({
+      answer: (sid, mids, n) => (sid === 'S2' && n === 1 ? FAILURES['an error answer']() : closedAll(mids)),
+      during: (db) => db.ref('blocks/a/b').remove(),
+    })
+    await block()
+    assert.equal(tries.S2, 1)
+    assert.deepEqual(sessions().b.pulls, { a: { mid: '1' } })
   })
 })
 
