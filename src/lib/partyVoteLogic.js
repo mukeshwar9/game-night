@@ -8,13 +8,14 @@
 // Pure — no DOM/Firebase/React.
 // @ts-check
 
-import { groupPickerForParty } from './partyLogic'
+import { groupPickerForParty, playableAt } from './partyLogic'
 
 export const DEAL_SIZE = 3
 /** How many of the last started games a deal leaves out. */
 export const RECENT_KEPT = 4
 
-/** @typedef {{ type: string, variantOf?: string, nPlayer?: boolean, minPlayers?: number, maxPlayers?: number }} Cfg */
+/** @typedef {{ type: string, variantOf?: string, hidden?: boolean, nPlayer?: boolean, minPlayers?: number, maxPlayers?: number }} Cfg */
+/** @typedef {ReturnType<typeof playableAt>['fit']} Fit */
 
 const list = (raw) => Object.values(raw && typeof raw === 'object' ? raw : {}).filter(t => typeof t === 'string')
 const map = (raw) => Object.fromEntries(Object.entries(raw && typeof raw === 'object' ? raw : {}).filter(([, t]) => typeof t === 'string'))
@@ -106,21 +107,31 @@ export function redeal(raw, types, n, rng = Math.random) {
 
 /**
  * The cards on the table for `n` people: the deal, then suggestions that are
- * not already dealt. `by` lists who suggested a card.
+ * not already dealt. `by` lists who suggested a card. A dealt card that stops
+ * fitting is dealt again; nothing replaces a suggestion, so it stays until a
+ * game starts, or the host's list below would jump up by a card. `fit` and
+ * `short` say what it waits for (`playableAt`).
  * @param {any} raw
  * @param {Cfg[]} types
  * @param {number} n
- * @returns {{ type: string, rotate: boolean, by: string[] }[]}
+ * @returns {{ type: string, fit: Fit, short: number, by: string[] }[]}
  */
 export function tableCards(raw, types, n) {
   const vote = normalizeVote(raw)
   const { all, rotate } = fits(types, n)
   const suggested = Object.entries(vote.extra).sort(([a], [b]) => a.localeCompare(b))
-  const shown = [...new Set([...vote.cards, ...suggested.map(([, t]) => t)])]
-  return shown
-    .filter(t => all.includes(t) || rotate.includes(t))
-    .map(type => ({ type, rotate: rotate.includes(type), by: suggested.filter(([, t]) => t === type).map(([uid]) => uid) }))
+  const by = (type) => suggested.filter(([, t]) => t === type).map(([uid]) => uid)
+  const stays = (type) => by(type).length > 0 && types.some(c => c.type === type && !c.hidden)
+  return [...new Set([...vote.cards, ...suggested.map(([, t]) => t)])]
+    .filter(t => all.includes(t) || rotate.includes(t) || stays(t))
+    .map(type => ({ type, ...playableAt(types.find(c => c.type === type), n), by: by(type) }))
 }
+
+/**
+ * Whether a card on the table has too few or too many people to be voted for.
+ * @param {{ fit?: Fit }} card
+ */
+export const isWaiting = ({ fit }) => fit === 'short' || fit === 'over'
 
 /**
  * `cards` with a null for each place in the deal that has no card: nothing is
@@ -139,15 +150,15 @@ export function withOpenPlaces(raw, cards) {
 }
 
 /**
- * Who voted for what, counting only the people present and cards on the table.
+ * Who voted for what, counting only the people present and cards they can play.
  * `leaders` is every card sharing the most votes (empty before the first vote).
  * @param {any} raw
- * @param {{ type: string }[]} cards
+ * @param {{ type: string, fit?: Fit }[]} cards
  * @param {string[]} presentUids
  */
 export function tally(raw, cards, presentUids) {
   const { picks } = normalizeVote(raw)
-  const voters = Object.fromEntries(cards.map(c => [c.type, presentUids.filter(uid => picks[uid] === c.type)]))
+  const voters = Object.fromEntries(cards.map(c => [c.type, isWaiting(c) ? [] : presentUids.filter(uid => picks[uid] === c.type)]))
   const voted = cards.reduce((sum, c) => sum + voters[c.type].length, 0)
   const top = Math.max(0, ...cards.map(c => voters[c.type].length))
   const leaders = top ? cards.filter(c => voters[c.type].length === top).map(c => c.type) : []

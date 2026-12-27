@@ -3,7 +3,9 @@
 // the winner or breaks a tie. SUGGEST A GAME adds a card and DEAL 3 MORE swaps
 // them."
 // Intent (steady list): the host's game list keeps its height when the cards
-// are dealt again, so the table always takes the room of three dealt cards.
+// are dealt again, so the table always takes the room of three dealt cards. Nor
+// does it move "when someone leaves a party and a suggested game no longer fits
+// the people left": the suggestion keeps its card.
 import { describe, it, expect } from 'vitest'
 import { GAME_TYPES } from './games'
 import { playableAt } from './partyLogic'
@@ -86,11 +88,40 @@ describe('a table that never changes height', () => {
   })
 })
 
+describe('a suggestion the party is the wrong size for', () => {
+  // HERD MIND is for 3 to 8 people, CODE WORDS for 4 to 8, MINIGOLF for 2 to 4.
+  const vote = { cards: ['trivia', 'sketch', 'aim'], extra: { a: 'herd', b: 'codewords', c: 'minigolf' }, picks: { a: 'herd', b: 'trivia' } }
+  const suggested = (n) => tableCards(vote, GAME_TYPES, n).slice(3)
+
+  it('keeps its card, and says how many people it waits for', () => {
+    expect(suggested(2)).toEqual([
+      { type: 'herd', fit: 'short', short: 1, by: ['a'] },
+      { type: 'codewords', fit: 'short', short: 2, by: ['b'] },
+      { type: 'minigolf', fit: 'all', short: 0, by: ['c'] },
+    ])
+    expect(suggested(5).map(c => c.fit)).toEqual(['all', 'all', 'over'])
+  })
+
+  it('takes no votes, so it cannot be started', () => {
+    const short = tally(vote, tableCards(vote, GAME_TYPES, 2), ['a', 'b'])
+    expect(short.voters.herd).toEqual([])
+    expect(short.leaders).toEqual(['trivia'])
+    expect(short.voted).toBe(1)
+    const again = tally(vote, tableCards(vote, GAME_TYPES, 3), ['a', 'b', 'c'])
+    expect(again.leaders).toEqual(['trivia', 'herd'])
+  })
+
+  it('keeps the 2–4P card for two people, who can play it', () => {
+    const cards = tableCards({ cards: ['trivia', 'sketch', 'aim'], extra: { a: 'chainreaction4' } }, GAME_TYPES, 2)
+    expect(cards[3]).toMatchObject({ type: 'chainreaction4', fit: 'all' })
+  })
+})
+
 describe('the table', () => {
   it('adds suggestions after the deal, once each, with who asked', () => {
     const cards = tableCards({ cards: ['trivia', 'sketch', 'herd'], extra: { a: 'connectfour', b: 'connectfour', c: 'herd' } }, GAME_TYPES, 3)
     expect(cards.map(c => c.type)).toEqual(['trivia', 'sketch', 'herd', 'connectfour'])
-    expect(cards[3]).toEqual({ type: 'connectfour', rotate: true, by: ['a', 'b'] })
+    expect(cards[3]).toEqual({ type: 'connectfour', fit: 'rotate', short: 0, by: ['a', 'b'] })
     expect(cards[2].by).toEqual(['c'])
   })
 

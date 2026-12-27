@@ -76,7 +76,7 @@ describe('no list offers a hidden game', () => {
     for (const n of [1, 2, 3, 4, 8]) {
       const g = party.groupPickerForParty(games.GAME_TYPES, n)
       expect(offered([...g.all, ...g.rotate, ...g.short.map(s => s.cfg)].map(t => t.type))).toEqual([])
-      expect(offered(vote.tableCards({ cards: HIDDEN }, games.GAME_TYPES, n).map(c => c.type))).toEqual([])
+      expect(offered(vote.tableCards({ cards: HIDDEN, extra: { ...HIDDEN } }, games.GAME_TYPES, n).map(c => c.type))).toEqual([])
       expect(offered(night.dealPool(games.GAME_TYPES, games.supportsLocalPlay, n))).toEqual([])
       expect(offered(onePhone.gamesForCount(games.GAME_TYPES, n, games.supportsLocalPlay).map(t => t.type))).toEqual([])
     }
