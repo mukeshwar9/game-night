@@ -44,3 +44,7 @@ html:has([data-focus-stage]) [data-connection-slot] > * {
    themed root, above the header's white. */
 [data-theme='shoreline'] { --shore-ink: var(--c-text); }
 [data-theme='shoreline'] .game-header .bg-retro-card { --c-text: var(--shore-ink); text-shadow: none; }
+/* The dim ink on the header's second line (ROOM, N WATCHING, VS CPU) reads 4.01
+   on the sea, under the 4.5 small words need. White is the lightest ink there is
+   and reads 4.58, so only its size sets this line apart from the name. */
+[data-theme='shoreline'] .game-header .game-room-meta { --c-dim: var(--c-text); }
