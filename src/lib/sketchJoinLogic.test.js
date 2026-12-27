@@ -176,9 +176,6 @@ describe('waitingNote', () => {
 })
 
 describe('registry: Sketch takes players mid-match', () => {
-  it('flags the game midJoin', () => {
-    expect(getGameConfig('sketch').midJoin).toBe(true)
-  })
   it('START stamps the round and the match with the server clock it is given', () => {
     const ps = { a: seat('a', 1), b: seat('b', 2) }
     const { round: first } = getGameConfig('sketch').startRound(ps, {}, { now: 4242 })

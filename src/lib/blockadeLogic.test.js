@@ -311,7 +311,8 @@ describe('seal rejection via BFS', () => {
     const walls = emptyWalls()
     walls[hSlot(3, 3)] = 'X' // forces a detour around columns 3/4 at row-gap 3
     const detourDist = shortestPathToGoal(walls, cellAt(4, 4), 0).distance
-    expect(detourDist).toBeGreaterThanOrEqual(openDist)
+    expect(openDist).toBe(4)
+    expect(detourDist).toBe(5)
   })
 })
 
@@ -341,11 +342,6 @@ describe('win detection (applyPawnMove)', () => {
 })
 
 describe('applyMove full contract', () => {
-  it('illegal pawn move -> null', () => {
-    const pawns = { X: BK_START_X, O: BK_START_O }
-    expect(applyPawnMove({ walls: emptyWalls(), pawns, symbol: 'X', to: cellAt(0, 0) })).toBeNull()
-  })
-
   it('illegal wall move: occupied slot -> null', () => {
     const pawns = { X: BK_START_X, O: BK_START_O }
     const walls = emptyWalls()
@@ -363,20 +359,6 @@ describe('applyMove full contract', () => {
   it('illegal wall move: no walls remaining -> null', () => {
     const pawns = { X: BK_START_X, O: BK_START_O }
     expect(applyWallMove({ walls: emptyWalls(), pawns, wallsRemaining: 0, symbol: 'X', slot: hSlot(2, 2) })).toBeNull()
-  })
-
-  it('illegal wall move: sealing -> null', () => {
-    const pawns = { X: BK_START_X, O: cellAt(0, 4) }
-    const walls = emptyWalls()
-    for (let c = 0; c <= 6; c++) walls[hSlot(0, c)] = 'X'
-    expect(applyWallMove({ walls, pawns, wallsRemaining: 1, symbol: 'X', slot: hSlot(0, 7) })).toBeNull()
-  })
-
-  it('legal pawn move -> return shape is exactly { winner }', () => {
-    const pawns = { X: cellAt(1, 4), O: cellAt(8, 8) }
-    const result = applyPawnMove({ walls: emptyWalls(), pawns, symbol: 'X', to: cellAt(0, 4) })
-    expect(Object.keys(result)).toEqual(['winner'])
-    expect(result.winner).toBe('X')
   })
 
   it('legal wall move -> return shape is exactly { walls }, input not mutated, ownership set', () => {

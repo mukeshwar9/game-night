@@ -25,11 +25,6 @@ describe('registry focus opt-ins', () => {
       expect(g.nPlayer, g.type).toBeFalsy()
     }
   })
-  it('leaves the real-time arenas and keyboard games out for now', () => {
-    for (const type of ['pong', 'snake', 'tron', 'airhockey', 'wordduel', 'hangwoman', 'arrows', 'minigolf']) {
-      expect(GAME_TYPES.find(g => g.type === type)?.focus, type).toBeFalsy()
-    }
-  })
 })
 
 describe('fitScale', () => {

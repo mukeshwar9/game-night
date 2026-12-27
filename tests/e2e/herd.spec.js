@@ -51,9 +51,18 @@ test('Herd Mind hides answers until the reveal, then verifies and scores them', 
   await test.step('three players fill the room and the host starts', async () => {
     await onboard(host.page, 'Hana')
     roomUrl = await createRoom(host.page, 'HERD MIND')
+    await expect(host.page.getByText(/NEED 3\+ PLAYERS/)).toBeVisible()
     await joinNamed(guests[0].page, roomUrl, 'Gus')
     await joinNamed(guests[1].page, roomUrl, 'Gia')
-    await expect(host.page.getByText(/^PLAYERS \(3\)/)).toBeVisible()
+    for (const { page } of everyone) {
+      await expect(page.getByText(/^PLAYERS \(3\)/)).toBeVisible()
+      for (const name of ['Hana', 'Gus', 'Gia']) {
+        await expect(page.getByText(new RegExp(`^${name}( \\(YOU\\))?$`))).toBeVisible()
+      }
+    }
+    for (const { page } of guests) {
+      await expect(page.getByRole('button', { name: 'START ROUND' })).toHaveCount(0)
+    }
     await host.page.getByRole('button', { name: 'START ROUND' }).click()
     for (const { page } of everyone) {
       await expect(page.getByPlaceholder('YOUR ANSWER')).toBeVisible()

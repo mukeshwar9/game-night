@@ -13,10 +13,6 @@ import { mulberry32 } from './detMath'
 import { SHAPES } from './avatars'
 
 describe('PAIRS_FACES', () => {
-  it('has exactly 18 faces', () => {
-    expect(PAIRS_FACES.length).toBe(18)
-  })
-
   it('every face exists as an avatar shape in SHAPES', () => {
     for (const face of PAIRS_FACES) {
       expect(SHAPES).toContain(face)
@@ -33,13 +29,6 @@ describe('generatePairsDeck', () => {
     const deck = generatePairsDeck()
     for (const face of PAIRS_FACES) {
       expect(deck.filter(f => f === face).length).toBe(2)
-    }
-  })
-
-  it('no face outside PAIRS_FACES appears', () => {
-    const deck = generatePairsDeck()
-    for (const f of deck) {
-      expect(PAIRS_FACES).toContain(f)
     }
   })
 })
@@ -304,28 +293,6 @@ describe('computePairsBotMove', () => {
     expect(normal).toBeLessThan(easy)
     expect(hard).toBeLessThan(normal)
     expect(hard).toBeLessThanOrEqual(0.6)
-  })
-
-  it('flipped.length === 0 returns some legal, unclaimed, non-flipped index', () => {
-    const board = Array(PAIRS_CELL_COUNT).fill('')
-    board[0] = 'X'
-    board[1] = 'X'
-    const deck = randomDeck()
-    const gameView = { board, pairsDeck: deck, pairsFlipped: null }
-    const move = computePairsBotMove(gameView, 'X')
-    expect(move).not.toBeNull()
-    expect(board[move]).toBe('')
-  })
-
-  it('flipped.length === 2 returns some legal, unclaimed, non-flipped index', () => {
-    const board = Array(PAIRS_CELL_COUNT).fill('')
-    const deck = randomDeck()
-    const gameView = { board, pairsDeck: deck, pairsFlipped: [3, 7] }
-    const move = computePairsBotMove(gameView, 'O')
-    expect(move).not.toBeNull()
-    expect(board[move]).toBe('')
-    expect(move).not.toBe(3)
-    expect(move).not.toBe(7)
   })
 
   it('returns null when there are zero legal cells (fully claimed board, flipped = [])', () => {

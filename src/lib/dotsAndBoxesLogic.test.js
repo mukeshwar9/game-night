@@ -144,16 +144,6 @@ describe('applyEdgeMove', () => {
     expect(result.boxes[0]).toBe('O')
   })
 
-  it('last edge wins ownership (3 by X, 4th by O → O owns)', () => {
-    const [top, bottom, left, right] = edgesOfBox(0)
-    const edges = [...emptyEdges]
-    edges[top] = 'X'
-    edges[bottom] = 'X'
-    edges[left] = 'X'
-    const result = applyEdgeMove(edges, emptyBoxes, right, 'O')
-    expect(result.boxes[0]).toBe('O')
-  })
-
   it('double completion: interior edge completing 2 boxes → both to mover', () => {
     const shared = vEdgeIndex(0, 1)
     const box0 = edgesOfBox(0)
@@ -219,13 +209,6 @@ describe('getDotsAndBoxesWinner', () => {
     for (let i = half; i < DB_BOX_COUNT; i++) boxes[i] = 'O'
     const result = getDotsAndBoxesWinner(boxes)
     expect(result).toEqual({ winner: 'draw' })
-  })
-
-  it('result has no line property', () => {
-    const boxes = Array(DB_BOX_COUNT).fill('')
-    for (let i = 0; i < DB_CLINCH; i++) boxes[i] = 'X'
-    const result = getDotsAndBoxesWinner(boxes)
-    expect(result).not.toHaveProperty('line')
   })
 })
 

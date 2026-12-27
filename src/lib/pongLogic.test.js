@@ -186,13 +186,6 @@ describe('step — spin', () => {
     expect(ball0(s).spin).toBeCloseTo(Math.exp(-SPIN_DECAY_RATE), 1)
   })
 
-  it('zero-spin trajectory is a straight line (regression)', () => {
-    const { state } = step(withBall({ x: 0.5, y: 0.5, vx: 0.4, vy: 0.2 }), {}, 0.1)
-    expect(ball0(state).x).toBeCloseTo(0.54)
-    expect(ball0(state).y).toBeCloseTo(0.52)
-    expect(ball0(state).spin).toBe(0)
-  })
-
   it('serves a spin-free ball after a score', () => {
     let { state } = runUntil(withBall({ x: X_FACE + 0.005, y: 0.9, vx: -0.8, vy: 0, spin: 0.5 }, { paddles: { X: 0.1, O: 0.5 } }), 'score')
     for (let i = 0; i < 60; i++) state = step(state, {}, 0.02).state

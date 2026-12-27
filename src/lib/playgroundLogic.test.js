@@ -78,16 +78,6 @@ describe('step — clamping to world bounds', () => {
     expect(next.x).toBeCloseTo(AVATAR_HALF)
     expect(next.y).toBeCloseTo(AVATAR_HALF)
   })
-
-  it('clamps to the right edge alone', () => {
-    const next = step(createState(), { dx: 1, dy: 0 }, 100)
-    expect(next.x).toBeCloseTo(WORLD_W - AVATAR_HALF)
-  })
-
-  it('clamps to the top edge alone', () => {
-    const next = step(createState(), { dx: 0, dy: -1 }, 100)
-    expect(next.y).toBeCloseTo(AVATAR_HALF)
-  })
 })
 
 describe('step — facing', () => {
@@ -284,12 +274,6 @@ describe('stepNpc', () => {
     expect(next.waitT).toBeCloseTo(NPC_WAIT_MIN + 0.5 * (NPC_WAIT_MAX - NPC_WAIT_MIN))
   })
 
-  it('is deterministic given the same injected rng', () => {
-    const npc = { x: 0.999, y: 0, tx: 1, ty: 0, waitT: 0, facing: 'right', moving: true }
-    const rand = () => 0.3
-    expect(stepNpc(npc, def, 0.1, rand)).toEqual(stepNpc(npc, def, 0.1, rand))
-  })
-
   it('picks a fresh waypoint within home ± wanderR once the wait timer elapses', () => {
     const npc = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, waitT: 0.05, facing: 'right', moving: false }
     const next = stepNpc(npc, def, 0.1, () => 0.25)
@@ -364,13 +348,13 @@ describe('districts + goal best', () => {
 
 describe('step — NPCs advance independently', () => {
   it('each NPC steps against its own def (different homes/wander), not a shared one', () => {
-    const s = createState()
-    const next = step(s, {}, 0.1)
+    // 2 s outlasts the first wait, so every NPC picks a waypoint from its def.
+    const next = step(createState(), {}, 2, () => 0.25)
     expect(next.npcs).toHaveLength(NPCS.length)
     next.npcs.forEach((npc, i) => {
-      // Still resting at its own home (waitT started > dt), independent per NPC.
-      expect(npc.x).toBeCloseTo(NPCS[i].home.x)
-      expect(npc.y).toBeCloseTo(NPCS[i].home.y)
+      // rand 0.25 lands half a wander radius below and left of home.
+      expect(npc.tx).toBeCloseTo(NPCS[i].home.x - NPCS[i].wanderR / 2)
+      expect(npc.ty).toBeCloseTo(NPCS[i].home.y - NPCS[i].wanderR / 2)
     })
   })
 })

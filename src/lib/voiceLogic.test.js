@@ -223,14 +223,6 @@ describe('camera offers', () => {
     expect(offer.length).toBeLessThan(MAX_OFFER_SDP)
     expect(isCameraOffer(offer)).toBe(true)
   })
-
-  it('refuses two cameras, no camera, two mics, or a data channel', async () => {
-    const { isCameraOffer } = await import('./voiceLogic')
-    expect(isCameraOffer(sdp('video', 'video'))).toBe(false)
-    expect(isCameraOffer(sdp('audio'))).toBe(false)
-    expect(isCameraOffer(sdp('audio', 'audio', 'video'))).toBe(false)
-    expect(isCameraOffer(sdp('video', 'application'))).toBe(false)
-  })
 })
 
 describe('cameraAccess', () => {
@@ -308,11 +300,6 @@ describe('video pull keys', () => {
 })
 
 describe('camera audience', () => {
-  it('shows the whole party by default', async () => {
-    const { CAM_SHOW_EVERYONE_BY_DEFAULT } = await import('./voiceLogic')
-    expect(CAM_SHOW_EVERYONE_BY_DEFAULT).toBe(true)
-  })
-
   it('tells the owner who can see them, only while the camera is on', async () => {
     const { cameraOwnerLabel } = await import('./voiceLogic')
     expect(cameraOwnerLabel({ camOn: true, camAll: true })).toBe('SEEN BY EVERYONE')

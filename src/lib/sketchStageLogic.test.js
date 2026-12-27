@@ -13,7 +13,6 @@ import {
   deltaLine,
   isKeyboardUp,
   faceTiles,
-  gotItLabel,
   recentBubbles,
   compactDrawing,
   galleryEntry,
@@ -124,12 +123,6 @@ describe('faceTiles', () => {
     expect(tiles.map(t => [t.id, t.isNew, t.role])).toEqual([
       ['a', false, 'artist'], ['b', false, 'guessing'], ['d', true, 'solved'], ['e', true, 'guessing'],
     ])
-  })
-})
-
-describe('gotItLabel', () => {
-  it('reads like the mockup', () => {
-    expect(gotItLabel(1, 3)).toBe('1 OF 3 GOT IT')
   })
 })
 

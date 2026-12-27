@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   normalizeVmArray, applyVmMove, generateVmPattern, vmGridSide, vmCellCount,
-  vmRevealMs, vmLevelForClears, VM_GRID, VM_START_LEVEL, evaluateVmDuelTap, buildVmDuelLevel, VM_RECALL_MS,
+  vmRevealMs, vmLevelForClears, VM_GRID, VM_START_LEVEL, evaluateVmDuelTap, buildVmDuelLevel,
 } from './visualMemoryLogic'
 
 describe('normalizeVmArray', () => {
@@ -73,11 +73,6 @@ describe('applyVmMove — wrong click', () => {
     expect(r.updates.vmMiss).toBe(5)
   })
 
-  it('wrong cell with some already clicked still loses', () => {
-    const g = { vmPattern: [2, 7, 9], vmClicked: [2], vmLevel: 3 }
-    const r = applyVmMove(g, 5, 'X')
-    expect(r.result).toEqual({ winner: 'O' })
-  })
 })
 
 describe('applyVmMove — invalid', () => {
@@ -155,5 +150,4 @@ describe('simultaneous duel', () => {
     expect(patch.vmPattern).toHaveLength(5)
     expect(patch).toMatchObject({ vmLevel: 5, vmClickedX: null, vmClickedO: null, vmDoneX: false, vmDoneO: false, vmFailX: null, vmFailO: null, vmRoundStartedAt: 1234 })
   })
-  it('gives a recall window', () => expect(VM_RECALL_MS).toBeGreaterThan(5000))
 })

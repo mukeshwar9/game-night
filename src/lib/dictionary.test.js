@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import * as dictionary from './dictionary'
+import { createHash } from 'node:crypto'
 import { has, isAnswerWord, getAnswerList } from './dictionary'
 import { isBannedWord, isFamilySafe } from './wordDenylist'
 
@@ -14,17 +14,15 @@ const UK_SPELLINGS = ['fibre', 'litre', 'metre', 'tyres', 'maths']
 const PLAIN_PLURALS = ['acids', 'areas', 'backs', 'gives', 'makes', 'seems', 'users', 'items', 'costs', 'rules']
 
 describe('dictionary exports', () => {
-  it('keeps the same public API', () => {
-    expect(Object.keys(dictionary).sort()).toEqual(['getAnswerList', 'has', 'isAnswerWord'])
-  })
-
   it('is case-insensitive', () => {
     expect(has('CRANE')).toBe(true)
     expect(isAnswerWord('Crane')).toBe(true)
   })
 
+  // Rooms store answer indexes, so every client needs the same words in the same order.
   it('returns the answers in a stable order', () => {
-    expect(getAnswerList()).toEqual(ANSWERS)
+    const digest = createHash('sha256').update(getAnswerList().join(',')).digest('hex')
+    expect(digest).toBe('44ad0fcdd7ab82f805174e2fc60ecf3a3e197a93ed69458b6f0c8d45af405abb')
   })
 })
 

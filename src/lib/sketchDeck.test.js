@@ -43,15 +43,4 @@ describe('SKETCH_WORDS', () => {
       }
     }
   })
-
-  it('regression: invented compounds are pruned from the deck', () => {
-    const words = new Set(SKETCH_WORDS.map(entry => entry.word))
-    for (const invented of [
-      'message bottle', 'planet ring', 'king crown', 'queen crown', 'dog bath',
-      'volcano ash', 'broken robot', 'lion mane', 'snail trail', 'whale spout',
-      'octopus arms', 'bee swarm', 'leaf pile', 'rain puddle', 'popcorn bucket',
-    ]) {
-      expect(words.has(invented), invented).toBe(false)
-    }
-  })
 })

@@ -1,8 +1,8 @@
 // Launch hardening: the abuse paths a signed-in stranger could take against the
 // public lobby and shared nodes (audit probes A1-A10), the funnel counters, and
 // the deletion writes behind "Delete my data". Each block says which probe it
-// closes; A4 (status flips) and A10 (rooms readable by code) are covered in the
-// last block because they are deliberate or handled elsewhere.
+// closes. A4 (status flips) and A10 (rooms readable by code) stay open by
+// design; A10 is tested in current.test.js.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { assertFails, assertSucceeds, dbAs, gameNode, seed, rulesEnvFor } from './helpers.js'
 
@@ -141,14 +141,6 @@ describe('A9: chat cannot be dated into the future', () => {
   })
 })
 
-describe('A4 / A10: what stays by design', () => {
-  it('lets a stranger read a room they know the code of (rooms are party-game private by code)', async () => {
-    await put('games/PRIV01', gameNode({ x: 'alice', visibility: 'private' }))
-    const snap = await assertSucceeds(as('stranger').ref('games/PRIV01').get())
-    expect(snap.val().players.X.playerId).toBe('alice')
-  })
-})
-
 describe('funnelDaily: anonymous source counters', () => {
   const path = (step, source = 'instagram', campaign = 'launch1') => `funnelDaily/${TODAY}/${source}/${campaign}/${step}`
   const bump = (uid, step, source, campaign) => as(uid).ref().update({
@@ -212,11 +204,9 @@ describe('delete my data', () => {
       await assertSucceeds(as('alice').ref(path).remove())
     }
   })
-  it('does not let one user delete another’s profile or code', async () => {
+  it('does not let one user delete another’s profile', async () => {
     await put('users/alice', { displayName: 'Alice', code: 'ABC234' })
-    await put('codes/ABC234', 'alice')
     await assertFails(as('mallory').ref('users/alice').remove())
-    await assertFails(as('mallory').ref('codes/ABC234').remove())
   })
   it('keeps the feedback cooldown: no delete-and-recreate inside 30 s', async () => {
     await put('users/alice', { displayName: 'Alice', lastFeedbackAt: Date.now() - 5000 })

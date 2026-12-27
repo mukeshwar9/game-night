@@ -127,7 +127,6 @@ describe('heart copy and floats', () => {
   it(`floats at most ${MAX_HEART_FLOATS} at once`, () => {
     const many = Object.fromEntries('abcdefg'.split('').map(u => [u, true]))
     expect(newHeartsFrom(null, many, 'z')).toHaveLength(MAX_HEART_FLOATS)
-    expect(MAX_HEART_FLOATS).toBe(4)
   })
 
   it('says how many could have hearted', () => {
@@ -138,7 +137,6 @@ describe('heart copy and floats', () => {
 
 describe('crowdFavourite', () => {
   it(`needs at least ${MIN_FAVE_HEARTS} hearts`, () => {
-    expect(MIN_FAVE_HEARTS).toBe(2)
     expect(crowdFavourite({ '1:ivy': 1, '1:gus': 1 }, { order })).toBeNull()
     expect(crowdFavourite({ '1:ivy': 2, '1:gus': 1 }, { order })).toEqual({ hearts: 2, keys: ['1:ivy'] })
     expect(crowdFavourite(null, { order })).toBeNull()
@@ -154,7 +152,6 @@ describe('crowdFavourite', () => {
   })
 
   it(`a tie shows at most ${MAX_FAVES_SHOWN} drawings`, () => {
-    expect(MAX_FAVES_SHOWN).toBe(3)
     const faves = { '1:ivy': 2, '1:gus': 2, '1:kai': 2, '1:lea': 2 }
     expect(crowdFavourite(faves, { order }).keys).toEqual(['1:ivy', '1:gus', '1:kai'])
   })

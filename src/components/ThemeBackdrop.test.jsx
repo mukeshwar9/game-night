@@ -1,20 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import ThemeBackdrop from './ThemeBackdrop'
 import BeachBackdrop from './BeachBackdrop'
 import GlassBackdrop from './GlassBackdrop'
 import ChristmasScene from './ChristmasScene'
 
-// No DOM here: the markup is rendered to a string. On the server the theme
-// snapshot is null, so ThemeBackdrop itself draws nothing; BeachBackdrop is
-// checked directly.
-describe('ThemeBackdrop', () => {
-  it('draws nothing without a backdrop theme or when inactive', () => {
-    expect(renderToStaticMarkup(<ThemeBackdrop active />)).toBe('')
-    expect(renderToStaticMarkup(<ThemeBackdrop active={false} />)).toBe('')
-  })
-})
-
+// No DOM here: the markup is rendered to a string, so each scene is checked
+// directly.
 describe('BeachBackdrop', () => {
   const html = renderToStaticMarkup(<BeachBackdrop />)
   const scene = html.slice(0, html.indexOf('class="beach-sand"'))

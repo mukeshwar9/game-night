@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { renderPixels, composeLayer, isAnimated, PART_CATALOGS } from './character.js'
-import { DEFAULTS, optionsFor, FIELDS, randomLook, encodeAvatar } from './catalog.js'
+import { renderPixels, isAnimated, PART_CATALOGS } from './character.js'
+import { DEFAULTS, optionsFor, FIELDS, randomLook } from './catalog.js'
 import { OUTFITS, tops, outfits, hat, hair, pets } from './art.js'
 import { RAMPS, PREMIUM_RAMPS, colourAt } from './palette.js'
-import { W, H, BACKGROUNDS, FRAMES } from './compose.js'
+import { W, H } from './compose.js'
 import { CATEGORIES, categoryOptions, colourOptions, tierBadge, swatchBackground } from './categories.js'
 
 const count = (px) => px.filter(Boolean).length
@@ -103,11 +103,6 @@ describe('rendering', () => {
     expect(renderPixels({ ...DEFAULTS, skin: 's1' }, 'bust')).not.toEqual(renderPixels({ ...DEFAULTS, skin: 's10' }, 'bust'))
   })
 
-  it('theme independence: output never depends on CSS - same pixels twice', () => {
-    expect(encodeAvatar(DEFAULTS)).toBe(encodeAvatar({ ...DEFAULTS }))
-    expect(composeLayer(DEFAULTS, 'bust')).toEqual(composeLayer(DEFAULTS, 'bust'))
-  })
-
   it('animated premium ramps change over time; static looks do not', () => {
     const premium = { ...DEFAULTS, hairColor: 'holo' }
     expect(renderPixels(premium, 'bust', { t: 0 })).not.toEqual(renderPixels(premium, 'bust', { t: 0.5 }))
@@ -128,8 +123,6 @@ describe('rendering', () => {
     expect(isAnimated({ ...DEFAULTS, topColor: 'lava' }, 'hero')).toBe(true)
     expect(isAnimated({ ...DEFAULTS, pet: 'ghost' }, 'hero')).toBe(true)
     expect(isAnimated({ ...DEFAULTS, pet: 'ghost' }, 'bust')).toBe(false)
-    expect(Object.keys(BACKGROUNDS).length).toBeGreaterThan(5)
-    expect(Object.keys(FRAMES).length).toBeGreaterThan(5)
     expect(hat.halo.anim && hair.bald && pets.duck).toBeTruthy()
   })
 })

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { HOLES } from './minigolfCourses'
 import {
-  ANGLE_STEPS, BUMPERS, MAX_SPEED, SURFACES, inZone, isHazard, pointInPoly, quantizeShot, shotVelocity, simulateShot, surfaceAt,
+  ANGLE_STEPS, MAX_SPEED, inZone, isHazard, pointInPoly, quantizeShot, shotVelocity, simulateShot, surfaceAt,
 } from './minigolfPhysics'
 import { mulberry32 } from './detMath'
 
@@ -111,9 +111,10 @@ describe('simulateShot', () => {
   })
 
   it('ends every stroke within the 12 s cap', () => {
-    const h = byId('bumpers')
-    const r = simulateShot(h, tee(h), { a: UP, p: 1000, k: 0 })
-    expect(r.steps).toBeLessThanOrEqual(1440)
+    // This stroke is still rolling between the sliders when the cap stops it.
+    const h = byId('sliders')
+    const r = simulateShot(h, tee(h), { a: 36864, p: 800, k: 0 })
+    expect(r.steps).toBe(1440)
   })
 
   it('source uses no engine-rounded transcendentals', () => {
@@ -135,10 +136,6 @@ const lane = (extra = {}) => ({ id: 'lane', par: 3, tee: [180, 540], cup: [180, 
 const rollUp = (hole, p = 450) => simulateShot(hole, { x: 180, y: 540 }, { a: UP, p, k: 0 })
 
 describe('surfaces', () => {
-  it('turf is the reference: multipliers of exactly 1', () => {
-    expect(SURFACES.turf).toEqual({ dec: 1, drag: 1 })
-  })
-
   it('surfaceAt: the last zone painted wins, slopes never set a surface, base is the fallback', () => {
     const h = lane({
       base: 'links',
@@ -203,7 +200,6 @@ describe('bumper materials', () => {
   }
 
   it('an untyped bumper is the shipped pinball pin', () => {
-    expect(BUMPERS.pin).toEqual({ e: 1, kick: 120 })
     expect(headOn(undefined).r).toEqual(headOn('pin').r)
   })
 

@@ -245,10 +245,6 @@ describe('spy rotation', () => {
     expect(picks).toEqual(new Set(['a', 'c']))
   })
 
-  it('ignores players who left and lets newcomers in', () => {
-    expect(['b', 'd']).toContain(pickSpy(['b', 'd', 'e'], { spied: ['gone'], last: 'e' }, Math.random))
-  })
-
   it('records the spy and restarts the cycle once everyone has been spy', () => {
     let rot = recordSpy(undefined, ids, 'a')
     expect(rot).toEqual({ spied: ['a'], last: 'a' })

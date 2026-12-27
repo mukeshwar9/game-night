@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import {
-  PIT_COUNT,
   STORE_X,
   STORE_O,
   INITIAL_PITS,
@@ -17,9 +16,6 @@ import {
 describe('setup', () => {
   it('starts 4 seeds per pit, empty stores', () => {
     expect(INITIAL_PITS()).toEqual([4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0])
-    expect(PIT_COUNT).toBe(14)
-    expect(STORE_X).toBe(6)
-    expect(STORE_O).toBe(13)
   })
   it('normalizePits tolerates arrays, objects and null', () => {
     expect(normalizePits([1, 2])).toEqual([1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

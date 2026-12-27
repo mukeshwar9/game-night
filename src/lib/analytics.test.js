@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { playsDailyPath, summarizePlays, PLAY_MODES, PLAY_COUNTERS, FUNNEL_STEPS, funnelUpdate, summarizeFunnel, bootBucket, bootDailyPath } from './analytics'
+import { playsDailyPath, summarizePlays, PLAY_MODES, PLAY_COUNTERS, funnelUpdate, summarizeFunnel, bootBucket, bootDailyPath } from './analytics'
 
 describe('playsDailyPath', () => {
   it('builds the day-first counter path', () => {
@@ -67,9 +67,6 @@ describe('funnelUpdate', () => {
     expect(funnelUpdate({ day: '2026-09-30', touch: { source: 'A B' }, uid: 'u1', step: 'landed' })).toBeNull()
     expect(funnelUpdate({ day: '2026-09-30', touch, uid: '', step: 'landed' })).toBeNull()
     expect(funnelUpdate({ day: '2026-09-30', touch: null, uid: 'u1', step: 'landed' })).toBeNull()
-  })
-  it('covers the five launch funnel steps', () => {
-    expect(FUNNEL_STEPS).toEqual(['landed', 'named', 'started', 'finished', 'shared', 'saved'])
   })
 })
 

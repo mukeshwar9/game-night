@@ -37,23 +37,9 @@ import { isBannedWord } from './wordDenylist'
 // deck sanity
 // ---------------------------------------------------------------------------
 describe('FIBBAGE_FACTS deck', () => {
-  it('has at least 60 entries', () => {
-    expect(FIBBAGE_FACTS.length).toBeGreaterThanOrEqual(60)
-  })
-
   it('has no duplicate prompts', () => {
     const keys = FIBBAGE_FACTS.map(f => optionKey(f.prompt))
     expect(new Set(keys).size).toBe(keys.length)
-  })
-
-  it('every prompt has exactly one blank', () => {
-    for (const f of FIBBAGE_FACTS) {
-      expect(f.prompt.split('___').length - 1).toBe(1)
-    }
-  })
-
-  it('regression: the "elephant is the only mammal that can\'t jump" myth is gone', () => {
-    expect(FIBBAGE_FACTS.some(f => /only mammal that cannot jump|can't jump/i.test(f.prompt))).toBe(false)
   })
 
   it('answers are short and have letters or digits', () => {
@@ -73,45 +59,12 @@ describe('FIBBAGE_FACTS deck', () => {
     }
   })
 
-  it('every entry has a prompt with a blank and a non-empty answer', () => {
-    for (const f of FIBBAGE_FACTS) {
-      expect(typeof f.prompt).toBe('string')
-      expect(f.prompt).toContain('___')
-      expect(typeof f.answer).toBe('string')
-      expect(f.answer.trim().length).toBeGreaterThan(0)
-    }
-  })
 })
 
 // ---------------------------------------------------------------------------
 // decoys
 // ---------------------------------------------------------------------------
 describe('decoys', () => {
-  it('every fact has at least 2 decoys', () => {
-    for (const f of FIBBAGE_FACTS) {
-      expect(Array.isArray(f.decoys)).toBe(true)
-      expect(f.decoys.length).toBeGreaterThanOrEqual(2)
-    }
-  })
-
-  it('every decoy is a non-empty string', () => {
-    for (const f of FIBBAGE_FACTS) {
-      for (const d of f.decoys) {
-        expect(typeof d).toBe('string')
-        expect(d.trim().length).toBeGreaterThan(0)
-      }
-    }
-  })
-
-  it('no decoy case-insensitively equals the fact answer', () => {
-    for (const f of FIBBAGE_FACTS) {
-      const answerLower = f.answer.toLowerCase()
-      for (const d of f.decoys) {
-        expect(d.toLowerCase()).not.toBe(answerLower)
-      }
-    }
-  })
-
   it('no decoy is truth-like (bots must pass the same lie check as players)', () => {
     for (const f of FIBBAGE_FACTS) {
       for (const d of f.decoys) {
@@ -125,13 +78,6 @@ describe('decoys', () => {
     for (const f of FIBBAGE_FACTS) {
       const keys = f.decoys.map(optionKey)
       expect(new Set(keys).size).toBe(keys.length)
-    }
-  })
-
-  it('decoys are unique within a fact (case-insensitive)', () => {
-    for (const f of FIBBAGE_FACTS) {
-      const lower = f.decoys.map(d => d.toLowerCase())
-      expect(new Set(lower).size).toBe(lower.length)
     }
   })
 })

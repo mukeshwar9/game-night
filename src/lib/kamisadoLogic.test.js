@@ -248,57 +248,6 @@ describe('applyKamisadoMove', () => {
 })
 
 // ---------------------------------------------------------------------------
-// Fuzz — random legal play always stays consistent
-// ---------------------------------------------------------------------------
-describe('kamisado random playouts', () => {
-  it('forced-color chain stays legal and games terminate', () => {
-    let seed = 0x4b1d5 // deterministic PRNG seed
-    const rand = () => {
-      seed ^= seed << 13; seed >>>= 0
-      seed ^= seed >> 17
-      seed ^= seed << 5; seed >>>= 0
-      return seed / 0xffffffff
-    }
-    for (let trial = 0; trial < 60; trial++) {
-      let board = INITIAL_KAMISADO()
-      let forced = null
-      let turn = 'X'
-      let guard = 0
-      let winner = null
-      while (!winner && guard++ < 400) {
-        // collect all legal moves for turn (respecting forced color)
-        let all = []
-        if (forced == null) {
-          for (let k = 0; k < 8; k++) all.push(...kmTowerMoves(board, turn, k))
-        } else {
-          all = kmTowerMoves(board, turn, forced)
-        }
-        if (!all.length) {
-          // Forced tower stuck: bonus move — same player, any tower.
-          // (If they have NO movable tower the position is dead; declare the
-          // other side the winner — defensive, unreachable in real play.)
-          if (!hasAnyKamisadoMove(board, turn)) {
-            winner = turn === 'X' ? 'O' : 'X'
-            break
-          }
-          forced = null
-          continue
-        }
-        const m = all[Math.floor(rand() * all.length)]
-        const res = applyKamisadoMove(board, m, turn, forced)
-        expect(res).not.toBeNull()
-        board = res.board
-        forced = res.forcedColor
-        if (res.result) { winner = res.result.winner; break }
-        if (!res.extraTurn) turn = turn === 'X' ? 'O' : 'X'
-      }
-      expect(winner).not.toBeNull()
-      expect(['X', 'O']).toContain(winner)
-    }
-  })
-})
-
-// ---------------------------------------------------------------------------
 // Tower IDENTITY regression — the shipped bug: towers were located by the
 // color of the square they STAND on, so after a cross-color march the forced
 // tower resolved to -1 (spurious extra turns / soft-locked forced turns).

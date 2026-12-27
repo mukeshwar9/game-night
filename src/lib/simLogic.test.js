@@ -35,13 +35,8 @@ describe('structure', () => {
     expect(seen.size).toBe(15)
   })
 
-  it('generates exactly 20 triangles, each a valid 3-cycle', () => {
+  it('generates exactly 20 triangles', () => {
     expect(SIM_TRIANGLES).toHaveLength(20) // C(6,3)
-    for (const [e1, e2, e3] of SIM_TRIANGLES) {
-      expect(e1).not.toBe(e2)
-      expect(e2).not.toBe(e3)
-      expect(e1).not.toBe(e3)
-    }
   })
 
   it("every triangle's edges form a closed cycle of 3 distinct dots", () => {
