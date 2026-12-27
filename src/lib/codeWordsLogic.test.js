@@ -296,6 +296,7 @@ describe('pencil marks', () => {
     expect(normalizeMarks({ c: [true, null, true], d: { 24: true, 25: true, 4: 'x' } }))
       .toEqual({ c: { 0: true, 2: true }, d: { 24: true } })
     expect(normalizeRound({ phase: 'clue' }).marks).toEqual({})
+    expect(normalizeRound({ phase: 'clue', marks: { c: [true] } }).marks).toEqual({ c: { 0: true } })
   })
 
   it('shows a team only its own marks on hidden cards, in seat order', () => {
