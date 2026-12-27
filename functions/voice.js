@@ -167,7 +167,10 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
     return { sdp: res.sessionDescription?.sdp || null }
   }
 
-  const mine = (await mineRef.get()).val()
+  // A pull needs everyone's session, the caller's included, so it reads the
+  // room's node once instead of the caller's record and then the whole room.
+  const published = op === 'pull' ? (await db.ref(`voiceSessions/${gameId}`).get()).val() || {} : null
+  const mine = published ? published[uid] : (await mineRef.get()).val()
   if (!mine?.sessionId || mine.attempt !== attempt) throw new HttpsError('failed-precondition', 'stale-attempt')
 
   if (op === 'renegotiate') {
@@ -219,16 +222,19 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
 
   // op === 'pull': by uid; the server resolves each uid's track itself. Audio
   // from `uids`, video (friends first) from `videoUids`.
-  const published = (await db.ref(`voiceSessions/${gameId}`).get()).val() || {}
   const members = new Set(core.voiceMembers(room).map(m => m.uid))
   const membersIn = (list) => [...new Set(Array.isArray(list) ? list : [])].filter(u => u !== uid && members.has(u))
   const requested = membersIn(data.uids)
   const requestedVideo = membersIn(data.videoUids)
   const candidates = [...new Set([...requested, ...requestedVideo])]
-  const blockSnaps = await Promise.all(candidates.flatMap(u => [
-    db.ref(`blocks/${uid}/${u}`).get().then(s => [uid, u, s.exists()]),
-    db.ref(`blocks/${u}/${uid}`).get().then(s => [u, uid, s.exists()]),
-  ]))
+  const [blockSnaps, friendSnaps, everyoneSnaps] = await Promise.all([
+    Promise.all(candidates.flatMap(u => [
+      db.ref(`blocks/${uid}/${u}`).get().then(s => [uid, u, s.exists()]),
+      db.ref(`blocks/${u}/${uid}`).get().then(s => [u, uid, s.exists()]),
+    ])),
+    Promise.all(requestedVideo.map(u => db.ref(`friends/${u}/${uid}`).get().then(s => [u, s.exists()]))),
+    Promise.all(requestedVideo.map(u => db.ref(`voice/${gameId}/${u}/camAll`).get().then(s => [u, s.val() === true]))),
+  ])
   // Fails closed: a pair whose block was never read counts as blocked.
   const notBlocked = new Set(blockSnaps.filter(([, , on]) => !on).map(([a, b]) => `${a}>${b}`))
   const blocked = (a, b) => !notBlocked.has(`${a}>${b}`)
@@ -238,8 +244,6 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
 
   let allowedVideo = []
   if (requestedVideo.length) {
-    const friendSnaps = await Promise.all(requestedVideo.map(u => db.ref(`friends/${u}/${uid}`).get().then(s => [u, s.exists()])))
-    const everyoneSnaps = await Promise.all(requestedVideo.map(u => db.ref(`voice/${gameId}/${u}/camAll`).get().then(s => [u, s.val() === true])))
     const friends = new Set(friendSnaps.filter(([, on]) => on).map(([u]) => u))
     const everyone = new Set(everyoneSnaps.filter(([, on]) => on).map(([u]) => u))
     allowedVideo = core.allowedVideoPulls({
