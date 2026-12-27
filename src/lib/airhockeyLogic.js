@@ -263,10 +263,34 @@ export function computeAI(state, difficulty = 'normal', dt = 1 / 120) {
   let tx
   let ty
 
-  if (inHalf && (!incoming || Math.hypot(p.vx, p.vy) < 0.35)) {
-    // Strike from behind the puck toward X's goal.
-    tx = p.x + (p.x < COURT_W / 2 ? 0.08 : -0.08)
-    ty = p.y + MALLET_R + PUCK_R + 0.01
+  const reach = MALLET_R + PUCK_R
+  // A mallet left pressing a puck into a wall holds it there, rattling, so it
+  // taps and draws back.
+  const pinned = p.x < reach || p.x > COURT_W - reach || p.y < reach
+  if (inHalf && pinned && Math.hypot(p.x - me.x, p.y - me.y) < reach + 0.005) {
+    tx = COURT_W / 2
+    ty = COURT_H / 4
+  } else if (inHalf && (!incoming || Math.hypot(p.vx, p.vy) < 0.35)) {
+    // Get to the puck's own-goal side first, going round it so as not to push
+    // it that way, then drive through it. A puck against the end wall leaves no
+    // room behind: outside the goal mouth the mallet taps it from straight
+    // below, so it comes back off the wall; in the mouth it sweeps it sideways.
+    const noRoom = p.y - reach < MALLET_R
+    if (noRoom && Math.abs(p.x - COURT_W / 2) >= GOAL_HALF_W) {
+      const under = Math.abs(me.x - clamp(p.x, MALLET_R, COURT_W - MALLET_R)) < 0.01 && me.y > p.y
+      tx = p.x
+      ty = under ? p.y : p.y + reach * 2
+    } else if (noRoom) {
+      const level = me.y <= p.y + PUCK_R
+      tx = level ? p.x : p.x + (p.x < COURT_W / 2 ? reach : -reach) * 1.3
+      ty = p.y
+    } else if (me.y < p.y - PUCK_R) {
+      tx = p.x
+      ty = p.y + MALLET_R
+    } else {
+      tx = p.x + (p.x < COURT_W / 2 ? reach : -reach) * 1.2
+      ty = Math.abs(me.x - p.x) >= reach ? p.y - reach : me.y
+    }
   } else {
     // Track puck x with lag + error, hold defensive line.
     tx = p.x + cfg.error * (Math.random() - 0.5) * 2

@@ -4,6 +4,7 @@ import {
   cpuAim, matchResult, normalizeShots, scoreArrow, scorecard, shootOffResult,
   steadyAim, windForShot, withSteadyAim,
 } from './archeryLogic'
+import { freshGameState, withFirstMover } from './games'
 
 const seats = ['X', 'O']
 const shot = (by, ax = 0, ay = 0, dr = 850) => ({ by, ax, ay, dr })
@@ -109,5 +110,47 @@ describe('archery scoring and shot replay', () => {
     expect(steadyAim(800, true, 0.5)).toBe(0)
     expect(withSteadyAim({ ax: 0, dr: 850, drawMs: 800 }, false, 0.5).sway).toBe(1)
     expect(withSteadyAim({ ax: 0, dr: 850, drawMs: 800 }, true, 0.5).sway).toBe(0)
+  })
+})
+
+// B01-09: online ARCHERY must not freeze when the guest shoots first, whether
+// the host picked them in the lobby or lost-first gave them the rematch.
+describe('the guest shoots first', () => {
+  // The room as WHO GOES FIRST and PLAY AGAIN write it.
+  const room = () => ({
+    status: 'playing', ...withFirstMover(freshGameState('archery'), 'archery', 'O'),
+  })
+  // One arrow by whoever is on turn.
+  const loose = (game, by = game.currentTurn) => {
+    const delta = advanceArcheryShot(game, shot(by), seats)
+    return delta && { ...game, ...delta }
+  }
+
+  it('gives the guest the first end and the host the next', () => {
+    let game = room()
+    const order = []
+    for (let i = 0; i < 6; i++) {
+      order.push(game.currentTurn)
+      game = loose(game)
+    }
+    expect(order).toEqual(['O', 'O', 'O', 'X', 'X', 'X'])
+    expect(game.currentTurn).toBe('O')
+  })
+
+  it('plays every end of the match', () => {
+    let game = room()
+    for (let i = 0; i < 24; i++) {
+      game = loose(game)
+      expect(game).not.toBeNull()
+    }
+    // Four ends of three arrows each for two archers, then a result or a shoot-off.
+    expect(game.archeryShots).toHaveLength(24)
+    expect(game.status === 'finished' || game.archeryPhase === 'shootOff').toBe(true)
+  })
+
+  it('skips a guest who lets the clock run out', () => {
+    const next = advanceArcheryTimeout(room(), seats)
+    expect(next.archeryShots.map(s => s.by)).toEqual(['O', 'O', 'O'])
+    expect(next.currentTurn).toBe('X')
   })
 })
