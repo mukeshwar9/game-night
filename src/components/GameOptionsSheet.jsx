@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 import { GameArt } from './GameArt'
 import { supportsLocalPlay } from '../lib/games'
 import { localPlayerRange } from '../lib/onePhoneLogic'
-import { offersPublicPlay } from '../lib/matchmaking'
+import { isPublicGameType } from '../lib/matchmaking'
 import BottomSheet from './BottomSheet'
 import { CloseButton } from './ui/icon-button'
 import Button from './ui/button'
@@ -65,7 +65,9 @@ export default function GameOptionsSheet({ game, onInvite, onPublic, onSolo, onL
   const Icon = game.Icon
   const isBusy = loadingType === game.type
   const showInvite = !!onInvite
-  const showPublic = !!onPublic && offersPublicPlay(game)
+  // PLAY PUBLIC preselects this game in the public lobby, so only the lobby's own
+  // rule decides: any looser check here leads to a room it refuses to create.
+  const showPublic = !!onPublic && isPublicGameType(game.type)
   const showVsAi = !!(onSolo && game.solo)
   const showLocal = !!(onLocal && supportsLocalPlay(game.type))
   const showModes = !!(onModes && game.hasVariants)
