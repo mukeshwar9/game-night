@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ref, set } from 'firebase/database'
 import { toast } from 'sonner'
 import Avatar from '../components/Avatar'
 import Skeleton from '../components/loading/Skeleton'
@@ -14,12 +13,12 @@ import {
   subscribeFriends, subscribeRequests, subscribeProfile,
 } from '../lib/social'
 import { fetchFriendsLeaderboard, rankEntries } from '../lib/leaderboard'
-import { db } from '../lib/firebase'
 import { generateGameId } from '../lib/gameLogic'
 import { buildPartyRoom } from '../lib/games'
 import { getPlayerId } from '../lib/playerId'
 import { defaultAvatarForId } from '../lib/avatarKit'
 import { recordRoom } from '../lib/profile'
+import { saveNewRoom } from '../lib/holdRoom'
 import { recordPlay } from '../lib/analytics'
 import { trackRoomCreated } from '../lib/track'
 import useBusy from '../hooks/useBusy'
@@ -213,7 +212,7 @@ export default function Friends() {
       const gameId = generateGameId()
       const myId = getPlayerId()
       const gameData = buildPartyRoom({ name: playerName, avatar: myAvatar, playerId: myId })
-      await set(ref(db, `games/${gameId}`), gameData)
+      await saveNewRoom(gameId, gameData)
       recordPlay(gameData.gameType, 'multi')
       trackRoomCreated(gameData.gameType, 'private')
       recordRoom({ id: gameId, gameType: gameData.gameType })

@@ -1,5 +1,6 @@
 import { get, limitToLast, onDisconnect, onValue, orderByChild, query, ref, remove, runTransaction, set, update } from 'firebase/database'
 import { db } from './firebase'
+import { saveNewRoom } from './holdRoom'
 import { freshGameState, getGameConfig, GAME_TYPES } from './games'
 import { isSeatOnline } from './presenceLogic'
 import { partyJoinPlan } from './roomLogic'
@@ -50,9 +51,13 @@ export async function createPublicRoom({ gameId, gameType, playerId, playerName,
     ? { gameType, visibility: 'public', status: 'waiting', scores: {}, createdAt: now, lastActivityAt: now, players: { [playerId]: { name: playerName, joinedAt: now, playerId, online: true, avatar: playerAvatar } }, ...freshGameState(gameType), ...initial }
     : { gameType, visibility: 'public', status: 'waiting', scores: { X: 0, O: 0 }, createdAt: now, lastActivityAt: now, players: { X: { name: playerName, joinedAt: now, playerId, avatar: playerAvatar } }, ...freshGameState(gameType), ...initial }
   const entry = publicRoomEntry({ gameId, gameType, hostUid: playerId, hostName: playerName, hostAvatar: playerAvatar, now })
-  await set(ref(db, `games/${gameId}`), game)
-  try { await set(ref(db, `matchmaking/${gameId}`), entry) } catch (error) { await remove(ref(db, `games/${gameId}`)); throw error }
-  await onDisconnect(ref(db, `matchmaking/${gameId}`)).remove()
+  await saveNewRoom(gameId, game)
+  // Sent with the listing, not after it; both are still waited for.
+  const listed = set(ref(db, `matchmaking/${gameId}`), entry)
+  const cleanup = onDisconnect(ref(db, `matchmaking/${gameId}`)).remove()
+  cleanup.catch(() => {})
+  try { await listed } catch (error) { await remove(ref(db, `games/${gameId}`)); throw error }
+  await cleanup
   return game
 }
 // One look at the open rooms (QUICK MATCH from a game's own hub).
