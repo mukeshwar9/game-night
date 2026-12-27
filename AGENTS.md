@@ -191,6 +191,7 @@ Dated source reports behind `docs/REVIEW-2026-08.md`. Before reading any of them
 ## Skills (`.claude/skills/`)
 
 - `add-a-game` — full end-to-end procedure for adding a new game, including what you get for free
+- `game-thumbnail` — the rules every game picture follows
 - `review-a-game` — checklist for reviewing any game in this repo, distilled from past review passes
 
 ## Maintaining this file
