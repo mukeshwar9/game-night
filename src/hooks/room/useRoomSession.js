@@ -213,7 +213,7 @@ export default function useRoomSession(gameId) {
       if (cfgData.nPlayer) {
         let amPlayer = !!data.players?.[myId]
         if (amPlayer) {
-          try { await update(ref(db, `games/${gameId}/players/${myId}`), { name: playerName, avatar: playerAvatar }) } catch { /* ignore */ }
+          update(ref(db, `games/${gameId}/players/${myId}`), { name: playerName, avatar: playerAvatar }).catch(() => {})
         } else if (data.status === 'waiting' && canTakeSeat(data, myId)) {
           amPlayer = await joinPartySeat(gameId, data, cfgData, { name: playerName, avatar: playerAvatar })
           if (amPlayer) trackRoomJoined(data.gameType, 'link')
@@ -236,11 +236,11 @@ export default function useRoomSession(gameId) {
         if (data.players?.X?.playerId === myId) {
           assignSeat('X')
           sessionStorage.setItem(`game-${gameId}`, JSON.stringify({ symbol: 'X', name: playerName }))
-          try { await update(ref(db, `games/${gameId}/players/X`), { name: playerName, avatar: playerAvatar }) } catch { /* ignore */ }
+          update(ref(db, `games/${gameId}/players/X`), { name: playerName, avatar: playerAvatar }).catch(() => {})
         } else if (data.players?.O?.playerId === myId) {
           assignSeat('O')
           sessionStorage.setItem(`game-${gameId}`, JSON.stringify({ symbol: 'O', name: playerName }))
-          try { await update(ref(db, `games/${gameId}/players/O`), { name: playerName, avatar: playerAvatar }) } catch { /* ignore */ }
+          update(ref(db, `games/${gameId}/players/O`), { name: playerName, avatar: playerAvatar }).catch(() => {})
         } else if (!data.players?.O) {
           // 3. Claim the O slot
           try {

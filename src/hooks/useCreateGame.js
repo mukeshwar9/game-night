@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ref, set } from 'firebase/database'
-import { db } from '../lib/firebase'
 import { generateGameId } from '../lib/gameLogic'
 import { freshGameState, getGameConfig, buildPartyRoom, PARTY_LOBBY } from '../lib/games'
 import { getPlayerId } from '../lib/playerId'
 import { recordRoom } from '../lib/profile'
+import { saveNewRoom } from '../lib/holdRoom'
 import { recordPlay } from '../lib/analytics'
 import { trackRoomCreated } from '../lib/track'
 import { toast } from 'sonner'
@@ -60,7 +59,7 @@ export default function useCreateGame({ profile, avatar, onMissingName }) {
         }
       }
 
-      await set(ref(db, `games/${gameId}`), gameData)
+      await saveNewRoom(gameId, gameData)
       recordPlay(gameType, 'multi')
       trackRoomCreated(gameType, 'private')
       if (!cfg.nPlayer) {
