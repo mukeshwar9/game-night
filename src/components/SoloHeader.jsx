@@ -3,15 +3,16 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { lazyWithRetry } from '../lib/lazyWithRetry'
 import { backDestination } from '../lib/backNavLogic'
 import { SoloHeaderContext } from '../lib/soloHeaderContext'
-import BackChevron from './BackChevron'
 import BottomSheet from './BottomSheet'
 import MoreMenuButton from './MoreMenuButton'
 import RulesModal from './LazyRulesModal'
+import Button from './ui/button'
+import { BackButton } from './ui/icon-button'
 
 const loadSettings = () => import('./SettingsPanel')
 const SettingsPanel = lazyWithRetry(loadSettings)
 
-const ROW = 'w-full min-h-12 px-3 rounded border border-retro-edge bg-retro-card text-left font-pixel text-[10px] tracking-wider text-retro-text press-card'
+const ROW = 'w-full justify-start px-3 text-left press-card'
 
 // The one row above a solo or one-phone game: back, the game's name, and a menu
 // that names the rest in words. It replaces the app header, a page heading and
@@ -30,14 +31,7 @@ export default function SoloHeader({ gameType, title, sub, onSwitch = null, chil
   return (
     <SoloHeaderContext.Provider value={slots}>
       <header className="game-header flex items-center gap-1" data-testid="solo-header">
-        <button
-          type="button"
-          aria-label="Back"
-          onClick={() => (backDestination(location) === 'history' ? navigate(-1) : navigate('/'))}
-          className="-ml-2 min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center text-retro-cta press"
-        >
-          <BackChevron />
-        </button>
+        <BackButton onClick={() => (backDestination(location) === 'history' ? navigate(-1) : navigate('/'))} />
         <div className="game-room-meta flex-1 min-w-0">
           {/* No letter-spacing: with it, BREAKTHROUGH is wider than the room beside the level menu at 390 px. */}
           <h1 className="font-pixel text-[11px] leading-tight text-retro-text break-words">{title}</h1>
@@ -51,9 +45,9 @@ export default function SoloHeader({ gameType, title, sub, onSwitch = null, chil
       {open === 'menu' && (
         <BottomSheet glass onClose={close} ariaLabel="Game menu" className="space-y-2">
           <p className="font-pixel text-[10px] tracking-widest text-retro-dim">{title}</p>
-          {onSwitch && <button type="button" className={ROW} onClick={() => { close(); onSwitch() }}>SWITCH GAME</button>}
-          <button type="button" className={ROW} onClick={() => setOpen('rules')}>HOW TO PLAY</button>
-          <button type="button" className={ROW} onClick={() => setOpen('settings')}>SETTINGS</button>
+          {onSwitch && <Button kind="second" className={ROW} onClick={() => { close(); onSwitch() }}>SWITCH GAME</Button>}
+          <Button kind="second" className={ROW} onClick={() => setOpen('rules')}>HOW TO PLAY</Button>
+          <Button kind="second" className={ROW} onClick={() => setOpen('settings')}>SETTINGS</Button>
         </BottomSheet>
       )}
       {open === 'rules' && <RulesModal gameType={gameType} onClose={close} />}

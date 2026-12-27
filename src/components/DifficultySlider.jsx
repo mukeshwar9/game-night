@@ -6,6 +6,7 @@ import BottomSheet from './BottomSheet'
 import {
   FACE_SIZE, MOOD_TOKENS, faceCells, levelCopy, moodFor, stopIndex, stopPercent,
 } from '../lib/difficultySliderLogic'
+import Button from './ui/button'
 
 const KNOB_PX = 30
 
@@ -69,7 +70,7 @@ export default function DifficultySlider(props) {
       {open && (
         <BottomSheet glass onClose={() => setOpen(false)} ariaLabel={ariaLabel} className="space-y-3">
           <LevelSlider {...props} />
-          <button type="button" onClick={() => setOpen(false)} className="w-full min-h-11 rounded bg-retro-cta text-retro-bg font-pixel text-[10px] tracking-wider press">DONE</button>
+          <Button only onClick={() => setOpen(false)}>DONE</Button>
         </BottomSheet>
       )}
     </>

@@ -23,6 +23,9 @@ import {
   PLAY_PATH, allCaption, drawingCaption, needsSecondTap, onThisPhone, picturesLine, whatsAppLink,
 } from '../lib/sketchShareLogic'
 import { cn } from '@/lib/utils'
+import Button from './ui/button'
+import ChoiceRow from './ui/choice-row'
+import { CloseButton } from './ui/icon-button'
 
 const FAIL = 'COULDN\'T SHARE — TRY AGAIN'
 
@@ -50,20 +53,30 @@ function SavedFallback({ text, what }) {
   return (
     <div className="space-y-2 rounded border border-retro-border p-2 text-center" data-testid="sketch-share-saved">
       <p className="font-pixel text-[8px] text-retro-win">SAVED {what} — CHECK YOUR DOWNLOADS</p>
-      <a
+      <Button
+        as="a"
         href={whatsAppLink(text)}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-11 items-center justify-center rounded bg-retro-win px-4 font-pixel text-[9px] text-retro-bg transition press"
+        className="flex bg-retro-win text-[9px]"
       >
         SEND ON WHATSAPP
-      </a>
+      </Button>
       <p className="font-pixel text-[8px] leading-relaxed text-retro-dim">ATTACH THE SAVED {what} IN WHATSAPP</p>
     </div>
   )
 }
 
-const CLOSE_CLS = 'min-h-11 w-full rounded border border-retro-edge font-pixel text-[9px] text-retro-dim transition press'
+// The title stays centred with the cross at its end.
+function SheetTitle({ onClose, children }) {
+  return (
+    <div className="flex items-start gap-2">
+      <span className="w-7 shrink-0" aria-hidden="true" />
+      <div className="min-w-0 flex-1">{children}</div>
+      <CloseButton onClick={onClose} />
+    </div>
+  )
+}
 
 function Viewer({ entry, hearts, showName, setShowName, onShare, shareLabel, sharing, saved, onClose }) {
   const { reduced } = useMotionPref()
@@ -74,7 +87,9 @@ function Viewer({ entry, hearts, showName, setShowName, onShare, shareLabel, sha
   return (
     <BottomSheet centered onClose={onClose} ariaLabel={`${entry.artistName}'s drawing`}>
       <div className="space-y-3 p-4 text-center" data-testid="sketch-viewer">
-        <p className="font-pixel text-[10px] tracking-widest text-retro-dim">{name}&apos;S DRAWING</p>
+        <SheetTitle onClose={onClose}>
+          <p className="font-pixel text-[10px] tracking-widest text-retro-dim">{name}&apos;S DRAWING</p>
+        </SheetTitle>
         <svg
           viewBox="0 0 256 256"
           shapeRendering="crispEdges"
@@ -94,27 +109,16 @@ function Viewer({ entry, hearts, showName, setShowName, onShare, shareLabel, sha
         <div className={cn('grid gap-2', reduced ? 'grid-cols-1' : 'grid-cols-2')}>
           {/* Reduced motion: no time-lapse (motion-rules.md); the still picture stands. */}
           {!reduced && (
-            <button
-              type="button"
-              onClick={() => setReplayAt(now())}
-              disabled={replayAt != null}
-              className="min-h-11 rounded border border-retro-edge font-pixel text-[9px] text-retro-text transition press disabled:opacity-50"
-            >
+            <Button kind="second" onClick={() => setReplayAt(now())} disabled={replayAt != null} className="text-[9px]">
               ▶ REPLAY
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            onClick={onShare}
-            disabled={sharing}
-            className="min-h-11 rounded bg-retro-cta font-pixel text-[9px] text-retro-bg transition press disabled:opacity-50"
-          >
+          <Button onClick={onShare} disabled={sharing} className="text-[9px]">
             {shareLabel}
-          </button>
+          </Button>
         </div>
         <Toggle checked={showName} onChange={setShowName} disabled={sharing} label={`PUT ${name}'S NAME ON THE IMAGE`} />
         {saved && <SavedFallback text={saved.text} what={saved.what} />}
-        <button type="button" onClick={onClose} className={CLOSE_CLS}>CLOSE</button>
       </div>
     </BottomSheet>
   )
@@ -122,40 +126,27 @@ function Viewer({ entry, hearts, showName, setShowName, onShare, shareLabel, sha
 
 function ShareAllSheet({ count, format, setFormat, showNames, setShowNames, onShare, shareLabel, busy, saved, onClose }) {
   const option = (id, title, sub) => (
-    <button
-      type="button"
-      onClick={() => setFormat(id)}
-      aria-pressed={format === id}
-      disabled={busy}
-      className={cn(
-        'w-full min-h-11 rounded border-2 px-3 py-2 text-left transition press-card disabled:opacity-60',
-        format === id ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-edge',
-      )}
-    >
-      <span className="block font-pixel text-[10px] text-retro-text">{title}</span>
-      <span className="mt-1 block font-pixel text-[8px] leading-relaxed text-retro-dim">{sub}</span>
-    </button>
+    <ChoiceRow selected={format === id} onClick={() => setFormat(id)} disabled={busy} className="w-full py-2 text-left">
+      <span className="block text-[10px] text-retro-text">{title}</span>
+      <span className="mt-1 block text-[8px] leading-relaxed text-retro-dim">{sub}</span>
+    </ChoiceRow>
   )
   return (
     <BottomSheet onClose={onClose} ariaLabel="Share all drawings">
       <div className="space-y-3 p-4" data-testid="sketch-share-all">
-        <div className="text-center">
-          <p className="font-pixel text-[10px] tracking-widest text-retro-text">SHARE ALL {count}</p>
-          <p className="mt-1 font-pixel text-[8px] text-retro-dim">{onThisPhone(count)}</p>
-        </div>
+        <SheetTitle onClose={onClose}>
+          <div className="text-center">
+            <p className="font-pixel text-[10px] tracking-widest text-retro-text">SHARE ALL {count}</p>
+            <p className="mt-1 font-pixel text-[8px] text-retro-dim">{onThisPhone(count)}</p>
+          </div>
+        </SheetTitle>
         {option('pictures', 'PICTURES', picturesLine(count))}
         {option('pdf', 'PDF', 'ONE PAGE PER DRAWING, FOR KEEPING OR PRINTING')}
         <Toggle checked={showNames} onChange={setShowNames} disabled={busy} label="PUT EVERYONE'S NAMES ON IT" />
-        <button
-          type="button"
-          onClick={onShare}
-          disabled={busy}
-          className="min-h-11 w-full rounded bg-retro-cta font-pixel text-[10px] text-retro-bg transition press disabled:opacity-50"
-        >
+        <Button only onClick={onShare} disabled={busy}>
           {shareLabel}
-        </button>
+        </Button>
         {saved && <SavedFallback text={saved.text} what={saved.what} />}
-        <button type="button" onClick={onClose} className={CLOSE_CLS}>CLOSE</button>
       </div>
     </BottomSheet>
   )

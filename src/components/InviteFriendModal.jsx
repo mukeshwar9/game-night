@@ -13,6 +13,8 @@ import QrCode from './QrCode'
 import { shareUrl } from '../lib/platform'
 import { shareLink } from '../lib/share'
 import { inviteShareText } from '../lib/arrivalLogic'
+import { CloseButton } from './ui/icon-button'
+import Button from './ui/button'
 
 // A party's other ways in, kept in this one sheet so the lobby has a single
 // INVITE FRIENDS entry point: the room code in big type, the link (native share
@@ -107,7 +109,7 @@ export default function InviteFriendModal({ gameId, gameType, onClose, excludeUi
     <BottomSheet glass onClose={onClose} ariaLabel="Invite a friend" className="bg-retro-card space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="font-pixel text-xs text-retro-cta">{party ? 'INVITE TO PARTY' : 'INVITE A FRIEND'}</h2>
-        <button onClick={onClose} aria-label="Close" className="text-retro-dim hover:text-retro-text font-pixel text-xs p-3 -m-2">✕</button>
+        <CloseButton onClick={onClose} />
       </div>
       {party && (
         <p className="font-mono text-[11px] text-retro-dim">
@@ -138,14 +140,15 @@ export default function InviteFriendModal({ gameId, gameType, onClose, excludeUi
       ) : (
         <div className="space-y-2">
           {(invitable.length > 0 || allBusy) && (
-            <button
+            <Button
+              kind="second"
               onClick={inviteAll}
-              disabled={allBusy}
-              className="w-full min-h-11 px-3 border-2 border-retro-cta text-retro-cta font-pixel text-[9px] rounded
-                hover:bg-retro-tint-cta transition press disabled:opacity-40 disabled:cursor-default"
+              busy={allBusy}
+              busyLabel="INVITING…"
+              className="w-full border-retro-cta px-3 text-retro-cta"
             >
-              {allBusy ? 'INVITING…' : `INVITE ALL ONLINE (${invitable.length})`}
-            </button>
+              INVITE ALL ONLINE ({invitable.length})
+            </Button>
           )}
           {sorted.map(uid => {
             const p = profiles[uid]
@@ -160,14 +163,13 @@ export default function InviteFriendModal({ gameId, gameType, onClose, excludeUi
                 {inRoom.has(uid) ? (
                   <span className={`min-h-11 px-3 flex items-center font-pixel text-[9px] ${party ? 'text-retro-win' : 'text-retro-dim'}`}>{party ? 'IN PARTY' : 'IN ROOM'}</span>
                 ) : (
-                  <button
+                  <Button
                     onClick={() => invite(uid, p?.displayName)}
                     disabled={state === 'sending' || state === 'sent' || (placesLeft <= 0 && !state)}
-                    className="min-h-11 px-3 bg-retro-cta text-retro-bg font-pixel text-[9px] rounded
-                      hover:shadow-neon-cta transition press disabled:opacity-40 disabled:cursor-default"
+                    className="px-3"
                   >
                     {state === 'sending' ? 'SENDING…' : state === 'sent' ? 'SENT' : 'INVITE'}
-                  </button>
+                  </Button>
                 )}
               </div>
             )

@@ -4,6 +4,8 @@ import { supportsLocalPlay } from '../lib/games'
 import { localPlayerRange } from '../lib/onePhoneLogic'
 import { offersPublicPlay } from '../lib/matchmaking'
 import BottomSheet from './BottomSheet'
+import { CloseButton } from './ui/icon-button'
+import Button from './ui/button'
 
 // ••• sheet for a catalog card — replaces the old floating VS CPU / ONE PHONE /
 // +MODES chip row (M-88), and (per the Home → play funnel fix) is now what a
@@ -29,35 +31,27 @@ import BottomSheet from './BottomSheet'
 // (primary) row, plain text on the rest — no per-row accent hues.
 function Row({ onClick, label, blurb, primary, busy, disabled, badge }) {
   return (
-    <button
+    <Button
+      kind={primary ? 'main' : 'second'}
       onClick={onClick}
       disabled={disabled}
-      className={cn(
-        'group w-full min-h-14 text-left p-3 rounded border-2 transition press-card',
-        'flex items-center gap-3 disabled:opacity-60 ',
-        primary
-          ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta hover:shadow-none'
-          : 'border-retro-edge bg-retro-card hover:border-retro-cta hover:shadow-neon-cta',
-      )}
+      className="group min-h-14 w-full justify-start gap-3 p-3 text-left press-card"
     >
       <span
         aria-hidden="true"
         className={cn(
           'shrink-0 w-8 h-8 rounded border flex items-center justify-center font-pixel text-[9px] transition-colors',
-          primary ? 'border-retro-cta text-retro-cta' : 'border-retro-edge text-retro-dim group-hover:border-retro-cta group-hover:text-retro-cta',
+          primary ? 'border-retro-bg' : 'border-retro-edge text-retro-dim group-hover:border-retro-cta group-hover:text-retro-cta',
         )}
       >
         {badge}
       </span>
       <span className="flex-1 min-w-0">
-        <span className={cn(
-          'font-pixel text-[11px] block',
-          primary ? 'text-retro-cta text-glow-cta' : 'text-retro-text',
-        )}>{busy ? 'CREATING…' : label}</span>
-        {blurb && <span className="font-mono text-[11px] text-retro-dim mt-0.5 leading-snug block">{blurb}</span>}
+        <span className="block font-pixel text-[11px]">{busy ? 'CREATING…' : label}</span>
+        {blurb && <span className={cn('mt-0.5 block font-mono text-[11px] tracking-normal leading-snug', !primary && 'text-retro-dim')}>{blurb}</span>}
       </span>
-      <span aria-hidden="true" className="shrink-0 font-pixel text-[10px] text-retro-border group-hover:text-retro-cta transition-colors">›</span>
-    </button>
+      <span aria-hidden="true" className={cn('shrink-0 font-pixel text-[10px]', !primary && 'text-retro-border group-hover:text-retro-cta transition-colors')}>›</span>
+    </Button>
   )
 }
 
@@ -96,13 +90,7 @@ export default function GameOptionsSheet({ game, onInvite, onPublic, onSolo, onL
             </p>
           </div>
         </div>
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="shrink-0 min-w-11 min-h-11 flex items-center justify-center -m-2 font-pixel text-[11px] text-retro-dim hover:text-retro-text transition-colors"
-        >
-          ✕
-        </button>
+        <CloseButton onClick={onClose} />
       </div>
 
       {anyPlayRow ? (
@@ -166,27 +154,18 @@ export default function GameOptionsSheet({ game, onInvite, onPublic, onSolo, onL
           HOW TO PLAY is always offered (no gating condition). */}
         <div className="flex gap-2 pt-1">
           {showModes && (
-            <button
-              onClick={() => onModes(game)}
-              disabled={isBusy}
-              className="flex-1 min-h-11 px-2 rounded border border-retro-edge bg-transparent text-retro-dim
-                font-pixel text-[9px] tracking-wider hover:text-retro-cta hover:border-retro-cta transition press
-                disabled:opacity-60"
-            >
+            <Button kind="second" onClick={() => onModes(game)} disabled={isBusy} className="flex-1 px-2">
               MORE MODES
-            </button>
+            </Button>
           )}
-          <button
+          <Button
+            kind="second"
             onClick={() => onRules(game.type)}
             disabled={isBusy}
-            className={cn(
-              'min-h-11 px-2 rounded border border-retro-edge bg-transparent text-retro-dim font-pixel text-[9px]',
-              'tracking-wider hover:text-retro-cta hover:border-retro-cta transition press disabled:opacity-60',
-              !showModes && 'flex-1',
-            )}
+            className={cn('px-2', !showModes && 'flex-1')}
           >
             HOW TO PLAY
-          </button>
+          </Button>
         </div>
     </BottomSheet>
   )

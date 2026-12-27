@@ -13,6 +13,8 @@ import { shareUrl } from '@/lib/platform'
 import { cn } from '@/lib/utils'
 import useBusy from '@/hooks/useBusy'
 import { toast } from 'sonner'
+import Button from '../components/ui/button'
+import Panel from '../components/ui/panel'
 
 const DAILY_MS = 60_000
 
@@ -180,7 +182,7 @@ export default function DailyGame() {
         {/* INTRO */}
         {phase === 'intro' && (
           <div className="space-y-4">
-            <div className="bg-retro-card border border-retro-border rounded p-5 text-center space-y-4">
+            <Panel className="space-y-4 p-5 text-center">
               <p className="font-pixel text-[9px] text-retro-cta">MENTAL MATH GAUNTLET</p>
               <div className="font-mono text-[12px] text-retro-dim space-y-1.5 text-left mx-auto w-fit max-w-full leading-relaxed">
                 <p>● 60 seconds · solve as many as you can</p>
@@ -193,18 +195,15 @@ export default function DailyGame() {
                   <p className="font-pixel text-2xl text-retro-win text-glow-win tabular-nums">{best.best}</p>
                 </div>
               )}
-              <button
-                onClick={start}
-                className="px-6 py-2 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta press"
-              >
+              <Button only onClick={start}>
                 {playedToday ? 'PLAY AGAIN' : 'START'}
-              </button>
+              </Button>
               {playedToday && (
                 <p className="font-mono text-[12px] text-retro-dim leading-relaxed">
                   Replays are just for fun. Your best is already logged.
                 </p>
               )}
-            </div>
+            </Panel>
           </div>
         )}
 
@@ -213,7 +212,7 @@ export default function DailyGame() {
           <div className="space-y-3">
             {/* Timer + score header */}
             <div className="flex items-center gap-2">
-              <div className="bg-retro-card border border-retro-border rounded px-3 py-1.5 text-center min-w-[4.5rem]">
+              <Panel className="min-w-[4.5rem] py-1.5 text-center">
                 <p className={cn(
                   'font-pixel text-[18px] tabular-nums leading-none',
                   timeLeft < 10_000 ? 'text-retro-p2 text-glow-p2' : 'text-retro-win',
@@ -221,16 +220,16 @@ export default function DailyGame() {
                   {fmtTime(timeLeft)}
                 </p>
                 <p className="font-pixel text-[8px] text-retro-dim mt-0.5">TIME</p>
-              </div>
+              </Panel>
               <div className="flex-1 grid grid-cols-2 gap-2">
-                <div className="bg-retro-card border border-retro-border rounded py-1.5 text-center">
+                <Panel className="px-0 py-1.5 text-center">
                   <p className="font-pixel text-base text-retro-win tabular-nums">{correct}</p>
                   <p className="font-pixel text-[8px] text-retro-dim">CORRECT</p>
-                </div>
-                <div className="bg-retro-card border border-retro-border rounded py-1.5 text-center">
+                </Panel>
+                <Panel className="px-0 py-1.5 text-center">
                   <p className="font-pixel text-base text-retro-p2 tabular-nums">{wrong}</p>
                   <p className="font-pixel text-[8px] text-retro-dim">WRONG</p>
-                </div>
+                </Panel>
               </div>
             </div>
 
@@ -263,7 +262,7 @@ export default function DailyGame() {
         {/* DONE */}
         {phase === 'done' && (
           <div className="space-y-4">
-            <div className="bg-retro-card border border-retro-border rounded p-6 text-center space-y-3">
+            <Panel className="space-y-3 p-6 text-center">
               <p className="font-pixel text-[9px] text-retro-dim">TIME'S UP!</p>
               <p className="font-pixel text-5xl text-retro-win text-glow-win tabular-nums">{correct}</p>
               <p className="font-pixel text-[8px] text-retro-dim">CORRECT IN 60s</p>
@@ -282,34 +281,27 @@ export default function DailyGame() {
                   🔥 {dayStreak} DAY STREAK
                 </p>
               )}
-            </div>
+            </Panel>
 
-            <button
-              onClick={shareDaily}
-              disabled={sharing}
-              className="w-full py-2.5 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta transition press disabled:opacity-50"
-            >
-              {sharing ? 'BUILDING…' : 'SHARE RESULT'}
-            </button>
+            <Button onClick={shareDaily} busy={sharing} busyLabel="BUILDING…" className="w-full">
+              SHARE RESULT
+            </Button>
 
-            <div className="bg-retro-card border border-retro-border rounded p-3 text-center">
+            <Panel className="text-center">
               <p className="font-pixel text-[9px] text-retro-cta text-glow-cta">COME BACK TOMORROW</p>
               <p className="font-pixel text-[8px] text-retro-dim mt-1.5 leading-relaxed">
                 A FRESH PUZZLE DROPS EACH DAY
               </p>
-            </div>
+            </Panel>
 
-            <button
-              onClick={start}
-              className="w-full py-2.5 border border-retro-edge bg-retro-card text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 transition-colors press"
-            >
+            <Button kind="second" onClick={start} className="w-full">
               REPLAY (JUST FOR FUN)
-            </button>
+            </Button>
           </div>
         )}
 
         {/* Streak / history strip */}
-        <div className="bg-retro-card border border-retro-border rounded p-3 space-y-3">
+        <Panel className="space-y-3">
           <div className="flex justify-around text-center">
             <div>
               <p className={cn(
@@ -345,7 +337,7 @@ export default function DailyGame() {
               </div>
             ))}
           </div>
-        </div>
+        </Panel>
       </div>
     </div>
   )

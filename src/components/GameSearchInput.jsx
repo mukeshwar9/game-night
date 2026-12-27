@@ -1,5 +1,7 @@
 import { forwardRef } from 'react'
 import { cn } from '@/lib/utils'
+import TextBox from './ui/text-box'
+import IconButton from './ui/icon-button'
 
 // The games search box shared by the catalog/switcher picker (GamePicker) and
 // the party lobby. Matching itself lives in lib/gameSearch.js. `trailing` is a
@@ -7,34 +9,24 @@ import { cn } from '@/lib/utils'
 const GameSearchInput = forwardRef(function GameSearchInput({ value, onChange, placeholder, testId, trailing = null }, ref) {
   return (
     <div className="relative">
-      <input
+      <TextBox
         ref={ref}
-        type="text"
         enterKeyHint="search"
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label="Search games"
         data-testid={testId}
-        className={cn(
-          'w-full min-h-11 bg-retro-card border-2 border-retro-edge text-retro-text',
-          'font-mono text-sm placeholder-retro-dim rounded pl-4 py-2.5',
-          'focus:outline-none focus:border-retro-p1 transition-colors',
-          trailing ? 'pr-24' : 'pr-11',
-        )}
+        className={cn('pl-4 font-mono text-sm', trailing ? 'pr-24' : 'pr-11')}
       />
       {value && (
-        <button
-          type="button"
+        <IconButton
           onClick={() => { onChange(''); ref?.current?.focus() }}
-          aria-label="Clear search"
-          className={cn(
-            'absolute inset-y-0 min-w-11 flex items-center justify-center text-retro-dim hover:text-retro-text font-pixel text-xs transition-colors',
-            trailing ? 'right-12' : 'right-0',
-          )}
+          label="Clear search"
+          className={cn('absolute inset-y-0 text-xs', trailing ? 'right-12' : 'right-0')}
         >
           ✕
-        </button>
+        </IconButton>
       )}
       {trailing && <div className="absolute inset-y-0 right-0.5 flex items-center">{trailing}</div>}
     </div>

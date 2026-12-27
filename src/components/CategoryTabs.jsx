@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
+import ChoiceRow from './ui/choice-row'
 
 // `leading` / `trailing` (optional) render extra content — e.g. GamePicker's
 // filter chips + a divider — before or after the category chips, inside the
@@ -40,21 +41,16 @@ export default function CategoryTabs({ categories, active, onSelect, leading, tr
       >
         {leading}
         {categories.map(({ id, label, count }) => (
-          <button
+          <ChoiceRow
             key={id}
             ref={active === id ? activeRef : undefined}
             onClick={() => onSelect(id)}
-            aria-pressed={active === id}
-            className={cn(
-              'min-h-11 px-3.5 shrink-0 snap-start whitespace-nowrap inline-flex items-center justify-center rounded border font-pixel text-[9px] tracking-wider transition press',
-              active === id
-                ? 'border-retro-cta text-retro-cta shadow-neon-cta bg-retro-tint-cta'
-                : 'border-retro-edge text-retro-dim hover:border-retro-p1 hover:text-retro-text bg-retro-card',
-            )}
+            selected={active === id}
+            className={cn('inline-flex shrink-0 snap-start items-center justify-center whitespace-nowrap px-3.5 tracking-wider', active !== id && 'bg-retro-card')}
           >
             {label}
             {count != null && <>{' '}<span className="font-mono text-[10px] ml-1">{count}</span></>}
-          </button>
+          </ChoiceRow>
         ))}
         {trailing}
       </div>

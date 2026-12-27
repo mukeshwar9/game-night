@@ -2,6 +2,7 @@ import { toast } from 'sonner'
 import { useAuth } from '../lib/AuthContext'
 import { submitReport } from '../lib/feedback'
 import useBusy from '../hooks/useBusy'
+import Button from './ui/button'
 
 // REPORT for a player's profile (name, avatar) or drawing. It sends the same
 // feedback/ item as a chat report, so it lands in the admin /notes inbox with
@@ -22,14 +23,14 @@ export default function ReportButton({ context, gameId, targetUid, targetName, t
   }, () => toast.error("COULDN'T SEND THAT REPORT — TRY AGAIN."))
 
   return (
-    <button
-      type="button"
+    <Button
+      kind="second"
       onClick={report}
-      disabled={reporting}
-      className={`min-h-11 px-3 border border-retro-edge rounded font-pixel text-[9px] tracking-wider text-retro-dim
-        hover:text-retro-p2 hover:border-retro-p2 transition-colors press disabled:opacity-50 ${className}`}
+      busy={reporting}
+      busyLabel="REPORTING…"
+      className={`px-3 hover:border-retro-p2 hover:text-retro-p2 ${className}`}
     >
-      {reporting ? 'REPORTING…' : label}
-    </button>
+      {label}
+    </Button>
   )
 }

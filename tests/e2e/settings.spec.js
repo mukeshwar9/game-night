@@ -38,7 +38,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await font.click()
     await sheet.getByRole('button', { name: /^SILKSCREEN/ }).click()
     await expect(page.locator('html')).toHaveAttribute('data-font', 'silkscreen')
-    await sheet.getByRole('button', { name: 'CLOSE', exact: true }).click()
+    await sheet.getByRole('button', { name: 'Close', exact: true }).click()
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     await expect(sheet.locator('summary').filter({ hasText: /^THEME\s*PHOSPHOR/ })).toBeVisible()
     await expect(sheet.locator('summary').filter({ hasText: /^FONT FAMILY\s*SILKSCREEN/ })).toBeVisible()

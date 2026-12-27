@@ -6,6 +6,8 @@ import { isInAppBrowser } from '../lib/uaLogic'
 import { pushAvailable, permissionState, checkPushPermission, vapidKey, enablePush, disablePush, classifyEnableError, PUSH_WHAT } from '../lib/push'
 import { reportError } from '../lib/telemetry'
 import { isNative } from '../lib/platform'
+import Button from './ui/button'
+import Panel from './ui/panel'
 
 // Opt-in push toggle. Hidden when push can't work: on the web, no SW/Push
 // support or no VAPID key; in the native shell, NATIVE_PUSH off (no APNs key or
@@ -83,7 +85,7 @@ export default function PushToggle() {
   }, () => toast.error("COULDN'T TURN OFF — TRY AGAIN."))
 
   return (
-    <div className="bg-retro-card border border-retro-border rounded p-4 space-y-2">
+    <Panel className="space-y-2 p-4">
       <p className="font-pixel text-[10px] text-retro-dim tracking-wider">NOTIFICATIONS</p>
       <p className="font-mono text-[11px] text-retro-dim">
         {perm === 'denied'
@@ -95,22 +97,14 @@ export default function PushToggle() {
       {perm === 'denied' && isNative ? (
         // A refused permission can only be changed in the phone's settings;
         // send the player straight there.
-        <button
-          onClick={openSettings}
-          disabled={opening}
-          className="px-4 py-2 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta transition press disabled:opacity-40"
-        >
-          {opening ? 'OPENING…' : 'OPEN SETTINGS'}
-        </button>
+        <Button onClick={openSettings} busy={opening} busyLabel="OPENING…">
+          OPEN SETTINGS
+        </Button>
       ) : (
-        <button
-          onClick={on ? disable : enable}
-          disabled={busy || perm === 'denied'}
-          className="px-4 py-2 bg-retro-cta text-retro-bg font-pixel text-[10px] rounded hover:shadow-neon-cta transition press disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          {busy ? (on ? 'TURNING OFF…' : 'TURNING ON…') : on ? 'TURN OFF' : 'TURN ON'}
-        </button>
+        <Button onClick={on ? disable : enable} disabled={perm === 'denied'} busy={busy} busyLabel={on ? 'TURNING OFF…' : 'TURNING ON…'}>
+          {on ? 'TURN OFF' : 'TURN ON'}
+        </Button>
       )}
-    </div>
+    </Panel>
   )
 }

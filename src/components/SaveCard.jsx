@@ -13,6 +13,7 @@ import { recordFunnel } from '../lib/analytics'
 import { shouldOfferSave, saveCountsLine, isCappedSurface } from '../lib/savePromptLogic'
 import { shownThisSession, markShownThisSession, snoozedUntilFor, snoozeSurface } from '../lib/savePrompt'
 import useBusy from '../hooks/useBusy'
+import Button from './ui/button'
 
 function starTotal() {
   try { return Object.values(readArrowsProgress().levels || {}).reduce((a, n) => a + (Number(n) || 0), 0) } catch { return 0 }
@@ -106,31 +107,26 @@ export default function SaveCard({ surface, compact = false, onDismiss, friendCo
         {!savedView && (
           <div className={compact ? 'flex flex-wrap items-center gap-2' : 'space-y-2'}>
             {order.map((p, i) => (
-              <button
+              <Button
                 key={p}
-                type="button"
+                kind="second"
                 onClick={() => save(p)}
                 disabled={busy}
-                className={`${compact ? 'flex-1 min-w-[9rem]' : 'w-full'} min-h-11 px-2 flex items-center justify-center gap-2 rounded font-pixel text-[9px] tracking-wider transition press disabled:opacity-50 ${
+                className={`${compact ? 'flex-1 min-w-[9rem]' : 'w-full'} px-2 ${
                   p === 'apple'
-                    ? 'border border-retro-text bg-retro-text text-retro-bg'
+                    ? 'border-retro-text bg-retro-text text-retro-bg'
                     : i === 0
-                      ? 'border border-retro-p1 bg-retro-p1 text-retro-bg'
-                      : 'border border-retro-p1 bg-retro-card text-retro-p1'
+                      ? 'border-retro-p1 bg-retro-p1 text-retro-bg'
+                      : 'border-retro-p1 text-retro-p1'
                 }`}
               >
                 {p === 'apple' ? <AppleMark size={13} /> : <span aria-hidden="true" className="font-pixel text-[10px]">G</span>}
                 {label(p)}
-              </button>
+              </Button>
             ))}
-            {surface !== 'profile' && <button
-              type="button"
-              onClick={notNow}
-              disabled={busy}
-              className="min-h-11 px-3 font-pixel text-[8px] tracking-wider text-retro-dim hover:text-retro-text transition-colors disabled:opacity-50"
-            >
+            {surface !== 'profile' && <Button kind="quiet" onClick={notNow} disabled={busy} className="px-3">
               NOT NOW
-            </button>}
+            </Button>}
           </div>
         )}
       </div>

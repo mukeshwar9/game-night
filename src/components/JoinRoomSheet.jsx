@@ -1,4 +1,6 @@
 import BottomSheet from './BottomSheet'
+import Button from './ui/button'
+import TextBox from './ui/text-box'
 
 export default function JoinRoomSheet({ code, onChange, onJoin, onClose, error = null, busy = false }) {
   return (
@@ -9,9 +11,8 @@ export default function JoinRoomSheet({ code, onChange, onJoin, onClose, error =
       </div>
       <label className="block">
         <span className="font-pixel text-[9px] text-retro-dim tracking-wider">ROOM CODE</span>
-        <input
+        <TextBox
           autoFocus
-          type="text"
           value={code}
           onChange={e => onChange(e.target.value.toUpperCase())}
           onKeyDown={e => e.key === 'Enter' && onJoin()}
@@ -21,20 +22,13 @@ export default function JoinRoomSheet({ code, onChange, onJoin, onClose, error =
           aria-describedby={error ? 'join-code-error' : undefined}
           autoCapitalize="characters"
           autoComplete="off"
-          className={`mt-1 w-full min-h-12 bg-retro-card border-2 ${error ? 'border-retro-danger' : 'border-retro-edge'} text-retro-p1
-            font-mono text-base tracking-[0.3em] placeholder-retro-dim rounded px-3 py-2
-            focus:outline-none focus:border-retro-p1 transition-colors`}
+          className="mt-1 font-mono text-base tracking-[0.3em] text-retro-p1"
         />
       </label>
       {error && <p id="join-code-error" role="alert" className="font-pixel text-[9px] text-retro-danger tracking-wider leading-relaxed -mt-2">{error}</p>}
-      <button
-        onClick={onJoin}
-        disabled={busy}
-        className="w-full min-h-12 flex items-center justify-center bg-retro-cta text-retro-bg disabled:opacity-60
-          font-pixel text-[10px] tracking-widest rounded hover:shadow-neon-cta transition press-card"
-      >
-        {busy ? 'CHECKING…' : 'JOIN ROOM'}
-      </button>
+      <Button only onClick={onJoin} busy={busy} busyLabel="CHECKING…">
+        JOIN ROOM
+      </Button>
     </BottomSheet>
   )
 }

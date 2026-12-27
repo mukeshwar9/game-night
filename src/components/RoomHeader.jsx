@@ -3,17 +3,18 @@ import { Link } from 'react-router-dom'
 import { lazyWithRetry } from '../lib/lazyWithRetry'
 import { RoomSwitchContext } from '../lib/roomSwitchContext'
 import { cn } from '../lib/utils'
-import BackChevron from './BackChevron'
 import BottomSheet from './BottomSheet'
 import { FocusButton } from './FocusStage'
 import GamePickerSheet from './GamePickerSheet'
 import MoreMenuButton from './MoreMenuButton'
+import Button from './ui/button'
+import { BackButton } from './ui/icon-button'
 
 // The settings sheet is long, so it loads when the menu opens, not with the room.
 const loadSettings = () => import('./SettingsPanel')
 const SettingsPanel = lazyWithRetry(loadSettings)
 
-const ROW = 'w-full min-h-12 px-3 rounded border border-retro-edge bg-retro-card text-left font-pixel text-[10px] tracking-wider text-retro-text press-card'
+const ROW = 'w-full justify-start px-3 text-left press-card'
 
 // The room's one header row: the way out, what is being played and in which
 // room, full screen, and a menu that names everything else in words. `onRules`,
@@ -30,14 +31,7 @@ export default function RoomHeader({ label, gameId, watching = 0, onHome, onFocu
   // keeps the theme's own ink in it.
   return (
     <div data-typing-hide="" data-testid="room-header" className={cn('flex items-center gap-1', compact ? '-my-1' : 'game-header')}>
-      <Link
-        to="/"
-        onClick={onHome}
-        aria-label="Home"
-        className="-ml-2 min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center text-retro-cta press"
-      >
-        <BackChevron />
-      </Link>
+      <BackButton as={Link} to="/" onClick={onHome} label="Home" />
       <div className={cn('flex-1 min-w-0', !compact && 'game-room-meta')}>
         <p className="font-pixel text-[11px] leading-tight tracking-wider text-retro-text truncate">{label}</p>
         <p className="mt-1 flex items-center gap-2 font-pixel text-[8px] leading-tight tracking-widest text-retro-dim whitespace-nowrap">
@@ -51,10 +45,10 @@ export default function RoomHeader({ label, gameId, watching = 0, onHome, onFocu
       {open === 'menu' && (
         <BottomSheet glass onClose={close} ariaLabel="Room menu" className="space-y-2">
           <p className="font-pixel text-[10px] tracking-widest text-retro-dim">{label} · ROOM {gameId}</p>
-          {onInvite && <button type="button" className={ROW} onClick={leaveMenuFor(onInvite)}>INVITE A FRIEND</button>}
-          {onSwitch && <button type="button" className={ROW} onClick={() => setOpen('switch')}>SWITCH GAME</button>}
-          {onRules && <button type="button" className={ROW} onClick={leaveMenuFor(onRules)}>HOW TO PLAY</button>}
-          <button type="button" className={ROW} onClick={() => setOpen('settings')}>SETTINGS</button>
+          {onInvite && <Button kind="second" className={ROW} onClick={leaveMenuFor(onInvite)}>INVITE A FRIEND</Button>}
+          {onSwitch && <Button kind="second" className={ROW} onClick={() => setOpen('switch')}>SWITCH GAME</Button>}
+          {onRules && <Button kind="second" className={ROW} onClick={leaveMenuFor(onRules)}>HOW TO PLAY</Button>}
+          <Button kind="second" className={ROW} onClick={() => setOpen('settings')}>SETTINGS</Button>
         </BottomSheet>
       )}
       {open === 'settings' && <Suspense fallback={null}><SettingsPanel onClose={close} /></Suspense>}

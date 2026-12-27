@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import DeadEnd, { deadEndPrimaryClass } from '../components/DeadEnd'
+import DeadEnd from '../components/DeadEnd'
+import { deadEndPrimaryClass } from '../components/ui/button-variants'
 
 export default function NotFound() {
   return (

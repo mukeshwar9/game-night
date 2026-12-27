@@ -8,6 +8,7 @@ import Skeleton from './loading/Skeleton'
 import { cn } from '@/lib/utils'
 import { GameArt } from './GameArt'
 import { toast } from 'sonner'
+import IconButton from './ui/icon-button'
 
 /* eslint-disable react-refresh/only-export-components */
 
@@ -66,14 +67,13 @@ function ContinueRow({ room: r, onDismissed }) {
         </span>
       </button>
       {isDismissable && (
-        <button
+        <IconButton
           onClick={dismiss}
           disabled={busy}
-          aria-label={busy ? 'Removing room' : 'Remove room'}
-          className="min-h-11 min-w-11 shrink-0 flex items-center justify-center text-retro-dim hover:text-retro-p2 font-pixel text-[9px] rounded transition-colors disabled:opacity-40"
+          label={busy ? 'Removing room' : 'Remove room'}
         >
           {busy ? '…' : '✕'}
-        </button>
+        </IconButton>
       )}
     </div>
   )

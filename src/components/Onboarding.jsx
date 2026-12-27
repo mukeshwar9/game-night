@@ -25,6 +25,11 @@ import { cn } from '@/lib/utils'
 import { displayNameFor } from '../lib/moderationLogic'
 import { recordFunnel } from '../lib/analytics'
 import LegalLinks from './LegalLinks'
+import Button from './ui/button'
+import TextBox from './ui/text-box'
+import Panel from './ui/panel'
+import IconButton from './ui/icon-button'
+import BackChevron from './BackChevron'
 
 // How long LET'S PLAY waits for the profile save. With no connection the save
 // never answers, but the SDK keeps it and sends it when the connection is back.
@@ -222,10 +227,9 @@ export default function Onboarding({ onDone, invite = null }) {
                   {invite ? 'YOUR NAME' : 'Your name'}
                 </label>
                 <div className="flex gap-2">
-                  <input
+                  <TextBox
                     ref={inputRef}
                     id={`${ids}-name`}
-                    type="text"
                     value={name}
                     placeholder="Your name"
                     onChange={e => setName(e.target.value)}
@@ -238,21 +242,13 @@ export default function Onboarding({ onDone, invite = null }) {
                     enterKeyHint={invite ? 'go' : 'next'}
                     aria-invalid={showError && !check.ok}
                     aria-describedby={showError && !check.ok ? errorId : hintId}
-                    className={cn(
-                      // Mono body text (16px, so iOS doesn't zoom) reads as a real, editable
-                      // value; the pixel caps looked like a placeholder.
-                      'min-w-0 flex-1 bg-retro-card border-2 text-retro-text font-mono text-base placeholder:text-retro-dim rounded px-3 py-2.5 focus:outline-none transition-colors',
-                      showError && !check.ok ? 'border-retro-p2' : 'border-retro-edge focus:border-retro-p1',
-                    )}
+                    // Mono body text (16px, so iOS doesn't zoom) reads as a real, editable
+                    // value; the pixel caps looked like a placeholder.
+                    className="min-w-0 flex-1 font-mono text-base"
                   />
-                  <button
-                    type="button"
-                    onClick={rollName}
-                    aria-label="Suggest a random name"
-                    className="shrink-0 min-w-12 min-h-11 flex items-center justify-center border-2 border-retro-edge rounded text-retro-cta hover:border-retro-cta transition press"
-                  >
+                  <IconButton kind="second" onClick={rollName} label="Suggest a random name" className="min-w-12 border-2 text-retro-cta">
                     <DieIcon size={20} />
-                  </button>
+                  </IconButton>
                 </div>
                 <div className="flex justify-between gap-2 min-h-4">
                   {showError && !check.ok ? (
@@ -268,28 +264,23 @@ export default function Onboarding({ onDone, invite = null }) {
                 <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Name ideas">
                   <span className="font-pixel text-[8px] text-retro-dim tracking-widest">OR TRY</span>
                   {chips.map(c => (
-                    <button
+                    <Button
                       key={c}
-                      type="button"
+                      kind="second"
                       onClick={() => { sounds.move('O'); setName(c) }}
-                      className="min-h-9 px-2.5 rounded border border-retro-edge bg-retro-surface font-mono text-xs text-retro-text hover:border-retro-cta transition press"
+                      className="px-2.5 font-mono text-xs tracking-normal"
                     >
                       {c}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}
             </div>
 
             <div className="space-y-3">
-              <button
-                type="button"
-                onClick={invite ? join : next}
-                disabled={saving}
-                className="w-full min-h-12 bg-retro-cta text-retro-bg font-pixel text-sm tracking-widest rounded hover:shadow-neon-cta transition press disabled:opacity-60"
-              >
+              <Button only onClick={invite ? join : next} disabled={saving}>
                 {!invite ? 'NEXT: PICK A LOOK →' : saving ? 'JOINING…' : noAnswer ? 'TRY AGAIN' : 'JOIN GAME'}
-              </button>
+              </Button>
               {/* Below the button, so that TRY AGAIN stays where JOIN GAME was. */}
               {noAnswer && (
                 <div role="alert" className="space-y-1.5 text-center">
@@ -300,24 +291,24 @@ export default function Onboarding({ onDone, invite = null }) {
               <LegalLinks lead="By playing you agree to the" contact={false} />
               {canOfferGoogle && inApp && <OpenInBrowserHint />}
               {showGoogle && (
-                <button
-                  type="button"
+                <Button
+                  kind="second"
                   onClick={handleGoogle}
                   disabled={googleBusy || appleBusy}
-                  className="w-full min-h-11 flex items-center justify-center gap-2 border border-retro-p1 bg-retro-card text-retro-p1 rounded font-pixel text-[9px] transition press disabled:opacity-50"
+                  className="w-full border-retro-p1 text-[9px] text-retro-p1 hover:border-retro-p1"
                 >
                   <GoogleMark /> {googleBusy ? 'SIGNING IN…' : 'HAVE AN ACCOUNT? SIGN IN WITH GOOGLE'}
-                </button>
+                </Button>
               )}
               {showApple && (
-                <button
-                  type="button"
+                <Button
+                  kind="second"
                   onClick={handleApple}
                   disabled={googleBusy || appleBusy}
-                  className="w-full min-h-11 flex items-center justify-center gap-2 border border-retro-text bg-retro-text text-retro-bg rounded font-pixel text-[9px] transition press disabled:opacity-50"
+                  className="w-full border-retro-text bg-retro-text text-[9px] text-retro-bg hover:border-retro-text hover:text-retro-bg"
                 >
                   <AppleMark size={13} /> {appleBusy ? 'SIGNING IN…' : showGoogle ? 'SIGN IN WITH APPLE' : 'HAVE AN ACCOUNT? SIGN IN WITH APPLE'}
-                </button>
+                </Button>
               )}
               {!isAnonymous && user?.email && (
                 <p className="font-mono text-[11px] text-retro-dim text-center">Signed in as {user.email}</p>
@@ -343,22 +334,12 @@ export default function Onboarding({ onDone, invite = null }) {
             <AvatarPicker value={selectedAvatar} onChange={setAvatar} name={check.name} previewSize={88} />
 
             <div className="pt-1 flex gap-2">
-              <button
-                type="button"
-                onClick={() => setStep('name')}
-                disabled={saving}
-                className="min-h-12 px-4 border-2 border-retro-edge text-retro-dim font-pixel text-[10px] rounded hover:text-retro-text transition press"
-              >
-                ← BACK
-              </button>
-              <button
-                type="button"
-                onClick={finish}
-                disabled={saving}
-                className="flex-1 min-h-12 bg-retro-cta text-retro-bg font-pixel text-sm tracking-widest rounded hover:shadow-neon-cta transition press disabled:opacity-60"
-              >
-                {saving ? 'SAVING…' : "LET'S PLAY"}
-              </button>
+              <Button kind="second" onClick={() => setStep('name')} disabled={saving} className="min-h-[52px] px-4">
+                <BackChevron size={14} /> BACK
+              </Button>
+              <Button only onClick={finish} busy={saving} busyLabel="SAVING…" className="w-auto flex-1">
+                LET'S PLAY
+              </Button>
             </div>
           </section>
         )}
@@ -389,7 +370,7 @@ function InviteCard({ invite, cfg, headingId, headingRef }) {
   const waiting = invite.party || !invite.hostName || invite.seatsLeft <= 0 ? null : hostWaitingLine({ hostName: displayNameFor(invite.hostName), gameLabel: cfg?.label })
   // aria-live: the card can change after a guest has read it and gone on to the name.
   return (
-    <div aria-live="polite" className="bg-retro-card border-2 border-retro-cta/60 rounded p-4 space-y-3 text-center">
+    <Panel aria-live="polite" className="space-y-3 border-2 border-retro-cta/60 p-4 text-center">
       <h1 id={headingId} ref={headingRef} tabIndex={-1} className="font-pixel text-sm text-retro-cta text-glow-cta tracking-wider outline-none">YOU&apos;RE INVITED!</h1>
       {cfg && (
         <div className="flex items-center justify-center gap-2 text-retro-p1">
@@ -408,7 +389,7 @@ function InviteCard({ invite, cfg, headingId, headingRef }) {
       <p className="font-mono text-[11px] text-retro-dim">
         ROOM <span className="text-retro-p1 tracking-widest">{invite.gameId}</span>
       </p>
-    </div>
+    </Panel>
   )
 }
 

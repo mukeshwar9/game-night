@@ -20,9 +20,14 @@ import { arrowsLockText } from '../lib/arrowsRewardsLogic'
 import { onRadioGroupKeyDown } from '../lib/radioGroupKeys'
 import { tabStopIndex } from '../lib/rovingRadioLogic'
 import { cn } from '@/lib/utils'
+import Button from './ui/button'
+import ChoiceRow from './ui/choice-row'
+import IconButton from './ui/icon-button'
 
 const CLASSIC = { id: 'classic', label: 'CLASSIC' }
 const HOVER = '[@media(hover:hover)]:hover:border-retro-text'
+// Undo, redo, shuffle and framing: a picture over its word.
+const TOOL = 'min-w-14 flex-col gap-1 px-1 text-[8px] tracking-wider disabled:opacity-30'
 
 // The avatar editor. A large live preview (with UNDO / REDO, SHUFFLE and the
 // bust / full-body framing) stays pinned while the options scroll under it.
@@ -145,8 +150,8 @@ export default function AvatarPicker({ value, onChange, name = '', previewSize =
       <div className={cn('z-10 bg-retro-bg pb-2 space-y-2', sticky && 'sticky top-0', sticky && wide && 'md:top-4')}>
         <div className="flex items-center justify-center gap-2">
           <div className="flex flex-col gap-1">
-            <IconButton label="UNDO" ariaLabel="Undo last change" onClick={() => step(-1)} disabled={!canUndo(history)}><ArrowIcon /></IconButton>
-            <IconButton label="REDO" ariaLabel="Redo" onClick={() => step(1)} disabled={!canRedo(history)}><ArrowIcon flip /></IconButton>
+            <IconButton label="Undo last change" onClick={() => step(-1)} disabled={!canUndo(history)} className={TOOL}><ArrowIcon />UNDO</IconButton>
+            <IconButton label="Redo" onClick={() => step(1)} disabled={!canRedo(history)} className={TOOL}><ArrowIcon flip />REDO</IconButton>
           </div>
           <figure className="flex flex-col items-center gap-1.5">
             <div key={`${shown}${view}`} style={{ animation: 'place-pop 0.2s ease-out' }}>
@@ -154,17 +159,16 @@ export default function AvatarPicker({ value, onChange, name = '', previewSize =
             </div>
           </figure>
           <div className="flex flex-col gap-1">
-            <IconButton label="SHUFFLE" ariaLabel="Shuffle — random avatar" onClick={shuffleAll} cta><DieIcon /></IconButton>
+            <IconButton kind="accent" label="Shuffle — random avatar" onClick={shuffleAll} className={TOOL}><DieIcon />SHUFFLE</IconButton>
             {isKit && (
-              <button
-                type="button"
+              <IconButton
                 onClick={() => setView(v => (v === 'bust' ? 'hero' : 'bust'))}
-                aria-label={view === 'bust' ? 'Show full body' : 'Show head and shoulders'}
-                className="min-w-14 min-h-11 px-1 flex flex-col items-center justify-center gap-1 font-pixel text-[8px] tracking-wider text-retro-dim hover:text-retro-text transition press"
+                label={view === 'bust' ? 'Show full body' : 'Show head and shoulders'}
+                className={TOOL}
               >
                 <FramingIcon hero={view === 'bust'} />
                 {view === 'bust' ? 'BODY' : 'FACE'}
-              </button>
+              </IconButton>
             )}
           </div>
         </div>
@@ -179,55 +183,39 @@ export default function AvatarPicker({ value, onChange, name = '', previewSize =
                 : <span className="block truncate text-retro-dim">{tryOnBadge ? `${tryOnBadge.text.replace(' ITEM', '')} · ` : ''}NOT SAVED</span>}
             </p>
             {tryOn.item.kind === 'arrows' ? onPlayArrows && (
-              <button
-                type="button"
-                onClick={onPlayArrows}
-                className="shrink-0 min-h-9 px-2 rounded bg-retro-cta text-retro-bg font-pixel text-[8px] tracking-wider press"
-              >
+              <Button onClick={onPlayArrows} className="shrink-0 px-2 text-[8px]">
                 PLAY ARROWS
-              </button>
+              </Button>
             ) : (
-              <button
-                type="button"
-                onClick={() => onLocked(tryOn.item)}
-                className="shrink-0 min-h-9 px-2 rounded bg-retro-cta text-retro-bg font-pixel text-[8px] tracking-wider press"
-              >
+              <Button onClick={() => onLocked(tryOn.item)} className="shrink-0 px-2 text-[8px]">
                 UNLOCK
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              onClick={() => setTryOn(null)}
-              className="shrink-0 min-h-9 px-2 rounded border border-retro-edge font-pixel text-[8px] tracking-wider text-retro-dim hover:text-retro-text press"
-            >
+            <Button kind="second" onClick={() => setTryOn(null)} className="shrink-0 px-2 text-[8px]">
               TAKE OFF
-            </button>
+            </Button>
           </div>
         ) : (
-          <p aria-live="polite" className="mx-auto w-fit max-w-[220px] truncate font-pixel text-[10px] tracking-wider px-2 py-1 rounded border border-retro-border bg-retro-surface text-retro-text">
+          <p aria-live="polite" className="ui-panel mx-auto w-fit max-w-[220px] truncate font-pixel text-[10px] tracking-wider px-2 py-1 rounded border border-retro-border bg-retro-surface text-retro-text">
             {name || 'YOU'}
           </p>
         )}
 
         {/* Headings: all five fit, no sideways scrolling */}
-        <div role="tablist" aria-label="Avatar part groups" className="grid grid-cols-5 gap-1 p-1 rounded border border-retro-border bg-retro-surface">
+        <div role="tablist" aria-label="Avatar part groups" className="ui-panel grid grid-cols-5 gap-1 p-1 rounded border border-retro-border bg-retro-surface">
           {groups.map(g => (
-            <button
+            <ChoiceRow
               key={g.id}
               ref={el => { groupRefs.current[g.id] = el }}
-              type="button"
               role="tab"
-              aria-selected={group === g.id}
+              selected={group === g.id}
               tabIndex={group === g.id ? 0 : -1}
               onClick={() => selectGroup(g.id)}
               onKeyDown={onGroupKey}
-              className={cn(
-                'min-h-10 rounded font-pixel text-[8px] tracking-normal transition',
-                group === g.id ? 'bg-retro-cta text-retro-bg' : 'text-retro-dim hover:text-retro-text',
-              )}
+              className={cn('px-0 text-[8px] tracking-normal', group !== g.id && 'border-transparent')}
             >
               {g.label}
-            </button>
+            </ChoiceRow>
           ))}
         </div>
         {groupTabs.length > 1 && (
@@ -235,24 +223,20 @@ export default function AvatarPicker({ value, onChange, name = '', previewSize =
             {groupTabs.map(id => {
               const c = editorCategory(id)
               return (
-                <button
+                <ChoiceRow
                   key={id}
                   ref={el => { tabRefs.current[id] = el }}
                   id={`${ids}-${id}-tab`}
-                  type="button"
                   role="tab"
-                  aria-selected={tab === id}
+                  selected={tab === id}
                   aria-controls={`${ids}-panel`}
                   tabIndex={tab === id ? 0 : -1}
                   onClick={() => selectTab(id)}
                   onKeyDown={onTabKey}
-                  className={cn(
-                    'min-h-9 px-2 rounded-full border font-pixel text-[8px] tracking-normal transition',
-                    tab === id ? 'border-retro-cta text-retro-cta bg-retro-tint-cta' : `border-retro-edge text-retro-dim ${HOVER}`,
-                  )}
+                  className="rounded-full px-2 text-[8px] tracking-normal"
                 >
                   {c.label}
-                </button>
+                </ChoiceRow>
               )
             })}
           </div>
@@ -272,15 +256,15 @@ export default function AvatarPicker({ value, onChange, name = '', previewSize =
               <p className="min-w-0 truncate font-pixel text-[9px] tracking-widest text-retro-dim">
                 {cat.label} <span className="text-retro-text">· {currentChoiceLabel(baseLook, tab)}</span>
               </p>
-              <button
-                type="button"
+              <Button
+                kind="second"
                 onClick={shuffleThisTab}
                 aria-label={`Random ${cat.label.toLowerCase()}`}
-                className="shrink-0 min-h-9 px-2 flex items-center gap-1 rounded border border-retro-edge font-pixel text-[8px] tracking-wider text-retro-cta hover:border-retro-cta press"
+                className="shrink-0 gap-1 px-2 text-[8px] text-retro-cta"
               >
                 <DieIcon size={12} />
                 RANDOM
-              </button>
+              </Button>
             </div>
             {cat.field && (
               <div role="radiogroup" aria-label={cat.label} onKeyDown={onRadioGroupKeyDown} className="grid grid-cols-4 gap-1.5">
@@ -342,19 +326,13 @@ export default function AvatarPicker({ value, onChange, name = '', previewSize =
 // repaints only the tiles whose look actually changed.
 const OptionTile = memo(function OptionTile({ avatar, view, label, ariaLabel, selected, tabStop, trying, tier, locked, starsNeeded, field, id, onPick }) {
   return (
-    <button
-      type="button"
+    <ChoiceRow
       role="radio"
-      aria-checked={selected}
+      selected={selected}
       aria-label={ariaLabel}
       tabIndex={tabStop ? 0 : -1}
       onClick={() => onPick(field, id)}
-      className={cn(
-        'relative flex flex-col items-center gap-1 p-1 rounded border-2 transition press',
-        selected && 'border-retro-cta bg-retro-tint-cta shadow-neon-cta',
-        trying && 'border-retro-cta border-dashed',
-        !selected && !trying && `border-retro-edge ${HOVER}`,
-      )}
+      className={cn('relative flex-col gap-1 border-2 p-1', trying && 'border-dashed border-retro-cta')}
     >
       <Avatar id={avatar} size={48} view={view} />
       <span className={cn('w-full truncate text-center font-pixel text-[8px] leading-tight', selected ? 'text-retro-cta' : 'text-retro-dim')}>{label}</span>
@@ -369,7 +347,7 @@ const OptionTile = memo(function OptionTile({ avatar, view, label, ariaLabel, se
           {locked ? <LockBadge size={10} /> : <TierIcon tier={tier} />}
         </span>
       )}
-    </button>
+    </ChoiceRow>
   )
 })
 
@@ -424,21 +402,17 @@ function ClassicPanel({ current, onPick }) {
         {CREATURES.map((shape, i) => {
           const selected = isCritter && parsed.shape === shape
           return (
-            <button
+            <ChoiceRow
               key={shape}
-              type="button"
               role="radio"
-              aria-checked={selected}
+              selected={selected}
               aria-label={shape}
               tabIndex={i === tabStopIndex(CREATURES.map(s => isCritter && parsed.shape === s)) ? 0 : -1}
               onClick={() => { sounds.move('X'); onPick(makeAvatar(shape, tone)) }}
-              className={cn(
-                'aspect-square flex items-center justify-center rounded border-2 transition press',
-                selected ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : `border-retro-edge ${HOVER}`,
-              )}
+              className="aspect-square border-2 p-0"
             >
               <Avatar id={makeAvatar(shape, tone)} size={48} />
-            </button>
+            </ChoiceRow>
           )
         })}
       </div>
@@ -472,24 +446,6 @@ function ClassicPanel({ current, onPick }) {
         })}
       </div>
     </div>
-  )
-}
-
-function IconButton({ label, ariaLabel, onClick, disabled = false, cta = false, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      className={cn(
-        'min-w-14 min-h-11 px-1 flex flex-col items-center justify-center gap-1 font-pixel text-[8px] tracking-wider transition press disabled:opacity-30 ',
-        cta ? 'text-retro-cta hover:text-glow-cta' : 'text-retro-dim hover:text-retro-text',
-      )}
-    >
-      {children}
-      {label}
-    </button>
   )
 }
 

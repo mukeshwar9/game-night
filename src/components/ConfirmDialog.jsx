@@ -2,6 +2,7 @@ import { toast } from 'sonner'
 import useBusy from '../hooks/useBusy'
 import { cn } from '@/lib/utils'
 import BottomSheet from './BottomSheet'
+import Button from './ui/button'
 
 // Full-screen confirm for a host action (kick, lock, transfer host, new
 // night) — same danger-toned vocabulary as Game.jsx's LEAVE MATCH? confirm.
@@ -32,23 +33,17 @@ export default function ConfirmDialog({ title, message, confirmLabel, busyLabel,
       )}>{title}</p>
       {message && <p className="font-mono text-[11px] text-retro-dim leading-relaxed">{message}</p>}
       <div className="flex gap-2">
-        <button
-          onClick={onClose}
-          disabled={busy}
-          className="flex-1 px-4 py-2.5 border border-retro-edge text-retro-text font-pixel text-[10px] rounded hover:border-retro-p1 transition press disabled:opacity-50"
-        >
+        <Button kind="second" onClick={onClose} disabled={busy} className="flex-1">
           CANCEL
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={confirm}
-          disabled={busy}
-          className={cn(
-            'flex-1 px-4 py-2.5 text-retro-bg font-pixel text-[10px] rounded transition press disabled:opacity-50',
-            danger ? 'bg-retro-danger hover:shadow-neon-danger' : 'bg-retro-cta hover:shadow-neon-cta',
-          )}
+          busy={busy}
+          busyLabel={busyLabel}
+          className={cn('flex-1', danger && 'bg-retro-danger enabled:hover:shadow-neon-danger')}
         >
-          {busy ? busyLabel : confirmLabel}
-        </button>
+          {confirmLabel}
+        </Button>
       </div>
     </BottomSheet>
   )

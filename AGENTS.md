@@ -157,6 +157,10 @@ Pong, Snake, Tron, Sumo, Space Duel, Air Hockey, Puck Rush, Sticky Fingers, Quiv
 
 All colors flow through CSS custom properties (`--c-*`) defined in `src/index.css`, with a `[data-theme="…"]` block per `THEMES` entry (`:root` holds MIDNIGHT's tokens as the cascade fallback; the app defaults to `matcha`). Registry + switching live in `src/lib/theme.js` (`THEMES`, `applyTheme`, `getStoredTheme`); `ThemeSwitcher` sits next to every mute button. Full conventions (hex-hardcoding ban, Tailwind semantic tokens, adding a theme, cursor exception): `.claude/rules/theming-rules.md`.
 
+### Shared parts
+
+Menus and shared game pieces build from `src/components/ui/`: `button` (main / second / quiet / danger; `only` when it is the view's one action; `busy` + `busyLabel` from `useBusy`), `icon-button` (with `CloseButton` and `BackButton`: sheets close with the cross, never the word), `choice-row`, `text-box`, `switch-row` and `panel` (groups only; no ledge). `/ui-gallery` (dev builds) shows each in every state and theme. `src/designRatchet.test.js` fails when a file gains a raw button, colour, text size or duration; after removing some, record it with `node scripts/design-ratchet.mjs --write`.
+
 ### Word games: shared building blocks
 
 Word and party-word pages share these — use them instead of re-implementing:

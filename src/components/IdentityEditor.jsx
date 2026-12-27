@@ -6,6 +6,8 @@ import { canonicalAvatarId as canonicalAvatar, isKitAvatar } from '../lib/avatar
 import { NAME_MAX, validateName } from '../lib/onboardingLogic'
 import { setProfile } from '../lib/social'
 import { cn } from '@/lib/utils'
+import Button from './ui/button'
+import TextBox from './ui/text-box'
 
 // Name editor for the Settings sheet (lazy-loaded from SettingsButton), with the
 // way into the full-screen look editor and the pet sheet. Those are overlays of
@@ -33,7 +35,7 @@ export default function IdentityEditor({ name: savedName, avatar: savedAvatar, o
     <div className="space-y-4">
       <div className="space-y-1.5">
         <label htmlFor="settings-name" className="font-pixel text-[9px] text-retro-dim tracking-widest">NAME</label>
-        <input
+        <TextBox
           id="settings-name"
           value={name}
           onChange={e => setName(e.target.value)}
@@ -41,10 +43,6 @@ export default function IdentityEditor({ name: savedName, avatar: savedAvatar, o
           autoComplete="nickname"
           aria-invalid={!check.ok}
           aria-describedby="settings-name-note"
-          className={cn(
-            'w-full bg-retro-surface border-2 rounded px-3 py-2.5 font-pixel text-xs text-retro-text focus:outline-none',
-            check.ok ? 'border-retro-edge focus:border-retro-p1' : 'border-retro-p2',
-          )}
         />
         <p id="settings-name-note" role={check.ok ? undefined : 'alert'} className={cn('font-pixel text-[8px] leading-relaxed', check.ok ? 'text-retro-dim' : 'text-retro-p2')}>
           {check.ok ? 'CHANGES SHOW IN YOUR NEXT GAME' : check.error}
@@ -52,37 +50,22 @@ export default function IdentityEditor({ name: savedName, avatar: savedAvatar, o
       </div>
       <div className="flex items-center gap-3">
         <Avatar id={avatar} size={48} />
-        <button
-          type="button"
-          onClick={onEditLook}
-          aria-haspopup="dialog"
-          className="flex-1 min-h-11 px-3 border border-retro-edge rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
-        >
+        <Button kind="second" onClick={onEditLook} aria-haspopup="dialog" className="flex-1 px-3">
           EDIT AVATAR
-        </button>
+        </Button>
         {isKitAvatar(avatar) && (
-          <button
-            type="button"
-            onClick={onEditPet}
-            aria-haspopup="dialog"
-            className="flex-1 min-h-11 px-3 border border-retro-edge rounded font-pixel text-[9px] text-retro-cta hover:border-retro-cta transition press"
-          >
+          <Button kind="second" onClick={onEditPet} aria-haspopup="dialog" className="flex-1 px-3">
             PET
-          </button>
+          </Button>
         )}
       </div>
       <div className="flex gap-2">
-        <button type="button" onClick={onDone} disabled={saving} className="min-h-11 px-4 border border-retro-edge rounded font-pixel text-[10px] text-retro-dim hover:text-retro-text">
+        <Button kind="second" onClick={onDone} disabled={saving}>
           CANCEL
-        </button>
-        <button
-          type="button"
-          onClick={save}
-          disabled={!dirty || saving}
-          className="flex-1 min-h-11 bg-retro-cta text-retro-bg font-pixel text-[10px] tracking-widest rounded hover:shadow-neon-cta press transition disabled:opacity-40"
-        >
-          {saving ? 'SAVING…' : 'SAVE'}
-        </button>
+        </Button>
+        <Button onClick={save} disabled={!dirty} busy={saving} busyLabel="SAVING…" className="flex-1">
+          SAVE
+        </Button>
       </div>
     </div>
   )

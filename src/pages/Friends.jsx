@@ -26,6 +26,10 @@ import { displayNameFor } from '../lib/moderationLogic'
 import { resolveShareOrigin } from '../lib/platform'
 import { shareLink } from '../lib/share'
 import PushNudge from '../components/PushNudge'
+import Button from '../components/ui/button'
+import TextBox from '../components/ui/text-box'
+import Panel from '../components/ui/panel'
+import IconButton, { CloseButton } from '../components/ui/icon-button'
 
 const REQUEST_ERRORS = {
   invalid: 'THAT CODE LOOKS WRONG — 6 CHARACTERS.',
@@ -38,15 +42,9 @@ const REQUEST_ERRORS = {
 function PlayerActions({ onBlock, busy, uid, name }) {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-retro-border pt-2">
-      <button
-        type="button"
-        onClick={onBlock}
-        disabled={busy}
-        className="min-h-11 px-3 border border-retro-edge rounded font-pixel text-[9px] tracking-wider text-retro-dim
-          hover:text-retro-p2 hover:border-retro-p2 transition-colors press disabled:opacity-50"
-      >
-        {busy ? 'BLOCKING…' : 'BLOCK'}
-      </button>
+      <Button kind="second" onClick={onBlock} busy={busy} busyLabel="BLOCKING…" className="px-3 hover:border-retro-p2 hover:text-retro-p2">
+        BLOCK
+      </Button>
       <ReportButton context="profile" targetUid={uid} targetName={displayNameFor(name, 'player')} />
     </div>
   )
@@ -232,29 +230,21 @@ export default function Friends() {
         <div className="space-y-6">
 
         {/* My code */}
-        <div className="bg-retro-card border border-retro-border rounded p-4 space-y-2">
+        <Panel className="space-y-2 p-4">
           <p className="font-pixel text-[9px] text-retro-dim tracking-wider">YOUR FRIEND CODE</p>
           <div className="flex flex-wrap items-center gap-2">
             <span data-selectable className="flex-1 min-w-[9ch] font-mono text-lg text-retro-p1 tracking-[0.2em]">{profile?.code || '······'}</span>
             <div className="flex gap-2 shrink-0">
-              <button
-                onClick={copyCode}
-                className="min-h-11 px-3 bg-retro-bg border border-retro-edge text-retro-dim font-pixel text-[10px] rounded
-                  hover:text-retro-text hover:border-retro-p1 transition press"
-              >
+              <Button kind="second" onClick={copyCode} className="px-3">
                 COPY
-              </button>
-              <button
-                onClick={shareCode}
-                className="min-h-11 px-3 bg-retro-bg border border-retro-edge text-retro-dim font-pixel text-[10px] rounded
-                  hover:text-retro-text hover:border-retro-p1 transition press"
-              >
+              </Button>
+              <Button kind="second" onClick={shareCode} className="px-3">
                 SHARE
-              </button>
+              </Button>
             </div>
           </div>
           <p className="font-mono text-[11px] text-retro-dim">Share this so friends can add you.</p>
-        </div>
+        </Panel>
 
         {friendUids?.length > 0 && (
           <SaveCard surface="friends" compact friendCount={friendUids.length} />
@@ -266,7 +256,7 @@ export default function Friends() {
         <div className="space-y-2">
           <label className="font-pixel text-[10px] text-retro-dim tracking-wider">ADD A FRIEND</label>
           <div className="flex gap-2">
-            <input
+            <TextBox
               value={codeInput}
               onChange={e => setCodeInput(normalizeFriendCode(e.target.value))}
               onKeyDown={e => e.key === 'Enter' && sendRequest()}
@@ -275,20 +265,17 @@ export default function Friends() {
               autoCapitalize="characters"
               autoCorrect="off"
               spellCheck={false}
-              className="flex-1 min-w-0 min-h-11 bg-retro-card border border-retro-edge rounded px-3 py-2 font-pixel text-sm tracking-[0.2em]
-                text-retro-text placeholder:text-retro-dim placeholder:tracking-normal placeholder:font-mono focus:outline-none focus:border-retro-p1"
+              className="min-w-0 flex-1 text-sm tracking-[0.2em] placeholder:font-mono placeholder:tracking-normal"
             />
-            <button
+            <Button
+              kind={isValidFriendCode(codeInput) ? 'main' : 'second'}
               onClick={sendRequest}
-              disabled={sending || !isValidFriendCode(codeInput)}
-              className={`min-h-11 px-4 font-pixel text-[10px] rounded transition press ${
-                isValidFriendCode(codeInput)
-                  ? 'bg-retro-cta text-retro-bg hover:shadow-neon-cta disabled:opacity-60'
-                  : 'bg-transparent border border-retro-edge text-retro-dim cursor-default'
-              }`}
+              disabled={!isValidFriendCode(codeInput)}
+              busy={sending}
+              busyLabel="SENDING…"
             >
-              {sending ? 'SENDING…' : 'SEND'}
-            </button>
+              SEND
+            </Button>
           </div>
         </div>
 
@@ -310,22 +297,10 @@ export default function Friends() {
                   >
                     {displayNameFor(r.name, 'player')}
                   </button>
-                  <button
-                    onClick={() => onAccept(r.uid)}
-                    disabled={pendingUid === r.uid}
-                    className="min-h-11 px-3 bg-retro-win/20 border border-retro-win text-retro-win font-pixel text-[9px] rounded
-                      hover:bg-retro-win/30 transition press disabled:opacity-50"
-                  >
+                  <Button onClick={() => onAccept(r.uid)} disabled={pendingUid === r.uid} className="px-3">
                     ACCEPT
-                  </button>
-                  <button
-                    onClick={() => onDecline(r.uid)}
-                    disabled={pendingUid === r.uid}
-                    aria-label="Decline"
-                    className="min-h-11 min-w-11 flex items-center justify-center text-retro-dim font-pixel text-[9px] rounded hover:text-retro-p2 transition-colors disabled:opacity-50"
-                  >
-                    ✕
-                  </button>
+                  </Button>
+                  <CloseButton onClick={() => onDecline(r.uid)} disabled={pendingUid === r.uid} label="Decline" className="m-0" />
                 </div>
                 {menuUid === r.uid && <PlayerActions onBlock={() => onBlock(r.uid, r.name)} busy={pendingUid === r.uid} uid={r.uid} name={r.name} />}
                 </div>
@@ -347,28 +322,28 @@ export default function Friends() {
           {friendUids === null ? (
             <div className="space-y-2">
               {[0, 1, 2].map(i => (
-                <div key={i} className="flex items-center gap-3 bg-retro-card border border-retro-border rounded p-2.5">
+                <Panel key={i} className="flex items-center gap-3 p-2.5">
                   <Skeleton pulse className="w-9 h-9 rounded-full shrink-0" />
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <Skeleton pulse className="h-3 w-24" />
                     <Skeleton pulse className="h-2 w-12" />
                   </div>
-                </div>
+                </Panel>
               ))}
             </div>
           ) : friendUids.length === 0 ? (
             // Short pixel heading + a plain sentence: the all-caps paragraph read as shouting.
-            <div className="bg-retro-card border border-retro-border rounded p-4 text-center space-y-2">
+            <Panel className="space-y-2 p-4 text-center">
               <p className="font-pixel text-[9px] text-retro-dim tracking-wider">NO FRIENDS YET</p>
               <p className="font-mono text-xs text-retro-dim leading-relaxed">Share your code, or add a friend by theirs above.</p>
-            </div>
+            </Panel>
           ) : (
             <div className="space-y-2">
               {sortedFriendUids.map(uid => {
                 const p = profiles[uid]
                 const confirming = confirmRemoveUid === uid
                 return (
-                  <div key={uid} className="bg-retro-card border border-retro-border rounded p-2.5">
+                  <Panel key={uid} className="p-2.5">
                   <div className="flex items-center gap-3">
                     <div className="relative shrink-0">
                       <Avatar id={p?.avatar} size={36} />
@@ -388,28 +363,26 @@ export default function Friends() {
                       <span className="block font-pixel text-[8px] text-retro-dim">{p?.online ? 'ONLINE' : 'OFFLINE'}</span>
                     </button>
                     {p?.online && (
-                      <button
+                      <Button
                         onClick={() => challengeFriend(uid, p?.displayName)}
-                        disabled={challengingUid === uid}
-                        className="min-h-11 px-2.5 bg-retro-cta text-retro-bg font-pixel text-[9px] rounded shrink-0
-                          hover:shadow-neon-cta transition press disabled:opacity-40"
+                        busy={challengingUid === uid}
+                        busyLabel="…"
+                        className="shrink-0 px-2.5"
                       >
-                        {challengingUid === uid ? '…' : 'INVITE'}
-                      </button>
+                        INVITE
+                      </Button>
                     )}
-                    <button
+                    <IconButton
                       onClick={() => handleRemoveClick(uid, p?.displayName)}
                       disabled={pendingUid === uid}
-                      aria-label={confirming ? 'Confirm remove friend' : 'Remove friend'}
-                      className={`min-h-11 min-w-11 shrink-0 flex items-center justify-center font-pixel rounded transition-colors disabled:opacity-50 ${
-                        confirming ? 'text-retro-p2 text-[8px] tracking-tight' : 'text-retro-dim text-[9px] hover:text-retro-p2'
-                      }`}
+                      label={confirming ? 'Confirm remove friend' : 'Remove friend'}
+                      className={confirming ? 'text-[8px] tracking-tight text-retro-p2' : 'hover:text-retro-p2'}
                     >
                       {confirming ? 'SURE?' : '✕'}
-                    </button>
+                    </IconButton>
                   </div>
                   {menuUid === uid && <PlayerActions onBlock={() => onBlock(uid, p?.displayName)} busy={pendingUid === uid} uid={uid} name={p?.displayName} />}
-                  </div>
+                  </Panel>
                 )
               })}
             </div>
@@ -424,7 +397,7 @@ export default function Friends() {
             {!rankedLeaderboard ? (
               <div className="space-y-2">
                 {[0, 1].map(i => (
-                  <div key={i} className="flex items-center gap-2.5 bg-retro-card border border-retro-border rounded p-2.5">
+                  <Panel key={i} className="flex items-center gap-2.5 p-2.5">
                     <Skeleton pulse className="h-3 w-5 shrink-0" />
                     <Skeleton pulse className="w-9 h-9 rounded-full shrink-0" />
                     <div className="flex-1 min-w-0 space-y-1.5">
@@ -432,13 +405,13 @@ export default function Friends() {
                       <Skeleton pulse className="h-2 w-16" />
                     </div>
                     <Skeleton pulse className="h-2.5 w-10 shrink-0" />
-                  </div>
+                  </Panel>
                 ))}
               </div>
             ) : leaderboardAllZero ? (
-              <p className="font-mono text-xs text-retro-dim bg-retro-card border border-retro-border rounded p-3">
+              <Panel as="p" className="font-mono text-xs text-retro-dim">
                 Stats appear as you and your friends finish matches.
-              </p>
+              </Panel>
             ) : (
               <div className="space-y-2">
                 {rankedLeaderboard.map(e => {
@@ -455,14 +428,13 @@ export default function Friends() {
                     else challengeFriend(e.uid, e.displayName)
                   }
                   return (
-                    <button
+                    <Button
                       key={e.uid}
-                      type="button"
+                      kind="second"
                       onClick={onRowActivate}
                       disabled={busy}
                       aria-label={e.isMe ? 'View your profile' : `Challenge ${displayNameFor(e.displayName, 'friend')} to a game`}
-                      className={`w-full flex items-center gap-2.5 bg-retro-card border rounded p-2.5 transition
-                        hover:border-retro-p1 press-card disabled:opacity-60                         ${e.isMe ? 'border-retro-cta' : 'border-retro-edge'}`}
+                      className={`w-full justify-start gap-2.5 p-2.5 press-card hover:border-retro-p1 ${e.isMe ? 'border-retro-cta' : ''}`}
                     >
                       <span className="font-pixel text-[11px] text-retro-dim w-5 text-center shrink-0">{e.rank}</span>
                       <span className="shrink-0"><Avatar id={e.avatar} size={36} /></span>
@@ -480,7 +452,7 @@ export default function Friends() {
                       <span className="shrink-0 w-10 text-right font-pixel text-[10px] text-retro-win text-glow-win">
                         {busy ? '…' : e.games > 0 ? `${Math.round((e.wins / e.games) * 100)}%` : '—'}
                       </span>
-                    </button>
+                    </Button>
                   )
                 })}
               </div>

@@ -51,6 +51,7 @@ const LocalNight = lazyWithRetry(() => import('./pages/LocalNight'));
 // Developer-only page: the route (and so its chunk) exists in dev builds only.
 const EmojiLab = import.meta.env.DEV ? lazyWithRetry(() => import('./pages/EmojiLab')) : null;
 const ArtDemo = import.meta.env.DEV ? lazyWithRetry(() => import('./pages/ArtDemo')) : null;
+const UiGallery = import.meta.env.DEV ? lazyWithRetry(() => import('./pages/UiGallery')) : null;
 // Hidden for launch (features.js): no route, so the chunk is never requested.
 const Leaderboard = LEADERBOARD_ENABLED ? lazyWithRetry(() => import('./pages/Leaderboard')) : null;
 const Playground = lazyWithRetry(() => import('./pages/Playground'));
@@ -181,6 +182,7 @@ function AppRoutes() {
               <Route path="/notes" element={<Notes />} />
               {EmojiLab && <Route path="/emoji-lab" element={<EmojiLab />} />}
               {ArtDemo && <Route path="/art-demo" element={<ArtDemo />} />}
+              {UiGallery && <Route path="/ui-gallery" element={<UiGallery />} />}
               {Leaderboard && <Route path="/leaderboard" element={<Leaderboard />} />}
               <Route path="/playground" element={<Playground />} />
               <Route path="*" element={<NotFound />} />

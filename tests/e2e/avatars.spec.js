@@ -204,7 +204,7 @@ test('the studio: one Tab stop per option grid, same-page deep links, and a save
     await page.evaluate(() => { location.hash = 'pet' })
     const sheet = page.getByRole('dialog', { name: 'Pick a pet' })
     await expect(sheet).toBeVisible()
-    await sheet.getByRole('button', { name: 'CLOSE', exact: true }).click()
+    await sheet.getByRole('button', { name: 'Close', exact: true }).click()
     await expect(sheet).toBeHidden()
   })
 

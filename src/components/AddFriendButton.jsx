@@ -6,6 +6,7 @@ import { subscribeFriends, subscribeRequests, sendFriendRequestToCoPlayer } from
 import { friendOffer, parseSent, withSent } from '@/lib/addFriendLogic'
 import { useMutedMap } from '@/lib/mute'
 import useBusy from '@/hooks/useBusy'
+import Button from './ui/button'
 
 const SENT_KEY = 'gn.friendReqSent'
 
@@ -61,17 +62,13 @@ export default function AddFriendButton({ otherUid, gameId, className }) {
   }, () => toast.error("COULDN'T SEND — CHECK CONNECTION"))
 
   return (
-    <button
-      type="button"
+    <Button
+      kind="second"
       onClick={send}
       disabled={busy}
-      className={cn(
-        'min-h-11 px-4 py-2.5 border-2 border-retro-edge text-retro-text font-pixel text-[10px] tracking-wider',
-        'rounded transition press disabled:opacity-50 hover:border-retro-win hover:text-retro-win',
-        className,
-      )}
+      className={cn('border-2 hover:border-retro-win hover:text-retro-win', className)}
     >
       {busy ? 'SENDING…' : '+ ADD AS FRIEND'}
-    </button>
+    </Button>
   )
 }
