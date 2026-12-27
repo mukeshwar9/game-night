@@ -53,15 +53,22 @@ const signalAll = (pids, signal) => {
   }
 }
 
+function descendants(pid, all = processes()) {
+  const found = [pid]
+  for (const parent of found) found.push(...all.filter((p) => p.parent === parent).map((p) => p.pid))
+  return found
+}
+
 // The CLI starts the Database emulator in a session of its own and gives up on
 // one that does not stop within 4 s, which leaves a Java process holding its
-// port and its heap. Emulators that were running before this run are not ours.
-const dbPort = JSON.parse(readFileSync(configFile ?? 'firebase.json', 'utf8')).emulators?.database?.port ?? USUAL_PORTS.database
-const ourEmulator = new RegExp(`java .*firebase-database-emulator.* --port ${dbPort}\\b`)
-const emulatorPids = () => processes().filter(({ args }) => ourEmulator.test(args)).map(({ pid }) => pid)
-const before = new Set(emulatorPids())
+// port and its heap. Once the CLI has exited nothing ties that process to this
+// run, and its port does not either: another checkout may have started there in
+// the meantime. So it is noted while it is still below our CLI.
+const isEmulator = ({ args }) => /java .*firebase-database-emulator/.test(args)
+let ourEmulator = null
 process.on('exit', () => {
-  signalAll(emulatorPids().filter((pid) => !before.has(pid)), 'SIGKILL')
+  // Checked again by name: the system may have given the number to another program.
+  signalAll(processes().filter((p) => p.pid === ourEmulator && isEmulator(p)).map((p) => p.pid), 'SIGKILL')
   if (ownConfig) rmSync(ownConfig, { force: true })
 })
 
@@ -73,11 +80,18 @@ const child = spawn(
 )
 child.on('exit', (code, signal) => process.exit(signal ? 1 : code ?? 1))
 
-function descendants(pid) {
-  const all = processes()
-  const found = [pid]
-  for (const parent of found) found.push(...all.filter((p) => p.parent === parent).map((p) => p.pid))
-  return found
+// The CLI does not say when it starts the emulator, and it may fail or be
+// cancelled before it runs the command, so look until the emulator is there.
+const WATCH_MS = 500
+if (services.split(',').includes('database')) {
+  const watch = setInterval(() => {
+    const all = processes()
+    const below = new Set(descendants(child.pid, all))
+    const emulator = all.find((p) => below.has(p.pid) && isEmulator(p))
+    if (!emulator) return
+    ourEmulator = emulator.pid
+    clearInterval(watch)
+  }, WATCH_MS)
 }
 
 // A cancelled run used to end only this wrapper; the tests, their web server,
