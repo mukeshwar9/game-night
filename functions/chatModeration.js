@@ -79,8 +79,11 @@ async function moderateMessage({ gameId, msgId, msg }, deps = {}) {
   const fetchImpl = deps.fetchImpl || fetch
   const now = deps.now ?? Date.now()
 
-  const roomSnap = await database.ref(`games/${gameId}`).get()
-  const room = roomSnap.val()
+  // With no key the only work is pruning, so read the log and not the room
+  // around it. A missing log (room gone) leaves `room` null: nothing to do.
+  const snap = await database.ref(key ? `games/${gameId}` : `games/${gameId}/chatLog`).get()
+  const value = snap.val()
+  const room = key || value === null ? value : { chatLog: value }
   if (!room) return { pruned: 0, action: 'none' }
   const entries = core.normalizeChatLog(room.chatLog)
   const prune = core.chatKeysToPrune(entries, core.CHAT_LOG_CAP).filter(k => k !== msgId)
