@@ -71,6 +71,41 @@ export function createPainter(canvas) {
     k = W / VIEW.w
   }
 
+  // Large soft light (sky, sun glow, vignette) is painted once per theme and size at the canvas's
+  // own pixel size and copied pixel for pixel: a gradient fill costs about fifteen times as much.
+  let soft = null
+  function softLight(pal) {
+    if (soft && soft.pal === pal && soft.w === canvas.width && soft.h === canvas.height) return soft
+    const layer = (w, h, paint) => {
+      const c = document.createElement('canvas')
+      c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr)
+      c.addEventListener('contextrestored', () => { soft = null })
+      const g = c.getContext('2d')
+      g.scale(dpr, dpr); g.fillStyle = paint(g); g.fillRect(0, 0, w, h)
+      return c
+    }
+    const r = H * 0.55
+    soft = {
+      pal, w: canvas.width, h: canvas.height,
+      sky: layer(W, H, (g) => {
+        const s = g.createLinearGradient(0, 0, 0, H)
+        s.addColorStop(0, rgb(pal.sky1)); s.addColorStop(0.72, rgb(pal.sky2)); s.addColorStop(1, rgb(mix(pal.sky2, pal.water, 0.35)))
+        return s
+      }),
+      sun: layer(r * 2, r * 2, (g) => {
+        const s = g.createRadialGradient(r, r, 0, r, r, r)
+        s.addColorStop(0, rgb(pal.sun, pal.night ? 0.3 : 0.75)); s.addColorStop(0.12, rgb(pal.sun, pal.night ? 0.16 : 0.4)); s.addColorStop(1, rgb(pal.sun, 0))
+        return s
+      }),
+      edge: layer(W, H, (g) => {
+        const s = g.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.75)
+        s.addColorStop(0, rgb(BLACK, 0)); s.addColorStop(1, rgb(BLACK, pal.night ? 0.42 : 0.16))
+        return s
+      }),
+    }
+    return soft
+  }
+
   function world(cam, shake) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.translate(W / 2 + (shake?.[0] || 0), H / 2 + (shake?.[1] || 0))
@@ -79,18 +114,14 @@ export function createPainter(canvas) {
   }
 
   function sky(pal, cam, time) {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    const g = ctx.createLinearGradient(0, 0, 0, H)
-    g.addColorStop(0, rgb(pal.sky1)); g.addColorStop(0.72, rgb(pal.sky2)); g.addColorStop(1, rgb(mix(pal.sky2, pal.water, 0.35)))
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, W, H)
+    const light = softLight(pal)
     const px = -cam.x * k * 0.12
     const sx = W * 0.72 + px
     const sy = H * 0.3
-    const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, H * 0.55)
-    sg.addColorStop(0, rgb(pal.sun, pal.night ? 0.3 : 0.75)); sg.addColorStop(0.12, rgb(pal.sun, pal.night ? 0.16 : 0.4)); sg.addColorStop(1, rgb(pal.sun, 0))
-    ctx.fillStyle = sg
-    ctx.fillRect(0, 0, W, H)
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.drawImage(light.sky, 0, 0)
+    ctx.drawImage(light.sun, Math.round((sx - H * 0.55) * dpr), Math.round((sy - H * 0.55) * dpr))
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.fillStyle = rgb(pal.sun, 0.95)
     ctx.beginPath(); ctx.arc(sx, sy, H * 0.055, 0, TAU); ctx.fill()
     if (pal.night) {
@@ -168,18 +199,39 @@ export function createPainter(canvas) {
     }
   }
 
-  function strata(pal, seed) {
-    ctx.strokeStyle = rgb(mix(pal.rock2, BLACK, 0.25), 0.55); ctx.lineWidth = 0.035
+  // The rock's layers and flecks never move, so each rock keeps them as two paths, cut to its own box.
+  const rocks = new WeakMap()
+  function strataOf(solid, seed) {
+    let r = rocks.get(solid)
+    if (r) return r
+    const xs = solid.pts.map((p) => p[0])
+    const ys = solid.pts.map((p) => p[1])
+    const box = solid.cave ? [-99, 99, -99, 99] : [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+    r = { lines: new Path2D(), flecks: new Path2D() }
     for (let y = -2.1; y < 9; y += 0.42) {
-      ctx.beginPath()
+      if (y < box[2] - 0.2 || y > box[3] + 0.2) continue
+      let on = false
       for (let x = -13; x <= 13; x += 0.5) {
+        if (x < box[0] - 0.5 || x > box[1] + 0.5) continue
         const yy = y + 0.07 * Math.sin(x * 1.3 + y * 2 + seed) + 0.03 * Math.sin(x * 4.1 + seed)
-        if (x === -13) ctx.moveTo(x, yy); else ctx.lineTo(x, yy)
+        if (on) r.lines.lineTo(x, yy); else r.lines.moveTo(x, yy)
+        on = true
       }
-      ctx.stroke()
     }
+    for (let i = 0; i < 110; i++) {
+      const x = ((i * 7.31 + seed) % 24) - 12
+      const y = (i * 3.77) % 8
+      if (x > box[0] - 0.1 && x < box[1] && y > box[2] - 0.1 && y < box[3]) r.flecks.rect(x, y, 0.07, 0.05)
+    }
+    rocks.set(solid, r)
+    return r
+  }
+  function strata(pal, solid, seed) {
+    const r = strataOf(solid, seed)
+    ctx.strokeStyle = rgb(mix(pal.rock2, BLACK, 0.25), 0.55); ctx.lineWidth = 0.035
+    ctx.stroke(r.lines)
     ctx.fillStyle = rgb(mix(pal.rock1, WHITE, 0.3), 0.35)
-    for (let i = 0; i < 110; i++) ctx.fillRect(((i * 7.31 + seed) % 24) - 12, (i * 3.77) % 8, 0.07, 0.05)
+    ctx.fill(r.flecks)
   }
 
   function terrain(pal, view) {
@@ -196,7 +248,7 @@ export function createPainter(canvas) {
         cg.addColorStop(0, rgb(mix(pal.rock1, pal.rock2, 0.3))); cg.addColorStop(1, rgb(pal.rock2))
         ctx.fillStyle = cg
         ctx.fill('evenodd')
-        ctx.save(); ctx.clip('evenodd'); strata(pal, 99); ctx.restore()
+        ctx.save(); ctx.clip('evenodd'); strata(pal, s, 99); ctx.restore()
         outline(ctx, s.pts)
         ctx.strokeStyle = rgb(mix(pal.rock2, BLACK, 0.45)); ctx.lineWidth = 0.09; ctx.lineJoin = 'round'; ctx.stroke()
         ctx.beginPath()
@@ -216,7 +268,7 @@ export function createPainter(canvas) {
       }
       ctx.fillStyle = rockG
       ctx.fill()
-      ctx.save(); ctx.clip(); strata(pal, si)
+      ctx.save(); ctx.clip(); strata(pal, s, si)
       const hl = ctx.createLinearGradient(-6, 6, 4, 0)   // light from the upper left
       hl.addColorStop(0, rgb(WHITE, 0.16)); hl.addColorStop(0.5, rgb(WHITE, 0)); hl.addColorStop(1, rgb(BLACK, 0.2))
       ctx.fillStyle = hl
@@ -263,18 +315,22 @@ export function createPainter(canvas) {
     ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(w.a)
     ctx.fillStyle = rgb(pal.tyre); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill()
     ctx.strokeStyle = rgb(mix(pal.tyre, WHITE, 0.28)); ctx.lineWidth = 0.035
+    ctx.beginPath()
     for (let i = 0; i < 12; i++) {
       const a = i * TAU / 12
-      ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.82); ctx.lineTo(Math.cos(a + 0.12) * r, Math.sin(a + 0.12) * r); ctx.stroke()
+      ctx.moveTo(Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.82); ctx.lineTo(Math.cos(a + 0.12) * r, Math.sin(a + 0.12) * r)
     }
+    ctx.stroke()
     const g = ctx.createRadialGradient(-0.04, 0.05, 0.01, 0, 0, r * 0.6)
     g.addColorStop(0, rgb(mix(pal.steel, WHITE, 0.6))); g.addColorStop(1, rgb(mix(pal.steel, BLACK, 0.25)))
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 0.58, 0, TAU); ctx.fill()
     ctx.strokeStyle = rgb(mix(pal.steel, BLACK, 0.55)); ctx.lineWidth = 0.035
+    ctx.beginPath()
     for (let i = 0; i < 5; i++) {
       const a = i * TAU / 5
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55); ctx.stroke()
+      ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55)
     }
+    ctx.stroke()
     ctx.fillStyle = rgb(base); ctx.beginPath(); ctx.arc(0, 0, r * 0.2, 0, TAU); ctx.fill()
     ctx.restore()
   }
@@ -423,10 +479,8 @@ export function createPainter(canvas) {
     water(pal, view, time, false)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     if (fx.flash > 0) { ctx.fillStyle = rgb(WHITE, Math.min(0.55, fx.flash)); ctx.fillRect(0, 0, W, H) }
-    const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.75)
-    v.addColorStop(0, rgb(BLACK, 0)); v.addColorStop(1, rgb(BLACK, pal.night ? 0.42 : 0.16))
-    ctx.fillStyle = v
-    ctx.fillRect(0, 0, W, H)
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.drawImage(softLight(pal).edge, 0, 0)
   }
 
   return { draw, resize }
