@@ -94,6 +94,11 @@ import { ref, set, remove } from 'firebase/database'
 import { db } from './firebase'
 import { getUid } from './auth'
 
+// This browser's FCM token, kept so it can be taken off the account later: the
+// toggle only holds it for the page load that enabled notifications.
+const WEB_TOKEN_KEY = 'push-web-token'
+const stored = (key) => { try { return localStorage.getItem(key) } catch { return null } }
+
 // The native half, loaded only inside the shell.
 const nativePush = () => import('./native/nativePush')
 
@@ -153,6 +158,7 @@ async function registerToken(key) {
   const token = await getToken(getMessaging(), { vapidKey: key, serviceWorkerRegistration: reg })
   if (!token) throw new Error('no-token')
   await saveTokenRecord(token, 'web')
+  try { localStorage.setItem(WEB_TOKEN_KEY, token) } catch { /* ignore */ }
   return token
 }
 
@@ -179,13 +185,27 @@ export async function disablePush(token) {
     try { localStorage.removeItem('push-enabled') } catch { /* ignore */ }
     return
   }
-  const uid = getUid()
+  const known = token || stored(WEB_TOKEN_KEY)
+  // The record first: it needs the account that is signed in now.
+  await removeTokenRecord(known)
   try {
     const { getMessaging, deleteToken } = await import('firebase/messaging')
-    if (token) await deleteToken(getMessaging(), token).catch(() => {})
+    await deleteToken(getMessaging())
   } catch { /* best effort */ }
-  if (db && uid && token) {
-    try { await remove(ref(db, `users/${uid}/fcmTokens/${await tokenHash(token)}`)) } catch { /* ignore */ }
-  }
-  try { localStorage.removeItem('push-enabled') } catch { /* ignore */ }
+  try {
+    localStorage.removeItem('push-enabled')
+    localStorage.removeItem(WEB_TOKEN_KEY)
+  } catch { /* ignore */ }
+}
+
+// Before signing out: stop this device receiving the account's pushes. Offline,
+// the writes above never settle, so sign-out waits only `waitMs` for them.
+export async function releasePush(waitMs = 4000) {
+  if (stored('push-enabled') !== '1' && !stored(WEB_TOKEN_KEY)) return
+  let timer
+  await Promise.race([
+    disablePush().catch(() => {}),
+    new Promise(resolve => { timer = setTimeout(resolve, waitMs) }),
+  ])
+  clearTimeout(timer)
 }

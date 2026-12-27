@@ -64,14 +64,20 @@ async function mergeGuest(db, guestUid, targetUid) {
       if (Object.keys(merged).length) updates[`users/${targetUid}/memoryBests`] = merged
     }
 
-    const adds = friendsToAdd(gFriends, tFriends, tBlocks, { guestUid, targetUid })
+    // A guest's friend may have blocked the account this guest is merging into.
+    const guestFriendUids = Object.keys(gFriends && typeof gFriends === 'object' ? gFriends : {})
+    const blockedBy = new Set()
+    await Promise.all(guestFriendUids.map(async (uid) => {
+      if (await read(`blocks/${uid}/${targetUid}`)) blockedBy.add(uid)
+    }))
+    const adds = friendsToAdd(gFriends, tFriends, tBlocks, { guestUid, targetUid, blockedBy })
     for (const [uid, since] of Object.entries(adds)) {
       const row = { since: since ?? Date.now() }
       updates[`friends/${targetUid}/${uid}`] = row
       updates[`friends/${uid}/${targetUid}`] = row
     }
     // Every friend of the guest drops the dead reverse row, merged or not.
-    for (const uid of Object.keys(gFriends && typeof gFriends === 'object' ? gFriends : {})) {
+    for (const uid of guestFriendUids) {
       updates[`friends/${uid}/${guestUid}`] = null
     }
     await root.update(updates)

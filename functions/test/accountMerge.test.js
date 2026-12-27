@@ -106,6 +106,16 @@ describe('mergeGuest', () => {
     assert.deepEqual(db.data['users/t/stats'], stats)
   })
 
+  // Intent: a guest merge never befriends someone who blocked the account
+  // (audit finding B28-04).
+  test('does not befriend a guest’s friend who blocked the account', async () => {
+    const db = fakeDb({ ...seed(), 'blocks/f1/t': { name: 'Tess', at: 1 } })
+    await _test.mergeGuest(db, 'g', 't')
+    assert.ok(!('friends/t/f1' in db.data))
+    assert.ok(!('friends/f1/t' in db.data))
+    assert.ok(!('friends/f1/g' in db.data), 'the dead row for the guest still goes')
+  })
+
   test('a failed write releases the claim so the client can retry', async () => {
     const db = fakeDb(seed())
     const realRef = db.ref

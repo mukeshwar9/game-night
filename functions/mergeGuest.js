@@ -114,18 +114,19 @@ function mergeMemoryBests(target, guest) {
 
 /**
  * Friends the target gains: the guest's friends who are not already the target's,
- * not the target itself, and not blocked by the target.
+ * not the target itself, and with no block between them in either direction.
  * @param {object|null} guestFriends friends/{guest}
  * @param {object|null} targetFriends friends/{target}
  * @param {object|null} targetBlocks blocks/{target}
+ * @param {Set<string>} [opts.blockedBy] guest friends who block the target
  * @returns {Record<string, number|null>} friendUid -> since (null when unknown)
  */
-function friendsToAdd(guestFriends, targetFriends, targetBlocks, { guestUid, targetUid }) {
+function friendsToAdd(guestFriends, targetFriends, targetBlocks, { guestUid, targetUid, blockedBy = new Set() }) {
   const have = isObj(targetFriends) ? targetFriends : {}
   const blocked = isObj(targetBlocks) ? targetBlocks : {}
   const out = {}
   for (const [uid, row] of Object.entries(isObj(guestFriends) ? guestFriends : {})) {
-    if (uid === targetUid || uid === guestUid || uid in have || uid in blocked) continue
+    if (uid === targetUid || uid === guestUid || uid in have || uid in blocked || blockedBy.has(uid)) continue
     out[uid] = typeof row?.since === 'number' ? row.since : null
   }
   return out

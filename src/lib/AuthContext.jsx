@@ -16,7 +16,7 @@ import { THEMES, applyTheme, getStoredTheme, themeOffered } from './theme'
 import { FONTS, applyFont, getStoredFont } from './font'
 import { applyStoredDisplayPrefs } from './displayPrefs'
 import { recordAttribution } from './analytics'
-import { resyncPush } from './push'
+import { resyncPush, releasePush } from './push'
 import { startBlockSync } from './mute'
 import { startEntitlements, stopEntitlements, syncAdminAccess, isUnlockedNow, setProfileAdmin } from './entitlements'
 import useAccess from '../hooks/useAccess'
@@ -220,6 +220,7 @@ export function AuthProvider({ children }) {
   }
 
   const signOutToGuest = async () => {
+    await releasePush()
     await signOutToGuestFn()
   }
 
