@@ -1733,7 +1733,7 @@
         {
           "cap": 1,
           "box": {
-            "x": 75.34675802139037,
+            "x": 58.982286096256686,
             "y": 79.79469854469855,
             "w": 14.76019385026738,
             "h": 11.476741164241163
@@ -1753,8 +1753,8 @@
         }
       ],
       "bytes": {
-        "light": 71202,
-        "dark": 46359
+        "light": 56696,
+        "dark": 35417
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -1810,8 +1810,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "a1481a214e6e",
-      "assetHash": "aa8c04463131"
+      "sourceHash": "7f790c205ad2",
+      "assetHash": "d5425afc83a4"
     },
     "chomp": {
       "w": 298,
@@ -4437,8 +4437,8 @@
         }
       ],
       "bytes": {
-        "light": 48166,
-        "dark": 38373
+        "light": 35462,
+        "dark": 31537
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -4494,8 +4494,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "a1481a214e6e",
-      "assetHash": "3607b201a389"
+      "sourceHash": "7f790c205ad2",
+      "assetHash": "a4deec9b43a9"
     },
     "onitama": {
       "w": 178,
@@ -5166,8 +5166,8 @@
         }
       ],
       "bytes": {
-        "light": 127246,
-        "dark": 101443
+        "light": 99215,
+        "dark": 78799
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5290,8 +5290,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6d55f2a86bd1",
-      "assetHash": "d190914c0e06"
+      "sourceHash": "c5ba670c3175",
+      "assetHash": "a3fd8fc0117d"
     },
     "pairs4": {
       "w": 242,
@@ -5362,8 +5362,8 @@
         }
       ],
       "bytes": {
-        "light": 117787,
-        "dark": 94837
+        "light": 88511,
+        "dark": 73130
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5486,8 +5486,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6d55f2a86bd1",
-      "assetHash": "185fa133fe74"
+      "sourceHash": "c5ba670c3175",
+      "assetHash": "1bf42b777e95"
     },
     "quarto": {
       "w": 184,
@@ -6234,8 +6234,8 @@
           "h": 338,
           "dark": {
             "box": {
-              "x": 7.219251336898396,
-              "y": 38.66379310344828,
+              "x": 51.60427807486631,
+              "y": 67.28448275862068,
               "w": 41.1764705882353,
               "h": 26.551724137931036
             },
@@ -6255,8 +6255,8 @@
           "h": 338,
           "dark": {
             "box": {
-              "x": 7.219251336898396,
-              "y": 38.66379310344828,
+              "x": 51.60427807486631,
+              "y": 67.28448275862068,
               "w": 41.1764705882353,
               "h": 26.551724137931036
             },
@@ -6266,8 +6266,8 @@
         }
       ],
       "bytes": {
-        "light": 43421,
-        "dark": 31730
+        "light": 30771,
+        "dark": 25980
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -6323,8 +6323,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "a1481a214e6e",
-      "assetHash": "08fdf7c69fa9"
+      "sourceHash": "7f790c205ad2",
+      "assetHash": "2d0006e91128"
     },
     "sos": {
       "w": 228,
@@ -7790,7 +7790,7 @@
       "assetHash": "ea008dca7ad9"
     }
   },
-  "commit": "c041850e",
+  "commit": "d04bdc59",
   "skipped": {
     "mancala": "No enabled control for cell: [data-testid^=\"pit \"]",
     "snake": "error: \"Error: Cannot read properties of null (reading 'children')\"\ncode: UNKNOWN",
