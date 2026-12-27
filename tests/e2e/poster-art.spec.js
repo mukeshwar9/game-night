@@ -11,12 +11,13 @@ async function openCatalog(page, view) {
   await page.goto('/games')
 }
 
-const art = (page, type) => page.locator(`[data-game-art="${type}"]`).first()
+// REVERSI has one picture on this screen: START HERE shows none of it.
+const art = (page, type) => page.locator(`[data-game-art="${type}"]`)
 const runningLoops = (tile) => tile.evaluate(el => el.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length)
 
 test('a large tile moves while on screen and rests once scrolled away', async ({ page }) => {
   await openCatalog(page, 'detailed')
-  const tile = art(page, 'tictactoe')
+  const tile = art(page, 'reversi')
   await tile.scrollIntoViewIfNeeded()
   await expect.poll(() => runningLoops(tile)).toBeGreaterThan(0)
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
@@ -25,7 +26,7 @@ test('a large tile moves while on screen and rests once scrolled away', async ({
 
 test('a small list picture holds still', async ({ page }) => {
   await openCatalog(page, 'row')
-  const tile = art(page, 'tictactoe')
+  const tile = art(page, 'reversi')
   await tile.scrollIntoViewIfNeeded()
   await expect(tile).toHaveAttribute('data-live', '1')
   expect(await runningLoops(tile)).toBe(0)
@@ -34,7 +35,7 @@ test('a small list picture holds still', async ({ page }) => {
 test('reduced motion holds a large tile still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openCatalog(page, 'detailed')
-  const tile = art(page, 'tictactoe')
+  const tile = art(page, 'reversi')
   await tile.scrollIntoViewIfNeeded()
   await expect(tile).toHaveAttribute('data-live', '1')
   expect(await runningLoops(tile)).toBe(0)

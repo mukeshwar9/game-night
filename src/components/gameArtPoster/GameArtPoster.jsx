@@ -14,9 +14,12 @@ export default function GameArtPoster({ type, className }) {
   const markup = useMemo(() => ({ __html: renderPoster(type, id) }), [type, id])
   const [view, setView] = useState({ live: false, still: true })
 
-  useEffect(() => observeInView(ref.current, (live) => {
-    setView({ live, still: ref.current.clientWidth <= STILL_UP_TO_PX })
-  }), [])
+  useEffect(() => {
+    // Held here: React empties the ref before this effect's cleanup runs, and the
+    // observer can still call in between.
+    const el = ref.current
+    return observeInView(el, (live) => setView({ live, still: el.clientWidth <= STILL_UP_TO_PX }))
+  }, [])
 
   return (
     <span
