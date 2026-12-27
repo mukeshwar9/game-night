@@ -1102,8 +1102,8 @@
   "textSizes": 6
  },
  "src/pages/ChainReaction4Game.jsx": {
-  "buttons": 2,
-  "textSizes": 10
+  "buttons": 4,
+  "textSizes": 13
  },
  "src/pages/ChameleonGame.jsx": {
   "buttons": 10,
