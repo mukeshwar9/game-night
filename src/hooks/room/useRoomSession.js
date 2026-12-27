@@ -67,7 +67,7 @@ function secondSeatUpdates(data) {
 // async callbacks; `mySeat` (state) mirrors it for reads during render.
 //
 // A visitor who isn't seated yet and still has a placeholder name gets the
-// invite screen first (`needName` + `invite`, a summary of the room). Party
+// invite screen first (`needName` + `invite`, a live summary of the room). Party
 // latecomers are seated whenever the room is back in its lobby; 2P spectators
 // get `takeSeat` when a seat frees up there. `joinRoom` answers the invite
 // screen; `lookOffer` is then non-null ({ pick, dismiss }) until the guest saves
@@ -124,9 +124,20 @@ export default function useRoomSession(gameId) {
     // unanswered claim and sends it on its next connection, so pressing again
     // asks for a new connection, never for a second seat.
     const join = () => {
-      if (joining) { goOffline(db); goOnline(db) }
-      joining ??= enter(true).finally(() => { joining = null })
+      if (joining) { goOffline(db); goOnline(db); return joining }
+      // Set first: enter() hears its own claim before it returns the promise.
+      joining = true
+      joining = enter(true).finally(() => { joining = null })
       return joining
+    }
+    // The invite card, kept in step with the room until JOIN GAME is pressed:
+    // from then on the room holds this visitor's own unanswered claim, which
+    // would read as a seat somebody else took. A room this build cannot open
+    // (gone, or on a game it does not know) leaves the card to JOIN's answer.
+    const showInvite = () => {
+      const data = latest?.val()
+      if (joining || !isKnownGameType(data?.gameType)) return
+      setInvite({ gameType: data.gameType, ...inviteSummary(data, getGameConfig(data.gameType)) })
     }
     const dropWarm = () => { if (unsubWarm) { unsubWarm(); unsubWarm = null } }
     const listen = () => {
@@ -137,7 +148,11 @@ export default function useRoomSession(gameId) {
     const init = async () => {
       try {
         await new Promise((resolve, reject) => {
-          unsubWarm = onValue(gameRef, snap => { latest = snap; resolve() }, reject)
+          unsubWarm = onValue(gameRef, snap => {
+            latest = snap
+            if (enterFromInvite.current) showInvite()
+            resolve()
+          }, reject)
         })
       } catch {
         unsubWarm = null
@@ -194,7 +209,7 @@ export default function useRoomSession(gameId) {
       // localStorage: ensureProfile may already have mirrored Guest-XXXX there.
       if (!alreadySeated && !invited && isGuestStyleName(storedName)) {
         enterFromInvite.current = join
-        setInvite({ gameType: data.gameType, ...inviteSummary(data, cfgData) })
+        showInvite()
         setNeedName(true)
         setLoading(false)
         return
