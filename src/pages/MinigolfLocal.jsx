@@ -287,7 +287,7 @@ export default function MinigolfLocal({ mode = 'local' }) {
         onShot={shoot}
         onBusyChange={setBusy}
         renderDone={renderResults}
-        statusText={thinking ? 'BOT IS THINKING…' : botTurn ? 'BOT' : 'DRAG ANYWHERE · BACK TO CANCEL'}
+        statusText={thinking ? 'BOT IS THINKING…' : botTurn ? 'BOT' : 'DRAG LOW TO AIM · HIGH TO LOOK'}
         overlay={needsHandoff && turnMeta ? (
           <Handoff
             name={turnMeta.name}

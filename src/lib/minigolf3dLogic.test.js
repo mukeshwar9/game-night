@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { HOLES, COURSE_W, COURSE_H } from './minigolfCourses'
 import {
   K, RISE, FOV_DEG, courseToWorld, worldToCourse, heightAt, zoneDip, rayToCourse,
-  makeProjector, solveTeeCamera, followCamera, sinkCamera, easePose, poseSettled, easeAlpha,
-  cameraMode, pathHeading,
+  makeProjector, solveTeeCamera, behindCamera, angleDiff, restingRig, stepRig, flyInPose, hidesBall,
+  easePose, poseSettled, easeAlpha, cameraMode, pathHeading, BEHIND_FOV, SETTLE_S, FLY_HOLD_MS, FLY_MS,
 } from './minigolf3dLogic'
 
 const byId = (id) => HOLES.find(h => h.id === id)
@@ -163,34 +163,100 @@ describe('solveTeeCamera', () => {
   })
 })
 
-describe('chase cameras', () => {
-  it('follow sits behind the ball along its heading and looks ahead', () => {
+// Intent for this block: the captain's camera pick, "behind the ball, turning
+// itself", with a fly-in, a lagged chase, an overhead view once holed and MAP.
+describe('behind-ball camera', () => {
+  const UP_COURSE = -Math.PI / 2
+  const onScreen = (pose, x, y, h = 0) => {
+    const w = courseToWorld(x, y)
+    return makeProjector(pose, pose.fov, 0.6)({ x: w.x, y: h, z: w.z })
+  }
+
+  it('keeps the ball centred in the lower third, looking along the heading', () => {
     const hole = byId('straight')
-    const pose = followCamera(hole, 180, 300, 0, -50) // rolling toward the cup (−y)
-    const ball = courseToWorld(180, 300)
-    expect(pose.pos.z).toBeGreaterThan(ball.z) // behind = nearer the tee
-    expect(pose.look.z).toBeLessThan(ball.z)
-    expect(pose.pos.y).toBeGreaterThan(pose.look.y)
-    expect(pose.up).toEqual({ x: 0, y: 1, z: 0 })
+    for (const [x, y, yaw] of [[180, 510, UP_COURSE], [180, 300, 0], [150, 200, 2.5]]) {
+      const pose = behindCamera(hole, x, y, yaw)
+      const ball = onScreen(pose, x, y)
+      expect(ball.x).toBeCloseTo(0, 9)
+      expect(ball.y).toBeLessThan(-1 / 3)
+      expect(ball.y).toBeGreaterThan(-0.8)
+      expect(onScreen(pose, x + Math.cos(yaw) * 100, y + Math.sin(yaw) * 100).y).toBeGreaterThan(ball.y)
+      expect(pose.fov).toBe(BEHIND_FOV)
+    }
   })
-  it('follow copes with a ball at rest and rides up a ramp', () => {
-    const pose = followCamera(byId('ramp'), 180, 100, 0, 0)
-    expect(Number.isFinite(pose.pos.x + pose.pos.y + pose.pos.z)).toBe(true)
-    expect(pose.look.y).toBe(RISE)
+
+  it('rides up a ramp with the ball', () => {
+    expect(behindCamera(byId('ramp'), 180, 100, UP_COURSE).look.y).toBe(RISE)
   })
-  it('sink looks at the cup from above and to the side', () => {
-    const hole = byId('moat')
-    const pose = sinkCamera(hole)
-    const cup = courseToWorld(...hole.cup)
-    expect(pose.look.x).toBeCloseTo(cup.x, 9)
-    expect(pose.look.z).toBeCloseTo(cup.z, 9)
-    expect(pose.pos.y).toBeGreaterThan(pose.look.y)
+
+  const run = (rig, ball, seconds, reduced) => {
+    for (let t = 0; t < seconds; t += 1 / 60) rig = stepRig(rig, ball, 1 / 60, reduced)
+    return rig
+  }
+  const still = (face) => ({ x: 180, y: 300, face, moving: false })
+  const rolling = { x: 180, y: 300, face: -Math.PI / 2, moving: true, vx: 10, vy: 0 }
+
+  it('chases the roll with a lag, rests, then turns to face', () => {
+    const start = restingRig(180, 510, UP_COURSE)
+    const first = stepRig(start, rolling, 1 / 60)
+    expect(first.y).toBeLessThan(510)
+    expect(first.y).toBeGreaterThan(400)
+    expect(first.yaw).toBeGreaterThan(UP_COURSE)
+    expect(first.yaw).toBeLessThan(UP_COURSE + 0.1)
+    const chased = run(start, rolling, 3)
+    expect(chased.yaw).toBeCloseTo(0, 1)
+    const resting = run(chased, still(UP_COURSE), SETTLE_S - 0.05)
+    expect(resting.target).toBe(chased.target)
+    const faced = run(resting, still(UP_COURSE), 3)
+    expect(faced.yaw).toBeCloseTo(UP_COURSE, 3)
+    expect(faced.busy).toBe(false)
   })
-  it('picks the rig from what is happening', () => {
-    expect(cameraMode({ playing: false, sunk: false })).toBe('tee')
-    expect(cameraMode({ playing: true, sunk: false })).toBe('follow')
-    expect(cameraMode({ playing: true, sunk: true })).toBe('sink')
-    expect(cameraMode({ playing: false, sunk: true })).toBe('sink')
+
+  it('leaves a look-around alone until the ball moves to a new spot', () => {
+    const looked = { ...restingRig(180, 300, UP_COURSE), userYaw: true, yaw: 1, target: 1 }
+    expect(run(looked, still(UP_COURSE), 2).yaw).toBe(1)
+    expect(run(looked, still(0), 3).yaw).toBeCloseTo(0, 2)
+  })
+
+  it('holds still while a pull is held', () => {
+    const turning = { ...restingRig(180, 300, 0), yaw: 1, target: 1 }
+    expect(run(turning, { ...still(0), held: true }, 2).yaw).toBe(1)
+  })
+
+  it('cuts instead of sweeping under reduced motion', () => {
+    const start = restingRig(180, 510, UP_COURSE)
+    expect(stepRig(start, rolling, 1 / 60, true).yaw).toBe(UP_COURSE)
+    expect(stepRig(start, still(1), 1 / 60, true)).toMatchObject({ yaw: 1, x: 180, y: 300, busy: false })
+  })
+
+  it('turns the short way round', () => {
+    expect(angleDiff(3, -3)).toBeCloseTo(Math.PI * 2 - 6, 9)
+    expect(angleDiff(-3, 3)).toBeCloseTo(6 - Math.PI * 2, 9)
+  })
+
+  it('flies from the cup to the tee and then ends', () => {
+    const hole = byId('straight')
+    expect(flyInPose(hole, UP_COURSE, 0).look).toEqual(behindCamera(hole, ...hole.cup, UP_COURSE).look)
+    const late = flyInPose(hole, UP_COURSE, FLY_HOLD_MS + FLY_MS - 1)
+    expect(late.pos.z).toBeCloseTo(behindCamera(hole, ...hole.tee, UP_COURSE).pos.z, 3)
+    expect(flyInPose(hole, UP_COURSE, FLY_HOLD_MS + FLY_MS)).toBeNull()
+  })
+
+  it('knows when a tower stands between the camera and the ball', () => {
+    const tower = { x: 0, z: 0, r: 1, top: 2.5 }
+    const eye = { x: 0, y: 3, z: 3 }
+    expect(hidesBall(eye, { x: 0, y: 0.2, z: -1.5 }, tower)).toBe(true)
+    expect(hidesBall(eye, { x: 4, y: 0.2, z: -1.5 }, tower)).toBe(false)
+    expect(hidesBall(eye, { x: 0, y: 0.2, z: 1.5 }, tower)).toBe(false)
+  })
+
+  it('picks the view from what is happening', () => {
+    const at = (s) => cameraMode({ playing: false, sunk: false, map: false, ball: true, ...s })
+    expect(at({})).toBe('aim')
+    expect(at({ playing: true })).toBe('follow')
+    expect(at({ map: true, playing: true })).toBe('map')
+    expect(at({ sunk: true, map: true })).toBe('over')
+    expect(at({ ball: false })).toBe('over')
   })
 })
 
@@ -198,7 +264,10 @@ describe('easing', () => {
   const a = { pos: { x: 0, y: 0, z: 0 }, look: { x: 0, y: 0, z: -1 }, up: { x: 1, y: 0, z: 0 } }
   const b = { pos: { x: 10, y: 4, z: 2 }, look: { x: 1, y: 0, z: -3 }, up: { x: 0, y: 1, z: 0 } }
   it('moves partway and settles at the target', () => {
-    expect(easePose(a, b, 0)).toEqual({ ...a, up: { x: 1, y: 0, z: 0 } })
+    expect(easePose(a, b, 0)).toEqual({ ...a, up: { x: 1, y: 0, z: 0 }, fov: FOV_DEG })
+    // Intent: the lens widens with the move into the behind-ball view, not after it.
+    expect(easePose(a, { ...b, fov: FOV_DEG + 10 }, 0.5).fov).toBe(FOV_DEG + 5)
+    expect(poseSettled(a, { ...a, fov: FOV_DEG + 1 })).toBe(false)
     const half = easePose(a, b, 0.5)
     expect(half.pos).toEqual({ x: 5, y: 2, z: 1 })
     expect(Math.hypot(half.up.x, half.up.y, half.up.z)).toBeCloseTo(1, 9)

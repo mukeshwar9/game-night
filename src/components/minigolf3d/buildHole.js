@@ -157,7 +157,7 @@ function lighthouse(poly, C, wx, wz) {
   lamp.position.y = H + 0.21; g.add(lamp)
   const roof = new THREE.Mesh(new THREE.ConeGeometry(r * 0.42, 0.34, 16), std(C.obstacle, { roughness: 0.5 }))
   roof.position.y = H + 0.53; roof.castShadow = true; g.add(roof)
-  return g
+  return { group: g, x: g.position.x, z: g.position.z, r: r * 0.62, top: WALL_H + H + 0.7 }
 }
 
 const merge = (list) => {
@@ -269,7 +269,13 @@ export function buildHole(hole, number, C) {
     m.castShadow = m.receiveShadow = true
     group.add(m)
   }
-  if (hole.deco === 'lighthouse' && hole.blocks?.[0]) group.add(lighthouse(hole.blocks[0], C, wx, wz))
+  // Obstacles high enough to hide the ball from the camera behind it.
+  const tall = []
+  if (hole.deco === 'lighthouse' && hole.blocks?.[0]) {
+    const tower = lighthouse(hole.blocks[0], C, wx, wz)
+    group.add(tower.group)
+    tall.push(tower)
+  }
 
   // ── obstacles ──
   const bumpers = []
@@ -411,7 +417,7 @@ export function buildHole(hole, number, C) {
   }
 
   return {
-    group, bumpers, movers, syncMovers, flagGroup, pulses, cupPos: { x: wx(cx), y: ch, z: wz(cy) },
+    group, bumpers, movers, syncMovers, flagGroup, pulses, tall, cupPos: { x: wx(cx), y: ch, z: wz(cy) },
     hasMovers: movers.length > 0, dispose,
   }
 }

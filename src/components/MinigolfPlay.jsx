@@ -8,8 +8,9 @@ import useGolfAim from '../hooks/useGolfAim'
 import useMotionPref from '../hooks/useMotionPref'
 import useFocusArena from '../hooks/useFocusArena'
 import { sounds } from '../lib/sounds'
-import { cameraMode, pathHeading } from '../lib/minigolf3dLogic'
-import { powerBand } from '../lib/minigolfAimLogic'
+import { CHASE_MIN, cameraMode, pathHeading } from '../lib/minigolf3dLogic'
+import { powerBand, shotPower } from '../lib/minigolfAimLogic'
+import { routeTarget } from '../lib/minigolfBot'
 import { lazyWithRetry } from '../lib/lazyWithRetry'
 import PixelDots from './loading/PixelDots'
 import { cn } from '@/lib/utils'
@@ -81,11 +82,13 @@ export default function MinigolfPlay({
   const [announce, setAnnounce] = useState('')
   const [glFailed, setGlFailed] = useState(false)
   const [glTry, setGlTry] = useState(0)            // remounts the 3D view on RETRY
+  const [mapOn, setMapOn] = useState(false)        // MAP: the whole hole instead of the ball view
 
   // New strokes in the log → start playing the newest (adjust-state-on-props:
   // done during render so no frame ever shows the post-stroke state first).
   if (state.log.length !== seen) {
     setSeen(state.log.length)
+    setMapOn(false)
     const fresh = state.log.slice(seen)
     if (state.log.length > seen && fresh.length <= MAX_ANIMATED) {
       const shotEntry = [...fresh].reverse().find(e => e.shot)
@@ -229,7 +232,7 @@ export default function MinigolfPlay({
     hudStrokes = pb.entry.strokes
     hudPos = pb.entry.h
     heading = pathHeading(pb.path, i)
-    if (Math.hypot(heading.vx, heading.vy) < 0.4) { // still on the tee: look down the shot
+    if (Math.hypot(heading.vx, heading.vy) <= CHASE_MIN) { // still on the tee: look down the shot
       const v = shotVelocity(pb.entry.shot), s = Math.hypot(v.vx, v.vy) || 1
       heading = { vx: (v.vx / s) * 10, vy: (v.vy / s) * 10 }
     }
@@ -257,8 +260,19 @@ export default function MinigolfPlay({
   const aim = useGolfAim({
     surface: surface3d,
     enabled: canAim,
-    onShoot: (angle, power) => onShot?.({ ...quantizeShot(angle, power), k: tickAt(performance.now()) }),
+    onShoot: (angle, pull) => {
+      setMapOn(false)
+      onShot?.({ ...quantizeShot(angle, shotPower(pull)), k: tickAt(performance.now()) })
+    },
   })
+  // The heading the camera turns to at rest: the cup, or the way round to it.
+  const rest = !playback && balls[0]
+  const restX = rest ? rest.x : null, restY = rest ? rest.y : null
+  const face = useMemo(() => {
+    if (restX == null) return null
+    const [x, y] = routeTarget(hole, restX, restY)
+    return Math.atan2(y - restY, x - restX)
+  }, [hole, restX, restY])
   // The power ring sits on the ball and never measures walls, so it looks the
   // same on every shot (minigolfAimLogic).
   const aimLine = useMemo(() => {
@@ -352,7 +366,12 @@ export default function MinigolfPlay({
                 flashBumper={flashBumper}
                 burst={burst}
                 sink={banner?.holed ? { key: banner.key, seat: banner.seat } : null}
-                cam={{ mode: cameraMode({ playing: !!playback?.entry, sunk: !!banner?.holed }), ...heading }}
+                cam={{
+                  mode: cameraMode({ playing: !!playback?.entry, sunk: !!banner?.holed, map: mapOn, ball: balls.length > 0 }),
+                  ...heading,
+                  face: face ?? -Math.PI / 2,
+                  ready: !overlay,
+                }}
                 landscape={landscape}
                 reduced={reduced}
                 onSurface={setSurface3d}
@@ -417,6 +436,25 @@ export default function MinigolfPlay({
               {card.manual ? 'CLOSE' : 'NEXT HOLE →'}
             </button>
           </div>
+        )}
+
+        {!glFailed && !banner && !card && (
+          <button
+            type="button"
+            onClick={(e) => {
+              // A tap or click must not leave Space toggling MAP instead of putting.
+              if (e.detail) e.currentTarget.blur()
+              setMapOn(on => !on)
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            aria-pressed={mapOn}
+            className={cn(
+              'absolute top-2 right-2 min-h-11 min-w-11 px-2.5 rounded border font-pixel text-[9px] press',
+              mapOn ? 'bg-retro-cta border-retro-cta text-retro-bg' : 'bg-retro-bg/75 border-retro-edge text-retro-text',
+            )}
+          >
+            MAP
+          </button>
         )}
 
         {!busy && overlay}
