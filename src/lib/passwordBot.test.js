@@ -3,7 +3,8 @@ import { PASSWORD_DECK } from './decks/password'
 import {
   CLUE_MS, GUESS_SECONDS, MAX_CLUES, applyClue, applyGuess, createInitialRound, startCluePhase, validateClue,
 } from './passwordLogic'
-import { BOT_CLUE_DECK, BOT_GUESS_ACCURACY, advanceDemoClock, pickBotClue, pickBotGuess } from './passwordBot'
+import { BOT_CLUE_DECK, advanceDemoClock, pickBotClue, pickBotGuess } from './passwordBot'
+import { PASSWORD_ASSOCIATIONS } from './decks/passwordAssociations'
 
 const wordsOf = deck => deck.map(entry => entry.word)
 
@@ -39,24 +40,44 @@ describe('passwordBot', () => {
     expect(validateClue({ clue, word: 'zebra' }).valid).toBe(true)
   })
 
-  it('guesses the word when the accuracy roll succeeds', () => {
-    const deck = [{ word: 'alpha' }, { word: 'beta' }, { word: 'gamma' }]
-    expect(pickBotGuess({ word: 'beta', deck, clueNumber: 1, rng: () => 0 })).toBe('beta')
-    expect(pickBotGuess({ word: 'beta', deck, clueNumber: 99, rng: () => 0 })).toBe('beta')
+  // Intent (GAP-45, "a solo CPU that uses your clue"): the guess follows from
+  // the clue and the letter count the player sees, never from the secret word.
+  const guess = (texts, wordLength, extra = {}) => pickBotGuess({
+    clues: texts.map(text => ({ text })), wordLength, rng: () => 0, ...extra,
   })
 
-  it('falls back to a wrong deck word when the accuracy roll fails', () => {
-    const deck = [{ word: 'alpha' }, { word: 'beta' }, { word: 'gamma' }]
-    let call = 0
-    const rng = () => (call++ === 0 ? 0.999 : 0)
-    const guess = pickBotGuess({ word: 'beta', deck, clueNumber: 1, rng })
-    expect(guess).toBe('alpha')
+  it('guesses the word the clue points to', () => {
+    expect(guess(['barks'], 3)).toBe('dog')
+    expect(guess(['pouch'], 8)).toBe('kangaroo')
+    expect(guess(['eruption'], 7)).toBe('volcano')
   })
 
-  it('keeps accuracy monotonic across clue numbers', () => {
-    for (let i = 1; i < BOT_GUESS_ACCURACY.length; i += 1) {
-      expect(BOT_GUESS_ACCURACY[i]).toBeGreaterThan(BOT_GUESS_ACCURACY[i - 1])
-    }
+  it('understands another form of a clue it knows', () => {
+    expect(guess(['howling'], 4)).toBe('wolf')
+  })
+
+  it('narrows a vague clue with the next one', () => {
+    const afterRed = new Set([0, 0.3, 0.6, 0.99].map(n => guess(['red'], 6, { rng: () => n })))
+    expect(afterRed.size).toBeGreaterThan(1)
+    expect(guess(['red', 'blossom'], 6)).toBe('cherry')
+  })
+
+  it('does not repeat a wrong guess', () => {
+    const first = guess(['red'], 6)
+    const second = guess(['red'], 6, { guesses: [{ text: first }] })
+    expect(second).not.toBe(first)
+  })
+
+  it('still guesses a word of the right length when it knows no clue', () => {
+    expect(guess(['zzqx', ''], 8)).toHaveLength(8)
+  })
+
+  it('knows a legal clue for every deck word', () => {
+    expect(PASSWORD_DECK.filter(e => !PASSWORD_ASSOCIATIONS.get(e.word)?.length)).toEqual([])
+    const illegal = [...PASSWORD_ASSOCIATIONS].flatMap(([word, clues]) => clues
+      .filter(clue => !validateClue({ clue, word }).valid)
+      .map(clue => `${word}: ${clue}`))
+    expect(illegal).toEqual([])
   })
 })
 

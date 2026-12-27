@@ -7,13 +7,15 @@
 // good clue from an arbitrary deck word). If a word's curated clues are spent,
 // pickBotClue falls back to a legal generated hint so a round can never stall.
 //
-// pickBotGuess takes an injectable `rng` so callers/tests can drive it
-// deterministically; its accuracy rises with the clue number, so a bot guesser
-// gets warmer as the round drags on.
+// The bot guesser is never told the word: it reads the player's clues against
+// PASSWORD_ASSOCIATIONS and, like a human guesser, knows the word's length.
+// pickBotGuess takes an injectable `rng` so tests can drive it.
 
 import { PASSWORD_DECK } from './decks/password'
+import { PASSWORD_ASSOCIATIONS } from './decks/passwordAssociations'
 import {
-  applyClueTimeout, applyGuessTimeout, normalizeText, startCluePhase, validateClue,
+  applyClueTimeout, applyGuessTimeout, inflectionsOf, normalizeText, spellingKey, startCluePhase,
+  toList, validateClue,
 } from './passwordLogic'
 
 // Curated clue bank. Every clue is a single word that passes validateClue for
@@ -40,11 +42,6 @@ export const BOT_CLUE_DECK = [
   { word: 'rocket', tier: 1, clues: ['launch', 'space', 'fast', 'moon'] },
 ]
 
-// Simulated accuracy for the bot guesser by clue number (1..5). Low on the
-// first clue, near-certain by the fifth — so a stumped human still gets a
-// resolution before the reveal.
-export const BOT_GUESS_ACCURACY = [0.2, 0.35, 0.5, 0.65, 0.8]
-
 // Always returns a clue string that validateClue accepts for `word`, or null in
 // the (unreachable for the shipped decks) case that no candidate validates.
 export function pickBotClue({ word, previousClues = [] }) {
@@ -60,16 +57,39 @@ export function pickBotClue({ word, previousClues = [] }) {
   return null
 }
 
-// Decides the bot's guess: correctly with probability from BOT_GUESS_ACCURACY,
-// otherwise a random wrong word drawn from the public deck.
-export function pickBotGuess({ word, deck = PASSWORD_DECK, clueNumber = 1, rng = Math.random }) {
-  const index = Math.min(Math.max(clueNumber, 1), BOT_GUESS_ACCURACY.length) - 1
-  if (rng() < BOT_GUESS_ACCURACY[index]) return word
-  const pool = (deck || [])
+// Each word's associations as spelling keys. The curated clues the bot gives
+// are associations it must also understand.
+const KNOWN_CLUES = new Map(PASSWORD_DECK.map(({ word }) => [word, [
+  ...(PASSWORD_ASSOCIATIONS.get(word) ?? []),
+  ...(BOT_CLUE_DECK.find(entry => entry.word === word)?.clues ?? []),
+].map(spellingKey)]))
+
+// The same word, allowing plurals and -ing/-ed forms either way.
+function sameWord(a, b) {
+  return a === b || inflectionsOf(a).has(b) || inflectionsOf(b).has(a)
+}
+
+// How strongly `clue` points at `word`: a listed association counts most; a
+// clue that is itself a deck word listing `word` counts for less.
+function clueWeight(clue, word) {
+  if (KNOWN_CLUES.get(word)?.some(known => sameWord(known, clue))) return 2
+  return KNOWN_CLUES.get(clue)?.some(known => sameWord(known, spellingKey(word))) ? 1 : 0
+}
+
+// The bot's guess: among words of the right length it has not tried, one that
+// the most clues point at. With no clue it recognises, any of them.
+export function pickBotGuess({ clues, guesses = [], wordLength, rng = Math.random }) {
+  const given = toList(clues).map(c => spellingKey(c?.text)).filter(Boolean)
+  const tried = new Set(toList(guesses).map(g => spellingKey(g?.text)))
+  const untried = PASSWORD_DECK
     .map(entry => entry.word)
-    .filter(candidate => normalizeText(candidate) !== normalizeText(word))
-  if (!pool.length) return word
-  return pool[Math.floor(rng() * pool.length)]
+    .filter(word => !tried.has(spellingKey(word)))
+  const rightLength = untried.filter(word => word.length === Number(wordLength))
+  const pool = rightLength.length ? rightLength : untried
+  const scores = pool.map(word => given.reduce((sum, clue) => sum + clueWeight(clue, word), 0))
+  const best = Math.max(...scores)
+  const top = pool.filter((_, i) => scores[i] === best)
+  return top[Math.floor(rng() * top.length)]
 }
 
 // The solo demo's clock, run on every tick: ends the intro (arming the clue

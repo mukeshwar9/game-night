@@ -120,7 +120,7 @@ export default function PasswordDemo() {
     }
     if (round.phase === 'guess' && round.guesser === BOT) {
       const timer = setTimeout(() => {
-        const guess = pickBotGuess({ word: round.word, deck: PASSWORD_DECK, clueNumber: round.clues.length })
+        const guess = pickBotGuess({ clues: round.clues, guesses: round.guesses, wordLength: round.wordPattern })
         const applied = applyGuess(round, guess, round.word)
         if (applied) setRound(applied)
       }, BOT_THINK_MS)
