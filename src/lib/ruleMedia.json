@@ -464,8 +464,8 @@
         }
       ],
       "bytes": {
-        "light": 40238,
-        "dark": 41951
+        "light": 40128,
+        "dark": 41895
       },
       "sources": [
         "src/components/ArcheryRange.jsx",
@@ -489,8 +489,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/ArcheryDemo.jsx"
       ],
-      "sourceHash": "c43340f4e3ea",
-      "assetHash": "e355f709ca2e"
+      "sourceHash": "7e8584b03f67",
+      "assetHash": "7ec3bc303f16"
     },
     "artillery": {
       "w": 266,
@@ -4642,8 +4642,8 @@
         }
       ],
       "bytes": {
-        "light": 34848,
-        "dark": 31956
+        "light": 34270,
+        "dark": 31807
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -4701,8 +4701,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "abe77621345c",
-      "assetHash": "d10d1c6d8f2f"
+      "sourceHash": "0573d066dfef",
+      "assetHash": "1fc4302ccf32"
     },
     "minesweeper": {
       "w": 338,
