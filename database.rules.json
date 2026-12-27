@@ -947,6 +947,9 @@
               ".validate": "false"
             }
           },
+          "commitment": {
+            ".validate": "newData.parent().parent().child('gameType').val() !== 'sketch' || (newData.child('hash').val() === data.child('hash').val() && newData.child('salt').val() === data.child('salt').val()) || (newData.parent().parent().child('status').val() === 'playing' && data.parent().child('phase').val() === 'choosing' && data.parent().child('artist').val() === auth.uid && newData.parent().child('startedAt').val() === data.parent().child('startedAt').val())"
+          },
           "hints": {
             "$n": {
               ".validate": "$n.matches(/^[01]$/) && newData.hasChildren(['i','c']) && (!newData.parent().parent().child('hintCount').exists() || ($n === '0' && newData.parent().parent().child('hintCount').val() >= 1) || ($n === '1' && newData.parent().parent().child('hintCount').val() >= 2))",

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ref, update, push, set, runTransaction, serverTimestamp } from 'firebase/database'
+import { ref, get, update, push, set, runTransaction, serverTimestamp } from 'firebase/database'
 import { db } from '../lib/firebase'
 import { commit, verifyReveal } from '../lib/commit'
 import {
@@ -337,6 +337,7 @@ export default function SketchGame({
   const correctSentRef = useRef(false)                // this client already published its own correct guess
   const draftVersionRef = useRef(0)
   const optionsPublishAttemptRef = useRef(null)       // roundKey we last attempted to publish options for
+  const optionsSavedRef = useRef(null)                // settles once that publish has been answered
   const hostActionInFlightRef = useRef(false)         // a host advance transaction is currently pending
   const prevPhaseRef = useRef(round?.phase)
   const prevCorrectKeysRef = useRef(new Set())
@@ -366,7 +367,7 @@ export default function SketchGame({
     optionsPublishAttemptRef.current = roundKey
     const seed = hashString(`${gameId}:${r.matchSeed || 'legacy'}:${roundKey}`)
     const publishEndsAt = deadlineAfter(chooseMs)
-    runTransaction(ref(db, `games/${gameId}`), current => {
+    optionsSavedRef.current = runTransaction(ref(db, `games/${gameId}`), current => {
       if (!current || !current.round) return current
       const cr = current.round
       if (cr.phase !== 'choosing' || cr.artist !== mySeat || cr.options) return // stale/already published
@@ -400,28 +401,39 @@ export default function SketchGame({
       // One salted hash per accepted form (word + alts, plural/space-folded) so
       // guessers can be matched leniently without the word in the clear.
       const accept = await acceptHashes(entry, salt)
-      const pattern = wordPattern(entry.word)
+      // The words can be on this screen before the room has them. A write in the
+      // room cancels this phone's own waiting transaction, so let that one land.
+      await optionsSavedRef.current
+      // Starting the round is a transaction too: when someone else's write got
+      // in first it ran again, with a later start than the one tapped on.
+      const startedAt = (await get(ref(db, `games/${gameId}/round/startedAt`))).val()
       const drawBase = roundDrawBase(r)
       const drawMs = scaledMs(drawBase, game.timerScale)
       const drawStartedAt = now()
-      const drawPhaseEndsAt = drawMs == null ? null : drawStartedAt + drawMs
-      await runTransaction(ref(db, `games/${gameId}`), current => {
-        if (!current || !current.round) return current
-        const cr = current.round
-        if (cr.phase !== 'choosing' || cr.artist !== mySeat) return // stale — a new artist has since taken over
-        return {
-          ...current,
-          round: {
-            ...cr, commitment: { hash, salt }, accept, wordPattern: pattern, phase: 'drawing', endsAt: drawPhaseEndsAt,
-            // Speed-bonus window for scoring (see sketchLogic.scoringWindow):
-            // the scaled clock, or the round's base clock when timers are off.
-            drawStartedAt, drawMs: drawMs ?? drawBase,
-          },
-        }
+      // Not a transaction on the room: the canvas opens before the server
+      // answers, and each stroke would cancel one still waiting, losing the pick
+      // whenever anyone else had written in the room. Strokes queue behind an
+      // update. The rules on `round/commitment` refuse it once the round has
+      // moved on; `startedAt` tells them which round it is for.
+      await update(ref(db, `games/${gameId}/round`), {
+        startedAt,
+        options: r.options,
+        commitment: { hash, salt },
+        accept,
+        wordPattern: wordPattern(entry.word),
+        phase: 'drawing',
+        endsAt: drawMs == null ? null : drawStartedAt + drawMs,
+        // Speed-bonus window for scoring (see sketchLogic.scoringWindow):
+        // the scaled clock, or the round's base clock when timers are off.
+        drawStartedAt,
+        drawMs: drawMs ?? drawBase,
       })
     } catch {
       pickedRef.current = false
-      toast.error('PICK FAILED — CHECK CONNECTION')
+      // Refused because the round was skipped, or picked on this player's other
+      // screen: nothing for them to do. roundRef still shows the refused pick here.
+      const live = (await get(ref(db, `games/${gameId}/round`)).catch(() => null))?.val()
+      if (!live || (live.phase === 'choosing' && live.artist === mySeat)) toast.error('PICK FAILED — CHECK CONNECTION')
     }
   }, [mySeat, gameId, now, game.timerScale])
 
