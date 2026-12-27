@@ -262,8 +262,8 @@
         }
       ],
       "bytes": {
-        "light": 44758,
-        "dark": 36669
+        "light": 57075,
+        "dark": 39738
       },
       "sources": [
         "src/components/AnimalStackArena.jsx",
@@ -297,8 +297,8 @@
         "src/lib/vendor/planck-det.js",
         "src/pages/AnimalStackDemo.jsx"
       ],
-      "sourceHash": "836370600271",
-      "assetHash": "b085e64c5499"
+      "sourceHash": "47713f589333",
+      "assetHash": "b33b9583c040"
     },
     "archery": {
       "w": 168,
@@ -672,8 +672,8 @@
         }
       ],
       "bytes": {
-        "light": 60760,
-        "dark": 40605
+        "light": 85544,
+        "dark": 50973
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -777,6 +777,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/ataxx.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -829,8 +830,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f250818d2d7a",
-      "assetHash": "42b98c118f7d"
+      "sourceHash": "d4d65de03172",
+      "assetHash": "87bdc11c1b62"
     },
     "battleship": {
       "w": 164,
@@ -1017,8 +1018,8 @@
         }
       ],
       "bytes": {
-        "light": 60615,
-        "dark": 43074
+        "light": 83194,
+        "dark": 53630
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1125,6 +1126,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/blockade.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -1176,8 +1178,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "32968eadff66",
-      "assetHash": "1771dd47e6c3"
+      "sourceHash": "c8f36293949e",
+      "assetHash": "d77e33fb01c8"
     },
     "breakthrough": {
       "w": 246,
@@ -1248,8 +1250,8 @@
         }
       ],
       "bytes": {
-        "light": 70448,
-        "dark": 57552
+        "light": 95806,
+        "dark": 70098
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1353,6 +1355,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/breakthrough.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -1405,8 +1408,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6c3f7aed35db",
-      "assetHash": "c16c87169b0e"
+      "sourceHash": "c1c3dba182ef",
+      "assetHash": "50d817bfacc7"
     },
     "chainreaction": {
       "w": 214,
@@ -1477,8 +1480,8 @@
         }
       ],
       "bytes": {
-        "light": 63945,
-        "dark": 40884
+        "light": 88199,
+        "dark": 49765
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1583,6 +1586,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/chainReaction.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -1634,8 +1638,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6d600c99f707",
-      "assetHash": "fb4bddd43567"
+      "sourceHash": "78db3d2297f0",
+      "assetHash": "78a33ee8e6ce"
     },
     "chainreaction6": {
       "w": 204,
@@ -1706,8 +1710,8 @@
         }
       ],
       "bytes": {
-        "light": 48994,
-        "dark": 33750
+        "light": 63616,
+        "dark": 41420
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1812,6 +1816,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/chainReaction.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -1863,8 +1868,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6d600c99f707",
-      "assetHash": "0d41db9376a2"
+      "sourceHash": "78db3d2297f0",
+      "assetHash": "a5dc22605a4a"
     },
     "checkers": {
       "w": 268,
@@ -2024,19 +2029,19 @@
         {
           "cap": 1,
           "box": {
-            "x": 9.893048128342246,
-            "y": 79.79469854469855,
-            "w": 14.756016042780749,
-            "h": 11.473492723492724
+            "x": 75.34675802139037,
+            "y": 67.07055613305613,
+            "w": 14.76019385026738,
+            "h": 11.476741164241163
           },
           "w": 264,
           "h": 340,
           "dark": {
             "box": {
-              "x": 9.893048128342246,
-              "y": 67.07055613305613,
-              "w": 14.756016042780749,
-              "h": 11.473492723492724
+              "x": 58.982286096256686,
+              "y": 41.62227130977131,
+              "w": 14.76019385026738,
+              "h": 11.476741164241163
             },
             "w": 264,
             "h": 340
@@ -2044,8 +2049,8 @@
         }
       ],
       "bytes": {
-        "light": 54044,
-        "dark": 35983
+        "light": 74725,
+        "dark": 42446
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -2105,8 +2110,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "d8d19b112343",
-      "assetHash": "f42b5d3712c7"
+      "sourceHash": "133722144011",
+      "assetHash": "837143e399bf"
     },
     "chomp": {
       "w": 298,
@@ -2177,8 +2182,8 @@
         }
       ],
       "bytes": {
-        "light": 81768,
-        "dark": 37250
+        "light": 127220,
+        "dark": 46849
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2282,6 +2287,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/chomp.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -2333,8 +2339,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "82381522eaba",
-      "assetHash": "2293b2b2e3c2"
+      "sourceHash": "a2d8761d2789",
+      "assetHash": "6a4a54235be1"
     },
     "connectfour": {
       "w": 312,
@@ -2444,8 +2450,8 @@
         }
       ],
       "bytes": {
-        "light": 42641,
-        "dark": 49290
+        "light": 46840,
+        "dark": 55435
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2550,6 +2556,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/connectFour.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -2601,8 +2608,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "dab4f833fbef",
-      "assetHash": "f17fccdd8a28"
+      "sourceHash": "c982c079a657",
+      "assetHash": "88997cc15269"
     },
     "connectfourpop": {
       "w": 354,
@@ -2673,8 +2680,8 @@
         }
       ],
       "bytes": {
-        "light": 39332,
-        "dark": 37354
+        "light": 45687,
+        "dark": 37018
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2779,6 +2786,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/connectFour.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -2830,8 +2838,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "dab4f833fbef",
-      "assetHash": "87d87d746a5f"
+      "sourceHash": "c982c079a657",
+      "assetHash": "6511188681d5"
     },
     "dice": {
       "w": 248,
@@ -2902,8 +2910,8 @@
         }
       ],
       "bytes": {
-        "light": 25576,
-        "dark": 38257
+        "light": 30828,
+        "dark": 47708
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2956,6 +2964,7 @@
         "src/components/ui/panel.jsx",
         "src/components/ui/switch-row.jsx",
         "src/components/ui/text-box.jsx",
+        "src/hooks/room/pigSeedProtocol.js",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -3006,6 +3015,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/dice.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -3057,8 +3067,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "fb2a07912061",
-      "assetHash": "2203d44b2519"
+      "sourceHash": "2ff3ac643aff",
+      "assetHash": "3321e9543ebe"
     },
     "dice-big": {
       "w": 248,
@@ -3129,8 +3139,8 @@
         }
       ],
       "bytes": {
-        "light": 27173,
-        "dark": 40274
+        "light": 31579,
+        "dark": 47664
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3183,6 +3193,7 @@
         "src/components/ui/panel.jsx",
         "src/components/ui/switch-row.jsx",
         "src/components/ui/text-box.jsx",
+        "src/hooks/room/pigSeedProtocol.js",
         "src/hooks/useFocusArena.js",
         "src/hooks/useFocusMode.js",
         "src/hooks/useKeyboardInset.js",
@@ -3233,6 +3244,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/dice.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -3284,8 +3296,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "fb2a07912061",
-      "assetHash": "a8a44ee06b08"
+      "sourceHash": "2ff3ac643aff",
+      "assetHash": "a2c2299d050e"
     },
     "dotsandboxes": {
       "w": 242,
@@ -3356,8 +3368,8 @@
         }
       ],
       "bytes": {
-        "light": 48626,
-        "dark": 38086
+        "light": 60343,
+        "dark": 45654
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3462,6 +3474,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/dotsAndBoxes.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -3513,8 +3526,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4d85e4cf1d6a",
-      "assetHash": "42578921b6da"
+      "sourceHash": "c5486bef0731",
+      "assetHash": "5625dc8239ec"
     },
     "dotsandboxes4": {
       "w": 250,
@@ -3585,8 +3598,8 @@
         }
       ],
       "bytes": {
-        "light": 38299,
-        "dark": 35552
+        "light": 53589,
+        "dark": 43172
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3691,6 +3704,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/dotsAndBoxes.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -3742,8 +3756,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "4d85e4cf1d6a",
-      "assetHash": "d9a02d77ef79"
+      "sourceHash": "c5486bef0731",
+      "assetHash": "50ff337c85a0"
     },
     "fibbage": {
       "w": 374,
@@ -3767,7 +3781,7 @@
               "h": 98
             },
             "w": 374,
-            "h": 320
+            "h": 300
           }
         },
         {
@@ -3783,12 +3797,12 @@
           "dark": {
             "box": {
               "x": 1.0695187165775402,
-              "y": 53.38785046728972,
+              "y": 50.083333333333336,
               "w": 97.86096256684492,
-              "h": 14.953271028037383
+              "h": 16
             },
             "w": 374,
-            "h": 320
+            "h": 300
           }
         },
         {
@@ -3808,14 +3822,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 278,
+            "w": 292,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 36605,
-        "dark": 39375
+        "light": 55420,
+        "dark": 34649
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -3884,8 +3898,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/FibbageDemo.jsx"
       ],
-      "sourceHash": "171587dd053f",
-      "assetHash": "1009ffc8ab72"
+      "sourceHash": "97728963a85e",
+      "assetHash": "44b34745b849"
     },
     "gomoku": {
       "w": 322,
@@ -3995,8 +4009,8 @@
         }
       ],
       "bytes": {
-        "light": 75857,
-        "dark": 42790
+        "light": 109215,
+        "dark": 50766
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4103,6 +4117,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/gomoku.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -4154,8 +4169,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "932ed25eb3da",
-      "assetHash": "ff19caf6e787"
+      "sourceHash": "5e146ca83ac2",
+      "assetHash": "f0f7c6ff843d"
     },
     "hangwoman": {
       "w": 202,
@@ -4190,8 +4205,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 204,
-          "h": 338,
+          "w": 206,
+          "h": 340,
           "dark": {
             "box": {
               "x": 1,
@@ -4211,8 +4226,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 204,
-          "h": 338,
+          "w": 206,
+          "h": 340,
           "dark": {
             "box": {
               "x": 1,
@@ -4226,8 +4241,8 @@
         }
       ],
       "bytes": {
-        "light": 45371,
-        "dark": 38341
+        "light": 60214,
+        "dark": 44142
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -4286,8 +4301,8 @@
         "src/lib/wordraceLogic.js",
         "src/pages/HangmanDemo.jsx"
       ],
-      "sourceHash": "e33ff284cde7",
-      "assetHash": "383fe89327f1"
+      "sourceHash": "ba38f8996a3e",
+      "assetHash": "4b8638fddc72"
     },
     "herd": {
       "w": 316,
@@ -4457,8 +4472,8 @@
         }
       ],
       "bytes": {
-        "light": 89868,
-        "dark": 56663
+        "light": 118348,
+        "dark": 68748
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4566,6 +4581,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/hex.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -4617,8 +4633,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c7d67e6ea8e6",
-      "assetHash": "0572d173782c"
+      "sourceHash": "b6ec8e25cc96",
+      "assetHash": "9d3e4caf9e06"
     },
     "kamisado": {
       "w": 228,
@@ -4689,8 +4705,8 @@
         }
       ],
       "bytes": {
-        "light": 50053,
-        "dark": 41933
+        "light": 65013,
+        "dark": 50396
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4794,6 +4810,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/kamisado.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -4846,8 +4863,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "0dfc7c91cbb5",
-      "assetHash": "1453ac82f5d1"
+      "sourceHash": "aa858d3a93d2",
+      "assetHash": "7af6393236b7"
     },
     "loa": {
       "w": 244,
@@ -4918,8 +4935,8 @@
         }
       ],
       "bytes": {
-        "light": 71161,
-        "dark": 53064
+        "light": 93286,
+        "dark": 65617
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5023,6 +5040,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/loa.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -5075,8 +5093,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "cce04451c00a",
-      "assetHash": "d83f4b840245"
+      "sourceHash": "c40f737fb6cc",
+      "assetHash": "980baaaad75f"
     },
     "mancala": {
       "w": 374,
@@ -5256,8 +5274,8 @@
         }
       ],
       "bytes": {
-        "light": 35033,
-        "dark": 32785
+        "light": 44821,
+        "dark": 39196
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -5334,8 +5352,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "b83e978053c4",
-      "assetHash": "e0d6acd20928"
+      "sourceHash": "5c93d55d6aeb",
+      "assetHash": "78ceec06e519"
     },
     "minesweeper": {
       "w": 338,
@@ -5438,7 +5456,7 @@
     },
     "numbermemory": {
       "w": 374,
-      "h": 280,
+      "h": 286,
       "steps": [
         {
           "cap": "objective",
@@ -5449,7 +5467,7 @@
             "h": 98
           },
           "w": 374,
-          "h": 280,
+          "h": 286,
           "dark": {
             "box": {
               "x": 1,
@@ -5458,7 +5476,7 @@
               "h": 98
             },
             "w": 374,
-            "h": 280
+            "h": 286
           }
         },
         {
@@ -5505,8 +5523,8 @@
         }
       ],
       "bytes": {
-        "light": 35497,
-        "dark": 31552
+        "light": 47089,
+        "dark": 37767
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -5566,8 +5584,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "d8d19b112343",
-      "assetHash": "3cdd8eba6d73"
+      "sourceHash": "133722144011",
+      "assetHash": "91bcf14c898b"
     },
     "onitama": {
       "w": 178,
@@ -5638,8 +5656,8 @@
         }
       ],
       "bytes": {
-        "light": 47502,
-        "dark": 44494
+        "light": 56226,
+        "dark": 53791
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5743,6 +5761,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/onitama.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -5794,8 +5813,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "ecd57cf8602a",
-      "assetHash": "b31e7860b90b"
+      "sourceHash": "acbd5bc15733",
+      "assetHash": "5bbae07fccb6"
     },
     "orderchaos": {
       "w": 228,
@@ -5866,8 +5885,8 @@
         }
       ],
       "bytes": {
-        "light": 50765,
-        "dark": 37211
+        "light": 70694,
+        "dark": 44814
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5971,6 +5990,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/orderChaos.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -6022,8 +6042,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "8c344bf29abc",
-      "assetHash": "6405dcc29d9b"
+      "sourceHash": "e6a8d129701b",
+      "assetHash": "312420942ea1"
     },
     "pacmac": {
       "w": 192,
@@ -6316,8 +6336,8 @@
         }
       ],
       "bytes": {
-        "light": 99888,
-        "dark": 78700
+        "light": 124779,
+        "dark": 97232
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6422,6 +6442,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/pairs.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -6476,8 +6497,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "3b34b6566fe8",
-      "assetHash": "1767a90fcf6f"
+      "sourceHash": "490139a8ba9d",
+      "assetHash": "57ac290b4e92"
     },
     "pairs4": {
       "w": 242,
@@ -6548,8 +6569,8 @@
         }
       ],
       "bytes": {
-        "light": 90989,
-        "dark": 73399
+        "light": 116187,
+        "dark": 93332
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6654,6 +6675,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/pairs.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -6708,8 +6730,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "3b34b6566fe8",
-      "assetHash": "992d3ce03304"
+      "sourceHash": "490139a8ba9d",
+      "assetHash": "33d03289a1ce"
     },
     "pong": {
       "w": 172,
@@ -6878,8 +6900,8 @@
         }
       ],
       "bytes": {
-        "light": 41010,
-        "dark": 31218
+        "light": 55854,
+        "dark": 38102
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6983,6 +7005,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/quarto.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -7034,8 +7057,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "5f5a5c5797bb",
-      "assetHash": "01e14853aa0b"
+      "sourceHash": "3dc94e120e83",
+      "assetHash": "f4b3fa806999"
     },
     "reaction": {
       "w": 374,
@@ -7243,8 +7266,8 @@
         }
       ],
       "bytes": {
-        "light": 67951,
-        "dark": 38647
+        "light": 89312,
+        "dark": 46471
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7348,6 +7371,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/santorini.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -7399,8 +7423,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "a4a2b9911a4c",
-      "assetHash": "da2081796916"
+      "sourceHash": "6120d5e19965",
+      "assetHash": "20b77c90653a"
     },
     "sim": {
       "w": 278,
@@ -7471,8 +7495,8 @@
         }
       ],
       "bytes": {
-        "light": 76637,
-        "dark": 54943
+        "light": 97986,
+        "dark": 66401
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7576,6 +7600,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/sim.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -7627,8 +7652,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "431457f9e9ca",
-      "assetHash": "3f592ae8baa1"
+      "sourceHash": "c796421e67f0",
+      "assetHash": "06ce35a999b5"
     },
     "simon": {
       "w": 218,
@@ -7679,10 +7704,10 @@
         {
           "cap": 0,
           "box": {
-            "x": 6.395723475491937,
-            "y": 38.13276093581627,
-            "w": 42.82352223115809,
-            "h": 27.613788473195044
+            "x": 7.219251336898396,
+            "y": 38.66379310344828,
+            "w": 41.1764705882353,
+            "h": 26.551724137931036
           },
           "w": 218,
           "h": 338,
@@ -7699,8 +7724,8 @@
         }
       ],
       "bytes": {
-        "light": 30655,
-        "dark": 25478
+        "light": 44649,
+        "dark": 30346
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -7760,8 +7785,8 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "d8d19b112343",
-      "assetHash": "1994eba3c2a8"
+      "sourceHash": "133722144011",
+      "assetHash": "772175476e2f"
     },
     "snake": {
       "w": 246,
@@ -7944,8 +7969,8 @@
         }
       ],
       "bytes": {
-        "light": 50921,
-        "dark": 36095
+        "light": 68321,
+        "dark": 41813
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -8049,6 +8074,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/sos.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -8100,8 +8126,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "90453f180559",
-      "assetHash": "cafd885b52e6"
+      "sourceHash": "c00ff5d324f8",
+      "assetHash": "fe35ad28654a"
     },
     "spaceduel": {
       "w": 230,
@@ -8284,8 +8310,8 @@
         }
       ],
       "bytes": {
-        "light": 22616,
-        "dark": 31604
+        "light": 29446,
+        "dark": 39302
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -8354,8 +8380,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/SpyfairDemo.jsx"
       ],
-      "sourceHash": "85256f624531",
-      "assetHash": "551e4ac8edd3"
+      "sourceHash": "640c0ec63715",
+      "assetHash": "d86f51fb2c5d"
     },
     "sumo": {
       "w": 240,
@@ -8941,8 +8967,8 @@
         }
       ],
       "bytes": {
-        "light": 55846,
-        "dark": 35416
+        "light": 80888,
+        "dark": 44737
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -9046,6 +9072,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/ultimatettt.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -9097,8 +9124,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "fa60c5c39651",
-      "assetHash": "166c03c0b1ee"
+      "sourceHash": "54189dd14215",
+      "assetHash": "520261650184"
     },
     "visualmemory": {
       "w": 262,
@@ -9128,7 +9155,7 @@
         {
           "cap": 1,
           "box": {
-            "x": 10.427807486631016,
+            "x": 71.3903743315508,
             "y": 29.072164948453608,
             "w": 18.181818181818183,
             "h": 14.02061855670103
@@ -9137,7 +9164,7 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 71.3903743315508,
+              "x": 10.427807486631016,
               "y": 29.072164948453608,
               "w": 18.181818181818183,
               "h": 14.02061855670103
@@ -9150,7 +9177,7 @@
           "cap": 1,
           "box": {
             "x": 71.3903743315508,
-            "y": 60.41237113402062,
+            "y": 44.74226804123711,
             "w": 18.181818181818183,
             "h": 14.02061855670103
           },
@@ -9158,8 +9185,8 @@
           "h": 340,
           "dark": {
             "box": {
-              "x": 51.06951871657754,
-              "y": 60.41237113402062,
+              "x": 30.74866310160428,
+              "y": 29.072164948453608,
               "w": 18.181818181818183,
               "h": 14.02061855670103
             },
@@ -9169,8 +9196,8 @@
         }
       ],
       "bytes": {
-        "light": 59674,
-        "dark": 35782
+        "light": 84024,
+        "dark": 40308
       },
       "sources": [
         "src/components/ChallengeButton.jsx",
@@ -9230,12 +9257,12 @@
         "src/lib/visualMemoryLogic.js",
         "src/pages/MemorySoloDemos.jsx"
       ],
-      "sourceHash": "d8d19b112343",
-      "assetHash": "0560e1df07b9"
+      "sourceHash": "133722144011",
+      "assetHash": "2c56113c4ea5"
     },
     "wavelength": {
-      "w": 198,
-      "h": 338,
+      "w": 210,
+      "h": 340,
       "steps": [
         {
           "cap": "objective",
@@ -9245,8 +9272,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 198,
-          "h": 338,
+          "w": 210,
+          "h": 340,
           "dark": {
             "box": {
               "x": 1,
@@ -9262,12 +9289,12 @@
           "cap": 1,
           "box": {
             "x": 5.614973262032086,
-            "y": 84.34579439252336,
+            "y": 83.36092715231788,
             "w": 88.77005347593582,
-            "h": 5.607476635514018
+            "h": 5.960264900662252
           },
-          "w": 198,
-          "h": 338,
+          "w": 210,
+          "h": 340,
           "dark": {
             "box": {
               "x": 5.614973262032086,
@@ -9287,7 +9314,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 292,
+          "w": 304,
           "h": 340,
           "dark": {
             "box": {
@@ -9296,14 +9323,14 @@
               "w": 98,
               "h": 98
             },
-            "w": 292,
+            "w": 304,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 54200,
-        "dark": 50497
+        "light": 75467,
+        "dark": 57485
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -9372,8 +9399,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/WavelengthDemo.jsx"
       ],
-      "sourceHash": "1c501143df81",
-      "assetHash": "4b55960749a4"
+      "sourceHash": "8c26857a3a3e",
+      "assetHash": "1d62350c0fd3"
     },
     "wordhunt": {
       "w": 184,
@@ -9444,8 +9471,8 @@
         }
       ],
       "bytes": {
-        "light": 43125,
-        "dark": 34431
+        "light": 53986,
+        "dark": 41133
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -9501,8 +9528,8 @@
         "src/lib/wordraceLogic.js",
         "src/pages/WordHuntDemo.jsx"
       ],
-      "sourceHash": "7af738c06cb7",
-      "assetHash": "242214913245"
+      "sourceHash": "7379846cc5a9",
+      "assetHash": "6379e5574743"
     },
     "yavalath": {
       "w": 298,
@@ -9573,8 +9600,8 @@
         }
       ],
       "bytes": {
-        "light": 82695,
-        "dark": 61106
+        "light": 113319,
+        "dark": 80910
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -9679,6 +9706,7 @@
         "src/lib/gameFilters.js",
         "src/lib/gameLogic.js",
         "src/lib/gameSearch.js",
+        "src/lib/gameSetup/yavalath.js",
         "src/lib/games.js",
         "src/lib/gomokuLogic.js",
         "src/lib/haptics.js",
@@ -9730,11 +9758,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "d1f214cfb51d",
-      "assetHash": "24756d67663c"
+      "sourceHash": "f814f8d9bd19",
+      "assetHash": "db876106a7d8"
     }
   },
-  "commit": "2ff263ed",
+  "commit": "80712e47",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",
