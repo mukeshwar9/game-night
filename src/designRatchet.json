@@ -786,6 +786,9 @@
  "src/components/fenderRender.js": {
   "colours": 82
  },
+ "src/components/gameArtPoster/poster.css": {
+  "durations": 2
+ },
  "src/components/gameArtToon/builders/sampleScenes.js": {
   "colours": 41,
   "textSizes": 1
