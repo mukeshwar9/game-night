@@ -87,6 +87,58 @@ describe('SKETCH letter hints', () => {
   })
 })
 
+// SKETCH word pick (`round/commitment` and the keys written with it). The pick
+// is one update, not a transaction on the room (docs/prds/sketch-impl.md, the
+// write-ownership table), so the rules are what keep a late one out of a round
+// it was not made for.
+describe('SKETCH word pick', () => {
+  const choosing = (over = {}) => round({ phase: 'choosing', startedAt: 5000, options: [4, 90, 210], ...over })
+  const picked = { commitment: { hash: 'h1', salt: 's1' }, accept: ['a1', 'a2'], wordPattern: '7', phase: 'drawing', drawStartedAt: 9000, drawMs: 75000 }
+  const pick = (uid, over = {}) => as(uid).ref('games/g1/round').update({ startedAt: 5000, options: [4, 90, 210], ...picked, ...over })
+
+  it('lets the artist pick in their own choosing round', async () => {
+    await put(room(choosing()))
+    await assertSucceeds(pick('alice'))
+  })
+
+  it('refuses a pick from anyone else', async () => {
+    await put(room(choosing()))
+    await assertFails(pick('bob'))
+    await assertFails(pick('bob', { artist: 'bob' })) // nor by making themself the artist
+  })
+
+  it('refuses a late pick once the round was skipped to another artist', async () => {
+    await put(room(choosing({ artist: 'bob', startedAt: 8000 })))
+    await assertFails(pick('alice'))
+    await assertFails(pick('alice', { artist: 'alice' }))
+  })
+
+  it("refuses a late pick in the same artist's next round", async () => {
+    await put(room(choosing({ cycle: 2, startedAt: 8000 })))
+    await assertFails(pick('alice'))
+  })
+
+  it('refuses a second pick, and one after the match ended', async () => {
+    await put(room(choosing({ ...picked })))
+    await assertFails(pick('alice', { commitment: { hash: 'h2', salt: 's2' } }))
+    await put({ ...room(choosing()), status: 'finished' })
+    await assertFails(pick('alice'))
+  })
+
+  it('takes the pick of an app from before this rule, a write of the whole room', async () => {
+    await put(room(choosing()))
+    const whole = (await as('alice').ref('games/g1').get()).val()
+    await assertSucceeds(as('alice').ref('games/g1').set({ ...whole, round: { ...whole.round, ...picked } }))
+  })
+
+  it("lets another player's whole-room writes carry the pick, then clear it", async () => {
+    await put(room(choosing({ ...picked })))
+    const whole = (await as('bob').ref('games/g1').get()).val()
+    await assertSucceeds(as('bob').ref('games/g1').set({ ...whole, round: { ...whole.round, phase: 'reveal' } }))
+    await assertSucceeds(as('bob').ref('games/g1').set({ ...whole, round: choosing({ artist: 'bob', startedAt: 12000 }) }))
+  })
+})
+
 // SKETCH match setup: the host's `sketchConfig` (room-level, kept across
 // matches) and the round's snapshot of it (`round/cycles`, `drawBase`,
 // `hintCount`), copied at START.

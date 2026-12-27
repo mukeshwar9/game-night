@@ -129,8 +129,9 @@ clears the whole subtree in one write.
 ### Write-ownership table
 
 Every write below either (a) is a **plain `update()`/`push()`/`remove()`** because exactly one
-uid can ever write that path, or (b) is a **`runTransaction`** because two clients could
-plausibly race for the same write and correctness requires a compare-and-swap. Every transaction
+uid can ever write that path, or because a database rule refuses it once it is stale (the word
+pick), or (b) is a **`runTransaction`** because two clients could plausibly race for the same
+write and correctness requires a compare-and-swap. Every transaction
 below computes its result **entirely from the `current` value the transaction callback
 receives**, never from an outer-scope/stale React snapshot — this is what makes retries safe.
 
@@ -139,7 +140,7 @@ receives**, never from an outer-scope/stale React snapshot — this is what make
 | lobby (`waiting`) | any client | `players/{uid}` | existing generic `runTransaction` guarded on `cur == null` (unchanged, `Game.jsx:251`) | — |
 | lobby | host | `games/{id}` (`status`, `round`, …) | plain `update()` from `handleNStart` → `cfg.startRound(players)` (existing generic code, unchanged) | Two host tabs double-clicking START both write the *same* deterministic initial shape — harmless. |
 | choosing | **artist** | `games/{id}` → `round.options`, `round.endsAt` | `runTransaction` guarded on `cur.round.phase==='choosing' && cur.round.artist===myUid && !cur.round.options` | Prevents a delayed/stale write from a *previous* artist turn (see race below) from landing after the host has already skipped past it. |
-| choosing | **artist** | `games/{id}` → `round.commitment`, `round.wordPattern`, `round.phase:'drawing'`, `round.endsAt` | `runTransaction` guarded on `cur.round.phase==='choosing' && cur.round.artist===myUid`, plus a local `pickedRef` guard against a double-fire from the *same* client (button click racing the auto-pick timer) | **RACE (flagged):** if this were a plain `update()` instead of a transaction, a network-delayed pick from an artist whose turn was *just skipped* by the host (see next row) could land afterwards and clobber the *new* artist's round. The `artist===myUid` guard makes a stale write a no-op. |
+| choosing | **artist** | `games/{id}/round` → `startedAt` and `options` (unchanged), `commitment`, `accept`, `wordPattern`, `phase:'drawing'`, `endsAt`, `drawStartedAt`, `drawMs` | plain `update()`, plus a local `pickedRef` guard against a double-fire from the *same* client (button click racing the auto-pick timer). It waits for the artist's own options transaction (row above) to be answered first. | **Why not a transaction:** the canvas opens before the server answers, and the SDK cancels a waiting `runTransaction` when the same phone writes under it, which every stroke does. If anyone else had written in the room meanwhile, the pick was lost, silently after two strokes. **RACE (flagged):** a network-delayed pick from an artist whose turn was *just skipped* by the host (see next row) must not clobber the *new* artist's round. The rule on `round/commitment` refuses the whole update unless the round is still choosing, has the same artist and has the same `startedAt`. |
 | choosing | **host** (manual button) | `games/{id}` → whole `round` (via `nextRoundState`, deltas `{}`) | `runTransaction` guarded on `cur.round.phase==='choosing'` | Visible only once `now() >= (round.endsAt||0) + SKIP_CHOOSING_GRACE_MS` (5 s) — this grace is deliberately *longer* than the artist's own auto-pick deadline so a legitimately-connected-but-slightly-slow artist's auto-pick always wins the race in normal conditions; only a truly stalled/offline artist ever sees the host's button fire first. **Host==artist overlap:** if the host is also the stalled artist, they can skip their own turn — harmless, forfeits only their own draw. |
 | drawing | **artist** (only) | `round/strokes/{pushId}` | `push()`, unguarded (single writer) | — |
 | drawing | **artist** | `round/strokes/{lastKey}` | `remove()` (undo) | Removes the *single* most-recently-pushed key — since strokes are ~100 ms segments, undo may only remove part of one continuous pen stroke. Intentional v1 simplification (matches base PRD wording literally: "removes its own last stroke key"). |
@@ -703,7 +704,7 @@ The 250 ms tick is what makes the countdown UI re-render; `now()` itself is chea
   effect publishes them within one render tick — this state is only visible on a slow connection
   or to other seats for a beat). Once options exist: 3 buttons showing each candidate's raw word
   (only the artist ever sees the plaintext at this stage — legitimate, they're about to draw it).
-  Clicking one calls the pick-word transaction (§2). Local `pickedRef` guard prevents a double
+  Clicking one sends the word pick (§2). Local `pickedRef` guard prevents a double
   submit (button click racing the auto-pick timer, §2).
 - **Everyone else:** "《artist name》 IS CHOOSING A WORD…" + the same countdown.
 - **Host, when stalled** (`now() >= (round.endsAt||0) + SKIP_CHOOSING_GRACE_MS`): a "SKIP ROUND"
