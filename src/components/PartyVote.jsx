@@ -118,16 +118,15 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
                 <span className="flex-1 min-w-0 space-y-1">
                   <span className={cn('block font-pixel text-[11px] leading-snug', waiting ? 'text-retro-dim' : 'text-retro-text')}>{cfg.label}</span>
                   <span className={cn('line-clamp-2 font-mono text-[11px]', waiting ? 'text-retro-dim' : 'text-retro-text')}>{cfg.desc}</span>
-                  {waiting ? (
-                    <span className="block font-mono text-[10px] text-retro-text">
-                      {card.fit === 'short' ? `needs ${card.short} more ${card.short === 1 ? 'player' : 'players'}` : `for up to ${cfg.maxPlayers} players`}
-                    </span>
-                  ) : (
-                    <span className="block font-mono text-[10px] text-retro-dim">
-                      {card.fit === 'rotate' ? '2 play · winner stays' : `all ${n} play`}
-                      {cfg.durationMin != null && ` · about ${cfg.durationMin} min`}
-                    </span>
-                  )}
+                  <span className={cn('block font-mono text-[10px]', waiting ? 'text-retro-text' : 'text-retro-dim')}>
+                    {{
+                      short: `needs ${card.short} more ${card.short === 1 ? 'player' : 'players'}`,
+                      over: `for up to ${cfg.maxPlayers} players`,
+                      rotate: '2 play · winner stays',
+                      all: `all ${n} play`,
+                    }[card.fit]}
+                    {!waiting && cfg.durationMin != null && ` · about ${cfg.durationMin} min`}
+                  </span>
                   {card.by.length > 0 && (
                     <span className="block font-mono text-[10px] text-retro-dim truncate">{card.by.map(uid => (uid === myUid ? 'you' : nameOf(uid))).join(', ')} suggested this</span>
                   )}
