@@ -20,7 +20,6 @@ import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import useBusy from '@/hooks/useBusy'
 
-
 const INITIAL_VIEW = {
   blobs: {
     X: { x: 0.3, y: 0.5, vx: 0, vy: 0, alive: true },
