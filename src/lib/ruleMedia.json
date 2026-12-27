@@ -788,7 +788,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "0059945dc51d",
+      "sourceHash": "1bee10dbb8a8",
       "assetHash": "c33c80d2e0dc"
     },
     "battleship": {
@@ -1096,7 +1096,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "de67b0ee0900",
+      "sourceHash": "59fb51045977",
       "assetHash": "079cffe3bf5c"
     },
     "breakthrough": {
@@ -1288,7 +1288,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "50bf4f3ba40c",
+      "sourceHash": "38b54e6a2ce4",
       "assetHash": "cea8f93b7ff3"
     },
     "chainreaction": {
@@ -1480,7 +1480,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "29f7cd726c72",
+      "sourceHash": "d91e1927d786",
       "assetHash": "9146e9c8bba5"
     },
     "chainreaction6": {
@@ -1672,7 +1672,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "29f7cd726c72",
+      "sourceHash": "d91e1927d786",
       "assetHash": "801a1a9bbdb5"
     },
     "checkers": {
@@ -2099,7 +2099,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "fc434cc02986",
+      "sourceHash": "d2af615114b3",
       "assetHash": "efd6d85a16a8"
     },
     "connectfour": {
@@ -2330,7 +2330,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "a382bcb333f0",
+      "sourceHash": "3d7dad1c4bd3",
       "assetHash": "a7aee2208d45"
     },
     "connectfourpop": {
@@ -2522,7 +2522,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "a382bcb333f0",
+      "sourceHash": "3d7dad1c4bd3",
       "assetHash": "484d76597853"
     },
     "dice": {
@@ -2712,7 +2712,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f422bcd65267",
+      "sourceHash": "275e4615ae14",
       "assetHash": "a6ebd23b4263"
     },
     "dice-big": {
@@ -2902,7 +2902,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f422bcd65267",
+      "sourceHash": "275e4615ae14",
       "assetHash": "5dcd24bb84df"
     },
     "dotsandboxes": {
@@ -3094,7 +3094,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "dd9e8b9ba81d",
+      "sourceHash": "1ae76a698307",
       "assetHash": "366e38a8a99e"
     },
     "dotsandboxes4": {
@@ -3286,7 +3286,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "dd9e8b9ba81d",
+      "sourceHash": "1ae76a698307",
       "assetHash": "e2242098c5b5"
     },
     "fibbage": {
@@ -3655,7 +3655,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "afff0eaa3b81",
+      "sourceHash": "9f51af59d32a",
       "assetHash": "93c26dda4e6f"
     },
     "hangwoman": {
@@ -4079,7 +4079,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "829714b56bba",
+      "sourceHash": "6afd72f540d5",
       "assetHash": "5e813fe8132e"
     },
     "kamisado": {
@@ -4271,7 +4271,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "dfd169f71f5b",
+      "sourceHash": "9ab32414468d",
       "assetHash": "11966068c0c8"
     },
     "loa": {
@@ -4463,7 +4463,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "87dad0d80b26",
+      "sourceHash": "164f0437860a",
       "assetHash": "81c264c75a57"
     },
     "mancala": {
@@ -5119,7 +5119,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "205744f15325",
+      "sourceHash": "66e3113bb4ec",
       "assetHash": "1506a07a34a7"
     },
     "orderchaos": {
@@ -5310,7 +5310,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "cc416afe1358",
+      "sourceHash": "6749c576c88b",
       "assetHash": "049675d8a9e3"
     },
     "pacmac": {
@@ -5724,7 +5724,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "eb1102ccbbb8",
+      "sourceHash": "b8030ed1b9c1",
       "assetHash": "d190914c0e06"
     },
     "pairs4": {
@@ -5920,7 +5920,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "eb1102ccbbb8",
+      "sourceHash": "b8030ed1b9c1",
       "assetHash": "185fa133fe74"
     },
     "pong": {
@@ -6208,7 +6208,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b242aeea0dfa",
+      "sourceHash": "fc3b065e15b4",
       "assetHash": "8749f051d443"
     },
     "reaction": {
@@ -6534,7 +6534,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "44e47de0ff76",
+      "sourceHash": "e1647ac114aa",
       "assetHash": "9fefa7b49b6c"
     },
     "sim": {
@@ -6725,7 +6725,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "9c90eceb7ad4",
+      "sourceHash": "ea399219934c",
       "assetHash": "f06d1a777192"
     },
     "simon": {
@@ -7155,7 +7155,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "947652cbef8e",
+      "sourceHash": "b7652e91eb5e",
       "assetHash": "602b47b7881d"
     },
     "spaceduel": {
@@ -8099,7 +8099,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "13a437d0cbc8",
+      "sourceHash": "f422ce408fca",
       "assetHash": "20fc892aa5de"
     },
     "visualmemory": {
@@ -8683,7 +8683,7 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "142660121850",
+      "sourceHash": "26c50ca8ab20",
       "assetHash": "ea008dca7ad9"
     }
   },
