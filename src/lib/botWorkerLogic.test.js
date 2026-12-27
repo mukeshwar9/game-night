@@ -1,3 +1,5 @@
+// Intent: a Hard bot's search must not freeze the screen, and the bot must still
+// move, with the same search, when a worker cannot answer (pull request 43).
 import { describe, it, expect, vi } from 'vitest'
 import { createBotClient, usesBotWorker, WORKER_BOT_TYPES } from './botWorkerLogic'
 import { botDifficulties } from './demoBots'
