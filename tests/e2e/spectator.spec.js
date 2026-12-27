@@ -25,6 +25,18 @@ test('a spectator is counted and can react', async ({ browser }) => {
     }
   })
 
+  // Intent: on a 360 px wide phone the count was drawn under the full screen button.
+  await test.step('on a narrow phone the room code and the count end before the full screen button', async () => {
+    await alice.page.setViewportSize({ width: 360, height: 640 })
+    await alice.page.evaluate(() => document.fonts.ready)
+    const header = alice.page.getByTestId('room-header')
+    const button = await header.getByTestId('focus-enter').boundingBox()
+    for (const text of [alice.page.url().split('/').pop(), '1 WATCHING']) {
+      const { x, width } = await header.getByText(text, { exact: true }).boundingBox()
+      expect(x + width, `right edge of ${text}`).toBeLessThanOrEqual(button.x)
+    }
+  })
+
   await test.step("the spectator's reaction floats for the players", async () => {
     await carol.page.getByRole('button', { name: /^Send .+ reaction$/ }).first().click()
     await expect(alice.page.getByText('Carol', { exact: true })).toBeVisible({ timeout: 5_000 })
