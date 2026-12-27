@@ -42,7 +42,7 @@
 .gm-spark{--k:gm-spark;transform-origin:80px 34px}
 @keyframes gm-spark{0%,30%,100%{transform:scale(1) rotate(0)}44%{transform:scale(.3) rotate(-20deg)}52%{transform:scale(1.35) rotate(15deg)}64%{transform:scale(1) rotate(0)}}
 /* round 2: generic loops (fill-box origins) for the 30-game set */
-.gm-pulse,.gm-bob,.gm-wig,.gm-flip,.gm-nudge,.gm-fade,.gm-paddle,.gm-lookup,.gm-draw,.gm-drawy,.gm-drop2,.gm-hit2,.gm-puck,.gm-bumpl2,.gm-bumpr2,.gm-grow{transform-box:fill-box;transform-origin:50% 50%}
+.gm-pulse,.gm-bob,.gm-wig,.gm-flip,.gm-nudge,.gm-fade,.gm-paddle,.gm-lookup,.gm-draw,.gm-drawy,.gm-drop2,.gm-place,.gm-hit2,.gm-puck,.gm-bumpl2,.gm-bumpr2,.gm-grow{transform-box:fill-box;transform-origin:50% 50%}
 .gm-pulse{--k:gm-pulse}
 @keyframes gm-pulse{0%,30%,100%{transform:scale(1)}44%{transform:scale(.82)}54%{transform:scale(1.14)}66%{transform:scale(1)}}
 .gm-bob{--k:gm-bob}
@@ -104,3 +104,6 @@
 @keyframes gm-swing { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(6deg); } 70% { transform: rotate(-6deg); } }
 .gm-spark2 { --k: gm-spark2; }
 @keyframes gm-spark2 { 0%, 30%, 100% { transform: scale(1) rotate(0deg); } 44% { transform: scale(0.3) rotate(-20deg); } 54% { transform: scale(1.3) rotate(15deg); } 66% { transform: scale(1) rotate(0deg); } }
+/* Falls from above and stops short of the row under it. */
+.gm-place{--k:gm-place;--e:linear}
+@keyframes gm-place{0%,20%{transform:translateY(-12px);animation-timing-function:cubic-bezier(.5,0,.9,.4)}40%{transform:translateY(0)}45%{transform:translateY(-4px)}50%,85%{transform:translateY(0)}100%{transform:translateY(-12px)}}

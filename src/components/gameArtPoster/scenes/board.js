@@ -121,7 +121,7 @@ export default {
     const under = `<path d="M26 -10V170M62 -10V170M98 -10V170M134 -10V170M-10 26H170M-10 62H170M-10 98H170M-10 134H170" stroke="${dark(g, 0.3)}" stroke-width="4"/>`
     const stone = (x, y, r, col) => `${circle(x, y, r, col)}${circle(r1(x - r * 0.32), r1(y - r * 0.34), r1(r * 0.24), lite(col, 0.5))}`
     const row = [26, 62, 98, 134].map((x) => stone(x, 126, 17, INK)).join('')
-    const hero = `${row}<g class="gm gm-drop2">${stone(80, 50, 38, INK)}</g>`
+    const hero = `${row}<g class="gm gm-place">${stone(80, 50, 38, INK)}</g>`
     return { under, hero, over: ln('M32 30l-10 -8M128 30l10 -8M80 4V-2', 5) }
   },
 
