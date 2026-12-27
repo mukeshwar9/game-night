@@ -4,7 +4,9 @@
 // SUGGEST A GAME adds a card and DEAL 3 MORE swaps them. The host keeps the
 // full list below."
 // Intent (steady list): a vote must not move the host's full list, "so a tap
-// opens the game it was aimed at".
+// opens the game it was aimed at". Nor must a new deal: "the host's game list
+// keeps its height when the three vote cards are dealt again, after someone
+// joins or stays away, or on DEAL 3 MORE."
 import { test, expect } from '@playwright/test'
 import { completeOnboarding, expectNoPageErrors, newPlayer, onboard, ROOM_URL } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
@@ -165,7 +167,8 @@ test('three players vote on the next game', async ({ browser, request }) => {
       await expect(p.page.getByTestId('party-vote-count')).toHaveText('tap one to vote')
       expect(await types(p.page)).not.toContain('connectfour')
     }
-    const [first] = await types(alice.page)
+    // A 2–4P mode is remembered as its base game (partyVoteLogic.test.js), so start one that is its own.
+    const first = (await types(alice.page)).find(t => t !== 'chainreaction4')
     await card(bob.page, first).click()
     await alice.page.getByTestId('party-vote-start').click()
     await expect.poll(async () => (await readRoom(request, gameId)).gameType).toBe(first)
@@ -177,6 +180,72 @@ test('three players vote on the next game', async ({ browser, request }) => {
 
   expectNoPageErrors(...all)
   for (const p of all) await p.context.close()
+})
+
+test("a new deal never moves the host's list", async ({ browser, request }) => {
+  const alice = await newPlayer(browser, { viewport: PIXEL_4A })
+  const bob = await newPlayer(browser)
+  const carol = await newPlayer(browser)
+  const page = alice.page
+  await onboard(page, 'Alice')
+  await page.getByTestId('start-party').click()
+  await page.waitForURL(ROOM_URL)
+  const url = page.url()
+  await joinParty(bob.page, url, 'Bob')
+  await expect(cards(page)).toHaveCount(3)
+
+  // The next deal is random, so each step starts from cards that make it move the
+  // list unless the lobby holds it.
+  const table = async (dealt) => {
+    const at = `${DB_ORIGIN}/games/${url.split('/').pop()}/vote/cards.json?ns=${NS}`
+    expect((await request.put(at, { headers: { Authorization: 'Bearer owner' }, data: JSON.stringify(dealt) })).ok()).toBe(true)
+    await expect.poll(() => types(page)).toEqual(dealt)
+  }
+  const goneFrom = (dealt) => expect.poll(async () => {
+    const now = await types(page)
+    return now.length === 3 && !now.some(t => dealt.includes(t))
+  }).toBe(true)
+  // Every place the list has been in, frame by frame: a card that is gone until
+  // the next deal moves it for three seconds only.
+  await page.evaluate(() => {
+    const top = (selector) => document.querySelector(selector).getBoundingClientRect().top
+    window.listPlaces = new Set()
+    const look = () => {
+      window.listPlaces.add(Math.round(top('[data-testid="party-group-all"] [data-game]') - top('[data-testid="party-vote"]')))
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  const places = () => page.evaluate(() => [...window.listPlaces])
+  const still = await places()
+  expect(still).toHaveLength(1)
+
+  await test.step('a third friend joins, and three games for two are replaced', async () => {
+    const forTwo = ['quiver', 'onitama', 'stickyfingers'] // descriptions of two lines
+    await table(forTwo)
+    await joinParty(carol.page, url, 'Carol')
+    await goneFrom(forTwo)
+    expect(await places()).toEqual(still)
+  })
+
+  await test.step('DEAL 3 MORE', async () => {
+    const dealt = ['chopchop', 'darts', 'bamboozle'] // two lines again
+    await table(dealt)
+    await bob.page.getByRole('button', { name: 'DEAL 3 MORE' }).click()
+    await goneFrom(dealt)
+    expect(await places()).toEqual(still)
+  })
+
+  await test.step('she stays away, and two games for three are replaced', async () => {
+    await table(['reaction', 'herd', 'fibbage'])
+    await carol.page.goto('/')
+    await expect(page.getByText('DEALING…')).toHaveCount(2)
+    await goneFrom(['herd', 'fibbage'])
+    expect(await places()).toEqual(still)
+  })
+
+  expectNoPageErrors(alice, bob, carol)
+  for (const { context } of [alice, bob, carol]) await context.close()
 })
 
 // Intent (speed hunt): a deal the database refuses is not retried in a tight loop.

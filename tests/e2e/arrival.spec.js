@@ -136,7 +136,7 @@ test('alone in a party: a warm-up while friends arrive, and a clear cue when one
 
 // Intent: a friend joining, stepping away or returning never moves what
 // the party lobby's host is aiming at, and NAME IS HERE! covers the title row.
-test('a party lobby stays still as friends join, step away and return', async ({ browser, request }) => {
+test('a party lobby stays still as friends join, step away and return', async ({ browser }) => {
   test.setTimeout(180_000)
   const phone = { viewport: { width: 393, height: 851 }, hasTouch: true, isMobile: true }
   const players = await Promise.all([1, 2, 3, 4].map(() => newPlayer(browser, phone)))
@@ -161,14 +161,7 @@ test('a party lobby stays still as friends join, step away and return', async ({
   await test.step('the banner covers the title row whole, and clearing it moves nothing', async () => {
     await joinViaInvite(friends[0].page, url, names[0])
     await expect(banner).toHaveText('MIGHTY OTTER IS HERE!')
-    // A random deal can swap in a card a description line taller, which moves the
-    // list on its own. These three fit two to four people and are one height, so
-    // no deal happens again and only the lobby's own rows are under test.
     await expect(lobby.locator('[data-card]')).toHaveCount(3)
-    const cards = ['minesweeper', 'pulprush', 'reaction']
-    const seeded = await request.put(`${DB_ORIGIN}/games/${url.split('/').pop()}/vote/cards.json?ns=${NS}`, { headers: { Authorization: 'Bearer owner' }, data: JSON.stringify(cards) })
-    expect(seeded.ok()).toBe(true)
-    await expect.poll(() => lobby.locator('[data-card]').evaluateAll(els => els.map(e => e.dataset.card))).toEqual(cards)
     // seat-pop scales the banner, so wait for it to settle at full size.
     await banner.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)))
     const cover = await banner.boundingBox()

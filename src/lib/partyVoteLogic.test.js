@@ -2,10 +2,12 @@
 // present and avoid the last few played. Everyone taps one […]; the host starts
 // the winner or breaks a tie. SUGGEST A GAME adds a card and DEAL 3 MORE swaps
 // them."
+// Intent (steady list): the host's game list keeps its height when the cards
+// are dealt again, so the table always takes the room of three dealt cards.
 import { describe, it, expect } from 'vitest'
 import { GAME_TYPES } from './games'
 import { playableAt } from './partyLogic'
-import { closeVote, redeal, refreshDeal, tableCards, tally } from './partyVoteLogic'
+import { closeVote, redeal, refreshDeal, tableCards, tally, withOpenPlaces } from './partyVoteLogic'
 
 const cfg = (type) => GAME_TYPES.find(g => g.type === type)
 // Deterministic draws that still walk the whole pool.
@@ -58,6 +60,29 @@ describe('dealing', () => {
     expect(next.extra).toEqual({ b: 'fibbage' })
     expect(next.picks).toEqual({ b: 'fibbage' })
     expect(next.cards).not.toContain('fibbage')
+  })
+})
+
+describe('a table that never changes height', () => {
+  it('a new deal leaves out a suggested game, which has a card already', () => {
+    const vote = { cards: ['quiver', 'onitama', 'pong'], extra: { a: 'trivia', b: 'sketch', c: 'herd' } }
+    const rng = rolls()
+    for (let i = 0; i < 40; i++) {
+      const shown = tableCards(refreshDeal(vote, GAME_TYPES, 3, rng), GAME_TYPES, 3)
+      expect(shown).toHaveLength(6)
+    }
+  })
+
+  it('keeps a place for a card that stopped fitting, ahead of the suggestions', () => {
+    const vote = { cards: ['herd', 'trivia', 'sketch'], extra: { a: 'connectfour' } }
+    const places = withOpenPlaces(vote, tableCards(vote, GAME_TYPES, 2))
+    expect(places.map(c => c && c.type)).toEqual(['trivia', 'sketch', null, 'connectfour'])
+  })
+
+  it('keeps three places before the first deal, and none once three cards are dealt', () => {
+    expect(withOpenPlaces(null, tableCards(null, GAME_TYPES, 2))).toEqual([null, null, null])
+    const vote = { cards: ['trivia', 'sketch', 'aim'], extra: { a: 'sketch' } }
+    expect(withOpenPlaces(vote, tableCards(vote, GAME_TYPES, 2)).map(c => c && c.type)).toEqual(['trivia', 'sketch', 'aim'])
   })
 })
 
