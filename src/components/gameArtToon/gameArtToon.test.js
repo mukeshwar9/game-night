@@ -2,6 +2,7 @@
 // for has a keyframe, nothing hardcodes a hex colour, and each builder renders.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -10,7 +11,7 @@ import { Anim } from './toonKit'
 import { SAMPLE_SCENES } from './builders/sampleScenes'
 import { BUILDERS } from './builders'
 
-const dir = new URL('.', import.meta.url).pathname
+const dir = fileURLToPath(new URL('.', import.meta.url))
 const gameArtSrc = readFileSync(new URL('../GameArt.jsx', import.meta.url), 'utf8')
 const types = [...gameArtSrc.match(/const ART_TYPES = new Set\(\[([\s\S]*?)\]\)/)[1].matchAll(/'([a-z0-9]+)'/g)].map(m => m[1])
 const css = readFileSync(join(dir, 'toon.css'), 'utf8')
