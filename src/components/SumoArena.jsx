@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useRef } from 'react'
 import { BLOB_R, SHRINK_START, START_RADIUS, edgeDanger, outDirection } from '../lib/sumoLogic'
 import { cn } from '@/lib/utils'
+import './arenaLandscape.css'
 
 const pct = (n) => `${n * 100}%`
 
@@ -127,7 +128,7 @@ function Wrestler({ blob, side, opp, lunge, squash }) {
 
 function EdgeBar({ danger, tone, label, end = false }) {
   return (
-    <span className={cn('flex flex-col gap-1 min-w-0', end && 'items-end text-right')}>
+    <span className={cn('arena-r1 arena-bar arena-stack flex flex-col gap-1 min-w-0', end ? 'arena-o items-end text-right' : 'arena-x')}>
       <span className={cn('text-[9px] tracking-widest truncate max-w-full', tone)}>{label}</span>
       <span className="block h-1 w-full bg-retro-border/60 rounded-sm overflow-hidden" aria-hidden="true">
         <span
@@ -180,11 +181,8 @@ const SumoArena = forwardRef(function SumoArena(
   }, [shakeN, shakeMag])
 
   return (
-    <div className="space-y-2 select-none">
-      <div
-        className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 font-pixel mx-auto"
-        style={{ width: 'min(100%, calc(100dvh - 320px))' }}
-      >
+    <div className="arena-frame space-y-2 select-none" style={{ '--arena-rest': '320px' }}>
+      <div className="arena-line arena-as-court grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 font-pixel mx-auto">
         <EdgeBar
           danger={edgeDanger(X, arenaR)}
           tone={mySide === 'X' ? 'text-retro-p1 text-glow-p1' : 'text-retro-p1/80'}
@@ -192,7 +190,7 @@ const SumoArena = forwardRef(function SumoArena(
         />
         <span
           className={cn(
-            'text-[10px] tracking-widest px-2 py-1 rounded border-2 bg-retro-card tabular-nums',
+            'arena-x arena-r2 text-[10px] tracking-widest px-2 py-1 rounded border-2 bg-retro-card tabular-nums',
             shrinking ? 'text-retro-danger border-retro-danger' : 'text-retro-dim border-retro-border',
           )}
           aria-label={`Round time ${fmtTime(t)}`}
@@ -207,16 +205,14 @@ const SumoArena = forwardRef(function SumoArena(
         />
       </div>
 
-      {/* Arena — width is capped by both the container AND the viewport
-          height (min() against a 100dvh-derived budget) so short/landscape
-          phones still see the whole square arena instead of it overflowing. */}
+      {/* Court size, and where everything stands on a sideways phone: arenaLandscape.css. */}
       <div
         ref={ref}
         className={cn(
-          'relative mx-auto rounded-lg border-2 border-retro-border bg-retro-deep overflow-hidden touch-none',
+          'arena-court relative mx-auto rounded-lg border-2 border-retro-border bg-retro-deep overflow-hidden touch-none',
           dim && 'opacity-60',
         )}
-        style={{ aspectRatio: '1 / 1', width: 'min(100%, calc(100dvh - 320px))' }}
+        style={{ aspectRatio: '1 / 1' }}
       >
         <div ref={shakeRef} className="absolute inset-0">
           {/* Vignette: the void around the dohyo darkens toward the corners. */}
@@ -295,8 +291,8 @@ const SumoArena = forwardRef(function SumoArena(
           </div>
         )}
       </div>
-      <p className="text-center font-pixel text-[10px] text-retro-dim leading-relaxed">
-        <span className="kbd-hint">SPACE / ENTER TO PUSH</span><span className="touch-hint">TAP PUSH BELOW</span>
+      <p className="arena-x arena-r6 text-center font-pixel text-[10px] text-retro-dim leading-relaxed">
+        <span className="kbd-hint">SPACE / ENTER TO PUSH</span><span className="touch-hint arena-upright">TAP PUSH BELOW</span>
       </p>
     </div>
   )

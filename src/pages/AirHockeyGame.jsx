@@ -285,30 +285,26 @@ export default function AirHockeyGame({
     : null
 
   return (
-    <div className="space-y-3 [@media(max-height:420px)]:space-y-1.5">
-      <div className="flex items-center justify-center gap-4 font-pixel text-base">
-        <span className="text-retro-p1">{render.scoreX}</span>
-        <span className="text-[8px] text-retro-dim tracking-widest">AIR HOCKEY</span>
-        <span className="text-retro-p2">{render.scoreO}</span>
+    <div className="arena-page arena-lengthways space-y-3 [@media(max-height:420px)]:space-y-1.5" style={{ '--arena-ratio': COURT_H }}>
+      <div className="arena-line flex items-center justify-center gap-4 font-pixel text-base">
+        <span className="arena-x arena-r1 text-retro-p1">{render.scoreX}</span>
+        <span className="arena-upright text-[8px] text-retro-dim tracking-widest">AIR HOCKEY</span>
+        <span className="arena-o arena-r1 text-retro-p2">{render.scoreO}</span>
       </div>
-      {/* In a party room the table also gives up the shell's faces and chat dock (--shell-top / --shell-bottom),
-          so the whole table, own goal included, fits the stage; the vars are unset outside a party room. */}
-      <div className="mx-auto w-full" style={{ maxWidth: 'calc((100dvh - 260px - var(--shell-top, 0px) - var(--shell-bottom, 0px)) / 1.5)' }}>
-        <AirHockeyTable
-          tableRef={tableRef}
-          puck={render.puck}
-          mallets={render.mallets}
-          flash={flash}
-          dim={conn.status !== 'connected'}
-          overlay={overlay}
-        />
-      </div>
-      <p className="text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">
+      <AirHockeyTable
+        tableRef={tableRef}
+        puck={render.puck}
+        mallets={render.mallets}
+        flash={flash}
+        dim={conn.status !== 'connected'}
+        overlay={overlay}
+      />
+      <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">
         DRAG YOUR MALLET · FIRST TO {WIN_SCORE} GOALS · FIRST TO {matchTarget} ROUNDS WINS
       </p>
-      {!opponentOnline && <OfflineNotice label="OPPONENT" />}
+      {!opponentOnline && <OfflineNotice label="OPPONENT" className="arena-x arena-r4" />}
       {!proposal && (
-        <div className="text-center">
+        <div className="arena-o arena-r3 text-center">
           <button
             onClick={handleForfeit}
             disabled={forfeitBusy}

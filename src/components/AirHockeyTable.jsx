@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import './arenaLandscape.css'
 
 // Portrait air-hockey table — DOM/CSS only, themed via retro tokens.
 // Positions arrive normalized in court coords (w=1 × h=1.5); rendered as
@@ -23,13 +24,16 @@ export default function AirHockeyTable({
     <div
       ref={tableRef}
       className={cn(
-        'relative mx-auto rounded-xl border-2 border-retro-border bg-retro-deep overflow-hidden select-none touch-none',
+        'arena-table relative mx-auto rounded-xl border-2 border-retro-border bg-retro-deep overflow-hidden select-none touch-none',
         dim && 'opacity-60',
       )}
       // Portrait 1:1.5 table (width:height) — the height budget converts to a
       // width by dividing, not multiplying (cf. Pong's landscape 3:2 court,
       // which multiplies by 1.5 for the opposite reason).
-      style={{ aspectRatio: '1 / 1.5', width: 'min(100%, calc((100dvh - 260px) / 1.5))' }}
+      // In a party room the table also gives up the shell's faces and chat dock
+      // (--shell-top / --shell-bottom), so the whole table, own goal included,
+      // fits the stage; the vars are unset outside a party room.
+      style={{ aspectRatio: '1 / 1.5', '--table-w': 'min(100%, calc((100dvh - 260px - var(--shell-top, 0px) - var(--shell-bottom, 0px)) / 1.5))' }}
     >
       {/* Center line + circle */}
       <div className="absolute inset-x-0 top-1/2 h-px bg-retro-border/70" />
@@ -86,7 +90,7 @@ export default function AirHockeyTable({
       })}
 
       {overlay && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
+        <div className="arena-level-overlay absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
           {overlay}
         </div>
       )}

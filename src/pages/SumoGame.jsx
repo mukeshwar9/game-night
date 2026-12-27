@@ -331,7 +331,7 @@ export default function SumoGame({
     : null
 
   return (
-    <div className="space-y-3 [@media(max-height:420px)]:space-y-1.5">
+    <div className="arena-page space-y-3 [@media(max-height:420px)]:space-y-1.5">
       <SumoArena
         blobs={render.blobs}
         arenaR={render.arenaR}
@@ -348,10 +348,11 @@ export default function SumoGame({
         gesture="tap"
         text="TAP PUSH TO SHOVE YOUR OPPONENT OFF"
         active={coachActive}
+        className="arena-x arena-r5"
       />
-      <p className="text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">SHRINKING PLATFORM · LAST ONE ON WINS · TAP TO PUSH</p>
-      {!opponentOnline && <OfflineNotice label="OPPONENT" />}
-      <div className={cn('flex justify-center pt-1', roundOver && 'invisible')}>
+      <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim [@media(max-height:420px)]:hidden">SHRINKING PLATFORM · LAST ONE ON WINS · TAP TO PUSH</p>
+      {!opponentOnline && <OfflineNotice label="OPPONENT" className="arena-x arena-r4" />}
+      <div className={cn('arena-o arena-dock arena-thumb flex justify-center pt-1', roundOver && 'invisible')}>
         <button
           data-sumo-push
           disabled={roundOver}
@@ -367,7 +368,7 @@ export default function SumoGame({
         </button>
       </div>
       {!proposal && (
-        <div className="text-center">
+        <div className="arena-o arena-r3 text-center">
           <button
             onClick={handleForfeit}
             disabled={forfeitBusy}

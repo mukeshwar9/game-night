@@ -255,7 +255,7 @@ export default function PuckRushGame({
     : null
 
   return (
-    <div className="space-y-3 [@media(max-height:420px)]:space-y-1.5">
+    <div className="arena-page arena-lengthways space-y-3 [@media(max-height:420px)]:space-y-1.5" style={{ '--arena-ratio': COURT_H }}>
       <PuckRushHud left={render.left} names={names} mySide={mySide} />
       <PuckRushTable
         tableRef={tableRef}
@@ -268,12 +268,12 @@ export default function PuckRushGame({
         overlay={overlay}
         labels={{ [mySide]: 'YOUR HALF', [mySide === 'X' ? 'O' : 'X']: `${names[mySide === 'X' ? 'O' : 'X']}'S HALF` }}
       />
-      <p className="text-center font-pixel text-[8px] text-retro-dim leading-relaxed [@media(max-height:420px)]:hidden">
+      <p className="arena-upright text-center font-pixel text-[8px] text-retro-dim leading-relaxed [@media(max-height:420px)]:hidden">
         PULL A PUCK BACK, LET GO · EMPTY YOUR HALF OF ALL {PUCKS_EACH * 2} · FIRST TO {matchTarget} ROUNDS
       </p>
-      {!opponentOnline && <OfflineNotice label="OPPONENT" />}
+      {!opponentOnline && <OfflineNotice label="OPPONENT" className="arena-x arena-r4" />}
       {!proposal && (
-        <div className="text-center">
+        <div className="arena-o arena-r3 text-center">
           <button
             onClick={handleForfeit}
             disabled={forfeitBusy}

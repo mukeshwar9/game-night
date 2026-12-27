@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { COURT_W, COURT_H } from '../lib/airhockeyLogic'
+import { isTurned, pointOnCourt, stepOnCourt } from '../lib/turnedCourtLogic'
 
 // Captures local mallet TARGET position from pointer drag on the table (plus
 // an arrow/WASD keyboard fallback) — continuous input, not edge-triggered,
@@ -25,6 +26,7 @@ export function useAirhockeyControls(tableRef, mySymbol, enabled = true) {
     y: mySymbol === 'X' ? COURT_H - 0.25 : 0.25,
   })
   const keysRef = useRef(new Set())
+  const turnedRef = useRef(false)
 
   useEffect(() => {
     const el = tableRef.current
@@ -32,10 +34,7 @@ export function useAirhockeyControls(tableRef, mySymbol, enabled = true) {
     const toCourt = (e) => {
       const rect = el.getBoundingClientRect()
       if (!rect.width || !rect.height) return targetRef.current
-      return {
-        x: ((e.clientX - rect.left) / rect.width) * COURT_W,
-        y: ((e.clientY - rect.top) / rect.height) * COURT_H,
-      }
+      return pointOnCourt(rect, e.clientX, e.clientY, COURT_W, COURT_H)
     }
     let dragging = false
     // Overlay buttons inside the table (RETRY / WAIT / CLAIM WIN) keep their
@@ -60,7 +59,11 @@ export function useAirhockeyControls(tableRef, mySymbol, enabled = true) {
 
   useEffect(() => {
     if (!enabled) return
-    const kd = (e) => keysRef.current.add(e.key.toLowerCase())
+    const kd = (e) => {
+      keysRef.current.add(e.key.toLowerCase())
+      const el = tableRef.current
+      if (el) turnedRef.current = isTurned(el.getBoundingClientRect())
+    }
     const ku = (e) => keysRef.current.delete(e.key.toLowerCase())
     window.addEventListener('keydown', kd)
     window.addEventListener('keyup', ku)
@@ -68,18 +71,19 @@ export function useAirhockeyControls(tableRef, mySymbol, enabled = true) {
       window.removeEventListener('keydown', kd)
       window.removeEventListener('keyup', ku)
     }
-  }, [enabled])
+  }, [tableRef, enabled])
 
   const getInput = (dt = SUBSTEP_DT) => {
     const k = keysRef.current
     if (k.size) {
       const step = KEY_SPEED * dt
-      let { x, y } = targetRef.current
-      if (k.has('arrowup') || k.has('w')) y -= step
-      if (k.has('arrowdown') || k.has('s')) y += step
-      if (k.has('arrowleft') || k.has('a')) x -= step
-      if (k.has('arrowright') || k.has('d')) x += step
-      targetRef.current = { x, y }
+      let right = 0, down = 0
+      if (k.has('arrowup') || k.has('w')) down -= step
+      if (k.has('arrowdown') || k.has('s')) down += step
+      if (k.has('arrowleft') || k.has('a')) right -= step
+      if (k.has('arrowright') || k.has('d')) right += step
+      const by = stepOnCourt(turnedRef.current, right, down)
+      targetRef.current = { x: targetRef.current.x + by.x, y: targetRef.current.y + by.y }
     }
     return targetRef.current
   }

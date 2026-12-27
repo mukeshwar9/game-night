@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import './arenaLandscape.css'
 import { COURT_W, COURT_H, PUCK_R, WALL_Y, WALL_HALF, GAP_HALF_W, sideOf } from '../lib/puckrushLogic'
 
 // Puck Rush table — DOM/CSS, themed via retro tokens. Positions arrive in
@@ -15,11 +16,11 @@ const pct = (v, of) => `${(v / of) * 100}%`
 export function PuckRushHud({ left, names, mySide = 'X' }) {
   const order = mySide === 'O' ? ['O', 'X'] : ['X', 'O']
   return (
-    <div className="flex items-center justify-between gap-2 font-pixel">
+    <div className="arena-line flex items-center justify-between gap-2 font-pixel">
       {order.map((side, k) => (
         <div
           key={side}
-          className={cn('flex items-center gap-2 min-w-0', k === 1 && 'flex-row-reverse text-right', side === 'X' ? 'text-retro-p1' : 'text-retro-p2')}
+          className={cn('arena-r1 flex items-center gap-2 min-w-0', k === 1 ? 'arena-o' : 'arena-x', k === 1 && 'flex-row-reverse text-right', side === 'X' ? 'text-retro-p1' : 'text-retro-p2')}
           data-testid={`puckrush-left-${side}`}
           aria-label={`${names[side]}: ${left[side]} pucks left`}
         >
@@ -88,18 +89,18 @@ export default function PuckRushTable({
       ref={tableRef}
       data-testid="puckrush-table"
       className={cn(
-        'relative mx-auto rounded-2xl border-4 border-retro-text bg-retro-deep overflow-hidden select-none touch-none shadow-[0_4px_0_rgb(var(--c-structure))]',
+        'arena-table arena-lip relative mx-auto rounded-2xl border-4 border-retro-text bg-retro-deep overflow-hidden select-none touch-none shadow-[0_4px_0_rgb(var(--c-structure))]',
         dim && 'opacity-60',
       )}
-      style={{ aspectRatio: `${COURT_W} / ${COURT_H}`, width: `min(100%, calc((100dvh - 400px) / ${COURT_H}))` }}
+      style={{ aspectRatio: `${COURT_W} / ${COURT_H}`, '--table-w': `min(100%, calc((100dvh - 400px) / ${COURT_H}))` }}
     >
       {/* Halves, tinted in their owner's colour */}
       <div className={cn('absolute inset-x-0 top-0 h-1/2', tint[top])} />
       <div className={cn('absolute inset-x-0 bottom-0 h-1/2', tint[bottom])} />
       <div className="absolute inset-x-0 top-0 h-1.5 bg-retro-text/10" />
       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[31%] aspect-square rounded-full border-2 border-retro-card" />
-      <span className={cn('absolute left-2 font-pixel text-[7px] opacity-75 pointer-events-none', ink[top])} style={{ top: '43%' }}>{labels[top]}</span>
-      <span className={cn('absolute right-2 font-pixel text-[7px] opacity-75 pointer-events-none', ink[bottom])} style={{ top: '54%' }}>{labels[bottom]}</span>
+      <span className={cn('arena-label-far absolute left-2 font-pixel text-[7px] opacity-75 pointer-events-none', ink[top])} style={{ top: '43%' }}>{labels[top]}</span>
+      <span className={cn('arena-label-near absolute right-2 font-pixel text-[7px] opacity-75 pointer-events-none', ink[bottom])} style={{ top: '54%' }}>{labels[bottom]}</span>
 
       {/* The gap: the only way across */}
       <div
@@ -161,11 +162,11 @@ export default function PuckRushTable({
           <div key={i} className="absolute inset-0 pointer-events-none" style={layer(p.x, p.y)}>
             <div
               className={cn(
-                'absolute left-0 top-0 rounded-full border-2 border-retro-text transition-colors duration-fast',
+                'arena-puck absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-retro-text transition-colors duration-fast',
                 side === 'X' ? 'bg-retro-p1' : 'bg-retro-p2',
                 isHeld ? 'shadow-[0_0_0_4px_rgb(var(--c-cta)/0.55)]' : 'shadow-[0_3px_0_rgb(var(--c-text)/0.3)]',
               )}
-              style={{ width: pct(PUCK_R * 2, COURT_W), aspectRatio: '1', transform: 'translate(-50%, -50%)' }}
+              style={{ width: pct(PUCK_R * 2, COURT_W), aspectRatio: '1' }}
             >
               <div className="absolute inset-[26%] rounded-full bg-retro-card/50" />
             </div>
@@ -174,7 +175,7 @@ export default function PuckRushTable({
       })}
 
       {overlay && (
-        <div data-testid="puckrush-overlay" className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
+        <div data-testid="puckrush-overlay" className="arena-level-overlay absolute inset-0 flex flex-col items-center justify-center gap-2 bg-retro-bg/70 backdrop-blur-[1px]">
           {overlay}
         </div>
       )}
