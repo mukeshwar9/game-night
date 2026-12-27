@@ -1,6 +1,6 @@
 // POP POSTER on the Games screen. Intents: it is the default look; a drawing
 // moves gently only while on screen; small pictures hold still; and reduced
-// motion holds every picture still.
+// motion holds every picture still unless the player turned motion back on.
 import { expect, test } from '@playwright/test'
 
 async function openCatalog(page, view) {
@@ -39,4 +39,13 @@ test('reduced motion holds a large tile still', async ({ page }) => {
   await tile.scrollIntoViewIfNeeded()
   await expect(tile).toHaveAttribute('data-live', '1')
   expect(await runningLoops(tile)).toBe(0)
+})
+
+test('motion turned on in Settings outranks the system wish to reduce it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => localStorage.setItem('retro-motion', 'full'))
+  await openCatalog(page, 'detailed')
+  const tile = art(page, 'reversi')
+  await tile.scrollIntoViewIfNeeded()
+  await expect.poll(() => runningLoops(tile)).toBeGreaterThan(0)
 })
