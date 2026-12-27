@@ -1,6 +1,7 @@
-// Game-art style pref: CUT PAPER (default) and TOON (both drawn for every game,
-// scripts/cut-paper-art/ + src/components/gameArtToon/), PIXEL SCENE
-// (scripts/pixel-art/, `npm run art:pixel`) or ICONS (the mono game icon).
+// Game-art style pref: POP POSTER (default, src/components/gameArtPoster/), CUT
+// PAPER and TOON (all three gently animated; scripts/cut-paper-art/ +
+// src/components/gameArtToon/), PIXEL SCENE (scripts/pixel-art/,
+// `npm run art:pixel`) or ICONS (the mono game icon).
 // Local-only like the other display prefs. The retired pixel OBJECT and CAST
 // styles migrate to the default; any other stored id not listed here (e.g. the
 // retired 'png' BOLD and 'svg' SOFT) reads back as the default too.
@@ -8,6 +9,7 @@
 import { useSyncExternalStore } from 'react'
 
 export const ART_STYLES = [
+  { id: 'poster', label: 'POP POSTER' },
   { id: 'cutpaper', label: 'CUT PAPER' },
   { id: 'toon', label: 'TOON' },
   { id: 'scene', label: 'PIXEL SCENE' },
@@ -17,7 +19,7 @@ export const ART_STYLES = [
 // Pixel styles → native sprite size (public/game-art/pixel/<style>/<type>.png).
 export const PIXEL_ART_SIZES = { scene: 64 }
 
-export const DEFAULT_ART_STYLE = 'cutpaper'
+export const DEFAULT_ART_STYLE = 'poster'
 
 const STYLE_IDS = new Set(ART_STYLES.map(s => s.id))
 
