@@ -79,7 +79,7 @@ the lobby, READY, the countdown and the results.
   stats are client-written; `vx` and `sq` are optional so an older build's report still decodes.
 - The page listens to `round/stats` itself; the room listener holds back stats-only changes so the room
   tree re-renders at most every `HOT_STATS_INTERVAL_MS` for them (`roomFeedLogic.js`).
-- A report writes only the fields the room does not hold yet (`changedFields`), about four of its 21. The
+- A report writes only the fields the room does not hold yet (`changedFields`), about six of its 23. The
   database checks the room's rules once per field, so whole reports from four riders queue up on the emulator
   and reach the other phone seconds late.
 - Every phone stops reporting once the race can end (`raceCanEnd`): the round ends in a transaction on the
