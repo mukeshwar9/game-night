@@ -2,8 +2,8 @@
 // birdseyeCore.js — the planck-free half of BIRDSEYE: the flock, materials,
 // the World 1 forts, shot quantisation, scoring/stars and the online duel's
 // turn rules. Kept apart from birdseyeLogic.js (which pulls in the ~48 KB
-// physics engine) because games.js sits in the entry bundle and may only
-// import this file — the same split as animalStackCore.js.
+// physics engine) so that src/lib/gameSetup/birdseye.js can start a room
+// without downloading it — the same split as animalStackCore.js.
 
 export const VMAX = 27 // m/s launch speed at 100% power
 export const SLING = { x: 0, y: 2.25 }

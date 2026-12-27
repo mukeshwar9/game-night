@@ -39,8 +39,8 @@ Vitest suite covering: index helpers and box/edge adjacency (every box appears i
 ### `src/components/DotsAndBoxesBoard.jsx`
 Props `{ board, boxes, onMove, disabled, currentTurn }`, following the `ConnectFourBoard.jsx` patterns (X=`retro-p1` / O=`retro-p2` — cyan/pink in the default theme). A 9×9 CSS grid renders dots, edges, and boxes from one loop. Each edge is a thin visible line inside a **32px touch target** (the button overflows the 14px cross-axis track). Claimed boxes get an owner-tinted background and a glowing owner letter entering via the `box-claim` keyframe (`src/index.css`). A box-count bar (`X n — n O`) sits under the grid.
 
-### `src/lib/games.js` — registry entry + hooks
-The `dotsandboxes` entry supplies `boardSize: DB_EDGE_COUNT`, the occupied-edge `getMoveIndex`, `DotsAndBoxesBoard`, badge `DB`, icon/desc, and the two hooks:
+### `src/lib/games.js` and `src/lib/gameSetup/dotsAndBoxes.js` — registry entry + hooks
+The `dotsandboxes` entry in `games.js` supplies `DotsAndBoxesBoard`, badge `DB` and icon/desc. Its setup module supplies `boardSize: DB_EDGE_COUNT`, the occupied-edge `getMoveIndex`, and the two hooks:
 - `applyMove({ board, game, index, symbol })` → builds the full Firebase patch via `applyEdgeMove` (`board`, `boxes`, and a `currentTurn` that stays on `symbol` when ≥1 box completed) plus the result from `getDotsAndBoxesWinner(boxes)`. When this hook is present, `Game.jsx` delegates the entire move to it.
 - `boardProps(game)` → `{ boxes: normalizeBoard(game.boxes, DB_BOX_COUNT) }`, spread onto the board component.
 

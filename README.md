@@ -150,7 +150,7 @@ Every visitor is signed in **anonymously** with Firebase Auth on boot — a real
 
 Firebase Realtime Database holds every room at `games/{gameId}`; security rules are the trust boundary, and two Cloud Functions (room cleanup, verified results) run server-side.
 
-- **Turn-based games** are registry entries (`src/lib/games.js` → `GAME_TYPES`): board size, move validation, win detection, a lazily loaded board component. Non-standard turn shapes use the `applyMove`/`boardProps` hooks; variants declare `variantOf` to appear in the mode chooser, and `hidden` takes a game out of every list. Custom games declare a lazy `Page` that `Game.jsx` renders from the registry.
+- **Turn-based games** are registry entries (`src/lib/games.js` → `GAME_TYPES`): a lazily loaded board component, and a `setup` module in `src/lib/gameSetup/` (board size, move validation, win detection, starting state) that loads with the game. Non-standard turn shapes use the `applyMove`/`boardProps` hooks there; variants declare `variantOf` to appear in the mode chooser, and `hidden` takes a game out of every list. Custom games declare a lazy `Page` that `Game.jsx` renders from the registry.
 - **Room shell** — `src/pages/Game.jsx` plus hooks in `src/hooks/room/` (session and seat claims, per-connection presence, proposal handshake, abandon recovery, back guard, floats, Pig's seed protocol). The match-end rule lives in `src/lib/matchRules.js`, shared with the results function.
 - **Code-split** — every route except Home, every game page and board, the Wordle dictionary, framer-motion and qrcode load on demand; `lazyWithRetry` reloads once when an old tab asks for a chunk a newer deploy removed. CI enforces an entry-bundle budget.
 - **Hidden information** never sits in the room in plaintext. Two primitives: salted SHA-256 commit–reveal (`src/lib/commit.js`: Hangwoman, Two Truths, Bluff Battle, Wavelength, Herd Mind, Code Words) and per-player sealing (`src/lib/sealed.js`, Web Crypto ECDH + AES-GCM: Spyfair, Chameleon, Heads Up, Code Words, Just One), where each player publishes a public key and the dealer encrypts one entry per recipient.
@@ -275,8 +275,9 @@ The room/invite/presence layer is game-agnostic. A standard board game is:
 2. A board component in `src/components/`, registered as a lazy `BoardComponent` (`lazyWithRetry`)
 3. An icon in `src/components/GameIcons.jsx` and HOW TO PLAY text in `src/lib/rules.js`
 4. One `GAME_TYPES` entry in `src/lib/games.js` — this drives the catalogue, the switcher, `freshGameState()` and the room shell. Then `npm run art:og` for the game's chat preview picture
+5. A module in `src/lib/gameSetup/` with whatever needs the logic (`boardSize`, `getMoveIndex`, `getWinner`, the starting state), named by the entry's `setup`; `games.js` itself imports no game logic
 
-Non-standard turn shapes supply `applyMove()` and `boardProps()`. Variants add `variantOf`. Bespoke flows (`custom: true`) add a lazy `Page`; party games add `nPlayer: true, minPlayers, maxPlayers`; races add `race: true` and build on `RaceShell`. New room keys go in `FIELD_NULLS` (unless they must survive switches) and in `database.rules.json` with a rules test. Full walkthrough: the `add-a-game` skill.
+Non-standard turn shapes supply `applyMove()` and `boardProps()` in that module. Variants add `variantOf`. Bespoke flows (`custom: true`) add a lazy `Page`; party games add `nPlayer: true, minPlayers, maxPlayers`; races add `race: true` and build on `RaceShell`. New room keys go in `FIELD_NULLS` (unless they must survive switches) and in `database.rules.json` with a rules test. Full walkthrough: the `add-a-game` skill.
 
 ## Project structure
 
@@ -284,6 +285,7 @@ Non-standard turn shapes supply `applyMove()` and `boardProps()`. Variants add `
 src/
   lib/
     games.js                 # THE registry (GAME_TYPES) + freshGameState() + FIELD_NULLS
+    gameSetup/               # per-game hooks and starting state, loaded with the game
     *Logic.js (+ .test.js)   # pure per-game logic — no DOM, no network
     matchRules.js            # match-end rule shared with the results function
     commit.js / sealed.js    # commit–reveal and per-player sealing primitives

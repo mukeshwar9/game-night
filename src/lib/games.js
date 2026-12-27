@@ -68,11 +68,17 @@ const HexBoard = lazyWithRetry(() => import('../components/HexBoard'))
 // its registry entry; until then those fields are absent, so every caller that
 // reads them or calls freshGameState awaits loadGameSetup first (useGameSetup /
 // GameSetupGate in React).
-const setupLoads = new Map() // type -> Promise<config>
+const setupLoads = new Map() // type -> Promise<config>, failed ones kept
+const setupFailed = new Set()
 const setupReady = new Set()
+const setupListeners = new Set()
 
-/** Fetches `type`'s setup (once) and resolves to its full registry entry. */
-export function loadGameSetup(type) {
+/**
+ * The load of `type`'s setup that a render waits on: started once, and kept when
+ * it fails, so rendering again throws the same error to the error boundary
+ * instead of asking for the file over and over.
+ */
+export function gameSetupLoad(type) {
   const cfg = getGameConfig(type)
   if (!cfg.setup || setupReady.has(cfg.type)) return Promise.resolve(cfg)
   let load = setupLoads.get(cfg.type)
@@ -82,13 +88,29 @@ export function loadGameSetup(type) {
       if (!setup) throw new Error(`gameSetup has no entry for ${cfg.type}`)
       Object.assign(cfg, setup)
       setupReady.add(cfg.type)
+      setupListeners.forEach((listener) => listener())
       return cfg
     })
-    // A failed load (offline, a broken chunk) may be retried later.
-    load.catch(() => setupLoads.delete(cfg.type))
+    load.catch(() => setupFailed.add(cfg.type))
     setupLoads.set(cfg.type, load)
   }
   return load
+}
+
+/**
+ * Fetches `type`'s setup (once) and resolves to its full registry entry. For an
+ * action about to build state: a load that failed earlier is tried again.
+ */
+export function loadGameSetup(type) {
+  const cfg = getGameConfig(type)
+  if (setupFailed.delete(cfg.type)) setupLoads.delete(cfg.type)
+  return gameSetupLoad(cfg.type)
+}
+
+/** Calls `listener` each time a setup finishes loading; returns the unsubscribe. */
+export function onGameSetupLoaded(listener) {
+  setupListeners.add(listener)
+  return () => { setupListeners.delete(listener) }
 }
 
 /** Whether `type`'s registry entry is complete (its setup loaded, or none needed). */

@@ -1,6 +1,6 @@
 // Arrows 2-player match flow: round count, who has won, and the room fields a
 // new round starts from. Split from arrowsLogic.js (generator, solver,
-// geometry) so games.js and matchRules.js can load it without that weight;
+// geometry) so gameSetup/arrows.js and matchRules.js can load it without that weight;
 // arrowsLogic.js re-exports everything here.
 
 export const ARROWS_LIVES = 3
@@ -61,7 +61,7 @@ export function arrowsNextRound(game, rng = Math.random) {
   return roundFields(round, rng)
 }
 
-// Fresh round-0 state fragment (used by freshGameState in games.js).
+// Fresh round-0 state fragment (freshGameState's, via gameSetup/arrows.js).
 export function arrowsFreshState(rng = Math.random) {
   return roundFields(0, rng)
 }

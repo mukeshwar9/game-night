@@ -172,6 +172,28 @@ describe('game setup loading', () => {
     expect(fresh.freshGameState('reversi').board).toHaveLength(64)
   })
 
+  // A render that waits on a setup must get the same failed load back: a new one
+  // on every retry would ask for the file again instead of reaching the error
+  // boundary. An action (switch, rematch) may still try again.
+  it('keeps a failed load for renders, and lets the next action retry it', async () => {
+    vi.resetModules()
+    const fresh = await import('./games')
+    const cfg = fresh.getGameConfig('reversi')
+    const real = cfg.setup
+    cfg.setup = vi.fn(() => Promise.reject(new Error('setup chunk is broken')))
+    const landed = vi.fn()
+    fresh.onGameSetupLoaded(landed)
+
+    await expect(fresh.gameSetupLoad('reversi')).rejects.toThrow('setup chunk is broken')
+    await expect(fresh.gameSetupLoad('reversi')).rejects.toThrow('setup chunk is broken')
+    expect(cfg.setup).toHaveBeenCalledTimes(1)
+
+    cfg.setup = real
+    await fresh.loadGameSetup('reversi')
+    expect(fresh.isGameSetupLoaded('reversi')).toBe(true)
+    expect(landed).toHaveBeenCalledTimes(1)
+  })
+
   it('agrees with the logic constants the registry metadata now spells out', async () => {
     const [darts, yacht, susan, updraft, birdseye] = await Promise.all([
       import('./dartsLogic'), import('./yachtLogic'), import('./lazySusanRound'),

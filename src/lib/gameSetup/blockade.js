@@ -15,7 +15,7 @@ export default {
       return -1
     },
     // Full-move applier lives in blockadeLogic (pure, tested) — includes the
-    // trapped-player skip house rule the old inline copy here lacked.
+    // trapped-player skip house rule.
     applyMove: applyBlockadeMove,
     boardProps: (game) => ({
       pawns: { X: game.blockadePawnX ?? BK_START_X, O: game.blockadePawnO ?? BK_START_O },

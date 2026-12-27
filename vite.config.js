@@ -292,8 +292,8 @@ export default defineConfig(({ mode }) => ({
           {
             // Everything under /assets/ is content-hashed, so a cached copy
             // never goes stale; a game opened once keeps working offline.
-            // The cap sits above the build's JS + CSS file count (~500 since
-            // per-game setup moved to src/lib/gameSetup/), so opening every
+            // The cap sits above the build's JS + CSS file count (~500 with
+            // one setup chunk per game, src/lib/gameSetup/), so opening every
             // game never evicts one opened earlier.
             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/') && /\.(js|css)$/.test(url.pathname),
             handler: 'CacheFirst',

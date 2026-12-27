@@ -1,6 +1,7 @@
-// lazySusanRound.js — the part of LAZY SUSAN the registry needs at start-up:
+// lazySusanRound.js — the part of LAZY SUSAN that starting a room needs:
 // seat limits, targets and the fresh round object. Kept apart from
-// lazySusanLogic.js so the entry bundle does not carry the whole sim.
+// lazySusanLogic.js so src/lib/gameSetup/lazySusan.js does not download the
+// whole sim.
 
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 4

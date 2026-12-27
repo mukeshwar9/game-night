@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { ref, update, set as dbSet, runTransaction, serverTimestamp } from 'firebase/database'
 import { pendingRoll, lastRollMatches } from '../lib/diceLogic'
@@ -223,6 +223,11 @@ export default function Game() {
   const prevLobbyGameType = useRef(null)
   const prevLobbyHasOpponent = useRef(false)
 
+  // The room as of the latest snapshot, for a write built after an await: the
+  // one from before it would undo a join or a leave that happened meanwhile.
+  const latestGame = useRef(game)
+  useLayoutEffect(() => { latestGame.current = game }, [game])
+
   const { floats, sendEmote, sendChat, emoteCooldown, chatCooldown, announcement: chatAnnouncement } = useFloats({ game, gameId, mySymbol })
   // The room's game setup (move hooks, startRound, starting state) loads with
   // the game, not the entry (loadGameSetup in games.js): the game area waits
@@ -272,7 +277,7 @@ export default function Game() {
     // match record (and the prev* bookkeeping) until the write settles; the
     // effect re-runs then, or sees the rolled-back state if it was rejected.
     if (movePending) return
-    // The move hooks below (applyMove, rollFace, moveCountKey, boardSize) come
+    // The move hooks below (applyMove, rollFace, boardSize) come
     // with the game's setup; the effect re-runs once it has loaded.
     if (!setupReady) return
     const cfg = getGameConfig(game.gameType)
@@ -712,10 +717,11 @@ export default function Game() {
     try {
       // The new game's starting state comes with its setup chunk.
       await loadGameSetup(newType)
+      const room = latestGame.current
       // Game night: party <-> 2P switches reseat the room (winner stays).
-      const updates = nightSwitchUpdates(game, newType, buildSwitchUpdates(game, newType))
-      await update(ref(db, `games/${gameId}`), game.status === 'waiting'
-        ? partyDuelStart({ cfg: getGameConfig(newType), room: game, updates: lobbySwitchOverrides(updates), stamp: serverTimestamp() })
+      const updates = nightSwitchUpdates(room, newType, buildSwitchUpdates(room, newType))
+      await update(ref(db, `games/${gameId}`), room.status === 'waiting'
+        ? partyDuelStart({ cfg: getGameConfig(newType), room, updates: lobbySwitchOverrides(updates), stamp: serverTimestamp() })
         : updates)
       recordPlay(newType, 'multi')
     } catch { toast.error('SWITCH FAILED — CHECK CONNECTION') }

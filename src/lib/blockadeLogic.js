@@ -196,17 +196,11 @@ export function hasAnyLegalMove(walls, pawns, wallsRemaining, symbol) {
 
 // --- Whole-move applier (house rule: skip a trapped player's turn) --------
 
-// Mirrors the { updates, result } contract the GAME_TYPES registry's
-// `applyMove` hook returns (see src/lib/games.js's 'blockade' entry, which
-// currently duplicates this inline calling applyPawnMove/applyWallMove
-// directly). This version additionally applies the house rule: if the move
-// leaves the OPPONENT with zero legal moves at all (hasAnyLegalMove false —
-// a freak wall-lockout position), currentTurn stays on the mover instead of
-// flipping, so the trapped player's turn is skipped rather than the game
-// freezing on an unclickable board with no pass button.
-// NOTE: games.js's registry entry does not yet call this function (it has
-// its own inline copy without the skip rule) — wiring it in is a one-line
-// change to games.js, outside this file's edit scope.
+// The `applyMove` hook of the 'blockade' setup (src/lib/gameSetup/blockade.js),
+// with one house rule: if the move leaves the OPPONENT with zero legal moves at
+// all (hasAnyLegalMove false — a freak wall-lockout position), currentTurn stays
+// on the mover instead of flipping, so the trapped player's turn is skipped
+// rather than the game freezing on an unclickable board with no pass button.
 export function applyBlockadeMove({ board, game, move, symbol }) {
   const pawns = { X: game.blockadePawnX ?? BK_START_X, O: game.blockadePawnO ?? BK_START_O }
   const wallsRemaining = {

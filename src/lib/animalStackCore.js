@@ -1,7 +1,7 @@
 // animalStackCore.js — the planck-free part of ANIMAL STACK: match sizing,
-// tower seeds, state hashing and the registry's startRound. Kept apart from
-// animalStackLogic.js (which pulls in the ~46 KB physics engine) because
-// games.js is in the entry bundle and must only import this file.
+// tower seeds, state hashing and the room's startRound. Kept apart from
+// animalStackLogic.js (which pulls in the ~46 KB physics engine) so that
+// src/lib/gameSetup/animalStack.js can start a room without downloading it.
 
 export const MAX_SEATS = 4
 
