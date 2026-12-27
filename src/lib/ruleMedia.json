@@ -4954,8 +4954,8 @@
         }
       ],
       "bytes": {
-        "light": 44217,
-        "dark": 38392
+        "light": 43906,
+        "dark": 38173
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -4966,6 +4966,19 @@
         "src/components/GameArtCutPaper.jsx",
         "src/components/IntroCard.jsx",
         "src/components/NumberPad.jsx",
+        "src/components/gameArtPoster/GameArtPoster.jsx",
+        "src/components/gameArtPoster/grounds.js",
+        "src/components/gameArtPoster/posterKit.js",
+        "src/components/gameArtPoster/posterTypes.js",
+        "src/components/gameArtPoster/renderPoster.js",
+        "src/components/gameArtPoster/scenes.js",
+        "src/components/gameArtPoster/scenes/arcade.js",
+        "src/components/gameArtPoster/scenes/board.js",
+        "src/components/gameArtPoster/scenes/party.js",
+        "src/components/gameArtPoster/scenes/puzzles.js",
+        "src/components/gameArtPoster/scenes/reflex.js",
+        "src/components/gameArtPoster/scenes/strategy.js",
+        "src/components/gameArtPoster/scenes/words.js",
         "src/components/gameArtToon/GameArtToon.jsx",
         "src/components/gameArtToon/toonPalette.js",
         "src/hooks/useBotDifficulty.js",
@@ -5017,8 +5030,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "1dc1b136a226",
-      "assetHash": "e3cb6b8cc8f5"
+      "sourceHash": "50c69ddf9c8a",
+      "assetHash": "8c8d44d0b3fe"
     },
     "minesweeper": {
       "w": 338,
