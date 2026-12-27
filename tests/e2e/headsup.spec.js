@@ -14,10 +14,23 @@ async function readRoom(id) {
   return res.json()
 }
 // The room as JSON minus the sealed-box crypto fields (ciphertext, keys, IVs):
-// those are random base64, which a short prompt like "OWL" can appear inside
-// by chance, case-insensitively.
+// those are random base64, where a short prompt can stand between two symbols
+// by chance.
 const CRYPTO_KEYS = new Set(['ct', 'epk', 'iv', 'kid', 'pub'])
 const plainJson = (room) => JSON.stringify(room, (k, v) => (CRYPTO_KEYS.has(k) ? undefined : v))
+const literal = (prompt) => prompt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+// The prompt as a word of its own. Part of a longer word gives nothing away:
+// the room's keys hold UP (`headsup`), CAT (`category`) and KEYS (`sealKeys`),
+// and a room code or an id can hold any short prompt.
+const spelledOut = (prompt) => new RegExp(`(?<![\\p{L}\\p{N}])${literal(prompt)}(?![\\p{L}\\p{N}])`, 'iu')
+// What the guesser can read during the turn. The wait skips the ready screen,
+// which also says YOU'RE GUESSING but comes before any prompt. The game's title
+// is dropped because UP is one of the prompts.
+async function guesserScreen(page) {
+  await expect(page.getByText('the word is hidden from you')).toBeVisible()
+  await expect(page.getByTestId('headsup-card')).toHaveCount(0)
+  return (await page.locator('body').innerText()).replaceAll('HEADS UP', '')
+}
 async function patchRoom(id, patch) {
   await fetch(`${DB}/games/${id}.json?ns=${NS}`, {
     method: 'PATCH', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify(patch),
@@ -56,14 +69,11 @@ test('the guesser never sees the prompt; describers do; GOT IT scores', async ({
     expect(prompt.length).toBeGreaterThan(0)
     await expect(b).toHaveText(prompt)
 
-    await expect(host.page.getByText('YOU’RE GUESSING').or(host.page.getByText("YOU'RE GUESSING"))).toBeVisible()
-    await expect(host.page.getByTestId('headsup-card')).toHaveCount(0)
-    const hostText = (await host.page.locator('body').innerText()).toUpperCase()
-    expect(hostText).not.toContain(prompt.toUpperCase())
+    expect(await guesserScreen(host.page)).not.toMatch(spelledOut(prompt))
 
     // Nothing in the room node spells the prompt out, and nothing is sealed to the guesser.
     const room = await readRoom(roomId)
-    expect(plainJson(room).toUpperCase()).not.toContain(prompt.toUpperCase())
+    expect(plainJson(room)).not.toMatch(spelledOut(prompt))
     const hostUid = Object.values(room.players).find(p => p.name === 'Hana').playerId
     const sealedTo = Object.keys(room.round.turn.sealed)
     expect(sealedTo).toHaveLength(2)
@@ -81,7 +91,7 @@ test('the guesser never sees the prompt; describers do; GOT IT scores', async ({
     await expect(host.page.getByText('YOU GOT 1')).toBeVisible()
     for (const { page } of guests) await expect(page.getByText('Hana GOT 1')).toBeVisible()
     // The recap now shows the guesser what the word was.
-    await expect(host.page.getByText(new RegExp(`^${prompt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'))).toBeVisible()
+    await expect(host.page.getByText(new RegExp(`^${literal(prompt)}$`, 'i'))).toBeVisible()
     const room = await readRoom(roomId)
     const hostUid = Object.values(room.players).find(p => p.name === 'Hana').playerId
     expect(room.scores[hostUid]).toBe(1)
@@ -95,8 +105,7 @@ test('the guesser never sees the prompt; describers do; GOT IT scores', async ({
     await expect(hostPrompt).toBeVisible()
     const next = (await hostPrompt.textContent()).trim()
     await expect(guests[1].page.getByTestId('headsup-prompt')).toHaveText(next)
-    await expect(guests[0].page.getByTestId('headsup-card')).toHaveCount(0)
-    expect((await guests[0].page.locator('body').innerText()).toUpperCase()).not.toContain(next.toUpperCase())
+    expect(await guesserScreen(guests[0].page)).not.toMatch(spelledOut(next))
   })
 
   expectNoPageErrors(...everyone)
