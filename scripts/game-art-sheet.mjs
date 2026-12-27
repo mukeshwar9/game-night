@@ -1,8 +1,8 @@
 // Contact sheet for the TOON and CUT PAPER game art: every game of a batch in
-// both styles at 128 / 56 / 28 px (28 is the smallest size a catalogue shows),
-// on a real theme's tokens. Used for review after each batch of art.
+// both styles at 128 / 56 / 28 px, or at the sizes given, on a real theme's
+// tokens. Used for review after each batch of art.
 //   node scripts/game-art-sheet.mjs --batch=board-a --out=sheet.png
-//   options: --only=a,b  --theme=matcha (or midnight, mono, …)  --t=0.4 (seek the toon loops to that
+//   options: --only=a,b  --sizes=157,48,32,24  --theme=matcha (or midnight, mono, …)  --t=0.4 (seek the toon loops to that
 //   fraction of their cycle)  --cols=2 (games per row)
 // Needs the cut-paper stills (npm run art:cutpaper) and Chromium (Playwright).
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -23,6 +23,7 @@ const theme = arg('theme', 'matcha')
 const seek = arg('t', null)
 const cols = Number(arg('cols', 2))
 const types = pickTypes(process.argv)
+const sizes = arg('sizes', '128,56,28').split(',').map(Number)
 
 // The theme's token block (plus MIDNIGHT's :root fallback), straight from index.css.
 const css = readFileSync(join(ROOT, 'src/index.css'), 'utf8')
@@ -56,8 +57,8 @@ const cp = (type) => {
 }
 const cell = (html, px) => `<div class="cell" style="width:${px}px;height:${px}px">${html}</div>`
 const rows = types.map(type => `<section><h3>${type}</h3>
-  <div class="row">${[128, 56, 28].map(px => cell(toon(type), px)).join('')}</div>
-  <div class="row">${[128, 56, 28].map(px => cell(cp(type), px)).join('')}</div></section>`).join('\n')
+  <div class="row">${sizes.map(px => cell(toon(type), px)).join('')}</div>
+  <div class="row">${sizes.map(px => cell(cp(type), px)).join('')}</div></section>`).join('\n')
 
 const html = `<!doctype html><meta charset="utf-8"><style>
 ${tokens}

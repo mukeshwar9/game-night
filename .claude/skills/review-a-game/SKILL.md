@@ -1,6 +1,6 @@
 ---
 name: review-a-game
-description: Checklist for reviewing any game in this repo — win detection, stalemate/pass conditions, host/guest fairness in real-time games, hidden-info leaks, client-reported scores, content volume, color-only state, keyboard reachability. Distilled from four past review passes across the whole games platform. Use when asked to review, audit, or check a game for bugs before or after it ships.
+description: Checklist for reviewing any game in this repo — win detection, stalemate/pass conditions, host/guest fairness in real-time games, hidden-info leaks, client-reported scores, content volume, color-only state, keyboard reachability, the game's picture. Distilled from four past review passes across the whole games platform. Use when asked to review, audit, or check a game for bugs before or after it ships.
 user-invocable: true
 ---
 
@@ -51,6 +51,10 @@ Scan board components for player/state distinctions that rely on color alone (e.
 ## 8. Keyboard reachability
 
 For any interactive game surface (grid cells, targets, cards), check that elements are real focusable/keyboard-operable controls (`<button>`, or a `div` with correct `role`, `tabIndex`, and `onKeyDown`) — not a `div` with only `onClick` and an ARIA role that has no keyboard path and, if using a `role="gridcell"`-style role, no correct ancestor structure (`role="grid"` etc.). Compare the live multiplayer game against its own `/demo` bot-play page if one exists — a regression where the demo does this correctly and the real game doesn't has happened here before.
+
+## 9. The game's picture
+
+Check it against the rules in the `game-thumbnail` skill (`.claude/skills/game-thumbnail/SKILL.md`), at every size that skill names. The unit suite only proves a picture exists, not that it reads well.
 
 ## Reporting findings
 
