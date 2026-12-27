@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CUT_PAPER, CUT_PAPER_STILL_AT, cutPaperLoopUrl, cutPaperStillAt, cutPaperStillUrl } from './gameArtLogic'
+import { CUT_PAPER, CUT_PAPER_STILL_AT, cutPaperLoopUrl, cutPaperLoopUrlFor, cutPaperStillAt, cutPaperStillUrl } from './gameArtLogic'
 import { GLYPHS } from './artGlyphs'
 import { OUT, sourceHash } from '../../scripts/cut-paper-art/build.mjs'
 
@@ -42,10 +42,22 @@ describe('cut paper art', () => {
     expect(webpSize(b)).toEqual([CUT_PAPER.loopPx * CUT_PAPER.loopFrames, CUT_PAPER.loopPx])
     expect(a.length, `${type}.webp is heavy`).toBeLessThan(40 * 1024)
     expect(b.length, `${type}-loop.webp is heavy`).toBeLessThan(160 * 1024)
+    const small = readFileSync(join(OUT, `${type}-loop-small.webp`))
+    expect(webpSize(small)).toEqual([CUT_PAPER.smallLoopPx * CUT_PAPER.loopFrames, CUT_PAPER.smallLoopPx])
+  })
+
+  // Intent (10x win hunt): a list tile does not decode the large strip.
+  it('gives a list tile the small strip, and only while it stays sharp', () => {
+    const small = '/game-art/cutpaper/sos-loop-small.webp'
+    expect(cutPaperLoopUrlFor('sos', 30, 3)).toBe(small) // the 32 px tile inside its border, 3x phone
+    expect(cutPaperLoopUrlFor('sos', 48, 2)).toBe(small)
+    expect(cutPaperLoopUrlFor('sos', 48, 2.625)).toBe('/game-art/cutpaper/sos-loop.webp')
+    expect(cutPaperLoopUrlFor('sos', 160, 1)).toBe('/game-art/cutpaper/sos-loop.webp')
+    expect(cutPaperLoopUrlFor('sos', 0, 3)).toBe('/game-art/cutpaper/sos-loop.webp')
   })
 
   it('has no stray files in public/game-art/cutpaper', () => {
-    const expected = new Set(['sources.json', ...types.flatMap(t => [`${t}.webp`, `${t}-loop.webp`])])
+    const expected = new Set(['sources.json', ...types.flatMap(t => [`${t}.webp`, `${t}-loop.webp`, `${t}-loop-small.webp`])])
     expect(readdirSync(OUT).filter(f => !expected.has(f))).toEqual([])
   })
 

@@ -2,6 +2,7 @@
 // (vendor/) in headless Chromium and writes, per game,
 //   public/game-art/cutpaper/<type>.webp       the still (CUT_PAPER.still px)
 //   public/game-art/cutpaper/<type>-loop.webp  CUT_PAPER.loopFrames drawings side by side
+//   public/game-art/cutpaper/<type>-loop-small.webp  the same at CUT_PAPER.smallLoopPx
 // plus sources.json (a hash of everything that draws them, checked by cutPaperArt.test.js).
 //   npm run art:cutpaper                       all games
 //   npm run art:cutpaper -- --batch=board-a    one review batch (or --only=a,b)
@@ -53,8 +54,9 @@ export async function render(types) {
     for (const type of types) {
       const still = await page.evaluate(([t, n, px]) => window.renderStill(t, n, px, 0.82), [type, CUT_PAPER.loopFrames, CUT_PAPER.still])
       const loop = await page.evaluate(([t, n, px]) => window.renderStrip(t, n, px, 0.6), [type, CUT_PAPER.loopFrames, CUT_PAPER.loopPx])
+      const small = await page.evaluate(([t, n, px]) => window.renderStrip(t, n, px, 0.6), [type, CUT_PAPER.loopFrames, CUT_PAPER.smallLoopPx])
       if (errors.length) throw new Error(`${type}: ${errors[0]}`)
-      out[type] = { still: Buffer.from(still, 'base64'), loop: Buffer.from(loop, 'base64') }
+      out[type] = { still: Buffer.from(still, 'base64'), loop: Buffer.from(loop, 'base64'), small: Buffer.from(small, 'base64') }
     }
     return out
   } finally {
@@ -68,10 +70,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const out = await render(types)
   mkdirSync(OUT, { recursive: true })
   let bytes = 0
-  for (const [type, { still, loop }] of Object.entries(out)) {
+  for (const [type, { still, loop, small }] of Object.entries(out)) {
     writeFileSync(join(OUT, `${type}.webp`), still)
     writeFileSync(join(OUT, `${type}-loop.webp`), loop)
-    bytes += still.length + loop.length
+    writeFileSync(join(OUT, `${type}-loop-small.webp`), small)
+    bytes += still.length + loop.length + small.length
   }
   writeFileSync(join(OUT, 'sources.json'), JSON.stringify({ hash: sourceHash() }, null, 2) + '\n')
   console.log(`wrote ${types.length} games (${(bytes / 1024).toFixed(0)} KB)${all ? '' : ' — partial run, sources.json describes the scene files as they are now'} to public/game-art/cutpaper/`)
