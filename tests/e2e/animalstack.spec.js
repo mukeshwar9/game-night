@@ -56,3 +56,43 @@ test('three players stack one tower in sync', async ({ browser }) => {
   expectNoPageErrors(...everyone)
   for (const { context } of everyone) await context.close()
 })
+
+// Intent (speed hunt): a settled tower is one copy a frame, not every animal painted again.
+test('Animal Stack: a settled tower is not repainted every frame', async ({ browser }) => {
+  const player = await newPlayer(browser, { viewport: { width: 412, height: 915 } })
+  const { page } = player
+  // Counts the pictures drawn onto the board on screen; an offscreen layer is not counted.
+  await page.addInitScript(() => {
+    window.__draws = 0
+    const draw = CanvasRenderingContext2D.prototype.drawImage
+    CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+      if (this.canvas.isConnected) window.__draws += 1
+      return draw.apply(this, args)
+    }
+  })
+  await onboard(page, 'Ari')
+  await page.goto('/solo/animalstack')
+  await page.getByRole('button', { name: /CLIMB/ }).click()
+  const drop = page.getByRole('button', { name: 'DROP' })
+  await expect(drop).toBeEnabled()
+  const drawsPerFrame = () => page.evaluate(() => new Promise((done) => {
+    requestAnimationFrame(() => {
+      const before = window.__draws
+      let frames = 0
+      const tick = () => { if (++frames < 20) requestAnimationFrame(tick); else done((window.__draws - before) / frames) }
+      requestAnimationFrame(tick)
+    })
+  }))
+  const empty = await drawsPerFrame()
+
+  for (const animals of [1, 2]) {
+    await drop.click()
+    await expect(towerLabel(page)).toHaveAttribute('aria-label', new RegExp(`, ${animals} animals$`), { timeout: 15_000 })
+    await expect(drop).toBeEnabled({ timeout: 15_000 })
+  }
+  // One more picture than the empty board: the whole tower.
+  await expect.poll(drawsPerFrame, { timeout: 15_000 }).toBe(empty + 1)
+
+  expectNoPageErrors(player)
+  await player.context.close()
+})
