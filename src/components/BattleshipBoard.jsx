@@ -35,25 +35,28 @@ function ShotGlyph({ result, isLast }) {
   return isLast && isMiss ? <FadeIn key="fade">{glyph}</FadeIn> : <span>{glyph}</span>
 }
 
-// seg -> end-cap rounding. Mids get no rounding (hull continues past them).
-const CAP_CLASS = {
-  'start-h': 'rounded-l-full',
-  'end-h': 'rounded-r-full',
-  'mid-h': 'rounded-none',
-  'start-v': 'rounded-t-full',
-  'end-v': 'rounded-b-full',
-  'mid-v': 'rounded-none',
+// seg -> one stretch of the hull's edge: the cap's rounding and a border on
+// every side the hull does not continue past.
+const HULL_CLASS = {
+  'start-h': 'rounded-l-full border-y-2 border-l-2',
+  'mid-h': 'rounded-none border-y-2',
+  'end-h': 'rounded-r-full border-y-2 border-r-2',
+  'start-v': 'rounded-t-full border-x-2 border-t-2',
+  'mid-v': 'rounded-none border-x-2',
+  'end-v': 'rounded-b-full border-x-2 border-b-2',
 }
 
-// seg -> bridge classes that paper over the 2px grid gap so the hull reads as
-// one continuous shape. Only cells that continue toward the next segment get
-// a bridge (start/mid, never end).
+// Carries fill and edge over the 2px grid gap to the next cell, so the hull
+// reads as one shape. The fill is inherited: a hull cell is plain, hit or sunk.
+// Offsets count from inside the border.
+const BRIDGE_H = 'relative after:absolute after:pointer-events-none after:bg-inherit after:border-retro-structure after:border-y-2 after:-inset-y-[2px] after:-right-[2px] after:w-[2px]'
+const BRIDGE_V = 'relative after:absolute after:pointer-events-none after:bg-inherit after:border-retro-structure after:border-x-2 after:-inset-x-[2px] after:-bottom-[2px] after:h-[2px]'
 const BRIDGE_CLASS = {
-  'start-h': 'relative after:absolute after:pointer-events-none after:bg-retro-structure after:top-0 after:bottom-0 after:-right-[2px] after:w-[2px]',
-  'mid-h': 'relative after:absolute after:pointer-events-none after:bg-retro-structure after:top-0 after:bottom-0 after:-right-[2px] after:w-[2px]',
+  'start-h': BRIDGE_H,
+  'mid-h': BRIDGE_H,
   'end-h': '',
-  'start-v': 'relative after:absolute after:pointer-events-none after:bg-retro-structure after:left-0 after:right-0 after:-bottom-[2px] after:h-[2px]',
-  'mid-v': 'relative after:absolute after:pointer-events-none after:bg-retro-structure after:left-0 after:right-0 after:-bottom-[2px] after:h-[2px]',
+  'start-v': BRIDGE_V,
+  'mid-v': BRIDGE_V,
   'end-v': '',
 }
 
@@ -102,7 +105,11 @@ export default function BattleshipBoard({
             const isLast = cell === lastCell
             const inPreview = !!previewCells && previewCells.includes(cell)
 
-            const hullShapeClass = isShip ? cn(CAP_CLASS[seg.seg], BRIDGE_CLASS[seg.seg]) : ''
+            const hullShapeClass = isShip ? cn('border-retro-structure', HULL_CLASS[seg.seg], BRIDGE_CLASS[seg.seg]) : ''
+            // Some themes put a ledge under every bg-retro-surface. A hull's hit
+            // cells would stand out by it, and one right above a hull would
+            // double its top edge.
+            const noLedge = isShip || !!fleetCells?.has(cell + 10)
             const hullColorClass = shipIdx % 2 === 0 ? 'bg-retro-structure' : 'bg-retro-structure/70'
 
             return (
@@ -124,6 +131,7 @@ export default function BattleshipBoard({
                 className={cn(
                   'aspect-square flex items-center justify-center font-pixel text-[10px] sm:text-xs select-none transition-colors',
                   isShip ? hullShapeClass : 'rounded-[2px]',
+                  noLedge && '!shadow-none',
                   isSunk
                     ? cn(accentBg, accentText)
                     : isHit
@@ -139,6 +147,8 @@ export default function BattleshipBoard({
                       : 'bg-retro-danger/30 ring-1 ring-inset ring-retro-danger'
                   ),
                   isLast && 'ring-1 ring-retro-cta',
+                  // Outside the cell, the bridge would cover one side of the ring.
+                  isLast && isShip && 'ring-inset',
                   !disabled && onCell && !result && !isShip && 'cursor-crosshair',
                 )}
               >

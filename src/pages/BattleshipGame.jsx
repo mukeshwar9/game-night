@@ -578,7 +578,7 @@ export default function BattleshipGame({
       )}
 
       {/* Status line */}
-      {!matchOver && (
+      {phase === 'battle' && !matchOver && (
         <div className="text-center space-y-1.5">
           {myShotPending ? (
             <div className="space-y-1.5">
@@ -712,13 +712,17 @@ export default function BattleshipGame({
         </div>
       )}
 
-      <GameStatus
-        status={game.status}
-        winner={game.winner}
-        currentTurn={null}
-        mySymbol={me}
-        onPlayAgain={matchOver && onPlayAgain ? onPlayAgain : null}
-      />
+      {/* Nobody has the turn while the fleets are being verified. */}
+      {(phase === 'battle' || matchOver) && (
+        <GameStatus
+          status={game.status}
+          winner={game.winner}
+          currentTurn={turn}
+          mySymbol={me}
+          players={game.players}
+          onPlayAgain={matchOver && onPlayAgain ? onPlayAgain : null}
+        />
+      )}
 
       {matchOver && result && (
         <p className="font-mono text-[10px] text-retro-dim text-center">
