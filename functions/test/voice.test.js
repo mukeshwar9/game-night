@@ -145,6 +145,7 @@ describe('join, pull, renegotiate, close', () => {
     await call(db, cf, 'b', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att2' })
     const reads = []
     const held = []
+    let holding = true
     // Block, friend and camAll reads stay unanswered until the test releases them.
     const slow = {
       ref: (p = '') => {
@@ -153,7 +154,7 @@ describe('join, pull, renegotiate, close', () => {
           ...real,
           get: () => {
             reads.push(p)
-            if (!/^(blocks|friends)\/|\/camAll$/.test(p)) return real.get()
+            if (!holding || !/^(blocks|friends)\/|\/camAll$/.test(p)) return real.get()
             return new Promise(resolve => held.push(() => resolve(real.get())))
           },
         }
@@ -163,6 +164,7 @@ describe('join, pull, renegotiate, close', () => {
     await new Promise(resolve => setImmediate(resolve))
     assert.deepEqual(reads.filter(p => /^(blocks|friends)\/|\/camAll$/.test(p)).sort(), ['blocks/a/b', 'blocks/b/a', 'friends/b/a', 'voice/ROOM01/b/camAll'])
     assert.deepEqual(reads.filter(p => p.startsWith('voiceSessions/')), ['voiceSessions/ROOM01'])
+    holding = false
     for (const release of held) release()
     assert.deepEqual((await pulling).tracks, [{ uid: 'b', mid: '1', kind: 'audio' }, { uid: 'b', mid: '2', kind: 'video' }])
   })
@@ -309,6 +311,59 @@ describe('camera: camOn, camOff and friends-first video pulls', () => {
     await call(db, cf, 'a', { op: 'pull', uids: [], videoUids: ['b'], attempt: 'att1' })
     await _test.dropFromVoice({ gameId: 'ROOM01', uid: 'b', db, cf })
     assert.equal(db.root.voiceSessions.ROOM01.a.vpulls, undefined)
+  })
+})
+
+// voice.js promises that a block stops audio and video both ways, whenever it lands.
+describe('a block that lands while a pull is waiting on Cloudflare', () => {
+  // a pulls the voice and camera of b and c; before Cloudflare answers, `from`
+  // blocks `to` and the block trigger runs to its end.
+  async function pullDuringBlock({ from, to, closeTracks }) {
+    const everyone = { on: true, cam: true, camAll: true, at: 1 }
+    const db = fakeDb({ ...seed(), voice: { ROOM01: { b: everyone, c: everyone } } })
+    const cf = fakeCf()
+    for (const [u, att] of [['a', 'att1'], ['b', 'att2'], ['c', 'att3']]) await call(db, cf, u, { op: 'join', sdp: SDP, mid: '0', attempt: att })
+    await call(db, cf, 'b', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att2' })
+    await call(db, cf, 'c', { op: 'camOn', sdp: CAM, mid: '1', attempt: 'att3' })
+    if (closeTracks) cf.closeTracks = closeTracks
+    const answer = cf.pullTracks
+    cf.pullTracks = async (...args) => {
+      await db.ref().update({ [`blocks/${from}/${to}`]: { at: NOW } })
+      await _test.closePullsBetween({ a: from, b: to, db, cf })
+      return answer(...args)
+    }
+    return { db, cf, pulling: call(db, cf, 'a', { op: 'pull', uids: ['b', 'c'], videoUids: ['b', 'c'], attempt: 'att1' }) }
+  }
+
+  test('closes the blocked voice and camera in either direction and keeps everyone else', async () => {
+    for (const [from, to] of [['a', 'b'], ['b', 'a']]) {
+      const { db, cf, pulling } = await pullDuringBlock({ from, to })
+      const res = await pulling
+      const way = `${from} blocks ${to}`
+      assert.deepEqual(res.tracks, [{ uid: 'c', mid: '2', kind: 'audio' }, { uid: 'c', mid: '4', kind: 'video' }], way)
+      assert.deepEqual(cf.log.filter(l => l[0] === 'close'), [['close', 'S1', ['1', '3']]], way)
+      assert.deepEqual(db.root.voiceSessions.ROOM01.a.pulls, { c: { mid: '2' } }, way)
+      assert.deepEqual(db.root.voiceSessions.ROOM01.a.vpulls, { c: { mid: '4' } }, way)
+      assert.equal(res.sdp, 'v=0 offer', 'the session takes no other change until this offer is answered')
+    }
+  })
+
+  // Cloudflare can answer 200 and still list a track it failed to close.
+  test('returns nothing when Cloudflare does not confirm the close', async () => {
+    const failures = [
+      async () => { throw new Error('cloudflare PUT 500') },
+      async (sid, mids) => ({ tracks: mids.map((mid, i) => (i ? { mid } : { mid, errorCode: 'internal_error' })) }),
+    ]
+    for (const closeTracks of failures) {
+      const { pulling } = await pullDuringBlock({ from: 'a', to: 'b', closeTracks })
+      await assert.rejects(pulling)
+    }
+  })
+
+  test('a track the block trigger closed first counts as closed', async () => {
+    const closeTracks = async (sid, mids) => ({ tracks: mids.map(mid => ({ mid, errorCode: 'close_track_error' })) })
+    const { pulling } = await pullDuringBlock({ from: 'a', to: 'b', closeTracks })
+    assert.deepEqual((await pulling).tracks.map(t => t.uid), ['c', 'c'])
   })
 })
 

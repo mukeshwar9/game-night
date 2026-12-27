@@ -115,6 +115,17 @@ const MID = /^[A-Za-z0-9_-]{1,16}$/
 const calls = new Map()
 
 /**
+ * Reads the blocks between `uid` and each of `others`, both ways, and returns
+ * `blocked(a, b)`. Fails closed: a pair that was not read counts as blocked.
+ */
+async function readBlocks(db, uid, others) {
+  const pairs = others.flatMap(u => [[uid, u], [u, uid]])
+  const rows = await Promise.all(pairs.map(([a, b]) => db.ref(`blocks/${a}/${b}`).get().then(s => [`${a}>${b}`, s.exists()])))
+  const clear = new Set(rows.filter(([, on]) => !on).map(([pair]) => pair))
+  return (a, b) => !clear.has(`${a}>${b}`)
+}
+
+/**
  * One voiceSfu request. `db` (admin Database), `cf` (makeCf) and `now` are
  * injected so the whole flow is unit-tested against fakes.
  */
@@ -227,17 +238,11 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
   const requested = membersIn(data.uids)
   const requestedVideo = membersIn(data.videoUids)
   const candidates = [...new Set([...requested, ...requestedVideo])]
-  const [blockSnaps, friendSnaps, everyoneSnaps] = await Promise.all([
-    Promise.all(candidates.flatMap(u => [
-      db.ref(`blocks/${uid}/${u}`).get().then(s => [uid, u, s.exists()]),
-      db.ref(`blocks/${u}/${uid}`).get().then(s => [u, uid, s.exists()]),
-    ])),
+  const [blocked, friendSnaps, everyoneSnaps] = await Promise.all([
+    readBlocks(db, uid, candidates),
     Promise.all(requestedVideo.map(u => db.ref(`friends/${u}/${uid}`).get().then(s => [u, s.exists()]))),
     Promise.all(requestedVideo.map(u => db.ref(`voice/${gameId}/${u}/camAll`).get().then(s => [u, s.val() === true]))),
   ])
-  // Fails closed: a pair whose block was never read counts as blocked.
-  const notBlocked = new Set(blockSnaps.filter(([, , on]) => !on).map(([a, b]) => `${a}>${b}`))
-  const blocked = (a, b) => !notBlocked.has(`${a}>${b}`)
   const allowed = core.allowedPulls({
     room, me: uid, requested, published, blocked,
   }).filter(u => !mine.pulls?.[u])
@@ -259,16 +264,34 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
   ]
   const res = await cf.pullTracks(mine.sessionId, remotes)
   const byTrack = new Map(remotes.map(r => [r.trackName, r]))
-  const tracks = []
-  const updates = {}
+  const pulled = []
   for (const t of res.tracks || []) {
     const r = byTrack.get(t.trackName)
     if (!r || t.error || !t.mid) continue
-    tracks.push({ uid: r.uid, mid: t.mid, kind: r.kind })
-    updates[`voiceSessions/${gameId}/${uid}/${r.kind === 'video' ? 'vpulls' : 'pulls'}/${r.uid}`] = { mid: t.mid }
+    pulled.push({ uid: r.uid, mid: t.mid, kind: r.kind })
   }
-  if (Object.keys(updates).length) await db.ref().update(updates)
-  return { sdp: res.requiresImmediateRenegotiation ? res.sessionDescription?.sdp || null : null, tracks }
+  // The offer goes back even when no track is left: the SFU takes no other
+  // change to this session until the client has answered it.
+  const sdp = res.requiresImmediateRenegotiation ? res.sessionDescription?.sdp || null : null
+  if (!pulled.length) return { sdp, tracks: [] }
+
+  const pullPath = (t) => `voiceSessions/${gameId}/${uid}/${t.kind === 'video' ? 'vpulls' : 'pulls'}/${t.uid}`
+  await db.ref().update(Object.fromEntries(pulled.map(t => [pullPath(t), { mid: t.mid }])))
+  // voiceOnBlock can only close a pull that is already saved, so the blocks are
+  // read again here. The save must stay first: a block is then either seen by
+  // this read or comes late enough for voiceOnBlock to find the pull.
+  const blockedNow = await readBlocks(db, uid, [...new Set(pulled.map(t => t.uid))])
+  const isCut = (t) => blockedNow(uid, t.uid) || blockedNow(t.uid, uid)
+  const cut = pulled.filter(isCut)
+  if (cut.length) {
+    // A close that fails has to fail the pull, so that the offer is never
+    // handed out. The SFU reports a failed track inside a 200;
+    // close_track_error means voiceOnBlock had already closed it.
+    const closed = await cf.closeTracks(mine.sessionId, cut.map(t => t.mid))
+    if (closed?.tracks?.some(t => t.errorCode && t.errorCode !== 'close_track_error')) throw new Error('voice close refused')
+    await db.ref().update(Object.fromEntries(cut.map(t => [pullPath(t), null])))
+  }
+  return { sdp, tracks: pulled.filter(t => !isCut(t)) }
 }
 
 /**
