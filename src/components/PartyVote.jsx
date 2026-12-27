@@ -6,7 +6,7 @@ import { GameArt } from './GameArt'
 import useBusy from '../hooks/useBusy'
 import { db } from '../lib/firebase'
 import { GAME_TYPES, getGameConfig } from '../lib/games'
-import { normalizeVote, redeal, refreshDeal, tableCards, tally } from '../lib/partyVoteLogic'
+import { normalizeVote, redeal, refreshDeal, tableCards, tally, withOpenPlaces } from '../lib/partyVoteLogic'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 
@@ -74,10 +74,18 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
         </p>
       </div>
 
-      {!cards.length && <p className="text-center font-pixel text-[8px] tracking-wider text-retro-dim">DEALING…</p>}
-
+      {/* Every card is as tall as one with a two-line description, so a new deal
+          never moves the host's list below. A minimum, not a height: larger
+          system text may still grow a card. */}
       <ul className="space-y-2">
-        {cards.map(card => {
+        {withOpenPlaces(game.vote, cards).map((card, i) => {
+          if (!card) {
+            return (
+              <li key={`open-${i}`} className="min-h-[120px] flex items-center justify-center border-2 border-dashed border-retro-border rounded-lg font-pixel text-[8px] tracking-wider text-retro-dim">
+                DEALING…
+              </li>
+            )
+          }
           const cfg = getGameConfig(card.type)
           const Icon = cfg.Icon
           const faces = voters[card.type]
@@ -91,7 +99,8 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
                 aria-pressed={mine === card.type}
                 aria-label={`Vote for ${cfg.label}${faces.length ? `, ${faces.map(nameOf).join(' and ')} voted` : ''}`}
                 className={cn(
-                  'w-full flex items-center gap-3 p-2.5 text-left border-2 rounded-lg transition press-card',
+                  'w-full flex items-center gap-3 px-2.5 py-1.5 text-left border-2 rounded-lg transition press-card',
+                  card.by.length ? 'min-h-[139px]' : 'min-h-[120px]',
                   // No hover tint: it sticks after a tap on a phone and reads as a second leader.
                   leaders.includes(card.type) ? 'border-retro-cta bg-retro-tint-cta' : 'border-retro-edge bg-retro-card',
                 )}
@@ -102,7 +111,7 @@ export default function PartyVote({ gameId, game, myUid, present, hostName, ever
                 </span>
                 <span className="flex-1 min-w-0 space-y-1">
                   <span className="block font-pixel text-[11px] text-retro-text leading-snug">{cfg.label}</span>
-                  <span className="block font-mono text-[11px] text-retro-text">{cfg.desc}</span>
+                  <span className="line-clamp-2 font-mono text-[11px] text-retro-text">{cfg.desc}</span>
                   <span className="block font-mono text-[10px] text-retro-dim">
                     {card.rotate ? '2 play · winner stays' : `all ${n} play`}
                     {cfg.durationMin != null && ` · about ${cfg.durationMin} min`}

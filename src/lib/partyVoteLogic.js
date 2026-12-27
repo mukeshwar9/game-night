@@ -86,7 +86,8 @@ export function refreshDeal(raw, types, n, rng = Math.random) {
   const pool = fits(types, n).all
   const keep = vote.cards.filter(t => pool.includes(t))
   if (keep.length === vote.cards.length && keep.length === Math.min(DEAL_SIZE, pool.length)) return null
-  return stored(vote, fill(pool, keep, { avoid: [], recent: vote.recent, types, rng }))
+  // A suggested game is on the table already: dealing it too would leave one card fewer.
+  return stored(vote, fill(pool, keep, { avoid: Object.values(vote.extra), recent: vote.recent, types, rng }))
 }
 
 /**
@@ -119,6 +120,22 @@ export function tableCards(raw, types, n) {
   return shown
     .filter(t => all.includes(t) || rotate.includes(t))
     .map(type => ({ type, rotate: rotate.includes(type), by: suggested.filter(([, t]) => t === type).map(([uid]) => uid) }))
+}
+
+/**
+ * `cards` with a null for each place in the deal that has no card: nothing is
+ * dealt yet, or a card stopped fitting and the host's phone has still to replace
+ * it. The lobby draws a null as tall as a card, so nothing below it moves.
+ * @template {{ type: string }} Card
+ * @param {any} raw
+ * @param {Card[]} cards - what `tableCards` returned for `raw`
+ * @returns {(Card | null)[]}
+ */
+export function withOpenPlaces(raw, cards) {
+  const { cards: deal } = normalizeVote(raw)
+  const dealt = cards.filter(c => deal.includes(c.type))
+  const open = Array(Math.max(0, DEAL_SIZE - dealt.length)).fill(null)
+  return [...dealt, ...open, ...cards.filter(c => !dealt.includes(c))]
 }
 
 /**
