@@ -1,19 +1,23 @@
 // Error and crash monitoring (Sentry). A no-op until VITE_SENTRY_DSN is set.
 //
-//   web          @sentry/react in the page
-//   ios/android  @sentry/capacitor: the same JS errors plus native crashes
-//                (the native SDK starts with the JS init; `npx cap sync` links it)
+//   web          plain @sentry/browser (sentryWeb.js), loaded after start-up
+//                (afterStartup.js), or at once when the first error comes in
+//   ios/android  @sentry/capacitor on @sentry/react, started at boot as before:
+//                the same JS errors plus native crashes (the native SDK starts
+//                with the JS init; `npx cap sync` links it)
 //
 // The SDK is a lazy chunk so a build without a DSN carries none of it, and a
 // build with one keeps it out of the entry bundle. Errors raised before it has
-// loaded wait in a small queue and are sent once it is up. Release = the git
-// sha baked in by vite.config.js; environment = web | ios | android.
+// loaded (telemetry.js's window handlers forward them here) wait in a small
+// queue and are sent once it is up. Release = the git sha baked in by
+// vite.config.js; environment = web | ios | android.
 //
 // The in-house reporter (telemetry.js) keeps running next to this one: it feeds
 // the /notes admin view, this feeds Sentry.
 
-import { OPT_OUT_KEY, SENTRY_IGNORE_ERRORS, doNotTrack, scrubSentryEvent, sentryEnvironment } from './trackLogic'
+import { OPT_OUT_KEY, SENTRY_IGNORE_ERRORS, doNotTrack, isIgnoredError, scrubSentryEvent, sentryEnvironment } from './trackLogic'
 import { nativePlatform } from './platform'
+import { afterStartup } from './afterStartup'
 
 const DSN = import.meta.env?.VITE_SENTRY_DSN || ''
 /** True when this build was given a DSN. */
@@ -27,6 +31,8 @@ let started = false
 let optedOut = false
 /** @type {Array<(s: any) => void>} */
 let queue = []
+/** @type {(() => void) | null} loads the web SDK now instead of after start-up */
+let loadNow = null
 
 /** @param {boolean} value Mirrors the Settings switch (track.js owns the flag). */
 export function setMonitoringOptOut(value) {
@@ -43,8 +49,10 @@ function run(job) {
 }
 
 /**
- * Start Sentry. Call first thing in main, before the first render, so early
- * errors are caught. Respects Do Not Track and the usage-data switch.
+ * Start Sentry. Call first thing in main: iOS and Android start the SDK right
+ * away (native crash reporting starts with it); the web loads it after
+ * start-up or on the first error, whichever comes first. Respects Do Not Track
+ * and the usage-data switch.
  */
 export function initMonitoring() {
   if (started || !DSN) return
@@ -55,21 +63,44 @@ export function initMonitoring() {
   if (flag === '0' || doNotTrack(nav, win)) { optedOut = true; return }
   optedOut = false
   started = true
+  if (nativePlatform) load()
+  else loadNow = afterStartup(load)
+}
 
-  Promise.all([import('@sentry/capacitor'), import('@sentry/react')]).then(([Capacitor, React]) => {
-    Capacitor.init({
-      dsn: DSN,
-      release: import.meta.env?.VITE_SENTRY_RELEASE || undefined,
-      environment: sentryEnvironment(nativePlatform),
-      sendDefaultPii: false,
-      ignoreErrors: SENTRY_IGNORE_ERRORS,
-      beforeSend: event => (optedOut ? null : scrubSentryEvent(event)),
-      integrations: [React.browserTracingIntegration()],
-      tracesSampleRate: TRACES_RATE,
-      // Firebase and PostHog requests are cross-origin: never add trace headers to them.
-      tracePropagationTargets: [],
-    }, React.init)
-    sentry = React
+function sentryOptions() {
+  return {
+    dsn: DSN,
+    release: import.meta.env?.VITE_SENTRY_RELEASE || undefined,
+    environment: sentryEnvironment(nativePlatform),
+    sendDefaultPii: false,
+    ignoreErrors: SENTRY_IGNORE_ERRORS,
+    /** @param {any} event */
+    beforeSend: event => (optedOut ? null : scrubSentryEvent(event)),
+    tracesSampleRate: TRACES_RATE,
+    // Firebase and PostHog requests are cross-origin: never add trace headers to them.
+    tracePropagationTargets: [],
+  }
+}
+
+/** @returns {Promise<any>} the SDK, initialised */
+function startSdk() {
+  if (nativePlatform) {
+    return Promise.all([import('@sentry/capacitor'), import('@sentry/react')]).then(([Capacitor, React]) => {
+      Capacitor.init({ ...sentryOptions(), integrations: [React.browserTracingIntegration()] }, React.init)
+      return React
+    })
+  }
+  return import('./sentryWeb').then(web => {
+    web.init({ ...sentryOptions(), integrations: [web.browserTracingIntegration()] })
+    return web
+  })
+}
+
+function load() {
+  loadNow = null
+  if (!started || sentry) return
+  startSdk().then(sdk => {
+    sentry = sdk
     const jobs = queue
     queue = []
     for (const job of jobs) { try { job(sentry) } catch { /* never break the app */ } }
@@ -85,10 +116,13 @@ export function captureError(err, extra = {}) {
   // Once Sentry is up its own window handlers see uncaught errors and rejections;
   // forwarding them too would report each twice. Only the boundary needs us.
   if (sentry && extra.kind && extra.kind !== 'boundary') return
+  if (!sentry && isIgnoredError(err)) return
   run(s => s.captureException(err, {
     tags: { kind: extra.kind || 'error', ...(extra.gameType ? { game: extra.gameType } : {}) },
     ...(extra.componentStack ? { contexts: { react: { componentStack: extra.componentStack } } } : {}),
   }))
+  // A real error is worth loading the SDK for now.
+  if (loadNow && !optedOut) loadNow()
 }
 
 /**
