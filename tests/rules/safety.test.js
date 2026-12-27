@@ -1,6 +1,5 @@
-// Four gaps the August security audit found in the rules. Each block names the
-// gap it closes: the write a modified client could make must be refused, and the
-// writes the app itself makes must still be accepted.
+// Writes a modified client could make must be refused, and the writes the app
+// itself makes must still be accepted.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { freshGameState } from '../../src/lib/games.js'
 import { kickPatch } from '../../src/lib/nightLogic.js'
@@ -24,7 +23,7 @@ const firstRound = (extra = {}) => gameNode({
   extra: { currentTurn: 'O', board: board({ 0: 'X' }), lastMove: 0, ...extra },
 })
 
-describe('B27-01: a player cannot step around the only-on-your-turn check', () => {
+describe('a player cannot step around the only-on-your-turn check', () => {
   it('refuses the off-turn player every way of taking the turn or ending the round', async () => {
     await put('games/g1', firstRound())
     const x = as(ALICE).ref('games/g1')
@@ -38,7 +37,7 @@ describe('B27-01: a player cannot step around the only-on-your-turn check', () =
     await assertFails(x.update({ board: board({ 0: 'X', 1: 'X', 2: 'X', 3: 'O', 4: 'O' }), currentTurn: 'X', lastMove: 2, winner: 'X', status: 'finished', 'scores/X': 1 }))
   })
 
-  it('refuses stones placed ahead of a round, or carried through a game switch', async () => {
+  it('refuses stones placed ahead of a round, or written along with a game switch', async () => {
     const x = (id) => as(ALICE).ref(`games/${id}`)
     await put('games/waiting', gameNode({ x: ALICE, o: BOB, status: 'waiting' }))
     await assertFails(x('waiting').update({ 'board/0': 'X', 'board/1': 'X' }))
@@ -52,6 +51,37 @@ describe('B27-01: a player cannot step around the only-on-your-turn check', () =
     await put('games/g1', firstRound())
     await assertSucceeds(as(BOB).ref('games/g1').update({ 'board/4': 'O', currentTurn: 'X', lastMove: 4 }))
     await assertSucceeds(as(ALICE).ref('games/g1').update({ 'board/1': 'X', 'board/2': 'X', currentTurn: 'O', lastMove: 2, winner: 'X', status: 'finished', winningLine: [0, 1, 2], 'scores/X': 1 }))
+  })
+
+  const aliceSeat = { name: 'Alice', joinedAt: 1, playerId: ALICE }
+  const bobSeat = { name: 'Bob', joinedAt: 2, playerId: BOB }
+
+  it('refuses the waiting player exchanging seats with the player on turn', async () => {
+    await put('games/g1', firstRound())
+    await assertFails(as(ALICE).ref('games/g1').update({ 'players/X': bobSeat, 'players/O': aliceSeat }))
+  })
+
+  it('refuses a removal that keeps the removed player in the room to be seated again', async () => {
+    await put('games/g1', firstRound({ hostUid: ALICE }))
+    const removal = { 'kicked/bob': true, 'players/O': null, lastMove: null, currentTurn: 'X' }
+    await assertFails(as(ALICE).ref('games/g1').update({ ...removal, 'queue/bob': { playerId: BOB, name: 'Bob', at: 1 } }))
+    await assertFails(as(ALICE).ref('games/g1').update({ ...removal, 'players/bob': bobSeat }))
+  })
+
+  it('refuses turning a room into a party room to use the starter swap', async () => {
+    await put('games/g1', firstRound({ currentTurn: 'X', board: board({}), lastMove: null, startsAt: Date.now() }))
+    await assertFails(as(BOB).ref('games/g1').update({ partyRoom: true }))
+  })
+
+  it('lets the host remove the player on turn and seat the next in line', async () => {
+    const room = firstRound({ hostUid: ALICE, partyRoom: true, queue: { carol: { playerId: CAROL, name: 'Carol', joinedAt: 3, at: 1 } } })
+    await put('games/g1', room)
+    const { updates } = kickPatch(room, BOB, false, 10)
+    const fresh = freshGameState('tictactoe')
+    delete fresh.kicked
+    await assertSucceeds(as(ALICE).ref('games/g1').update({
+      ...fresh, ...updates, scores: { X: 0, O: 0 }, winner: null, winningLine: null, starter: 'X', status: 'playing', currentTurn: 'X',
+    }))
   })
 
   it('lets the waiting player claim the round only once the player on turn has gone', async () => {
@@ -103,7 +133,7 @@ describe('B27-01: a player cannot step around the only-on-your-turn check', () =
   })
 })
 
-describe('B27-02: a racer writes only their own race entries', () => {
+describe('a racer writes only their own race entries', () => {
   const race = (gameType) => partyNode({ uids: [ALICE, BOB], gameType, status: 'playing', extra: { round: { id: 'r1', seed: 7 } } })
   const report = { hearts: 3, v: 2, hits: 0, coins: 1, x: 400, y: 400 }
 
@@ -124,7 +154,7 @@ describe('B27-02: a racer writes only their own race entries', () => {
   })
 })
 
-describe('B27-03: shared nodes refuse fields the app never writes', () => {
+describe('shared nodes refuse fields the app never writes', () => {
   const big = 'x'.repeat(100_000)
   const room = () => gameNode({
     x: ALICE, o: BOB, status: 'playing',
@@ -183,7 +213,7 @@ describe('B27-03: shared nodes refuse fields the app never writes', () => {
   })
 })
 
-describe('B27-04: the first vote and the first JUST ONE clue are checked too', () => {
+describe('the first vote and the first JUST ONE clue are checked too', () => {
   const party = (gameType) => partyNode({ uids: [ALICE, BOB], gameType, status: 'playing', extra: { round: { id: 'r1', phase: 'vote' } } })
   const hash = 'ab'.repeat(32)
 

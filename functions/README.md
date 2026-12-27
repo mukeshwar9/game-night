@@ -63,7 +63,7 @@ The trigger reads the room each time its `status` changes, and all the decisions
 - Scores move +1 only by a seated player, and any member can reset them to 0.
 - `winner` can only be set while `status` is `playing`.
 - For the `VERIFIERS` game types, a changed board cell must come from `players[currentTurn]` while the round is `playing`. The only other cell writes are a fresh board for a new room, rematch, game switch or 0–0 reset, with no `lastMove` or winner.
-- While such a round is `playing`, the player waiting for their turn cannot change `currentTurn`, `lastMove`, `winner` or `status`. The exceptions are claiming the round once the player on turn has left, the party starter swap during the countdown, and removing a player, which restarts the match.
+- While such a round is `playing`, the player waiting for their turn cannot change `currentTurn`, `lastMove`, `winner`, `status` or who sits in X and O. The exceptions are claiming the round once the player on turn has left, the party starter swap during the countdown, and removing a player, which restarts the match.
 
 ### Trust limits (documented, not solved)
 

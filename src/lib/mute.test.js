@@ -1,6 +1,6 @@
 // Intent: an unblock made on one device is not undone by another device that
-// still holds the block (audit finding B14-02), and a block made before it
-// reached the account is still uploaded.
+// still holds the block, and a block made before it reached the account is
+// still uploaded.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const account = vi.hoisted(() => ({ blocks: {}, listener: null, offline: false }))

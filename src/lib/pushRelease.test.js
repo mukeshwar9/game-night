@@ -1,22 +1,27 @@
-// Intent: signing out stops this phone receiving the old account's pushes
-// (audit finding B14-03).
+// Intent: signing out stops this phone receiving the old account's pushes, and
+// the next account on it still gets its own.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { releasePush, resyncPush, tokenHash } from './push.js'
 
-const fcm = vi.hoisted(() => ({ rows: new Map(), deleted: 0, offline: false }))
+const fcm = vi.hoisted(() => ({ rows: new Map(), deleted: 0, offline: false, uid: 'alice', token: null, removal: null }))
 const TOKEN = 'dQw4w9WgXcQ:APA91bHun4MxP5egoKMwt2KZFBaFUH-1RYqx_demo-token'
+const NEXT_TOKEN = 'cRt9y2LmNpQ:APA91bGx7vK3sTqWz8JdHfAaLpOiUy-2MnBvC_demo-token'
 
 vi.mock('./firebase', () => ({ db: {} }))
-vi.mock('./auth', () => ({ getUid: () => 'alice' }))
+vi.mock('./auth', () => ({ getUid: () => fcm.uid }))
 vi.mock('firebase/database', () => ({
   ref: (_db, path) => path,
   set: async (path, value) => { fcm.rows.set(path, value) },
-  remove: (path) => (fcm.offline ? new Promise(() => {}) : Promise.resolve(fcm.rows.delete(path))),
+  remove: (path) => {
+    if (fcm.offline) return new Promise(() => {})
+    return Promise.resolve(fcm.removal).then(() => fcm.rows.delete(path))
+  },
 }))
 vi.mock('firebase/messaging', () => ({
   getMessaging: () => ({}),
-  getToken: async () => TOKEN,
-  deleteToken: async () => { fcm.deleted += 1 },
+  // FCM hands out the same token until it is deleted.
+  getToken: async () => (fcm.token ??= fcm.deleted ? NEXT_TOKEN : TOKEN),
+  deleteToken: async () => { fcm.deleted += 1; fcm.token = null },
 }))
 vi.stubEnv('VITE_FIREBASE_VAPID_KEY', 'demo-vapid-key')
 
@@ -31,11 +36,11 @@ vi.stubGlobal('PushManager', {})
 vi.stubGlobal('Notification', { permission: 'granted' })
 vi.stubGlobal('navigator', { serviceWorker: { register: async () => ({}) }, userAgent: 'test phone' })
 
-const record = async () => `users/alice/fcmTokens/${await tokenHash(TOKEN)}`
+const record = async (uid = 'alice', token = TOKEN) => `users/${uid}/fcmTokens/${await tokenHash(token)}`
 
 beforeEach(() => {
   storage.clear()
-  Object.assign(fcm, { deleted: 0, offline: false })
+  Object.assign(fcm, { deleted: 0, offline: false, uid: 'alice', token: null, removal: null })
   fcm.rows.clear()
 })
 
@@ -48,7 +53,29 @@ describe('releasing push before sign-out', () => {
     await releasePush()
     expect(fcm.rows.has(await record())).toBe(false)
     expect(fcm.deleted).toBe(1)
-    expect(storage.has('push-enabled')).toBe(false)
+  })
+
+  it('registers the next account on this phone, and not the old one', async () => {
+    storage.set('push-enabled', '1')
+    await resyncPush()
+    await releasePush()
+    fcm.uid = 'guest'
+    await resyncPush()
+    expect([...fcm.rows.keys()]).toEqual([await record('guest', NEXT_TOKEN)])
+  })
+
+  it('keeps the next account’s token when the old record is slow to go', async () => {
+    storage.set('push-enabled', '1')
+    await resyncPush()
+    let finishRemoval
+    fcm.removal = new Promise(resolve => { finishRemoval = resolve })
+    await releasePush(20)
+    fcm.uid = 'guest'
+    await resyncPush()
+    finishRemoval()
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(fcm.token).toBe(NEXT_TOKEN)
+    expect([...fcm.rows.keys()]).toEqual([await record('guest', NEXT_TOKEN)])
   })
 
   it('leaves messaging alone when notifications were never on', async () => {

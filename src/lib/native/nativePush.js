@@ -7,6 +7,7 @@
 // config files (docs/MOBILE.md); until then NATIVE_PUSH stays off.
 import { nativePlatform } from '../platform'
 import { saveTokenRecord, removeTokenRecord } from '../push'
+import { getUid } from '../auth'
 import { pathFromPushData } from '../pushRouteLogic'
 import { requestNavigate } from './navigation'
 
@@ -61,6 +62,9 @@ async function storeToken(token) {
 }
 
 let listening = null
+// The account being signed out. Deleting its token makes FCM mint another, and
+// that one must not be written back to it.
+let releasedUid = null
 
 // Idempotent. A notification tap can cold-start the app, so the tap listener
 // must be in place at boot (initNativePush), not only once a screen mounts;
@@ -76,6 +80,7 @@ function ensureListeners(fm) {
     // record so invites keep arriving. Ignored unless notifications are on.
     await fm.addListener('tokenReceived', (event) => {
       if (read(ENABLED_KEY) !== '1' || typeof event?.token !== 'string' || !event.token) return
+      if (releasedUid && getUid() === releasedUid) return
       storeToken(event.token).catch(() => { /* resyncPush retries on the next boot */ })
     })
   })().catch((e) => { listening = null; throw e })
@@ -100,6 +105,7 @@ export async function enableNativePush() {
   if (perm !== 'granted') throw new Error(`permission-${perm}`)
   await ensureListeners(fm)
   await ensureInviteChannel(fm)
+  releasedUid = null
   const { token } = await fm.getToken()
   if (!token) throw new Error('no-token')
   await storeToken(token)
@@ -115,8 +121,17 @@ export async function resyncNativePush() {
   if (mapPermission((await fm.checkPermissions()).receive) !== 'granted') return
   await ensureListeners(fm)
   await ensureInviteChannel(fm)
+  releasedUid = null
   const { token } = await fm.getToken()
   if (token) await storeToken(token)
+}
+
+// Sign-out: the token leaves this account but notifications stay on, so the
+// next account's resync registers a fresh one.
+export async function releaseNativePush() {
+  releasedUid = getUid()
+  const fm = await messaging()
+  await Promise.all([removeTokenRecord(read(TOKEN_KEY)), fm.deleteToken()])
 }
 
 export async function disableNativePush(token) {

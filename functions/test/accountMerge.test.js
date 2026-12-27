@@ -106,8 +106,7 @@ describe('mergeGuest', () => {
     assert.deepEqual(db.data['users/t/stats'], stats)
   })
 
-  // Intent: a guest merge never befriends someone who blocked the account
-  // (audit finding B28-04).
+  // Intent: a guest merge never befriends someone who blocked the account.
   test('does not befriend a guest’s friend who blocked the account', async () => {
     const db = fakeDb({ ...seed(), 'blocks/f1/t': { name: 'Tess', at: 1 } })
     await _test.mergeGuest(db, 'g', 't')

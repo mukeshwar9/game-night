@@ -188,24 +188,35 @@ export async function disablePush(token) {
   const known = token || stored(WEB_TOKEN_KEY)
   // The record first: it needs the account that is signed in now.
   await removeTokenRecord(known)
-  try {
-    const { getMessaging, deleteToken } = await import('firebase/messaging')
-    await deleteToken(getMessaging())
-  } catch { /* best effort */ }
+  await deleteWebToken()
   try {
     localStorage.removeItem('push-enabled')
     localStorage.removeItem(WEB_TOKEN_KEY)
   } catch { /* ignore */ }
 }
 
-// Before signing out: stop this device receiving the account's pushes. Offline,
-// the writes above never settle, so sign-out waits only `waitMs` for them.
+// Before signing out: take this device off the account. The notifications
+// setting stays, so whoever signs in next registers a fresh token. The record
+// and the token are dropped side by side, never one after the other: a removal
+// still waiting when sign-out goes ahead must not be followed by a delete of the
+// token the next account has registered. Offline, neither settles, so sign-out
+// waits only `waitMs`.
 export async function releasePush(waitMs = 4000) {
   if (stored('push-enabled') !== '1' && !stored(WEB_TOKEN_KEY)) return
+  const release = isNative
+    ? nativePush().then(native => native.releaseNativePush())
+    : Promise.all([removeTokenRecord(stored(WEB_TOKEN_KEY)), deleteWebToken()])
   let timer
   await Promise.race([
-    disablePush().catch(() => {}),
+    release.catch(() => {}),
     new Promise(resolve => { timer = setTimeout(resolve, waitMs) }),
   ])
   clearTimeout(timer)
+}
+
+async function deleteWebToken() {
+  try {
+    const { getMessaging, deleteToken } = await import('firebase/messaging')
+    await deleteToken(getMessaging())
+  } catch { /* best effort */ }
 }

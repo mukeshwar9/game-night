@@ -20,8 +20,7 @@ describe('accountPaths', () => {
     assert.ok(_test.accountPaths('u1').includes('moderation/u1'))
   })
 
-  // Intent: deleting an account also removes its DAILY MEMORY results (audit
-  // finding B28-03).
+  // Intent: deleting an account also removes its DAILY MEMORY results.
   test('covers a DAILY MEMORY result on any day since the account was made', () => {
     const days = _test.dailyMemoryDays('Fri, 20 Nov 2026 08:00:00 GMT', Date.parse('2026-12-28T12:00:00Z'))
     const paths = _test.accountPaths('u1', { days })

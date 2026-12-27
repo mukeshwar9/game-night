@@ -26,7 +26,7 @@ async function load({ platform = 'ios', nativePush = true, perm = 'granted', uid
   vi.doMock('../platform', () => ({ isNative: true, nativePlatform: platform }))
   vi.doMock('../features', () => ({ NATIVE_PUSH: nativePush }))
   vi.doMock('../firebase', () => ({ db: {} }))
-  vi.doMock('../auth', () => ({ getUid: () => uid }))
+  vi.doMock('../auth', () => ({ getUid: typeof uid === 'function' ? uid : () => uid }))
   vi.doMock('firebase/database', () => ({ ref: (_db, path) => path, set, remove }))
   vi.doMock('@capacitor-firebase/messaging', () => ({ FirebaseMessaging: fm }))
   const push = await import('../push.js')
@@ -219,5 +219,29 @@ describe('initNativePush', () => {
     const { native } = await load()
     fm.addListener.mockRejectedValue(new Error('not implemented'))
     await expect(native.initNativePush()).resolves.toBeUndefined()
+  })
+})
+
+// Intent: signing out stops this phone receiving the old account's pushes, and
+// the next account on it still gets its own.
+describe('releasing native push before sign-out', () => {
+  it('drops the old account’s record and leaves notifications on for the next one', async () => {
+    let uid = 'u1'
+    const { push } = await load({ platform: 'android', uid: () => uid })
+    await push.enablePush()
+    // Deleting the token makes FCM mint the next one and announce it at once.
+    fm.deleteToken.mockImplementation(async () => {
+      fm.getToken.mockResolvedValue({ token: TOKEN2 })
+      await listeners.tokenReceived({ token: TOKEN2 })
+    })
+    set.mockClear()
+    await push.releasePush()
+    expect(remove).toHaveBeenCalledWith(`users/u1/fcmTokens/${await push.tokenHash(TOKEN)}`)
+    expect(set).not.toHaveBeenCalled()
+    expect(store['push-enabled']).toBe('1')
+
+    uid = 'u2'
+    await push.resyncPush()
+    expect(set.mock.calls.map(([path]) => path)).toEqual([`users/u2/fcmTokens/${await push.tokenHash(TOKEN2)}`])
   })
 })
