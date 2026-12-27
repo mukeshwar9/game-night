@@ -207,6 +207,45 @@ function hash01(n) {
 }
 
 /**
+ * The felt, its grain, the glow round each safe, the stitching, the vignette and
+ * the rim never move: painted once per size and theme, then copied.
+ */
+function stillTable(st, scene, pal, cw, ch) {
+  const key = `${cw}x${ch}|${scene.players.map((p) => `${p.i}:${p.safe.x},${p.safe.y}`).join('|')}`
+  if (st.still?.pal === pal && st.still.key === key) return st.still.canvas
+  const canvas = st.still?.canvas ?? document.createElement('canvas')
+  if (!st.still) canvas.addEventListener('contextrestored', () => { st.still = { canvas } })
+  canvas.width = cw
+  canvas.height = ch
+  const ctx = canvas.getContext('2d')
+  ctx.setTransform(cw / W, 0, 0, ch / H, 0, 0)
+  const col = (k, a = 1) => `rgb(${pal[k][0]} ${pal[k][1]} ${pal[k][2]} / ${a})`
+  function rr(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r)
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath()
+  }
+  const g = ctx.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, 380)
+  g.addColorStop(0, col('felt1')); g.addColorStop(1, col('felt2'))
+  rr(0, 0, W, H, 22); ctx.fillStyle = g; ctx.fill()
+  ctx.save(); rr(0, 0, W, H, 22); ctx.clip()
+  if (st.noise) { ctx.fillStyle = ctx.createPattern(st.noise, 'repeat'); ctx.fillRect(0, 0, W, H) }
+  scene.players.forEach((p) => {
+    const hg = ctx.createRadialGradient(p.safe.x, p.safe.y, 10, p.safe.x, p.safe.y, 150)
+    hg.addColorStop(0, col(playerKey(p.i), 0.3)); hg.addColorStop(1, col(playerKey(p.i), 0))
+    ctx.fillStyle = hg; ctx.fillRect(0, 0, W, H)
+  })
+  ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2; ctx.strokeStyle = col('light', 0.28); rr(9, 9, W - 18, H - 18, 15); ctx.stroke(); ctx.setLineDash([])
+  const v = ctx.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 400)
+  v.addColorStop(0, 'rgb(0 0 0 / 0)'); v.addColorStop(1, 'rgb(0 0 0 / .32)')
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H)
+  ctx.restore()
+  ctx.lineWidth = 5; ctx.strokeStyle = col('rim'); rr(2.5, 2.5, W - 5, H - 5, 20); ctx.stroke()
+  ctx.lineWidth = 1; ctx.strokeStyle = col('light', 0.55); rr(1, 1, W - 2, H - 2, 21); ctx.stroke()
+  st.still = { canvas, pal, key }
+  return canvas
+}
+
+/**
  * Paint one frame.
  * @param {CanvasRenderingContext2D} ctx   transform already set to table units
  * @param {object} st       stage from createStage()
@@ -248,23 +287,7 @@ export function drawScene(ctx, st, scene, pal, opts = {}) {
   ctx.translate(hit[0], hit[1])
 
   // ── table ──
-  const g = ctx.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, 380)
-  g.addColorStop(0, col('felt1')); g.addColorStop(1, col('felt2'))
-  rr(0, 0, W, H, 22); ctx.fillStyle = g; ctx.fill()
-  ctx.save(); rr(0, 0, W, H, 22); ctx.clip()
-  if (st.noise) { ctx.fillStyle = ctx.createPattern(st.noise, 'repeat'); ctx.fillRect(0, 0, W, H) }
-  scene.players.forEach((p) => {
-    const hg = ctx.createRadialGradient(p.safe.x, p.safe.y, 10, p.safe.x, p.safe.y, 150)
-    hg.addColorStop(0, col(playerKey(p.i), 0.3)); hg.addColorStop(1, col(playerKey(p.i), 0))
-    ctx.fillStyle = hg; ctx.fillRect(0, 0, W, H)
-  })
-  ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2; ctx.strokeStyle = col('light', 0.28); rr(9, 9, W - 18, H - 18, 15); ctx.stroke(); ctx.setLineDash([])
-  const v = ctx.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 400)
-  v.addColorStop(0, 'rgb(0 0 0 / 0)'); v.addColorStop(1, 'rgb(0 0 0 / .32)')
-  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H)
-  ctx.restore()
-  ctx.lineWidth = 5; ctx.strokeStyle = col('rim'); rr(2.5, 2.5, W - 5, H - 5, 20); ctx.stroke()
-  ctx.lineWidth = 1; ctx.strokeStyle = col('light', 0.55); rr(1, 1, W - 2, H - 2, 21); ctx.stroke()
+  ctx.drawImage(stillTable(st, scene, pal, ctx.canvas.width, ctx.canvas.height), 0, 0, W, H)
 
   // ── clock ──
   {
