@@ -1,5 +1,5 @@
 import { getRooms, getStats } from './profile'
-import { GAME_TYPES } from './games'
+import { LISTED_GAMES } from './games'
 import { buildRecentPlays, getRecentPlays } from './recentPlays'
 
 // The games this browser has played, newest first: rooms, solo and pass-and-play
@@ -10,6 +10,6 @@ export function readRecent() {
     plays: getRecentPlays(),
     rooms: getRooms(),
     statsTypes: Object.keys(getStats()?.byGame ?? {}),
-    known: new Set(GAME_TYPES.map(t => t.type)),
+    known: new Set(LISTED_GAMES.map(t => t.type)),
   })
 }

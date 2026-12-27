@@ -71,7 +71,8 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
       ? (() => {
           // Same shape the grid passes (see renderGrid): without hasVariants a
           // deep-linked sheet (?game=) silently hid MORE MODES.
-          const g = GAME_TYPES.find(t => t.type === initialType && !t.variantOf)
+          // A link may name a mode or a hidden game; no list does.
+          const g = GAME_TYPES.find(t => t.type === initialType)
           return g ? { ...g, hasVariants: variantsFor(g.type).length > 0 } : null
         })()
       : null
@@ -79,7 +80,8 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
   const [variantBase, setVariantBase] = useState(null)
   // Which action VariantChooser's onPick performs — 'friend' (room creation,
   // opened from the sheet's MORE MODES row), 'solo' (VS CPU row), or 'local'
-  // (ONE PHONE row, opens the hot-seat pass-and-play route).
+  // (ONE PHONE row, opens the hot-seat pass-and-play route), or 'ask' (a card
+  // that stands for several games asks which one before anything else).
   const [variantMode, setVariantMode] = useState('friend')
   const [query, setQuery] = useState('')
   const [favVersion, setFavVersion] = useState(0)
@@ -257,7 +259,8 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
   const handleTap = (g) => {
     tapHaptic()
     track('game_selected', { game: g.type, surface: isFull ? 'catalog' : 'switcher' })
-    if (isFull) setOptionsGame(g)
+    if (g.askMode && variantsFor(g.type).length) { setVariantMode('ask'); setVariantBase(g) }
+    else if (isFull) setOptionsGame(g)
     else onSelect(g.type)
   }
 
@@ -451,7 +454,8 @@ export default function GamePicker({ onSelect, onOnline, onSolo, onLocal, exclud
           onPick={(type) => {
             track('game_selected', { game: type, surface: 'variant' })
             setVariantBase(null)
-            if (variantMode === 'solo') onSolo(type)
+            if (variantMode === 'ask' && isFull) setOptionsGame(getGameConfig(type))
+            else if (variantMode === 'solo') onSolo(type)
             else if (variantMode === 'local') onLocal(type)
             else if (type !== excludeType) onSelect(type)
           }}

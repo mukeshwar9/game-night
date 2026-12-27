@@ -1,5 +1,5 @@
 // @ts-check
-import { GAME_TYPES } from './games'
+import { LISTED_GAMES } from './games'
 
 const STORAGE_KEY = 'gn-favs'
 
@@ -20,9 +20,10 @@ function writeStored(list) {
   }
 }
 
-// Filters out stale entries from a since-removed/renamed game type.
+// Filters out stale entries from a since-removed/renamed game type, and hidden
+// games. The stored list keeps them, so a game that comes back is still a favorite.
 export function getFavorites() {
-  const known = new Set(GAME_TYPES.map(t => t.type))
+  const known = new Set(LISTED_GAMES.map(t => t.type))
   return readStored().filter(type => known.has(type))
 }
 
@@ -31,7 +32,7 @@ export function isFavorite(type) {
 }
 
 export function toggleFavorite(type) {
-  const current = getFavorites()
+  const current = readStored()
   const nextFav = !current.includes(type)
   writeStored(nextFav ? [...current, type] : current.filter(t => t !== type))
   return nextFav

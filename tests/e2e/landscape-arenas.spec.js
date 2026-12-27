@@ -4,6 +4,10 @@
 // stay as they were upright and on a computer.
 import { test, expect } from '@playwright/test'
 import { newPlayer, createRoom, joinViaInvite, completeOnboarding, onboard, expectNoPageErrors, ROOM_URL } from './helpers'
+import { DB_ORIGIN } from './emulator.js'
+
+const NS = 'demo-game-night-default-rtdb'
+const roomId = (url) => new URL(url).pathname.split('/').pop()
 
 // What Chrome leaves of a Pixel 4a's screen on its side, and upright.
 const SIDEWAYS = { viewport: { width: 801, height: 308 }, isMobile: true, hasTouch: true }
@@ -227,7 +231,18 @@ test.describe('phone held sideways', () => {
   // court shorter than the lines beside it.
   test('in a party the start prompt stays in the court and the SPACE DUEL buttons above the chat', async ({ browser }) => {
     const { alice, bob } = await startParty(browser, SIDEWAYS)
-    await playInParty(alice, 'SPACE DUEL')
+    // SPACE DUEL is hidden, so no list starts it: a room already on it still
+    // runs. The party picks TRON, whose seats and scores are the same shape,
+    // and the room is then moved on in the database.
+    await playInParty(alice, 'TRON')
+    await expect(bob.page.getByTestId('start-prompt')).toBeVisible({ timeout: 30_000 })
+    const moved = await fetch(`${DB_ORIGIN}/games/${roomId(alice.page.url())}.json?ns=${NS}`, {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer owner' },
+      body: JSON.stringify({ gameType: 'spaceduel', spaceduelScoreX: 0, spaceduelScoreO: 0, tronScoreX: null, tronScoreO: null }),
+    })
+    expect(moved.ok).toBe(true)
+    await expect(bob.page.getByRole('button', { name: 'thrust', exact: true })).toBeVisible({ timeout: 30_000 })
 
     const prompt = bob.page.getByTestId('start-prompt')
     await expect(prompt).toContainText('TO START', { timeout: 30_000 })

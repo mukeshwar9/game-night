@@ -1,5 +1,5 @@
-import { getPlayerTag, getGameConfig } from '../lib/games'
-import { GameArt } from './GameArt'
+import { cardName, getPlayerTag, getGameConfig } from '../lib/games'
+import { GameArt, artTypeOf } from './GameArt'
 import { cn } from '@/lib/utils'
 import PixelDots from './loading/PixelDots'
 import CardTag from './CardTag'
@@ -8,8 +8,8 @@ import CardTag from './CardTag'
 // (players · duration, plus the blurb from sm up). Two columns on a phone
 // keep the 60-game catalog to about half the old tile grid's scroll.
 // Variant entries (`game.variantOf` set — e.g. ULTIMATE TTT surfaced
-// directly via search) display their own label/blurb but fall back to the
-// base game's icon since variants don't carry one.
+// directly via search) display their own label/blurb, and their base game's
+// picture when they have none. A base card can carry a wider name (`cardLabel`).
 // Tapping the row opens GameOptionsSheet on the Games page (see `handleTap`
 // in GamePicker.jsx); in GameSwitcher's in-room picker it proposes the
 // switch, and `onModes` (optional) adds a MODES button for games with
@@ -19,10 +19,10 @@ import CardTag from './CardTag'
 export default function GameCard({ game, onTap, onModes, loadingType, disabled, isFav, onToggleFav, layout = 'row', tag = null }) {
   const { type, variantOf } = game
   const base = variantOf ? getGameConfig(variantOf) : null
-  const label = variantOf ? (game.variantLabel || game.label) : game.label
-  const desc = variantOf ? (game.variantBlurb || game.desc) : game.desc
-  const Icon = variantOf ? (base?.Icon || game.Icon) : game.Icon
-  const artType = variantOf || type
+  const label = variantOf ? (game.variantLabel || game.label) : cardName(game)
+  const desc = variantOf ? (game.variantBlurb || game.desc) : (game.cardDesc || game.desc)
+  const Icon = game.Icon || base?.Icon
+  const artType = artTypeOf(game)
   // Settings → LOOK & FEEL → GAME ART (PIXEL SCENE default, OBJECT, CAST, ICONS).
   const isBusy = disabled ?? !!loadingType
   const isLoading = loadingType === type

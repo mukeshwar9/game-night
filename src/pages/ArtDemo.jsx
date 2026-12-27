@@ -5,15 +5,15 @@ import { Link } from 'react-router-dom'
 import { GameArtOf } from '../components/GameArt'
 import RuleClip from '../components/RuleClips'
 import GameCard from '../components/GameCard'
-import { getGameConfig, GAME_TYPES } from '../lib/games'
+import { getGameConfig, GAME_CATEGORIES, GAME_COUNT, LISTED_GAMES } from '../lib/games'
 import { ART_STYLES } from '../lib/gameArtStyle'
 import { getRules } from '../lib/rules'
 import FilterButton, { ViewTabs } from '../components/GameFilters'
 import { passesFilters, sortGames } from '../lib/gameFilters'
 
 const DEMO_TYPES = ['tictactoe', 'connectfour', 'pong']
-const BOARD_TYPES = GAME_TYPES.filter(t => t.category === 'board').map(t => t.type)
-const ALL_TYPES = GAME_TYPES.filter(t => !t.variantOf)
+const BOARD_TYPES = LISTED_GAMES.filter(t => t.category === 'board').map(t => t.type)
+const ALL_TYPES = LISTED_GAMES.filter(t => !t.variantOf)
 
 const ART_SNIPPET = `// Game art — a game with its own card has POP POSTER, CUT PAPER, TOON and PIXEL SCENE art.
 // 0. POP POSTER (default): a builder in src/components/gameArtPoster/scenes/, its ground colour in
@@ -95,7 +95,7 @@ function FilterPreview() {
   const [sort, setSort] = useState('curated')
   const [view, setView] = useState('detailed')
   const toggle = (key) => setFilters(f => ({ ...f, [key]: !f[key] }))
-  const matches = sortGames(GAME_TYPES.filter(t => !t.variantOf && passesFilters(t, filters)), sort)
+  const matches = sortGames(LISTED_GAMES.filter(t => !t.variantOf && passesFilters(t, filters)), sort)
   const shown = matches.slice(0, 12)
   const gridClass = view === 'detailed'
     ? 'grid grid-cols-3 gap-2'
@@ -111,7 +111,7 @@ function FilterPreview() {
         </p>
       </div>
       <div className="flex gap-2 overflow-x-auto no-scrollbar">
-        {['ALL 71', 'BOARD 26', 'REFLEX 18', 'MEMORY 5'].map((c, i) => (
+        {[`ALL ${GAME_COUNT}`, ...GAME_CATEGORIES.slice(0, 3).map(c => `${c.label} ${ALL_TYPES.filter(t => t.category === c.id).length}`)].map((c, i) => (
           <span
             key={c}
             aria-hidden="true"

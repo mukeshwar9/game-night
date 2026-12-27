@@ -34,7 +34,7 @@ export function parseCount(raw) {
 // stays free of the registry's component imports and testable alone).
 export function gamesForCount(games, count, canLocal) {
   return games.filter(g => {
-    if (!canLocal(g.type)) return false
+    if (g.hidden || !canLocal(g.type)) return false
     const { min, max } = localPlayerRange(g)
     return count >= min && count <= max
   })

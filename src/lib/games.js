@@ -206,6 +206,9 @@ function dotsAndBoxesMove(size) {
   }
 }
 
+// Per entry: `hidden` leaves a game out of every list of games, while its links,
+// running rooms, results and stats still resolve it. `variantOf` folds a game
+// into another's card, reached through that card's modes.
 export const GAME_TYPES = [
   {
     type: 'tictactoe', label: 'TIC TAC TOE',
@@ -223,6 +226,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'sim', label: 'SIM',
+    hidden: true,
     desc: "color an edge, don't close a triangle", Icon: SimIcon,
     badge: 'SIM', maxWidth: 'max-w-sm',
     category: 'board',
@@ -236,6 +240,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'chomp', label: 'CHOMP',
+    hidden: true,
     desc: 'eat the bar, dodge the poison', Icon: ChompIcon,
     badge: 'CH', maxWidth: 'max-w-sm',
     category: 'board',
@@ -261,6 +266,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'breakthrough', label: 'BREAKTHROUGH',
+    hidden: true,
     desc: 'race a pawn to the far row', Icon: BreakthroughIcon,
     badge: 'BT', maxWidth: 'max-w-md',
     category: 'board',
@@ -291,6 +297,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'ataxx', label: 'ATAXX',
+    hidden: true,
     desc: 'clone, jump, convert the neighborhood', Icon: AtaxxIcon,
     badge: 'AX', maxWidth: 'max-w-md',
     category: 'board',
@@ -323,6 +330,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'kamisado', label: 'KAMISADO',
+    hidden: true,
     desc: 'your landing picks their tower', Icon: KamisadoIcon,
     badge: 'KM', maxWidth: 'max-w-md',
     category: 'board',
@@ -399,6 +407,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'quarto', label: 'QUARTO',
+    hidden: true,
     desc: 'place the piece you are given, give the next', Icon: QuartoIcon,
     badge: 'QT', maxWidth: 'max-w-md',
     category: 'board',
@@ -436,6 +445,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'santorini', label: 'SANTORINI',
+    hidden: true,
     desc: 'climb the island, build their grave', Icon: SantoriniIcon,
     badge: 'SA', maxWidth: 'max-w-md',
     category: 'board',
@@ -470,6 +480,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'loa', label: 'LINES OF ACTION',
+    hidden: true,
     desc: 'move as far as the line is crowded, unite all', Icon: LoaIcon,
     badge: 'LOA', maxWidth: 'max-w-md',
     category: 'board',
@@ -498,6 +509,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'yavalath', label: 'YAVALATH',
+    hidden: true,
     desc: 'four in a row wins — three in a row loses', Icon: YavalathIcon,
     badge: 'YV', maxWidth: 'max-w-md',
     category: 'board',
@@ -559,6 +571,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'tictactoe4', label: 'TTT 4×4', desc: 'four in a row on 4×4',
+    hidden: true,
     Icon: TicTacToeIcon, badge: 'TT4', maxWidth: 'max-w-sm',
     category: 'board', addedAt: '2026-08-15',
     durationMin: 3, tags: ['quick', 'thinky'], solo: true,
@@ -588,6 +601,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'connectfour5', label: 'C4 FIVE', desc: 'five in a row on 9×7',
+    hidden: true,
     Icon: ConnectFourIcon, badge: 'C5', maxWidth: 'max-w-lg',
     category: 'board', addedAt: '2026-08-15',
     durationMin: 5, tags: ['thinky'], solo: true,
@@ -705,6 +719,9 @@ export const GAME_TYPES = [
   },
   {
     type: 'simon', label: 'SIMON',
+    // One card for the eight memory games folded under it: tapping it asks which.
+    cardLabel: 'MEMORY', cardDesc: 'patterns, numbers and faces', holdsFolds: true, askMode: true,
+    classicLabel: 'SIMON', classicBlurb: 'Repeat the growing pattern.',
     desc: 'repeat the growing pattern', Icon: SimonIcon,
     badge: 'SQ', maxWidth: 'max-w-xs',
     category: 'memory',
@@ -733,6 +750,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'chimp', label: 'CHIMP TEST',
+    variantOf: 'simon', variantLabel: 'CHIMP TEST',
+    variantBlurb: 'Recall numbered tiles fast.',
     desc: 'recall numbered tiles fast', Icon: ChimpIcon,
     badge: 'CT', maxWidth: 'max-w-sm',
     category: 'memory',
@@ -745,6 +764,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'numbermemory', label: 'NUMBER MEMORY',
+    variantOf: 'simon', variantLabel: 'NUMBER MEMORY',
+    variantBlurb: 'Memorize the growing number.',
     desc: 'memorize the growing number', Icon: NumberMemoryIcon,
     badge: 'NM', maxWidth: 'max-w-xs',
     category: 'memory',
@@ -821,6 +842,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'sidekick', label: 'SIDE KICK',
+    holdsFolds: true,
+    classicLabel: 'SIDE KICK', classicBlurb: 'Race bikes and kick rivals off the road.',
     desc: 'race bikes · kick rivals off the road', Icon: SideKickIcon,
     badge: 'SK', maxWidth: 'max-w-sm',
     category: 'reflex',
@@ -835,6 +858,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'dustkick', label: 'DUST KICK',
+    variantOf: 'sidekick', variantLabel: 'DUST KICK',
+    variantBlurb: 'Race horses. Buck, rope and spur.',
     desc: 'race horses · buck, rope and spur', Icon: DustKickIcon,
     badge: 'DK', maxWidth: 'max-w-sm',
     category: 'reflex',
@@ -988,6 +1013,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'sumo', label: 'SUMO ARENA',
+    hidden: true,
     desc: 'shove them off the ledge', Icon: SumoIcon,
     badge: 'SM', maxWidth: 'max-w-md',
     category: 'reflex',
@@ -998,6 +1024,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'spaceduel', label: 'SPACE DUEL',
+    hidden: true,
     desc: "blast your rival's ship", Icon: SpaceDuelIcon,
     badge: 'SD', maxWidth: 'max-w-md',
     category: 'reflex',
@@ -1029,6 +1056,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'visualmemory', label: 'VISUAL MEMORY',
+    variantOf: 'simon', variantLabel: 'VISUAL MEMORY',
+    variantBlurb: 'Remember the lit tiles.',
     desc: 'remember the lit tiles', Icon: VisualMemoryIcon,
     badge: 'VM', maxWidth: 'max-w-sm',
     category: 'memory',
@@ -1060,8 +1089,8 @@ export const GAME_TYPES = [
     badge: 'GO', maxWidth: 'max-w-md',
     category: 'board',
     durationMin: 8, tags: ['thinky'], solo: true,
-    classicLabel: 'FREESTYLE',
-    classicBlurb: 'Five in a row on 15×15. No opening rule — the first stone is a real edge.',
+    variantOf: 'gomokuswap', variantLabel: 'FREESTYLE',
+    variantBlurb: 'Five in a row on 15×15. No opening rule — the first stone is a real edge.',
     boardSize: GOMOKU_CELL_COUNT,
     getMoveIndex: (board, i) => (board[i] ? -1 : i),
     getWinner: getGomokuWinner,
@@ -1074,8 +1103,9 @@ export const GAME_TYPES = [
     badge: 'GS', maxWidth: 'max-w-md',
     category: 'board', addedAt: '2026-09-26',
     durationMin: 8, tags: ['thinky'], solo: true,
-    variantOf: 'gomoku', variantLabel: 'SWAP',
-    variantBlurb: 'After the first stone, the other player may take it as their own instead of moving — so the opener has to play fair.',
+    cardLabel: 'GOMOKU', cardDesc: 'five in a row wins', holdsFolds: true,
+    classicLabel: 'SWAP',
+    classicBlurb: 'After the first stone, the other player may take it as their own instead of moving — so the opener has to play fair.',
     boardSize: GOMOKU_CELL_COUNT,
     // Swap (pie) rule: on move 2 the board may emit { action: 'swap' }.
     // `pieSwap` marks the round's one swap as spent; every placement clears
@@ -1236,6 +1266,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'orderchaos', label: 'ORDER & CHAOS',
+    hidden: true,
     desc: 'order builds, chaos blocks', Icon: OrderChaosIcon,
     badge: 'OC', maxWidth: 'max-w-sm',
     category: 'board',
@@ -1319,6 +1350,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'hex', label: 'HEX',
+    hidden: true,
     desc: 'connect your two edges', Icon: HexIcon,
     badge: 'HX', maxWidth: 'max-w-md',
     category: 'board',
@@ -1557,6 +1589,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'archery', label: 'ARCHERY',
+    holdsFolds: true,
+    classicLabel: 'ARCHERY', classicBlurb: 'Draw, loose and score on the neon range.',
     desc: 'draw, loose, score the neon range', Icon: ArcheryIcon,
     badge: 'AR', maxWidth: 'max-w-md',
     category: 'reflex', addedAt: '2026-09-27',
@@ -1568,6 +1602,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'archery4', label: 'ARCHERY RANGE 4P',
+    variantOf: 'archery', variantLabel: '4P RANGE',
+    variantBlurb: 'Pass the range around. 2 to 4 archers.',
     desc: 'pass the range around · 2–4 archers', Icon: ArcheryIcon,
     badge: 'AR4', maxWidth: 'max-w-md',
     category: 'reflex', addedAt: '2026-09-27',
@@ -1685,6 +1721,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'twotruths', label: 'TWO TRUTHS',
+    hidden: true,
     desc: 'spot the lie', Icon: TwoTruthsIcon,
     badge: 'TT', maxWidth: 'max-w-sm',
     category: 'word',
@@ -1744,6 +1781,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'bluff', label: 'BLUFF BATTLE',
+    hidden: true,
     desc: 'outroll the liar', Icon: BluffIcon,
     badge: 'BB', maxWidth: 'max-w-sm',
     category: 'dicebluff',
@@ -1753,6 +1791,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'lanterns', label: 'LANTERNS',
+    hidden: true,
     desc: 'see their cards, never yours', Icon: LanternsIcon,
     badge: 'LN', maxWidth: 'max-w-md',
     category: 'board',
@@ -1765,6 +1804,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'docking', label: 'DOCKING',
+    hidden: true,
     desc: 'roll secret dice, dock in silence', Icon: DockingIcon,
     badge: 'DK', maxWidth: 'max-w-md',
     category: 'dicebluff',
@@ -1843,6 +1883,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'wordduel', label: 'WORD DUEL',
+    holdsFolds: true,
+    classicLabel: 'WORD DUEL', classicBlurb: 'Race each other to guess the word.',
     desc: 'race to guess the word', Icon: WordDuelIcon,
     badge: 'WD', maxWidth: 'max-w-sm',
     category: 'word',
@@ -1854,6 +1896,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'wordcoop', label: 'WORD CO-OP',
+    variantOf: 'wordduel', variantLabel: 'WORD CO-OP',
+    variantBlurb: 'Solve one word together.',
     desc: 'solve one word together', Icon: WordCoopIcon,
     badge: 'WC', maxWidth: 'max-w-md',
     category: 'word',
@@ -1882,6 +1926,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'wordrace', label: 'WORD RACE',
+    variantOf: 'wordduel', variantLabel: 'WORD RACE',
+    variantBlurb: 'Solve the same word first.',
     desc: 'solve the same word first', Icon: WordRaceIcon,
     badge: 'WR', maxWidth: 'max-w-4xl',
     category: 'word',
@@ -1944,6 +1990,7 @@ export const GAME_TYPES = [
   // (MemoryDuelGame, room node `mem`): same seeded deal for both, shared 3-2-1.
   {
     type: 'verbalmemory', label: 'VERBAL MEMORY',
+    hidden: true,
     desc: 'seen it before, or new?', Icon: VerbalMemoryIcon,
     badge: 'VB', maxWidth: 'max-w-sm',
     category: 'memory', addedAt: '2026-10-02',
@@ -1954,6 +2001,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'nback', label: 'N-BACK',
+    hidden: true,
     desc: 'match the cell n steps back', Icon: NBackIcon,
     badge: 'NB', maxWidth: 'max-w-xs',
     category: 'memory', addedAt: '2026-10-02',
@@ -1964,6 +2012,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'cupshuffle', label: 'CUP SHUFFLE',
+    variantOf: 'simon', variantLabel: 'CUP SHUFFLE',
+    variantBlurb: 'Follow the ball under the cups.',
     desc: 'follow the ball under the cups', Icon: CupShuffleIcon,
     badge: 'CS', maxWidth: 'max-w-sm',
     category: 'memory', addedAt: '2026-10-02',
@@ -1974,6 +2024,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'whatchanged', label: 'WHAT CHANGED?',
+    variantOf: 'simon', variantLabel: 'WHAT CHANGED?',
+    variantBlurb: 'Spot the change from memory.',
     desc: 'spot the change from memory', Icon: WhatChangedIcon,
     badge: 'WC', maxWidth: 'max-w-sm',
     category: 'memory', addedAt: '2026-10-02',
@@ -1984,6 +2036,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'kimsgame', label: 'LOST & FOUND',
+    variantOf: 'simon', variantLabel: 'LOST & FOUND',
+    variantBlurb: "What's missing from the tray?",
     desc: "what's missing from the tray?", Icon: KimsGameIcon,
     badge: 'LF', maxWidth: 'max-w-sm',
     category: 'memory', addedAt: '2026-10-02',
@@ -1994,6 +2048,8 @@ export const GAME_TYPES = [
   },
   {
     type: 'nametags', label: 'NAME TAGS',
+    variantOf: 'simon', variantLabel: 'NAME TAGS',
+    variantBlurb: 'Put the names back on the faces.',
     desc: 'put the names back on the faces', Icon: NameTagsIcon,
     badge: 'NT', maxWidth: 'max-w-sm',
     category: 'memory', addedAt: '2026-10-02',
@@ -2004,6 +2060,7 @@ export const GAME_TYPES = [
   },
   {
     type: 'splitsignal', label: 'SPLIT SIGNAL',
+    hidden: true,
     desc: 'two halves, one pattern — co-op', Icon: SplitSignalIcon,
     badge: 'SS', maxWidth: 'max-w-sm',
     category: 'memory', addedAt: '2026-10-02',
@@ -2188,6 +2245,16 @@ export const PARTY_LOBBY = {
   nPlayer: true, minPlayers: 1, maxPlayers: 4, custom: true, hidePlayerCards: true, Icon: PartyIcon,
   Page: lazyWithRetry(() => import('../pages/PartyLobby')),
 }
+
+/** The games a list may offer: every mode, without the hidden ones. */
+export const LISTED_GAMES = GAME_TYPES.filter(t => !t.hidden)
+
+/** The one game count the app quotes: a card per game, modes not counted. */
+export const GAME_COUNT = LISTED_GAMES.filter(t => !t.variantOf).length
+
+/** The name on a game's card, which can stand for more than the game itself. */
+export const cardName = (cfg) => cfg.cardLabel || cfg.label
+
 
 export const getGameConfig = (type) => (type === PARTY_LOBBY.type ? PARTY_LOBBY : GAME_TYPES.find(t => t.type === type) ?? GAME_TYPES[0])
 

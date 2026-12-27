@@ -28,9 +28,12 @@ const ART_TYPES = new Set([
   'darts', 'bamboozle', 'bonkbuggies', 'firstcut', 'quiver', 'sidekick',
 ])
 
-const ART_ALIAS = { chainreaction4: 'chainreaction', pairs4: 'pairs', arrowsparty: 'arrows' }
+const ART_ALIAS = { chainreaction4: 'chainreaction', pairs4: 'pairs', arrowsparty: 'arrows', gomokuswap: 'gomoku' }
 
 const resolveArt = (type) => ART_ALIAS[type] || type
+
+// A mode shows its own picture when it has one, else its base game's.
+export const artTypeOf = (cfg) => (ART_TYPES.has(resolveArt(cfg.type)) ? cfg.type : cfg.variantOf || cfg.type)
 
 // Pixel art: a 64×64 indexed PNG drawn on a fixed house palette by
 // scripts/pixel-art/ (`npm run art:pixel`), upscaled crisp with

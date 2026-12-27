@@ -5,11 +5,12 @@ import { GameArt } from '../components/GameArt'
 import VoicePanel from '../components/voice/VoicePanel'
 import PartyVote from '../components/PartyVote'
 import useBusy from '../hooks/useBusy'
-import { GAME_TYPES, PARTY_LOBBY, getPlayerTag } from '../lib/games'
+import { GAME_TYPES, PARTY_LOBBY, cardName, getGameConfig, getPlayerTag } from '../lib/games'
+import VariantChooser from '../components/VariantChooser'
 import GameSearchInput from '../components/GameSearchInput'
 import SearchEmpty from '../components/SearchEmpty'
 import { suggestedSearchTerms } from '../lib/gameSearch'
-import { effectiveCap, filterPartyGroups, groupPickerForParty, partyMembers, partyPresentMembers } from '../lib/partyLogic'
+import { effectiveCap, filterPartyGroups, groupPickerForParty, partyMembers, partyModes, partyPresentMembers } from '../lib/partyLogic'
 import { hostUidOf } from '../lib/night'
 import { recordFunnel } from '../lib/analytics'
 import { track } from '../lib/track'
@@ -51,6 +52,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
   groups.all = [...groups.all.filter(g => g.category === 'party'), ...groups.all.filter(g => g.category !== 'party')]
   groups.rotate = [...HEADLINE_2P.map(t => groups.rotate.find(g => g.type === t)).filter(Boolean), ...groups.rotate.filter(g => !HEADLINE_2P.includes(g.type))]
   const [picking, setPicking] = useState(null)
+  const [modesOf, setModesOf] = useState(null)
   const [query, setQuery] = useState('')
   const [suggesting, setSuggesting] = useState(false)
   const [suggestQuery, setSuggestQuery] = useState('')
@@ -92,6 +94,12 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
       .finally(() => setPicking(null))
   }
 
+  const choose = (type) => {
+    const cfg = getGameConfig(type)
+    if (partyModes(GAME_TYPES, cfg, n).length) setModesOf(cfg)
+    else pick(type)
+  }
+
   const share = () => runShare(async () => {
     const outcome = await shareLink({ text: inviteShareText({ hostName: host?.name, party: true }), url })
     if (outcome === 'shared') { recordFunnel('shared'); track('invite_shared', { surface: 'party_lobby', method: 'native_share' }); return }
@@ -105,7 +113,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
   const groupCount = (g) => g.all.length + g.rotate.length + g.short.length
   // The host's full list and SUGGEST A GAME's sheet are the same picker; the
   // sheet leaves out games this many people cannot start.
-  const picker = ({ groups, query, setQuery, onPick, verb, testId }) => {
+  const picker = ({ groups, query, setQuery, onPick, verb, testId, asksMode = false }) => {
     const searching = !!query.trim()
     const shownGroups = filterPartyGroups(groups, query)
     const total = groupCount(groups)
@@ -119,13 +127,13 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
       {(!searching || shownGroups.all.length > 0) && <PickerGroup
         testId={`${testId}-group-all`} title={`EVERYONE PLAYS · ${shownGroups.all.length}`} tone="text-retro-win"
         games={shownGroups.all}
-        onPick={onPick} verb={verb} picking={picking} showAll={searching}
+        onPick={onPick} verb={verb} picking={picking} showAll={searching} asksMode={asksMode}
       />}
       {shownGroups.rotate.length > 0 && (
         <PickerGroup
           testId={`${testId}-group-rotate`} title={`TAKE TURNS · 2 PLAY, WINNER STAYS · ${shownGroups.rotate.length}`} tone="text-retro-p4"
           games={shownGroups.rotate}
-          onPick={onPick} verb={verb} picking={picking} showAll={searching}
+          onPick={onPick} verb={verb} picking={picking} showAll={searching} asksMode={asksMode}
         />
       )}
       {shownGroups.short.length > 0 && (
@@ -136,7 +144,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
           <ul className="space-y-1 pt-1">
             {shownGroups.short.map(({ cfg, short }) => (
               <li key={cfg.type} className="flex items-center justify-between font-mono text-[11px] text-retro-dim">
-                <span>{cfg.label}</span><span>+{short} {short === 1 ? 'player' : 'players'}</span>
+                <span>{asksMode ? cardName(cfg) : cfg.label}</span><span>+{short} {short === 1 ? 'player' : 'players'}</span>
               </li>
             ))}
           </ul>
@@ -145,7 +153,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
     </>
     )
   }
-  const pickerGroups = canPick && picker({ groups, query, setQuery, onPick: pick, verb: 'Play', testId: 'party' })
+  const pickerGroups = canPick && picker({ groups, query, setQuery, onPick: choose, verb: 'Play', testId: 'party', asksMode: true })
   const voting = amMember && !alone
 
   return (
@@ -203,6 +211,15 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
         <button type="button" onClick={() => setWarmUp(true)} className="w-full min-h-11 border border-dashed border-retro-edge text-retro-dim font-pixel text-[8px] tracking-wider rounded hover:border-retro-cta hover:text-retro-text transition press-card">
           WARM UP SOLO · 30 SEC
         </button>
+      )}
+
+      {modesOf && (
+        <VariantChooser
+          base={modesOf}
+          variants={partyModes(GAME_TYPES, modesOf, n)}
+          onPick={(type) => { setModesOf(null); pick(type) }}
+          onClose={() => setModesOf(null)}
+        />
       )}
 
       {warmUp && (
@@ -274,7 +291,7 @@ export default function PartyLobby({ gameId, game, mySeat, isHost, onSwitchGame,
 // SHOW ALL toggle, so the lobby stays a lobby rather than a catalogue.
 const GROUP_PREVIEW = 6
 
-function PickerGroup({ testId, title, tone, games, onPick, verb, picking, showAll = false }) {
+function PickerGroup({ testId, title, tone, games, onPick, verb, picking, showAll = false, asksMode = false }) {
   const [expanded, setExpanded] = useState(false)
   const shown = expanded || showAll ? games : games.slice(0, GROUP_PREVIEW)
   return (
@@ -283,6 +300,8 @@ function PickerGroup({ testId, title, tone, games, onPick, verb, picking, showAl
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {shown.map(g => {
           const Icon = g.Icon
+          // Where a pick asks which game, the card carries the name of them all.
+          const name = asksMode ? cardName(g) : g.label
           return (
             <button
               key={g.type}
@@ -290,7 +309,7 @@ function PickerGroup({ testId, title, tone, games, onPick, verb, picking, showAl
               data-game={g.type}
               onClick={onPick ? () => { tapHaptic(); onPick(g.type) } : undefined}
               disabled={!onPick || !!picking}
-              aria-label={onPick ? `${verb} ${g.label}` : g.label}
+              aria-label={onPick ? `${verb} ${name}` : name}
               className={cn(
                 'w-full min-h-14 flex items-center gap-2.5 px-2.5 py-2 text-left border rounded transition',
                 picking === g.type ? 'border-retro-cta bg-retro-tint-cta shadow-neon-cta' : 'border-retro-edge bg-retro-card',
@@ -304,7 +323,7 @@ function PickerGroup({ testId, title, tone, games, onPick, verb, picking, showAl
                 <GameArt type={g.type} className="absolute inset-0 w-full h-full block" />
               </span>
               <span className="flex-1 min-w-0">
-                <span className="block font-pixel text-[9px] text-retro-text leading-snug">{picking === g.type ? 'STARTING…' : g.label}</span>
+                <span className="block font-pixel text-[9px] text-retro-text leading-snug">{picking === g.type ? 'STARTING…' : name}</span>
                 <span className="block font-mono text-[10px] text-retro-dim mt-0.5 truncate">
                   <span className={g.nPlayer ? 'text-retro-p2' : undefined}>{getPlayerTag(g)}</span>
                   {g.durationMin != null && ` · ~${g.durationMin} min`}

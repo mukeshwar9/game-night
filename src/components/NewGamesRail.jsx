@@ -1,6 +1,6 @@
-import { getPlayerTag } from '../lib/games'
+import { cardName, getPlayerTag } from '../lib/games'
 import { cn } from '@/lib/utils'
-import { GameArt } from './GameArt'
+import { GameArt, artTypeOf } from './GameArt'
 
 // A horizontal rail at the top of the ALL view. Used for NEW THIS MONTH (games
 // from getNewGames, so a batch launch is one rail instead of ~25 tags) and,
@@ -20,7 +20,7 @@ export default function NewGamesRail({ games, onTap, loadingType, id = 'catalog-
                 key={g.type}
                 onClick={() => onTap(g)}
                 disabled={!!loadingType}
-                title={g.desc}
+                title={g.cardDesc || g.desc}
                 className={cn(
                   'glass glass-tx shrink-0 snap-start w-[118px] min-h-[92px] flex flex-col items-start gap-1.5 p-2.5 text-left border rounded transition press',
                   isLoading
@@ -33,9 +33,9 @@ export default function NewGamesRail({ games, onTap, loadingType, id = 'catalog-
               >
                 <span className="relative w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center text-retro-dim" aria-hidden="true">
                   {Icon && <Icon />}
-                  <GameArt type={g.variantOf || g.type} className="absolute inset-0 w-full h-full block" />
+                  <GameArt type={artTypeOf(g)} className="absolute inset-0 w-full h-full block" />
                 </span>
-                <span className="font-pixel text-[9px] text-retro-text leading-snug line-clamp-2">{g.label}</span>
+                <span className="font-pixel text-[9px] text-retro-text leading-snug line-clamp-2">{cardName(g)}</span>
                 <span className="font-mono text-[10px] text-retro-dim mt-auto">
                   {' '}{getPlayerTag(g)}{g.durationMin != null && ` · ~${g.durationMin} min`}
                 </span>

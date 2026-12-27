@@ -28,7 +28,7 @@ export function isSortId(id) {
 }
 
 export function sortGames(list, sort) {
-  if (sort === 'az') return [...list].sort((a, b) => a.label.localeCompare(b.label))
+  if (sort === 'az') return [...list].sort((a, b) => (a.cardLabel || a.label).localeCompare(b.cardLabel || b.label))
   if (sort === 'quick') return [...list].sort((a, b) => (a.durationMin ?? 999) - (b.durationMin ?? 999))
   return list
 }

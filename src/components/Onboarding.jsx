@@ -8,7 +8,7 @@ import { useMarkOnboardingOpen } from '../hooks/useOnboardingOpen'
 import { defaultAvatarForId, canonicalAvatarId as canonicalAvatar } from '../lib/avatarKit'
 import { useAuth } from '../lib/AuthContext'
 import { setProfile } from '../lib/social'
-import { GAME_TYPES, getGameConfig } from '../lib/games'
+import { GAME_COUNT, getGameConfig } from '../lib/games'
 import { getPlayerId } from '../lib/playerId'
 import { preloadGoogleSignIn, canSignInWithGoogle, canSignInWithApple, upgradeMessage } from '../lib/auth'
 import { isInAppBrowser } from '../lib/uaLogic'
@@ -53,7 +53,6 @@ const HEADLINE_POP = { animation: 'place-pop 0.25s ease-out' }
 // localStorage for the synchronous reads in Home/Game.
 export default function Onboarding({ onDone, invite = null }) {
   const { uid, user, profile, isAnonymous, upgrade } = useAuth()
-  const gameCount = GAME_TYPES.filter(t => !t.variantOf).length
   const [step, setStep] = useState('name')
   const [googleBusy, runGoogle] = useBusy()
   const [appleBusy, runApple] = useBusy()
@@ -199,7 +198,7 @@ export default function Onboarding({ onDone, invite = null }) {
               </div>
             ) : (
               <p style={HEADLINE_POP} className="font-pixel text-[9px] text-retro-cta tracking-widest leading-relaxed">
-                WELCOME! {gameCount} GAMES · SHARE A LINK · NO ACCOUNT
+                WELCOME! {GAME_COUNT} GAMES · SHARE A LINK · NO ACCOUNT
               </p>
             )}
 

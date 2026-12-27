@@ -1,5 +1,5 @@
 // @ts-check
-import { GAME_TYPES, GAME_CATEGORIES } from './games'
+import { GAME_TYPES, LISTED_GAMES, GAME_CATEGORIES } from './games'
 
 // What people call a game when that is not its name here, comma separated.
 // Only search reads this: nothing shows these names. Variants inherit their
@@ -56,7 +56,7 @@ const categoryLabelFor = (categoryId) => {
 function indexOf(t) {
   const base = t.variantOf ? GAME_TYPES.find(g => g.type === t.variantOf) : null
   const names = [
-    t.label, t.variantLabel, base?.label,
+    t.label, t.cardLabel, t.variantLabel, base?.label, base?.cardLabel,
     ...(EVERYDAY_NAMES[t.type] || '').split(','),
     ...(EVERYDAY_NAMES[t.variantOf] || '').split(','),
   ].filter(Boolean).map(wordsOf)
@@ -71,7 +71,7 @@ function indexOf(t) {
 
 let cached
 // Built on first search: games.js may still be loading when this module does.
-const catalogIndex = () => (cached ??= GAME_TYPES.map(t => ({ t, ...indexOf(t) })))
+const catalogIndex = () => (cached ??= LISTED_GAMES.map(t => ({ t, ...indexOf(t) })))
 
 /** Whether one insert, delete, swap of neighbours or changed letter turns `a` into `b`. */
 function oneTypoApart(a, b) {
