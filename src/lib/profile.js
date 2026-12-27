@@ -135,11 +135,15 @@ export function getRooms() {
   } catch { return [] }
 }
 
-// Remember a room you created or joined so it's one tap to return.
+// Remember a room you created or joined so it's one tap to return. The party
+// lobby is where a room waits between games, so it never replaces the game
+// already saved for that room.
 export function recordRoom({ id, gameType, name }) {
   if (!id) return
-  let list = getRooms().filter(r => r.id !== id)
-  list.unshift({ id, gameType: gameType || null, name: name || null, ts: Date.now() })
+  const rooms = getRooms()
+  const played = gameType === 'party' ? rooms.find(r => r.id === id)?.gameType : null
+  let list = rooms.filter(r => r.id !== id)
+  list.unshift({ id, gameType: played || gameType || null, name: name || null, ts: Date.now() })
   list = list.slice(0, 6)
   try { localStorage.setItem(ROOMS_KEY, JSON.stringify(list)) } catch { /* quota */ }
 }
