@@ -2,12 +2,14 @@
 // counted as "N WATCHING" through `spectators/{uid}` presence, and their
 // reactions reach the players instead of being dropped.
 import { test, expect } from '@playwright/test'
+import { AA_TEXT, contrast } from './contrast.js'
 import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } from './helpers.js'
 
 test('a spectator is counted and can react', async ({ browser }) => {
   const alice = await newPlayer(browser)
   const bob = await newPlayer(browser)
   const carol = await newPlayer(browser)
+  await carol.context.addInitScript(() => localStorage.setItem('retro-theme', 'shoreline'))
 
   await test.step('two players fill a Tic Tac Toe room', async () => {
     await onboard(alice.page, 'Alice')
@@ -22,6 +24,16 @@ test('a spectator is counted and can react', async ({ browser }) => {
     await expect(carol.page.getByText('SPECTATING', { exact: true })).toBeVisible()
     for (const { page } of [alice, bob, carol]) {
       await expect(page.getByText('1 WATCHING')).toBeVisible()
+    }
+  })
+
+  // Intent: in Shoreline these words were a pale blue at 4.01 on the sea.
+  await test.step('the word ROOM and the count are readable on the sea in Shoreline', async () => {
+    // The sea is a chunk of its own; before it loads, the header lies on sand.
+    await expect(carol.page.locator('.beach-backdrop')).toBeVisible()
+    const header = carol.page.getByTestId('room-header')
+    for (const text of [/^ROOM /, '1 WATCHING']) {
+      expect.soft(await contrast(header.getByText(text)), String(text)).toBeGreaterThanOrEqual(AA_TEXT)
     }
   })
 

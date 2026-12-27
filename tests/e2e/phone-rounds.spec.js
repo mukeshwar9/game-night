@@ -3,7 +3,7 @@
 // that starts at once, one header row in rooms and solo games, one row of faces
 // in Sketch, a short game list, and a first Home that meets a new player.
 import { test, expect } from '@playwright/test'
-import { contrastRatio } from '../../src/lib/themeContrast.js'
+import { AA_TEXT, contrast } from './contrast.js'
 import { completeOnboarding, expectNoPageErrors, newPlayer, onboard, openGameMenu, ROOM_URL } from './helpers.js'
 
 const PHONE = { viewport: { width: 412, height: 870 }, hasTouch: true, isMobile: true }
@@ -153,32 +153,6 @@ const uncovered = (locator) => locator.evaluate(el => {
   const r = el.getBoundingClientRect()
   return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
 })
-
-// WCAG contrast of an element's ink on the ground drawn behind it. The ground is
-// the commonest colour in a picture of it with the ink hidden, so a scene that
-// shows through counts.
-async function contrast(locator) {
-  const channels = (css) => css.match(/[\d.]+/g).slice(0, 3).map(Number)
-  const ink = channels(await locator.evaluate(el => getComputedStyle(el).color))
-  const png = (await locator.screenshot({
-    animations: 'disabled',
-    style: '* { color: transparent !important; text-shadow: none !important }',
-  })).toString('base64')
-  const ground = await locator.page().evaluate(async (png) => {
-    const image = await createImageBitmap(new Blob([Uint8Array.from(atob(png), c => c.charCodeAt(0))]))
-    const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d')
-    canvas.drawImage(image, 0, 0)
-    const { data } = canvas.getImageData(0, 0, image.width, image.height)
-    const seen = new Map()
-    for (let i = 0; i < data.length; i += 4) {
-      const rgb = data.slice(i, i + 3).join()
-      seen.set(rgb, (seen.get(rgb) ?? 0) + 1)
-    }
-    return [...seen].sort((a, b) => b[1] - a[1])[0][0]
-  }, png)
-  return contrastRatio(ink, channels(ground))
-}
-const AA_TEXT = 4.5
 
 // Two asks for the person waiting: the result card must not hide who plays next,
 // and in Shoreline the room's header and their place in line must be readable
