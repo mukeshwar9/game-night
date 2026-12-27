@@ -160,6 +160,7 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
   const pointerDownRef = useRef(false)
   const gestureIdRef = useRef(null)
   const bufferRef = useRef([]) // flat quantized ints buffered since the last flush
+  const unsentRef = useRef(false) // the buffer holds a point no flush has sent
   const flushTimerRef = useRef(null)
 
   // Strokes and fills subscriptions. Child events are coalesced into one
@@ -208,10 +209,19 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
   useEffect(() => { onContentRef.current = onContent })
   useEffect(() => { onContentRef.current?.(strokes, fills) }, [strokes, fills])
 
-  // Stop any in-flight flush interval on unmount.
-  useEffect(() => () => {
-    if (flushTimerRef.current) clearInterval(flushTimerRef.current)
+  const liftPen = useCallback(() => {
+    pointerDownRef.current = false
+    clearInterval(flushTimerRef.current)
+    flushTimerRef.current = null
+    gestureIdRef.current = null
   }, [])
+
+  // A round can end with the pen still down. Points not sent by then are
+  // dropped: on the coordinator's phone a stroke written behind the reveal's
+  // transaction cancels it, and after a second one the SDK can forget the
+  // transaction without settling it, so the round would never move on. A layout
+  // effect, because a passive one leaves room for another tick of the timer.
+  useLayoutEffect(() => (isArtist ? liftPen : undefined), [isArtist, liftPen])
 
   const pointToQuantized = useCallback((e) => {
     const svg = svgRef.current
@@ -226,8 +236,8 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
   // then reset the buffer to just the last point (not empty) so the next
   // segment starts contiguously with no visual gap.
   const flush = useCallback(() => {
+    if (!unsentRef.current) return
     const pts = bufferRef.current
-    if (pts.length < 2) return
     push(ref(db, `games/${gameId}/round/strokes`), {
       c: color,
       w: brushSize,
@@ -235,6 +245,7 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
       ...(gestureIdRef.current ? { g: gestureIdRef.current } : {}),
     })
     bufferRef.current = pts.slice(-2)
+    unsentRef.current = false
   }, [gameId, color, brushSize])
 
   const handleBucketFill = useCallback((x, y) => {
@@ -258,6 +269,7 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
       return
     }
     bufferRef.current = [x, y]
+    unsentRef.current = true
     gestureIdRef.current = push(ref(db, `games/${gameId}/round/strokes`)).key
     pointerDownRef.current = true
     if (flushTimerRef.current) clearInterval(flushTimerRef.current)
@@ -268,23 +280,22 @@ export default function SketchCanvas({ gameId, isArtist, side = null, onContent 
     if (!isArtist || !pointerDownRef.current) return
     if (tool === 'bucket') return
     const [x, y] = pointToQuantized(e)
+    const pts = bufferRef.current
+    // A finger held still keeps reporting moves too small for the grid.
+    if (x === pts.at(-2) && y === pts.at(-1)) return
     // In place: flush() hands the old array to push(), which serialises it
     // synchronously, then starts a new one.
-    bufferRef.current.push(x, y)
+    pts.push(x, y)
+    unsentRef.current = true
   }, [isArtist, pointToQuantized, tool])
 
+  // Asks only whether the pen is down: a role or tool that changed under it
+  // must not keep the timer running.
   const handlePointerEnd = useCallback(() => {
-    if (!isArtist) return
-    if (tool === 'bucket') return
     if (!pointerDownRef.current) return
-    pointerDownRef.current = false
-    if (flushTimerRef.current) {
-      clearInterval(flushTimerRef.current)
-      flushTimerRef.current = null
-    }
     flush() // don't drop whatever was buffered since the last 100ms tick
-    gestureIdRef.current = null
-  }, [isArtist, flush, tool])
+    liftPen()
+  }, [flush, liftPen])
 
   // Undo latest action. New stroke segments share gesture ID, so one undo
   // removes the complete gesture. Legacy segments without g remain standalone.
