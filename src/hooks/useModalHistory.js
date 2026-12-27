@@ -23,12 +23,10 @@ export function hasOpenModal() {
   return openModals > 0
 }
 
-// history.back() only queues a traversal. A navigate() that lands between
-// scheduling the marker's back-step and the traversal itself gets popped by
-// it — seen when a room is created in a few ms right after its bottom sheet
-// closes, bouncing the player off /game/:id. `settling` covers that window;
-// code that navigates right after an overlay closes awaits
-// waitForModalHistory() first.
+// history.back() only queues a traversal. A page pushed between scheduling the
+// marker's back-step and the traversal itself gets popped by it, so the player
+// lands back where they were. `settling` covers that window, and MotionRouter
+// sends every navigation through afterModalHistory(), which holds it until then.
 let settling = null
 let settle = () => {}
 
@@ -37,8 +35,11 @@ let settle = () => {}
 // (the editor under a paywall) must ignore it instead of closing too.
 let consuming = false
 
-export function waitForModalHistory() {
-  return settling || Promise.resolve()
+// Runs `step` at once (synchronously) unless a closing overlay's back-step is
+// pending; then once it has landed, in the order asked.
+export function afterModalHistory(step) {
+  if (settling) settling.then(step)
+  else step()
 }
 
 function beginSettling() {
@@ -85,7 +86,12 @@ export default function useModalHistory(onClose, enabled = true) {
         pendingBack = true
         beginSettling()
         setTimeout(() => {
-          if (!pendingBack) return endSettling() // adopted by a remount
+          if (!pendingBack) {
+            // Adopted by a remount; or a second overlay that closed in the same
+            // commit, whose back-step the first one's timer has already asked for.
+            if (!consuming) endSettling()
+            return
+          }
           pendingBack = false
           // Only consume the marker if we're still sitting on it. If closing
           // the overlay also navigated (pick-a-mode → /solo/:type), the new

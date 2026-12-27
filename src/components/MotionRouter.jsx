@@ -1,6 +1,7 @@
 import { startTransition, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Router, UNSAFE_createBrowserHistory as createBrowserHistory } from 'react-router-dom'
+import { afterModalHistory } from '../hooks/useModalHistory'
 import { isReducedMotion } from '../hooks/useMotionPref'
 import { motionPlatform } from '../lib/motion'
 import { isInAppBack, routeTransitionKind } from '../lib/routeTransitionLogic'
@@ -38,12 +39,17 @@ export default function MotionRouter({ children }) {
 
   // The app's own back steps (navigate(-1), the BACK chevron) come through
   // navigator.go; a POP without one is the browser's or the system's.
+  // Each step waits for a closing overlay's own back-step, which would otherwise
+  // undo the page it opens.
   const navigator = useMemo(() => ({
     createHref: history.createHref.bind(history),
     encodeLocation: history.encodeLocation?.bind(history),
-    push: history.push.bind(history),
-    replace: history.replace.bind(history),
-    go: (n) => { if (n < 0) backAt.current = performance.now(); history.go(n) },
+    push: (...to) => afterModalHistory(() => history.push(...to)),
+    replace: (...to) => afterModalHistory(() => history.replace(...to)),
+    go: (n) => afterModalHistory(() => {
+      if (n < 0) backAt.current = performance.now()
+      history.go(n)
+    }),
   }), [history])
 
   useLayoutEffect(() => {
