@@ -79,3 +79,43 @@ test('two players alternate three birds each at one fort and the duel ends with 
   expectNoPageErrors(host, guest, watcher)
   for (const { context } of [host, guest, watcher]) await context.close()
 })
+
+// Intent (speed hunt): a board where nothing moves is not repainted at frame rate.
+test('a resting board stops repainting, and repaints as soon as the sling is pulled', async ({ browser }) => {
+  // A phone-width arena: a wider one frames the turning windmill, which needs every frame.
+  const phone = { viewport: { width: 412, height: 915 } }
+  const host = await newPlayer(browser, phone)
+  const guest = await newPlayer(browser, phone)
+  await onboard(host.page, 'Ari')
+  await createRoom(host.page, 'BIRDSEYE')
+  await joinViaInvite(guest.page, host.page.url(), 'Bea')
+  await expect(host.page.getByText(/YOUR BIRD/)).toBeVisible()
+  const canvas = host.page.getByTestId('birdseye-canvas')
+
+  // Every repaint of the board starts its sky with one gradient.
+  await canvas.evaluate((el) => {
+    const g = el.getContext('2d'), make = g.createLinearGradient.bind(g)
+    window.__gradients = 0
+    g.createLinearGradient = (...args) => { window.__gradients += 1; return make(...args) }
+  })
+  const gradientsInOneSecond = () => host.page.evaluate(() => new Promise((done) => {
+    const before = window.__gradients
+    setTimeout(() => done(window.__gradients - before), 1000)
+  }))
+
+  // At 60 repaints a second this reads over 60; a resting board repaints ten times at most, two gradients each.
+  await expect.poll(gradientsInOneSecond, { timeout: 20_000 }).toBeLessThan(30)
+
+  const resting = await canvas.screenshot()
+  const box = await canvas.boundingBox()
+  const x = box.x + box.width * 0.5, y = box.y + box.height * 0.45
+  await host.page.mouse.move(x, y)
+  await host.page.mouse.down()
+  const before = await host.page.evaluate(() => window.__gradients)
+  await host.page.mouse.move(x - box.height * 0.2, y + box.height * 0.14, { steps: 4 })
+  await expect.poll(() => host.page.evaluate(() => window.__gradients)).toBeGreaterThan(before)
+  expect((await canvas.screenshot()).equals(resting)).toBe(false)
+
+  expectNoPageErrors(host, guest)
+  for (const { context } of [host, guest]) await context.close()
+})

@@ -68,6 +68,11 @@ const SHADOW_DX = -LIGHT[0] / LIGHT[1], SHADOW_DZ = -LIGHT[2] / LIGHT[1] // grou
 const WARM = [255, 238, 205]
 const CLOUDS = [[10, 26, -80, 4], [60, 32, -90, 5], [120, 28, -70, 4.5], [170, 34, -95, 6], [30, 30, 60, 4], [95, 27, 70, 5]]
 const FOG_K = 0.0055
+// How often an unchanged board is painted again. Never longer than STILL_REPAINT_MS, so anything
+// `stillKey` misses shows within a moment. Clouds drift about 1.6 canvas pixels a second, so ten
+// repaints a second move them in steps too small to see. The turning windmill needs every frame.
+const STILL_REPAINT_MS = 500
+const CLOUD_REPAINT_MS = 100
 // grass tufts and flowers scattered once, deterministically, so the field does not shimmer
 const rnd = (() => { let a = 0x9e3779b9; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } })()
 const TUFTS = Array.from({ length: 90 }, () => {
@@ -153,6 +158,10 @@ export class BirdseyeView {
     this.quality = 1 // drops to 0 when frames run long: no tufts, texture detail or vignette
     this.frameMs = 0
     this.drawMs = 0
+    this.painted = { key: null, at: 0 }
+    this.repaintMs = 0 // set by drawBackdrop from the scenery that is in frame
+    // A restored context comes back blank.
+    canvas.addEventListener?.('contextrestored', () => { this.painted.key = null })
     this.trauma = 0
     this.hitStop = 0
     this.timeScale = 1
@@ -166,6 +175,7 @@ export class BirdseyeView {
   board(snap, bird) {
     if (this.trail?.length) this.lastTrail = this.trail.slice()
     this.snap = snap
+    this.boards = (this.boards || 0) + 1
     this.sim = new BirdseyeSim(snap, this.fort)
     this.bird = bird || null
     this.phase = bird ? 'aim' : 'idle'
@@ -406,12 +416,36 @@ export class BirdseyeView {
     const r = this.cv.getBoundingClientRect()
     const w = Math.max(40, Math.round(r.width * this.res)), h = Math.max(40, Math.round(r.height * this.res))
     if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h }
-    this.draw()
     this.pipOn = !!this.pip && pipVisible({ cam: this.activeCam, phase: this.phase, peek: this.peek })
+    const key = this.stillKey()
+    if (key && key === this.painted.key && t0 - this.painted.at < this.repaintMs) return
+    this.painted = { key, at: t0 }
+    this.draw()
     if (this.pipOn) this.drawPip()
     // quality governor: sustained slow frames switch the extras (tufts, texture, vignette) off for good
     this.drawMs += (performance.now() - t0 - this.drawMs) * 0.06
     if (this.quality > 0) { this.slowFrames = this.drawMs > 11 ? (this.slowFrames || 0) + 1 : 0; if (this.slowFrames > 90) this.quality = 0 }
+  }
+
+  /**
+   * Everything a resting board's picture depends on, or null while something on
+   * it moves by itself. A new input to `draw()` or `drawPip()` belongs here.
+   */
+  stillKey() {
+    if (this.phase === 'fly' || this.phase === 'impact') return null
+    if (this.parts.length || this.texts.length || this.trauma > 0) return null
+    // a settled shot that hit nothing can leave its bird still flapping
+    if (this.phase === 'done' && this.sim.hitTick < 0 && this.sim.birds.some(b => b.getLinearVelocity().length() > 1)) return null
+    const c = this.cam, a = this.aim
+    // the camera eases towards its goal for ever; past a millimetre nothing on screen changes
+    const view = [...c.pos, ...c.target, c.fov].map(n => n.toFixed(3))
+    const pip = this.pipOn ? this.pip.getBoundingClientRect() : null
+    return [
+      this.phase, this.bird, a?.ang, a?.pow, a?.active, this.sim.tick, c.mode, view,
+      this.cv.width, this.cv.height, pip && `${pip.width}x${pip.height}`, this.quality, this.replay,
+      this.comfort.reduce, document.documentElement.getAttribute('data-theme'),
+      this.boards,
+    ].join('|')
   }
 
   /** The side picture-in-picture: the same world through a fixed side-on camera, painted into its own small canvas. */
@@ -705,11 +739,14 @@ export class BirdseyeView {
       g.fillStyle = rgb(mix(warm, WHITE, 0.5)); g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill()
     }
     const drift = this.comfort.reduce ? 0 : t * 0.6
+    const inFrame = (q, rx, ry) => q[0] > -rx && q[0] < B.W + rx && q[1] > -ry && q[1] < B.H + ry
+    let clouds = false, windmill = false
     const cloud = cloudSprite(sky, dark)
     for (const [x, y, z, s] of CLOUDS) {
       const cx = ((x + drift + 60) % 260) - 60
       const c = this.toC([cx, y, z]); if (c[2] <= 1) continue
       const q = this.pr(c), w = B.F * s * 4.2 / c[2], h = w * cloud.height / cloud.width
+      clouds ||= inFrame(q, w * 0.4, h / 2) // the painted puffs stop short of the sprite's sides
       g.imageSmoothingEnabled = true
       g.drawImage(cloud, q[0] - w / 2, q[1] - h / 2, w, h)
       g.imageSmoothingEnabled = false
@@ -723,6 +760,12 @@ export class BirdseyeView {
     P([[82, 15, -60], [86, 15, -60], [85, 17, -60], [83, 17, -60]], mul(silo, 0.85))
     P([[50, 0, -46], [53, 0, -46], [52.2, 14, -46], [50.8, 14, -46]], mul(tok('kam0'), 0.9))
     const hub = [51.5, 14, -45.9], ang = this.comfort.reduce ? 0.3 : t * 0.8
+    const hubAt = this.toC(hub)
+    if (hubAt[2] > NEAR) {
+      const reach = B.F * 7.5 / hubAt[2] // the sails are 7 m long
+      windmill = inFrame(this.pr(hubAt), reach, reach)
+    }
+    this.repaintMs = this.comfort.reduce || !(clouds || windmill) ? STILL_REPAINT_MS : windmill ? 0 : CLOUD_REPAINT_MS
     for (let k = 0; k < 4; k++) {
       const a = ang + k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a), L = 7, Wd = 0.9
       P([[hub[0] - sa * Wd / 2, hub[1] + ca * Wd / 2, hub[2]], [hub[0] + sa * Wd / 2, hub[1] - ca * Wd / 2, hub[2]], [hub[0] + ca * L + sa * Wd / 2, hub[1] + sa * L - ca * Wd / 2, hub[2]], [hub[0] + ca * L - sa * Wd / 2, hub[1] + sa * L + ca * Wd / 2, hub[2]]], mix(tok('card'), WHITE, 0.4))

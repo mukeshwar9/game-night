@@ -70,13 +70,16 @@ export default function BirdseyeArena({
         const ab = view.canAbility() ? (BIRDS[view.sim.shot?.b]?.ability ?? null) : null
         if (ab !== shown.ability) { shown.ability = ab; setAbilityName(ab) }
         if (hintRef.current) {
-          hintRef.current.textContent = view.phase === 'aim'
+          const hint = view.phase === 'aim'
             ? (view.aim.active ? `POWER ${Math.round(view.aim.pow * 100)}% · ${Math.round(view.aim.ang * 180 / Math.PI)}°` : `${BIRDS[view.bird]?.name ?? ''}: PULL BACK ANYWHERE`)
             : ''
+          // writing the same text still swaps the text node and restyles the page, every frame
+          if (hintRef.current.textContent !== hint) hintRef.current.textContent = hint
         }
         if (view.pipOn !== shown.pip && pipBoxRef.current) { shown.pip = view.pipOn; pipBoxRef.current.style.display = view.pipOn ? 'block' : 'none' }
         if (slowRef.current) slowRef.current.style.opacity = view.slow && view.slow.t < 1.5 && view.phase !== 'done' ? '1' : '0'
-        if (speedRef.current) speedRef.current.textContent = (view.phase === 'fly' || view.phase === 'impact') && view.cam.speed ? `${Math.round(view.cam.speed)} M/S` : (view.replay ? 'REPLAY' : '')
+        const speed = (view.phase === 'fly' || view.phase === 'impact') && view.cam.speed ? `${Math.round(view.cam.speed)} M/S` : (view.replay ? 'REPLAY' : '')
+        if (speedRef.current && speedRef.current.textContent !== speed) speedRef.current.textContent = speed
       }
       raf = requestAnimationFrame(loop)
     }
