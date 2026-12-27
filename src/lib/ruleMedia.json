@@ -28,8 +28,8 @@
         {
           "cap": 0,
           "box": {
-            "x": 86.81066176470588,
-            "y": 46.96266501650165,
+            "x": 26.89254679144385,
+            "y": 23.550948844884488,
             "w": 10.695187165775401,
             "h": 13.201320132013201
           },
@@ -37,8 +37,8 @@
           "h": 302,
           "dark": {
             "box": {
-              "x": 77.27690508021391,
-              "y": 61.071575907590756,
+              "x": 29.232118983957218,
+              "y": 50.366130363036305,
               "w": 10.695187165775401,
               "h": 13.201320132013201
             },
@@ -49,8 +49,8 @@
         {
           "cap": 0,
           "box": {
-            "x": 12.21173128342246,
-            "y": 36.28300330033003,
+            "x": 42.530080213903744,
+            "y": 61.43770627062706,
             "w": 10.695187165775401,
             "h": 13.201320132013201
           },
@@ -58,8 +58,8 @@
           "h": 302,
           "dark": {
             "box": {
-              "x": 45.21641042780749,
-              "y": 74.55136138613861,
+              "x": 73.16594251336899,
+              "y": 20.761138613861387,
               "w": 10.695187165775401,
               "h": 13.201320132013201
             },
@@ -69,8 +69,8 @@
         }
       ],
       "bytes": {
-        "light": 17860,
-        "dark": 31055
+        "light": 19915,
+        "dark": 37440
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -95,8 +95,8 @@
         "src/lib/spring.js",
         "src/pages/demos/AimTrainerDemo.jsx"
       ],
-      "sourceHash": "4453e66d2443",
-      "assetHash": "d2bf1bf2b9b1"
+      "sourceHash": "518f6e5128e7",
+      "assetHash": "2ecadfe90789"
     },
     "airhockey": {
       "w": 190,
@@ -563,8 +563,8 @@
         }
       ],
       "bytes": {
-        "light": 52652,
-        "dark": 37277
+        "light": 68318,
+        "dark": 43932
       },
       "sources": [
         "src/components/ArtilleryArena.jsx",
@@ -600,8 +600,8 @@
         "src/lib/spring.js",
         "src/pages/ArtilleryDemo.jsx"
       ],
-      "sourceHash": "ac89518f77e4",
-      "assetHash": "39094fd3a5f0"
+      "sourceHash": "f301c356973e",
+      "assetHash": "f884802468d0"
     },
     "ataxx": {
       "w": 244,
@@ -672,8 +672,8 @@
         }
       ],
       "bytes": {
-        "light": 85544,
-        "dark": 50973
+        "light": 84827,
+        "dark": 50949
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -830,8 +830,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "d4d65de03172",
-      "assetHash": "87bdc11c1b62"
+      "sourceHash": "ad97460fc06e",
+      "assetHash": "dd04648a6354"
     },
     "battleship": {
       "w": 164,
@@ -902,8 +902,8 @@
         }
       ],
       "bytes": {
-        "light": 44732,
-        "dark": 38085
+        "light": 58507,
+        "dark": 43444
       },
       "sources": [
         "src/components/BattleshipBoard.jsx",
@@ -946,8 +946,8 @@
         "src/lib/spring.js",
         "src/pages/BattleshipDemo.jsx"
       ],
-      "sourceHash": "1ff9bfe1da50",
-      "assetHash": "1f394daadf6a"
+      "sourceHash": "c7ef21b78e98",
+      "assetHash": "99e752ce24fa"
     },
     "blockade": {
       "w": 214,
@@ -1018,8 +1018,8 @@
         }
       ],
       "bytes": {
-        "light": 83194,
-        "dark": 53630
+        "light": 82941,
+        "dark": 53894
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1178,8 +1178,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c8f36293949e",
-      "assetHash": "d77e33fb01c8"
+      "sourceHash": "46de798a5840",
+      "assetHash": "6bec610dbac2"
     },
     "breakthrough": {
       "w": 246,
@@ -1250,8 +1250,8 @@
         }
       ],
       "bytes": {
-        "light": 95806,
-        "dark": 70098
+        "light": 96142,
+        "dark": 70039
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1408,8 +1408,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c1c3dba182ef",
-      "assetHash": "50d817bfacc7"
+      "sourceHash": "f042943eefc2",
+      "assetHash": "451d43d76ab3"
     },
     "chainreaction": {
       "w": 214,
@@ -1480,8 +1480,8 @@
         }
       ],
       "bytes": {
-        "light": 88199,
-        "dark": 49765
+        "light": 88608,
+        "dark": 50244
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1638,8 +1638,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "78db3d2297f0",
-      "assetHash": "78a33ee8e6ce"
+      "sourceHash": "0d4662469988",
+      "assetHash": "a129f06ad9df"
     },
     "chainreaction6": {
       "w": 204,
@@ -1710,8 +1710,8 @@
         }
       ],
       "bytes": {
-        "light": 63616,
-        "dark": 41420
+        "light": 63262,
+        "dark": 42003
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -1868,8 +1868,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "78db3d2297f0",
-      "assetHash": "a5dc22605a4a"
+      "sourceHash": "0d4662469988",
+      "assetHash": "ae645b17decb"
     },
     "checkers": {
       "w": 268,
@@ -1940,8 +1940,8 @@
         }
       ],
       "bytes": {
-        "light": 82417,
-        "dark": 63910
+        "light": 106431,
+        "dark": 80102
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -1977,8 +1977,8 @@
         "src/lib/spring.js",
         "src/pages/CheckersDemo.jsx"
       ],
-      "sourceHash": "0f1374c6e2b8",
-      "assetHash": "e4e0db9b2131"
+      "sourceHash": "618b1594aa7c",
+      "assetHash": "f8d3c704ae5f"
     },
     "chimp": {
       "w": 264,
@@ -2182,8 +2182,8 @@
         }
       ],
       "bytes": {
-        "light": 127220,
-        "dark": 46849
+        "light": 126259,
+        "dark": 47184
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2339,8 +2339,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "a2d8761d2789",
-      "assetHash": "6a4a54235be1"
+      "sourceHash": "37946d0e1042",
+      "assetHash": "587d8d55a7bd"
     },
     "connectfour": {
       "w": 312,
@@ -2451,7 +2451,7 @@
       ],
       "bytes": {
         "light": 46840,
-        "dark": 55435
+        "dark": 55095
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2608,8 +2608,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c982c079a657",
-      "assetHash": "88997cc15269"
+      "sourceHash": "2a52bf43959c",
+      "assetHash": "3d741b06a712"
     },
     "connectfourpop": {
       "w": 354,
@@ -2681,7 +2681,7 @@
       ],
       "bytes": {
         "light": 45687,
-        "dark": 37018
+        "dark": 36156
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -2838,8 +2838,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c982c079a657",
-      "assetHash": "6511188681d5"
+      "sourceHash": "2a52bf43959c",
+      "assetHash": "495032f16bd6"
     },
     "dice": {
       "w": 248,
@@ -2910,8 +2910,8 @@
         }
       ],
       "bytes": {
-        "light": 30828,
-        "dark": 47708
+        "light": 29978,
+        "dark": 46628
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3067,8 +3067,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2ff3ac643aff",
-      "assetHash": "3321e9543ebe"
+      "sourceHash": "179dd62e19a0",
+      "assetHash": "0c873bda380c"
     },
     "dice-big": {
       "w": 248,
@@ -3139,8 +3139,8 @@
         }
       ],
       "bytes": {
-        "light": 31579,
-        "dark": 47664
+        "light": 32807,
+        "dark": 49809
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3296,8 +3296,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "2ff3ac643aff",
-      "assetHash": "a2c2299d050e"
+      "sourceHash": "179dd62e19a0",
+      "assetHash": "de3a869f0bff"
     },
     "dotsandboxes": {
       "w": 242,
@@ -3368,8 +3368,8 @@
         }
       ],
       "bytes": {
-        "light": 60343,
-        "dark": 45654
+        "light": 60975,
+        "dark": 46551
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3526,8 +3526,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c5486bef0731",
-      "assetHash": "5625dc8239ec"
+      "sourceHash": "a9789ac11a7a",
+      "assetHash": "7afa4209e121"
     },
     "dotsandboxes4": {
       "w": 250,
@@ -3598,8 +3598,8 @@
         }
       ],
       "bytes": {
-        "light": 53589,
-        "dark": 43172
+        "light": 53997,
+        "dark": 42704
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -3756,8 +3756,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c5486bef0731",
-      "assetHash": "50ff337c85a0"
+      "sourceHash": "a9789ac11a7a",
+      "assetHash": "eb58ea7dd956"
     },
     "fibbage": {
       "w": 374,
@@ -3828,8 +3828,8 @@
         }
       ],
       "bytes": {
-        "light": 55420,
-        "dark": 34649
+        "light": 56527,
+        "dark": 37410
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -3898,8 +3898,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/FibbageDemo.jsx"
       ],
-      "sourceHash": "97728963a85e",
-      "assetHash": "44b34745b849"
+      "sourceHash": "99aac3dc36a1",
+      "assetHash": "da6791a4cfa3"
     },
     "gomoku": {
       "w": 322,
@@ -4009,8 +4009,8 @@
         }
       ],
       "bytes": {
-        "light": 109215,
-        "dark": 50766
+        "light": 108788,
+        "dark": 50386
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4169,8 +4169,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "5e146ca83ac2",
-      "assetHash": "f0f7c6ff843d"
+      "sourceHash": "f7e0945cc768",
+      "assetHash": "f8d20d185217"
     },
     "hangwoman": {
       "w": 202,
@@ -4205,8 +4205,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 206,
-          "h": 340,
+          "w": 204,
+          "h": 338,
           "dark": {
             "box": {
               "x": 1,
@@ -4226,8 +4226,8 @@
             "w": 98,
             "h": 98
           },
-          "w": 206,
-          "h": 340,
+          "w": 204,
+          "h": 338,
           "dark": {
             "box": {
               "x": 1,
@@ -4241,8 +4241,8 @@
         }
       ],
       "bytes": {
-        "light": 60214,
-        "dark": 44142
+        "light": 54276,
+        "dark": 42982
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -4301,8 +4301,8 @@
         "src/lib/wordraceLogic.js",
         "src/pages/HangmanDemo.jsx"
       ],
-      "sourceHash": "ba38f8996a3e",
-      "assetHash": "4b8638fddc72"
+      "sourceHash": "8fd92ee38602",
+      "assetHash": "dc1227ab9005"
     },
     "herd": {
       "w": 316,
@@ -4472,8 +4472,8 @@
         }
       ],
       "bytes": {
-        "light": 118348,
-        "dark": 68748
+        "light": 117916,
+        "dark": 68780
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4633,8 +4633,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "b6ec8e25cc96",
-      "assetHash": "9d3e4caf9e06"
+      "sourceHash": "119aa899aa85",
+      "assetHash": "212963c3d38d"
     },
     "kamisado": {
       "w": 228,
@@ -4705,8 +4705,8 @@
         }
       ],
       "bytes": {
-        "light": 65013,
-        "dark": 50396
+        "light": 65473,
+        "dark": 50328
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -4863,8 +4863,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "aa858d3a93d2",
-      "assetHash": "7af6393236b7"
+      "sourceHash": "d80e78cdb6b3",
+      "assetHash": "2e44bafdb4e0"
     },
     "loa": {
       "w": 244,
@@ -4935,8 +4935,8 @@
         }
       ],
       "bytes": {
-        "light": 93286,
-        "dark": 65617
+        "light": 93338,
+        "dark": 65083
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5093,8 +5093,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c40f737fb6cc",
-      "assetHash": "980baaaad75f"
+      "sourceHash": "589618e8bbd9",
+      "assetHash": "3449e562371d"
     },
     "mancala": {
       "w": 374,
@@ -5124,10 +5124,10 @@
         {
           "cap": 0,
           "box": {
-            "x": 15.508021390374331,
-            "y": 47.012061403508774,
-            "w": 10.962566844919786,
-            "h": 21.573464912280702
+            "x": 15.517421457219251,
+            "y": 47.03055933902138,
+            "w": 10.943766711229946,
+            "h": 21.536469041255483
           },
           "w": 374,
           "h": 228,
@@ -5146,27 +5146,27 @@
           "cap": 0,
           "box": {
             "x": 15.508021390374331,
-            "y": 53.3542471042471,
+            "y": 47.012061403508774,
             "w": 10.962566844919786,
-            "h": 18.99131274131274
+            "h": 21.573464912280702
           },
           "w": 374,
-          "h": 258,
+          "h": 228,
           "dark": {
             "box": {
               "x": 15.508021390374331,
-              "y": 53.3542471042471,
+              "y": 47.012061403508774,
               "w": 10.962566844919786,
-              "h": 18.99131274131274
+              "h": 21.573464912280702
             },
             "w": 374,
-            "h": 258
+            "h": 228
           }
         }
       ],
       "bytes": {
-        "light": 29028,
-        "dark": 44144
+        "light": 32524,
+        "dark": 47976
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -5202,8 +5202,8 @@
         "src/lib/spring.js",
         "src/pages/MancalaDemo.jsx"
       ],
-      "sourceHash": "cd2bc84412e9",
-      "assetHash": "f00250a2f363"
+      "sourceHash": "a0f8608b51ba",
+      "assetHash": "25e360f638fb"
     },
     "math": {
       "w": 250,
@@ -5274,8 +5274,8 @@
         }
       ],
       "bytes": {
-        "light": 44821,
-        "dark": 39196
+        "light": 43297,
+        "dark": 38445
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -5352,8 +5352,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "5c93d55d6aeb",
-      "assetHash": "78ceec06e519"
+      "sourceHash": "3fd256d8f6ef",
+      "assetHash": "ffe22b326130"
     },
     "minesweeper": {
       "w": 338,
@@ -5656,8 +5656,8 @@
         }
       ],
       "bytes": {
-        "light": 56226,
-        "dark": 53791
+        "light": 56395,
+        "dark": 53678
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -5813,8 +5813,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "acbd5bc15733",
-      "assetHash": "5bbae07fccb6"
+      "sourceHash": "81ffc9002f48",
+      "assetHash": "4a4d61fd12a5"
     },
     "orderchaos": {
       "w": 228,
@@ -5885,8 +5885,8 @@
         }
       ],
       "bytes": {
-        "light": 70694,
-        "dark": 44814
+        "light": 70164,
+        "dark": 44801
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6042,36 +6042,15 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "e6a8d129701b",
-      "assetHash": "312420942ea1"
+      "sourceHash": "7368161df602",
+      "assetHash": "b0bd14f4614c"
     },
     "pacmac": {
-      "w": 192,
+      "w": 190,
       "h": 340,
       "steps": [
         {
           "cap": "objective",
-          "box": {
-            "x": 1,
-            "y": 1,
-            "w": 98,
-            "h": 98
-          },
-          "w": 192,
-          "h": 340,
-          "dark": {
-            "box": {
-              "x": 1,
-              "y": 1,
-              "w": 98,
-              "h": 98
-            },
-            "w": 192,
-            "h": 340
-          }
-        },
-        {
-          "cap": 0,
           "box": {
             "x": 1,
             "y": 1,
@@ -6092,7 +6071,7 @@
           }
         },
         {
-          "cap": 1,
+          "cap": 0,
           "box": {
             "x": 1,
             "y": 1,
@@ -6111,11 +6090,32 @@
             "w": 190,
             "h": 340
           }
+        },
+        {
+          "cap": 1,
+          "box": {
+            "x": 1,
+            "y": 1,
+            "w": 98,
+            "h": 98
+          },
+          "w": 190,
+          "h": 340,
+          "dark": {
+            "box": {
+              "x": 1,
+              "y": 1,
+              "w": 98,
+              "h": 98
+            },
+            "w": 192,
+            "h": 340
+          }
         }
       ],
       "bytes": {
-        "light": 45439,
-        "dark": 35698
+        "light": 57293,
+        "dark": 42056
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -6152,8 +6152,8 @@
         "src/lib/spring.js",
         "src/pages/PacmacDemo.jsx"
       ],
-      "sourceHash": "4dd3540ff622",
-      "assetHash": "b526695c090d"
+      "sourceHash": "d2d02c4e71bb",
+      "assetHash": "5dc3f4f1bc15"
     },
     "paint": {
       "w": 252,
@@ -6224,8 +6224,8 @@
         }
       ],
       "bytes": {
-        "light": 45446,
-        "dark": 31906
+        "light": 58315,
+        "dark": 36454
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -6264,8 +6264,8 @@
         "src/lib/spring.js",
         "src/pages/PaintDemo.jsx"
       ],
-      "sourceHash": "e31144f75965",
-      "assetHash": "8d6e422b153a"
+      "sourceHash": "2868a5ba26a6",
+      "assetHash": "b1556160b614"
     },
     "pairs": {
       "w": 242,
@@ -6336,8 +6336,8 @@
         }
       ],
       "bytes": {
-        "light": 124779,
-        "dark": 97232
+        "light": 123762,
+        "dark": 98704
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6497,8 +6497,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "490139a8ba9d",
-      "assetHash": "57ac290b4e92"
+      "sourceHash": "031dfb34dcb1",
+      "assetHash": "a51ec2ee3606"
     },
     "pairs4": {
       "w": 242,
@@ -6559,18 +6559,18 @@
           "dark": {
             "box": {
               "x": 27.540106951871657,
-              "y": 14.694656488549619,
+              "y": 15.277777777777779,
               "w": 21.657754010695186,
-              "h": 15.458015267175572
+              "h": 16.071428571428573
             },
-            "w": 242,
+            "w": 252,
             "h": 340
           }
         }
       ],
       "bytes": {
-        "light": 116187,
-        "dark": 93332
+        "light": 112872,
+        "dark": 96872
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -6730,8 +6730,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "490139a8ba9d",
-      "assetHash": "33d03289a1ce"
+      "sourceHash": "031dfb34dcb1",
+      "assetHash": "9a338043daa2"
     },
     "pong": {
       "w": 172,
@@ -6900,8 +6900,8 @@
         }
       ],
       "bytes": {
-        "light": 55854,
-        "dark": 38102
+        "light": 55653,
+        "dark": 37864
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7057,8 +7057,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "3dc94e120e83",
-      "assetHash": "f4b3fa806999"
+      "sourceHash": "a1ec42d43a7f",
+      "assetHash": "a359ac83b882"
     },
     "reaction": {
       "w": 374,
@@ -7129,8 +7129,8 @@
         }
       ],
       "bytes": {
-        "light": 17126,
-        "dark": 25034
+        "light": 20337,
+        "dark": 30097
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -7155,8 +7155,8 @@
         "src/lib/spring.js",
         "src/pages/demos/ReactionDemo.jsx"
       ],
-      "sourceHash": "e80a8d0b5f78",
-      "assetHash": "5ca3ed6009e2"
+      "sourceHash": "1c9a33b24a28",
+      "assetHash": "0a08fbea64dc"
     },
     "reversi": {
       "w": 310,
@@ -7266,8 +7266,8 @@
         }
       ],
       "bytes": {
-        "light": 89312,
-        "dark": 46471
+        "light": 89565,
+        "dark": 46661
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7423,8 +7423,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "6120d5e19965",
-      "assetHash": "20b77c90653a"
+      "sourceHash": "d3ee133fd9c1",
+      "assetHash": "7c566e638bdb"
     },
     "sim": {
       "w": 278,
@@ -7495,8 +7495,8 @@
         }
       ],
       "bytes": {
-        "light": 97986,
-        "dark": 66401
+        "light": 97685,
+        "dark": 66974
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -7652,8 +7652,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c796421e67f0",
-      "assetHash": "06ce35a999b5"
+      "sourceHash": "59fd77dc8a84",
+      "assetHash": "825cbe3491f1"
     },
     "simon": {
       "w": 218,
@@ -7857,8 +7857,8 @@
         }
       ],
       "bytes": {
-        "light": 40060,
-        "dark": 29862
+        "light": 49798,
+        "dark": 34268
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -7897,8 +7897,8 @@
         "src/lib/spring.js",
         "src/pages/demos/SnakeDemo.jsx"
       ],
-      "sourceHash": "29623fb71891",
-      "assetHash": "514eeed0e426"
+      "sourceHash": "2cef84b34e32",
+      "assetHash": "4daee2f33547"
     },
     "sos": {
       "w": 228,
@@ -7969,8 +7969,8 @@
         }
       ],
       "bytes": {
-        "light": 68321,
-        "dark": 41813
+        "light": 69276,
+        "dark": 41569
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -8126,8 +8126,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "c00ff5d324f8",
-      "assetHash": "fe35ad28654a"
+      "sourceHash": "73c0898b91bb",
+      "assetHash": "7409a4b7085c"
     },
     "spaceduel": {
       "w": 230,
@@ -8198,8 +8198,8 @@
         }
       ],
       "bytes": {
-        "light": 52932,
-        "dark": 34465
+        "light": 73574,
+        "dark": 40661
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -8238,8 +8238,8 @@
         "src/lib/spring.js",
         "src/pages/SpaceduelDemo.jsx"
       ],
-      "sourceHash": "3a40a23e73c1",
-      "assetHash": "05c14acb5037"
+      "sourceHash": "88517bca2ed0",
+      "assetHash": "81ab4fa8598e"
     },
     "spyfair": {
       "w": 374,
@@ -8275,7 +8275,7 @@
             "h": 98
           },
           "w": 374,
-          "h": 250,
+          "h": 244,
           "dark": {
             "box": {
               "x": 1,
@@ -8295,7 +8295,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 286,
+          "w": 320,
           "h": 340,
           "dark": {
             "box": {
@@ -8310,8 +8310,8 @@
         }
       ],
       "bytes": {
-        "light": 29446,
-        "dark": 39302
+        "light": 52985,
+        "dark": 38683
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -8380,8 +8380,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/SpyfairDemo.jsx"
       ],
-      "sourceHash": "640c0ec63715",
-      "assetHash": "d86f51fb2c5d"
+      "sourceHash": "690e3fadd0e4",
+      "assetHash": "37f0a5673d9c"
     },
     "sumo": {
       "w": 240,
@@ -8452,8 +8452,8 @@
         }
       ],
       "bytes": {
-        "light": 70869,
-        "dark": 54231
+        "light": 96559,
+        "dark": 70093
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -8489,8 +8489,8 @@
         "src/lib/sumoLogic.js",
         "src/pages/SumoDemo.jsx"
       ],
-      "sourceHash": "80167f97c1ff",
-      "assetHash": "5ef0520a8c2e"
+      "sourceHash": "6bf1eb9776ea",
+      "assetHash": "a0b571799201"
     },
     "tictactoe": {
       "w": 316,
@@ -8639,8 +8639,8 @@
         }
       ],
       "bytes": {
-        "light": 44147,
-        "dark": 38506
+        "light": 59556,
+        "dark": 47645
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -8681,8 +8681,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/TriviaDemo.jsx"
       ],
-      "sourceHash": "7009fbd25351",
-      "assetHash": "61c1a2ecda81"
+      "sourceHash": "680e4ff89e6c",
+      "assetHash": "ff4ec35ba289"
     },
     "tron": {
       "w": 268,
@@ -8753,8 +8753,8 @@
         }
       ],
       "bytes": {
-        "light": 53847,
-        "dark": 32026
+        "light": 73391,
+        "dark": 37006
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -8793,8 +8793,8 @@
         "src/lib/tronLogic.js",
         "src/pages/TronDemo.jsx"
       ],
-      "sourceHash": "40337d4b5e11",
-      "assetHash": "4a2e8e5e191e"
+      "sourceHash": "8a6745b2e6b2",
+      "assetHash": "70500cc81bde"
     },
     "typing": {
       "w": 338,
@@ -8865,8 +8865,8 @@
         }
       ],
       "bytes": {
-        "light": 107097,
-        "dark": 65283
+        "light": 132907,
+        "dark": 76874
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -8895,8 +8895,8 @@
         "src/lib/typingLogic.js",
         "src/pages/demos/TypingDemo.jsx"
       ],
-      "sourceHash": "21f00a3825aa",
-      "assetHash": "52ac9ac1923e"
+      "sourceHash": "9177cb6e3ea4",
+      "assetHash": "eebdce66c9e8"
     },
     "ultimatettt": {
       "w": 252,
@@ -8967,8 +8967,8 @@
         }
       ],
       "bytes": {
-        "light": 80888,
-        "dark": 44737
+        "light": 80141,
+        "dark": 44708
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -9124,8 +9124,8 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "54189dd14215",
-      "assetHash": "520261650184"
+      "sourceHash": "305c6441f2a0",
+      "assetHash": "5ecb71bf221f"
     },
     "visualmemory": {
       "w": 262,
@@ -9314,7 +9314,7 @@
             "w": 98,
             "h": 98
           },
-          "w": 304,
+          "w": 292,
           "h": 340,
           "dark": {
             "box": {
@@ -9329,8 +9329,8 @@
         }
       ],
       "bytes": {
-        "light": 75467,
-        "dark": 57485
+        "light": 74657,
+        "dark": 59438
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -9399,8 +9399,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/WavelengthDemo.jsx"
       ],
-      "sourceHash": "8c26857a3a3e",
-      "assetHash": "1d62350c0fd3"
+      "sourceHash": "096bfcbb5dcd",
+      "assetHash": "7a6ec1ba30a0"
     },
     "wordhunt": {
       "w": 184,
@@ -9471,8 +9471,8 @@
         }
       ],
       "bytes": {
-        "light": 53986,
-        "dark": 41133
+        "light": 54010,
+        "dark": 41242
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -9528,8 +9528,8 @@
         "src/lib/wordraceLogic.js",
         "src/pages/WordHuntDemo.jsx"
       ],
-      "sourceHash": "7379846cc5a9",
-      "assetHash": "6379e5574743"
+      "sourceHash": "d0297b06bbed",
+      "assetHash": "fa39884761b4"
     },
     "yavalath": {
       "w": 298,
@@ -9600,8 +9600,8 @@
         }
       ],
       "bytes": {
-        "light": 113319,
-        "dark": 80910
+        "light": 113958,
+        "dark": 80789
       },
       "sources": [
         "src/components/AddFriendButton.jsx",
@@ -9758,11 +9758,11 @@
         "src/lib/yavalathLogic.js",
         "src/pages/demos/BotBoardDemo.jsx"
       ],
-      "sourceHash": "f814f8d9bd19",
-      "assetHash": "db876106a7d8"
+      "sourceHash": "d45394950f8f",
+      "assetHash": "1d5ebaf3b34f"
     }
   },
-  "commit": "80712e47",
+  "commit": "ac83c5f1",
   "skipped": {
     "arrows": "No enabled control for cell: button[aria-label^=\"Arrow \"]",
     "chainreaction4": "Four-player variant has no solo demo; shares the chainreaction sheet scene family, not captured separately.",
