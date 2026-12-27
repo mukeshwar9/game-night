@@ -39,6 +39,12 @@ const shotCues = (page) => page.evaluate((wanted) => window.cues.filter(c => wan
 const cell = (page, name) => page.getByTestId(`bs-cell-${name}`).first()
 const dock = (page, ship) => page.getByRole('button', { name: new RegExp(`^${ship}`, 'i') })
 
+// A route change inside the app, without loading the page again.
+const routeTo = (page, path) => page.evaluate((to) => {
+  history.pushState(null, '', to)
+  dispatchEvent(new PopStateEvent('popstate'))
+}, path)
+
 async function deploy(page, rows) {
   for (const row of rows) await cell(page, `${row}1`).click()
   await page.getByRole('button', { name: 'READY — LOCK IN FLEET' }).click()
@@ -109,9 +115,15 @@ test('two players finish a Battleship match and then a rematch', async ({ browse
     await expect.poll(() => shotCues(bob.page)).toEqual([HIT, SUNK, MISS])
   })
 
-  await test.step('a reload does not play the old results again', async () => {
-    await bob.page.reload()
-    await expect(bob.page.getByText('RIVAL AIMS…').or(bob.page.getByText(/^YOUR SHOT/).first())).toBeVisible()
+  await test.step('coming back to the room does not play the old results again', async () => {
+    // Away and back inside the app: a reload would stay silent either way,
+    // since a browser gives no audio before the next tap.
+    const room = new URL(bob.page.url()).pathname
+    await routeTo(bob.page, '/games')
+    await expect(bob.page.getByRole('heading', { name: 'CHOOSE YOUR GAME' })).toBeVisible()
+    await bob.page.evaluate(() => { window.cues = [] })
+    await routeTo(bob.page, room)
+    await expect(bob.page.getByText('RIVAL AIMS…')).toBeVisible()
     await fire(alice.page, 'B10', 'miss')
     await expect(bob.page.getByText(/^YOUR SHOT/).first()).toBeVisible()
     expect(await shotCues(bob.page)).toEqual([])
