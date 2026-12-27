@@ -63,3 +63,30 @@ test('Bonk Buggies: a point reaches both screens and the loser picks the next ar
   await alice.context.close()
   await bob.context.close()
 })
+
+// Intent (speed hunt): the sky never moves, so its gradient is not filled again every frame.
+test('Bonk Buggies: the sky is painted once, and again only when the theme changes', async ({ page }) => {
+  // The sky is the one tall top-to-bottom gradient; everything else is in arena units.
+  await page.addInitScript(() => {
+    window.__sky = 0
+    const linear = CanvasRenderingContext2D.prototype.createLinearGradient
+    CanvasRenderingContext2D.prototype.createLinearGradient = function (...args) {
+      const [x0, y0, x1, y1] = args
+      if (x0 === 0 && y0 === 0 && x1 === 0 && y1 > 100) window.__sky += 1
+      return linear.apply(this, args)
+    }
+  })
+  await page.setViewportSize({ width: 412, height: 915 })
+  await page.goto('/solo/bonkbuggies')
+  await expect(page.getByTestId('bonk-arena')).toBeVisible()
+  const skiesInOneSecond = () => page.evaluate(() => new Promise((done) => {
+    const before = window.__sky
+    setTimeout(() => done(window.__sky - before), 1000)
+  }))
+  await expect.poll(() => page.evaluate(() => window.__sky)).toBeGreaterThan(0)
+  await expect.poll(skiesInOneSecond).toBe(0)
+
+  const painted = await page.evaluate(() => window.__sky)
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'midnight'))
+  await expect.poll(() => page.evaluate(() => window.__sky)).toBeGreaterThan(painted)
+})
