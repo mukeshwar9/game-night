@@ -3,28 +3,20 @@
 // (the same record the payment webhook writes) unlocks items live. Clients can
 // never write that record; the emulator's owner token stands in for the server.
 import { test, expect } from '@playwright/test'
-import { newPlayer, onboard, expectNoPageErrors } from './helpers.js'
+import { newPlayer, onboard, expectNoPageErrors, uidOf } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
 
 const NS = 'demo-game-night-default-rtdb'
 const OWNER = { Authorization: 'Bearer owner' }
 const api = (path) => `${DB_ORIGIN}/${path}.json?ns=${NS}`
-const readDb = async (path) => (await fetch(api(path), { headers: OWNER })).json()
 const writeDb = (path, value) => fetch(api(path), { method: 'PUT', headers: OWNER, body: JSON.stringify(value) })
-
-async function uidFor(name) {
-  const profiles = (await readDb('profiles')) || {}
-  const hit = Object.entries(profiles).find(([, p]) => p.displayName === name)
-  expect(hit, `profile for ${name}`).toBeTruthy()
-  return hit[0]
-}
 
 test('shop: bypass unlocks, locked UI asks to buy, entitlements unlock live', async ({ browser }) => {
   const player = await newPlayer(browser)
   const { page } = player
   await player.context.addInitScript(() => localStorage.setItem('gn-monetization', 'on'))
   await onboard(page, 'Shopper One')
-  const uid = await uidFor('Shopper One')
+  const uid = await uidOf(page)
 
   // Local development: everything open.
   await page.goto('/shop')
@@ -93,7 +85,7 @@ test('settings: a premium theme is locked, opens the paywall, and applies once o
   const { page } = player
   await player.context.addInitScript(() => localStorage.setItem('gn-monetization', 'on'))
   await onboard(page, 'Shopper Three')
-  const uid = await uidFor('Shopper Three')
+  const uid = await uidOf(page)
   await page.evaluate(() => localStorage.setItem('gn-premium-bypass', 'off'))
   await page.reload()
 

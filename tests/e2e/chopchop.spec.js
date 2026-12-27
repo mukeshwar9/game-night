@@ -8,6 +8,7 @@
 import { test, expect } from '@playwright/test'
 import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } from './helpers.js'
 import { DB_ORIGIN } from './emulator.js'
+import { firstBeam } from './chopchop.js'
 import { applyStroke, sideDanger } from '../../src/lib/chopLogic.js'
 
 test.skip(process.env.VITE_ROW_ROW === '0', 'the crates build (VITE_ROW_ROW=0) has no river')
@@ -61,6 +62,8 @@ test('ROW ROW: the same river for both racers, no hints, one shared ranking, a s
   const room = await readRoom(alice.page.url())
   const seed = room.round.seed
   expect(Number.isFinite(seed)).toBe(true)
+  const beam = firstBeam(seed)
+  const goal = beam.row + 12
 
   await test.step('a third visitor joining mid-race gets the spectator river', async () => {
     await joinViaInvite(carol.page, alice.page.url(), 'Carol')
@@ -68,51 +71,44 @@ test('ROW ROW: the same river for both racers, no hints, one shared ranking, a s
     await expect(racerList(carol.page)).toBeAttached()
   })
 
-  await test.step('Alice reads the river and paddles 12 clean lengths with the arrow keys', async () => {
+  await test.step('Alice reads the river and paddles 12 clean lengths past the first boom with the arrow keys', async () => {
     let stats = null
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < goal; i++) {
       const side = sideDanger(seed, stats, 'L') ? 'R' : 'L'
       await alice.page.keyboard.press(side === 'L' ? 'ArrowLeft' : 'ArrowRight')
       stats = applyStroke(seed, stats, side).stats
       await expect(lengths(alice.page, i + 1)).toBeAttached()
     }
-    expect(stats).toMatchObject({ chops: 12, bonks: 0 })
+    expect(stats).toMatchObject({ chops: goal, bonks: 0 })
   })
 
-  await test.step('Bob taps the left half until he hits a boom', async () => {
-    let stats = null
-    let bonked = false
+  await test.step('Bob keeps tapping one half until he hits the first boom', async () => {
     const river = bob.page.getByTestId('river')
     const box = await river.boundingBox()
-    for (let i = 0; i < 40 && !bonked; i++) {
-      const res = applyStroke(seed, stats, 'L')
-      await river.click({ position: { x: 20, y: box.height * 0.6 } })
-      stats = res.stats
-      bonked = res.bonk
-    }
-    expect(bonked).toBe(true)
-    await expect(lengths(bob.page, stats.chops)).toBeAttached()
+    const position = { x: beam.side === 'L' ? 20 : box.width - 20, y: box.height * 0.6 }
+    for (let i = 0; i < beam.row; i++) await river.click({ position })
+    await expect(lengths(bob.page, beam.row)).toBeAttached()
     await expect.poll(async () => bob.page.evaluate(() => window.__drawn.has('SPLASH!'))).toBe(true)
   })
 
   await test.step('each sees the other through the racer list; no hint anywhere', async () => {
-    await expect(racerList(alice.page).getByRole('listitem')).toHaveText([/^Bob, \d+ lengths? behind, off screen$/], { timeout: 10_000 })
-    await expect(racerList(bob.page).getByRole('listitem')).toHaveText([/^Alice, \d+ lengths? ahead, (on|off) screen$/])
+    await expect(racerList(alice.page).getByRole('listitem')).toHaveText(['Bob, 12 lengths behind, off screen'])
+    await expect(racerList(bob.page).getByRole('listitem')).toHaveText([/^Alice, 12 lengths ahead, (on|off) screen$/])
     for (const { page } of [alice, bob, carol]) await expectNoHints(page)
   })
 
-  await test.step('time runs out: both screens rank Alice first, and the room records her 12', async () => {
+  await test.step('time runs out: both screens rank Alice first, and the room records her lengths', async () => {
     await expect.poll(async () => (await readRoom(alice.page.url())).status, { timeout: 60_000 }).toBe('finished')
     const final = await readRoom(alice.page.url())
     const aliceUid = Object.values(final.players).find((p) => p.name === 'Alice').playerId
     expect(final.raceResult.order[0]).toBe(aliceUid)
-    expect(final.raceResult.scores[aliceUid]).toBe(12)
-    expect(final.round.stats[final.round.id][aliceUid]).toMatchObject({ chops: 12, side: expect.stringMatching(/^[LR]$/) })
+    expect(final.raceResult.scores[aliceUid]).toBe(goal)
+    expect(final.round.stats[final.round.id][aliceUid]).toMatchObject({ chops: goal, side: expect.stringMatching(/^[LR]$/) })
     for (const { page } of [alice, bob]) {
       const rows = page.getByRole('list', { name: 'Race results' }).getByRole('listitem')
       await expect(rows).toHaveCount(2)
       await expect(rows.first()).toHaveAttribute('aria-label', /alice/i)
-      await expect(rows.first()).toHaveAttribute('aria-label', /12/)
+      await expect(rows.first()).toHaveAttribute('aria-label', new RegExp(`\\b${goal}\\b`))
     }
   })
 
