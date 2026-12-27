@@ -12,7 +12,8 @@ import {
   ARROWS_GENERATED_LEVELS,
   ARROWS_LEVEL_COUNT,
   ARROWS_LEVEL_SEEDS,
-  ARROWS_LEVEL_SPECS,
+  arrowsLevelIntro,
+  arrowsLevelSpecs,
   ARROWS_TWIST_TIPS,
   blankProgress,
   getArrowsLevel,
@@ -32,6 +33,8 @@ import {
   totalStars,
   twistsIn,
 } from './arrowsLevelsLogic'
+
+const ARROWS_LEVEL_SPECS = arrowsLevelSpecs()
 
 const levels = Array.from({ length: ARROWS_LEVEL_COUNT }, (_, i) => getArrowsLevel(i + 1))
 const stats = levels.map(levelStats)
@@ -95,7 +98,7 @@ describe('the 170-level campaign', { timeout: 180000 }, () => {
 
   it('introduces diagonals at level 6, curved diagonals at 8 and hooks at 11, and each chapter piece at its lesson, never earlier', () => {
     expect(ARROWS_LEVEL_SPECS[0].intro).toBeUndefined()
-    expect(ARROWS_LEVEL_SPECS.map((s, i) => [s.intro, i + 1]).filter(([intro]) => intro)).toEqual([
+    expect(ARROWS_LEVEL_SPECS.map((_, i) => [arrowsLevelIntro(i + 1), i + 1]).filter(([intro]) => intro)).toEqual([
       ['diag', 6], ['bend', 8], ['curve', 11], ['sleep', 21], ['double', 31], ['mirror', 41], ['crate', 51], ['portal', 61],
       ['letters', 71], ['oneway', 81], ['turning', 91], ['tunnel', 101], ['diagmods', 111], ['flat', 121], ['bank', 131],
       ['glide', 141], ['elbow', 151], ['swerve', 161],

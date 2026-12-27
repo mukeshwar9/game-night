@@ -11,7 +11,9 @@
 
 import fs from 'node:fs'
 import { generateArrowsLevel, solveArrows } from '../src/lib/arrowsLogic.js'
-import { ARROWS_GENERATED_LEVELS, ARROWS_LEVEL_SEEDS, ARROWS_LEVEL_SPECS, levelMeetsIntro } from '../src/lib/arrowsLevelsLogic.js'
+import { ARROWS_GENERATED_LEVELS, ARROWS_LEVEL_SEEDS, arrowsLevelSpecs, levelMeetsIntro } from '../src/lib/arrowsLevelsLogic.js'
+
+const ARROWS_LEVEL_SPECS = arrowsLevelSpecs()
 
 const out = []
 for (let n = ARROWS_GENERATED_LEVELS + 1; n <= ARROWS_LEVEL_SPECS.length; n += 1) {
