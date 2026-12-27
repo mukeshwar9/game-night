@@ -19,7 +19,9 @@ async function load(dsn) {
   vi.stubEnv('VITE_SENTRY_RELEASE', 'abc123')
   return import('./monitoring')
 }
-const settle = () => new Promise(resolve => setTimeout(resolve, 30))
+// The SDK is imported lazily, and how long that takes depends on the machine:
+// wait for the imports themselves.
+const settle = () => vi.dynamicImportSettled()
 
 // Node test environment: a minimal in-memory localStorage, and a window whose
 // page is still loading so the web SDK waits for start-up to finish.
