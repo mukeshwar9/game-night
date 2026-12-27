@@ -40,6 +40,8 @@ test('the guest follows the host\'s game switch after a Side Kick race', async (
     await expect(lobby).toBeVisible()
     await alice.page.getByTestId('party-search').fill('side kick')
     await alice.page.getByRole('button', { name: 'Play SIDE KICK' }).click()
+    // SIDE KICK's card holds DUST KICK, so the lobby asks which to play.
+    await alice.page.getByRole('dialog', { name: 'SIDE KICK — pick a mode' }).getByRole('button', { name: /^SIDE KICK/ }).click()
     await expect.poll(async () => (await readRoom(request, gameId)).gameType).toBe('sidekick')
   })
 
