@@ -108,12 +108,8 @@ export default function BattleshipGame({
   // A saved fleet belongs to this round only while its hash is committed. The
   // write shows in `commits` at once, so without one the fleet is left over
   // from an earlier round (or the write was refused) and must not block READY.
-  const staleSecret = phase === 'placing' && !commits[me] && !!secret
-  useEffect(() => {
-    if (!staleSecret) return
-    try { localStorage.removeItem(fleetKey(gameId)) } catch { /* private mode */ }
-    setSecret(null)
-  }, [staleSecret, gameId])
+  // The stored copy stays until the next READY overwrites it.
+  if (phase === 'placing' && !commits[me] && secret) setSecret(null)
 
   const heardShots = useRef(null)
   const gradingRef = useRef(false)
