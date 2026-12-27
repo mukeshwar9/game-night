@@ -97,7 +97,8 @@ round: {
 - Shot at an already-shot cell: client blocks; `gradeShot` also returns `null` → ignored.
 - Defender grades wrongly by bug (not malice): verification catches it identically; keep
   `gradeShot` pure and shared by grader and verifier so they can't diverge.
-- Play again: `onPlayAgain` → fresh `round { phase: 'placing' }`, scores kept.
+- Play again: `onPlayAgain` → fresh `round { phase: 'placing' }`, scores kept. A saved fleet whose
+  hash is not in `round/commits` belongs to an earlier round, so the client ignores it.
 
 ## Testing
 

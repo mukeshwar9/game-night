@@ -65,19 +65,18 @@ export function validateFleet(fleet) {
 }
 
 // ---------------------------------------------------------------------------
-// canPlace — pure hover-preview check: would placing `ship` at `orient`/`cell`
-// be in-bounds and non-overlapping with every OTHER ship already in `fleet`?
-// Ignores `ship`'s own current entry so re-placing/moving it is never blocked
-// by itself.
+// placementError — may `ship` go at `orient`/`cell` beside the OTHER ships in
+// `fleet`? Judges only this ship, because a draft is still missing some and
+// validateFleet would report that first. The ship's own entry is ignored, so
+// moving it is never blocked by itself.
 // ---------------------------------------------------------------------------
-export function canPlace(fleet, ship, orient, cell) {
+export function placementError(fleet, ship, orient, cell) {
   const spec = FLEET_SPEC.find(s => s.ship === ship)
-  if (!spec) return false
-  if (orient !== 'h' && orient !== 'v') return false
-  if (!Number.isInteger(cell) || cell < 0 || cell >= CELL_COUNT) return false
-  if (orient === 'h' && colOf(cell) + spec.size > GRID_SIZE) return false
-  if (orient === 'v' && rowOf(cell) + spec.size > GRID_SIZE) return false
-  const cells = shipCells(spec.size, orient, cell)
+  if (!spec) return 'unknown ship'
+  if (orient !== 'h' && orient !== 'v') return 'bad orient'
+  if (!Number.isInteger(cell) || cell < 0 || cell >= CELL_COUNT) return 'bad cell'
+  if (orient === 'h' && colOf(cell) + spec.size > GRID_SIZE) return 'overflows'
+  if (orient === 'v' && rowOf(cell) + spec.size > GRID_SIZE) return 'overflows'
   const occupied = new Set()
   for (const other of Object.keys(fleet || {})) {
     if (other === ship) continue
@@ -86,7 +85,11 @@ export function canPlace(fleet, ship, orient, cell) {
     const otherSpec = FLEET_SPEC.find(s => s.ship === other)
     for (const c of shipCells(otherSpec.size, entry.orient, entry.cell)) occupied.add(c)
   }
-  return !cells.some(c => occupied.has(c))
+  return shipCells(spec.size, orient, cell).some(c => occupied.has(c)) ? 'overlap' : null
+}
+
+export function canPlace(fleet, ship, orient, cell) {
+  return placementError(fleet, ship, orient, cell) === null
 }
 
 // ---------------------------------------------------------------------------
