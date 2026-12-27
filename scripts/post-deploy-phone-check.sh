@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Post-deploy phone check for Game Night: open the LIVE site in phone Chrome on
 # the Pixel 4a and the Pixel 7a, start a party on one, join it from the other
-# by room URL, open the switch-game picker on both, check the crash buffers,
-# and save side-by-side screenshots. Read-only against the live site (it only
-# plays as the phones' existing guests). Usage doc: docs/TWO-PHONE-CHECK.md.
+# by room URL, check the host's game list and the guest's vote cards, check the
+# crash buffers, and save side-by-side screenshots. Read-only against the live
+# site (it only plays as the phones' guests). Usage doc: docs/TWO-PHONE-CHECK.md.
 #
 #   scripts/post-deploy-phone-check.sh [--host 4a|7a] [--url URL] [--sha SHA] [--out DIR]
 #
@@ -176,14 +176,13 @@ if [ "$FAILED" = 0 ]; then
 fi
 
 if [ "$FAILED" = 0 ]; then
-  # ---- 5. game picker on both -----------------------------------------------------------
-  # A party room switches games from the lobby list ("Search N games"); the
-  # in-game Switch game icon is host-only there, so the list is what both phones can open.
-  for l in "$HOST" "$GUEST"; do
-    wait_for "$(serial_of "$l")" 'Search [0-9]+ games' 20 >/dev/null || step_fail "switch-game picker $l" "no game list ('Search N games') on $l"
-  done
+  # ---- 5. game list on the host, vote cards on the guest ---------------------------------
+  # Only the host starts a game, so only the host has the lobby's game list
+  # (PartyLobby.jsx canPick); a guest picks by voting on a card (PartyVote.jsx).
+  wait_for "$HOST_S" 'Search [0-9]+ games' 20 >/dev/null || step_fail "switch-game picker $HOST" "no game list ('Search N games') on the host, $HOST"
+  wait_for "$GUEST_S" '^Vote for .+' 20 >/dev/null || step_fail "switch-game picker $GUEST" "no vote cards ('Vote for GAME') on the guest, $GUEST"
   pair_shot 04-switch-picker
-  [ "$FAILED" = 0 ] && record PASS "switch-game picker" "game list open on both phones (04-switch-picker-*)"
+  [ "$FAILED" = 0 ] && record PASS "switch-game picker" "game list on $HOST, vote cards on $GUEST (04-switch-picker-*)"
 else
   record SKIP "switch-game picker" "not run: an earlier step failed"
 fi

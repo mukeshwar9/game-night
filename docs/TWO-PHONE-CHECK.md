@@ -87,14 +87,14 @@ serial, lock and screenshot conventions as the APK check above.
 What it does: opens the live site on both phones (tapping RELOAD past an
 UPDATE READY banner), waits for Home (START A PARTY), starts a party on the
 host phone (4a by default), opens the room URL on the other phone, waits for it
-to be seated in seat 2 on the host, checks that the game list (the party
-lobby's game picker, "Search N games") is open on both, and checks
-`adb logcat -b crash` is empty on both. Chrome is read and tapped through its
-DevTools socket (`scripts/phone-cdp.mjs`, `adb forward` to
+to be seated in seat 2 on the host, checks that the host has the party lobby's
+game list ("Search N games") and the guest has the vote cards ("Vote for
+GAME"), and checks `adb logcat -b crash` is empty on both. Chrome is read and
+tapped through its DevTools socket (`scripts/phone-cdp.mjs`, `adb forward` to
 `chrome_devtools_remote`), because Chrome 158 on the 4a does not expose the page to
-uiautomator. The game list is the picker checked because a party room's in-game
-Switch game icon is host-only. The check plays no game. When it ends both
-phones are sent back to Home.
+uiautomator. The two phones are checked for different things because only the
+host starts a game, so only the host has the list; guests vote. The check plays
+no game. When it ends both phones are sent back to Home.
 
 ```bash
 scripts/post-deploy-phone-check.sh                  # by hand, against the live site
