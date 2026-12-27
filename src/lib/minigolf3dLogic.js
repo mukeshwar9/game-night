@@ -16,13 +16,23 @@ export const K = 1 / 40
 export const RISE = 1.1
 export const FOV_DEG = 36
 const TEE_PITCH = 0.98
+// The behind-the-ball rig, in world units. The wider lens keeps the ball in the
+// lower third of a portrait view while the green ahead stays readable.
+const BEHIND_DIST = 5
+const BEHIND_HEIGHT = 3
+const BEHIND_AHEAD = 175 * K
+export const BEHIND_FOV = 52
+/** Seconds the camera rests after a ball stops before it turns to the next shot. */
+export const SETTLE_S = 0.35
+/** Below this ball speed (course units per 6 path steps) a heading is noise. */
+export const CHASE_MIN = 3
 // Where a hole may sit inside the view: the HUD lives outside the canvas, so the
 // bands only keep a small margin.
 const FIT_Y = 0.9
 const FIT_X = 0.94
 
 /** @typedef {{ x: number, y: number, z: number }} Vec3 */
-/** @typedef {{ pos: Vec3, look: Vec3, up: Vec3 }} CameraPose */
+/** @typedef {{ pos: Vec3, look: Vec3, up: Vec3, fov?: number }} CameraPose */
 
 /** @param {number} x @param {number} y */
 export const courseToWorld = (x, y) => ({ x: (x - COURSE_W / 2) * K, z: (y - COURSE_H / 2) * K })
@@ -154,31 +164,98 @@ export function solveTeeCamera(hole, { aspect, landscape = false }) {
 }
 
 /**
- * Follow camera while a stroke plays: behind the ball along its heading.
+ * Low behind the ball, looking along `yaw` (a course angle: 0 = +x, −π/2 = up
+ * the course).
  * @param {{ zones?: any[] }} hole @param {number} x @param {number} y ball, course coords
- * @param {number} vx @param {number} vy heading, course units (any scale)
+ * @param {number} yaw
  * @returns {CameraPose}
  */
-export function followCamera(hole, x, y, vx, vy) {
-  const sp = Math.hypot(vx, vy) || 1
-  const ux = vx / sp, uy = vy / sp
+export function behindCamera(hole, x, y, yaw) {
+  const ux = Math.cos(yaw), uz = Math.sin(yaw)
   const b = courseToWorld(x, y), by = heightAt(hole, x, y)
   return {
-    pos: { x: b.x - ux * 5.4, y: by + 4.4, z: b.z - uy * 5.4 },
-    look: { x: b.x + ux * 2.2, y: by, z: b.z + uy * 2.2 },
+    pos: { x: b.x - ux * BEHIND_DIST, y: by + BEHIND_HEIGHT, z: b.z - uz * BEHIND_DIST },
+    look: { x: b.x + ux * BEHIND_AHEAD, y: by, z: b.z + uz * BEHIND_AHEAD },
     up: { x: 0, y: 1, z: 0 },
+    fov: BEHIND_FOV,
   }
 }
 
-/** Close-up on the cup for the sink. @param {{ cup: number[], zones?: any[] }} hole @returns {CameraPose} */
-export function sinkCamera(hole) {
-  const [cx, cy] = hole.cup
-  const c = courseToWorld(cx, cy), ch = heightAt(hole, cx, cy)
-  return {
-    pos: { x: c.x + 1.5, y: ch + 1.6, z: c.z + 2.4 },
-    look: { x: c.x, y: ch + 0.1, z: c.z },
-    up: { x: 0, y: 1, z: 0 },
+/** Shortest signed turn from angle a to angle b. @param {number} a @param {number} b */
+export function angleDiff(a, b) {
+  const d = (b - a) % (Math.PI * 2)
+  return d > Math.PI ? d - Math.PI * 2 : d < -Math.PI ? d + Math.PI * 2 : d
+}
+
+/**
+ * Where the behind-ball camera stands and faces. `face` is the heading it turns
+ * to by itself; `userYaw` holds a heading the player chose (look-around or
+ * keyboard aim) until the ball moves.
+ * @typedef {{ x: number, y: number, yaw: number, target: number, face: number, settle: number, userYaw: boolean }} Rig
+ */
+
+/** @param {number} x @param {number} y @param {number} face @returns {Rig} */
+export const restingRig = (x, y, face) => ({ x, y, yaw: face, target: face, face, settle: 0, userYaw: false })
+
+/**
+ * Advance the rig one frame: a lagged chase while the ball rolls, a short rest,
+ * then a turn to `face`. Nothing turns while the player holds a pull. With
+ * reduced motion the heading never sweeps: it holds through the roll and cuts.
+ * @param {Rig} rig
+ * @param {{ x: number, y: number, face: number, moving: boolean, vx?: number, vy?: number, held?: boolean }} ball
+ * @param {number} dt seconds @param {boolean} [reduced]
+ * @returns {Rig & { busy: boolean }}
+ */
+export function stepRig(rig, ball, dt, reduced = false) {
+  const r = { ...rig }
+  if (ball.face !== r.face) { r.face = ball.face; r.userYaw = false }
+  const follow = reduced ? 1 : easeAlpha(dt, 7)
+  r.x += (ball.x - r.x) * follow
+  r.y += (ball.y - r.y) * follow
+  if (ball.moving) {
+    r.userYaw = false
+    r.settle = reduced ? 0 : SETTLE_S
+    if (!reduced && Math.hypot(ball.vx ?? 0, ball.vy ?? 0) > CHASE_MIN) r.target = Math.atan2(ball.vy ?? 0, ball.vx ?? 0)
+  } else if (ball.held) r.target = r.yaw
+  else if (!r.userYaw) {
+    if (r.settle > 0) r.settle = Math.max(0, r.settle - dt)
+    else r.target = r.face
   }
+  const turn = angleDiff(r.yaw, r.target)
+  const done = reduced || Math.abs(turn) < 0.002
+  r.yaw = done ? r.target : r.yaw + turn * easeAlpha(dt, ball.moving ? 1.6 : 5)
+  const arrived = Math.abs(ball.x - r.x) < 0.1 && Math.abs(ball.y - r.y) < 0.1
+  if (arrived) { r.x = ball.x; r.y = ball.y }
+  return { ...r, busy: !done || !arrived || (!ball.moving && !ball.held && !r.userYaw && (r.settle > 0 || r.target !== r.face)) }
+}
+
+/** The hole-start fly-in: rest on the cup, then glide back to the tee. */
+export const FLY_HOLD_MS = 500
+export const FLY_MS = 1500
+
+/**
+ * The fly-in pose `ms` after it began, or null once it is over.
+ * @param {{ cup: number[], tee: number[], zones?: any[] }} hole @param {number} yaw heading off the tee
+ * @param {number} ms
+ */
+export function flyInPose(hole, yaw, ms) {
+  if (ms >= FLY_HOLD_MS + FLY_MS) return null
+  const t = smooth(Math.max(0, ms - FLY_HOLD_MS) / FLY_MS)
+  return easePose(behindCamera(hole, hole.cup[0], hole.cup[1], yaw), behindCamera(hole, hole.tee[0], hole.tee[1], yaw), t)
+}
+
+/**
+ * Whether an upright cylinder (a tall obstacle) stands between the camera and
+ * the ball.
+ * @param {Vec3} eye @param {Vec3} ball @param {{ x: number, z: number, r: number, top: number }} c
+ */
+export function hidesBall(eye, ball, c) {
+  const dx = ball.x - eye.x, dz = ball.z - eye.z
+  const len2 = dx * dx + dz * dz
+  if (!len2) return false
+  const u = Math.max(0, Math.min(1, ((c.x - eye.x) * dx + (c.z - eye.z) * dz) / len2))
+  if (Math.hypot(eye.x + dx * u - c.x, eye.z + dz * u - c.z) >= c.r) return false
+  return eye.y + (ball.y - eye.y) * u < c.top
 }
 
 /**
@@ -188,11 +265,13 @@ export function sinkCamera(hole) {
  */
 export function easePose(cur, target, alpha) {
   const lerp = (/** @type {Vec3} */ a, /** @type {Vec3} */ b) => ({ x: a.x + (b.x - a.x) * alpha, y: a.y + (b.y - a.y) * alpha, z: a.z + (b.z - a.z) * alpha })
-  return { pos: lerp(cur.pos, target.pos), look: lerp(cur.look, target.look), up: norm(lerp(cur.up, target.up)) }
+  const from = cur.fov ?? FOV_DEG, to = target.fov ?? FOV_DEG
+  return { pos: lerp(cur.pos, target.pos), look: lerp(cur.look, target.look), up: norm(lerp(cur.up, target.up)), fov: from + (to - from) * alpha }
 }
 
 /** True once two poses are visually the same. @param {CameraPose} a @param {CameraPose} b */
 export function poseSettled(a, b, eps = 0.004) {
+  if (Math.abs((a.fov ?? FOV_DEG) - (b.fov ?? FOV_DEG)) >= 0.05) return false
   return ['pos', 'look', 'up'].every(k => {
     const p = /** @type {Vec3} */ (/** @type {any} */ (a)[k]), q = /** @type {Vec3} */ (/** @type {any} */ (b)[k])
     return Math.abs(p.x - q.x) < eps && Math.abs(p.y - q.y) < eps && Math.abs(p.z - q.z) < eps
@@ -203,12 +282,17 @@ export function poseSettled(a, b, eps = 0.004) {
 export const easeAlpha = (dtSec, rate) => 1 - Math.exp(-Math.max(0, dtSec) * rate)
 
 /**
- * Which camera rig to use. A hole sunk holds the close-up; a stroke in flight
- * follows the ball; everything else is the tee overview.
- * @param {{ playing: boolean, sunk: boolean }} s @returns {'tee' | 'follow' | 'sink'}
+ * Which camera to use. A sunk hole, or no ball to stand behind, is seen from
+ * overhead; MAP asks for the whole hole; otherwise the camera is behind the
+ * ball, chasing it or waiting for the next putt.
+ * @param {{ playing: boolean, sunk: boolean, map: boolean, ball: boolean }} s
+ * @returns {'over' | 'map' | 'follow' | 'aim'}
  */
-export function cameraMode({ playing, sunk }) {
-  return sunk ? 'sink' : playing ? 'follow' : 'tee'
+export function cameraMode({ playing, sunk, map, ball }) {
+  if (sunk) return 'over'
+  if (map) return 'map'
+  if (playing) return 'follow'
+  return ball ? 'aim' : 'over'
 }
 
 /** Heading from a stroke path (flat [x0,y0,x1,y1,…]) at step i, over the last few steps. @param {ArrayLike<number>} path */

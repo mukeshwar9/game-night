@@ -79,6 +79,62 @@ export function distanceField(hole) {
   return field
 }
 
+/** Whether no wall or block lies on the straight line between two points. */
+function inSight(hole, ax, ay, bx, by) {
+  const side = (px, py, qx, qy, rx, ry) => (qx - px) * (ry - py) - (qy - py) * (rx - px)
+  return !holeSegments(hole).some(([x1, y1, x2, y2]) =>
+    side(ax, ay, bx, by, x1, y1) * side(ax, ay, bx, by, x2, y2) < 0 &&
+    side(x1, y1, x2, y2, ax, ay) * side(x1, y1, x2, y2, bx, by) < 0)
+}
+
+/** The open cell of the distance field nearest to (x, y): a ball against a rail sits in a closed one. */
+function openCellNear(dist, x, y) {
+  let best = -1, bestD = INF
+  for (let dy = -3; dy <= 3; dy++) {
+    for (let dx = -3; dx <= 3; dx++) {
+      const c = cellOf(x + dx * CELL, y + dy * CELL)
+      const d = dx * dx + dy * dy
+      if (d < bestD && dist[c] < INF) { best = c; bestD = d }
+    }
+  }
+  return best
+}
+
+/**
+ * The point to face from (x, y): the cup when it is in sight, otherwise the
+ * furthest point of the path to it that is. The path stops at a portal mouth.
+ * @param {any} hole @param {number} x @param {number} y
+ * @returns {[number, number]}
+ */
+export function routeTarget(hole, x, y) {
+  const [cx, cy] = hole.cup
+  if (inSight(hole, x, y, cx, cy)) return [cx, cy]
+  const { dist } = distanceField(hole)
+  let c = openCellNear(dist, x, y)
+  if (c < 0) return [cx, cy]
+  const mouths = new Set((hole.portals || []).map(p => cellOf(p.a[0], p.a[1])))
+  let seen = /** @type {[number, number]} */ ([cx, cy])
+  // Walk downhill; every step is strictly nearer the cup, so this ends.
+  for (;;) {
+    const px = (c % GW) * CELL + CELL / 2, py = Math.floor(c / GW) * CELL + CELL / 2
+    if (inSight(hole, x, y, px, py)) seen = [px, py]
+    if (mouths.has(c)) {
+      const [mx, my] = (hole.portals || []).find(p => cellOf(p.a[0], p.a[1]) === c).a
+      return inSight(hole, x, y, mx, my) ? [mx, my] : seen
+    }
+    let next = c
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const gx = (c % GW) + dx, gy = Math.floor(c / GW) + dy
+        if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) continue
+        if (dist[gy * GW + gx] < dist[next]) next = gy * GW + gx
+      }
+    }
+    if (next === c) return seen
+    c = next
+  }
+}
+
 /** Lower is better. @param {any} hole @param {any} r a simulateShot result */
 export function scoreRest(hole, r) {
   if (r.holed) return -1e6

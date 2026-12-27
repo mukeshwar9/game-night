@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { HOLES } from './minigolfCourses'
-import { botSearch, botShot, distanceField, scoreRest } from './minigolfBot'
+import { botSearch, botShot, distanceField, scoreRest, routeTarget } from './minigolfBot'
 import { STROKE_CAP } from './minigolfLogic'
 import { simulateShot } from './minigolfPhysics'
 import { mulberry32 } from './detMath'
@@ -62,4 +62,35 @@ describe('minigolf bot', () => {
       expect(strokes, h.id).toBeLessThanOrEqual(h.par + 2)
     }
   }, 120000)
+})
+
+// Intent: "auto-facing the cup if in line of sight, otherwise the next route
+// corner (the bot's distance field can supply it)".
+describe('routeTarget', () => {
+  const hole = (id) => HOLES.find(h => h.id === id)
+  const straight = hole('straight'), dogleg = hole('dogleg')
+
+  it('is the cup when nothing stands in the way', () => {
+    expect(routeTarget(straight, ...straight.tee)).toEqual(straight.cup)
+  })
+  it('is the corner to aim round when a wall hides the cup', () => {
+    const [x, y] = routeTarget(dogleg, ...dogleg.tee)
+    expect([x, y]).not.toEqual(dogleg.cup)
+    // Up the first leg, short of the far wall at y = 60.
+    expect(x).toBeGreaterThan(40)
+    expect(x).toBeLessThan(160)
+    expect(y).toBeLessThan(230)
+    expect(y).toBeGreaterThan(60)
+  })
+  it('faces the portal when the cup is in the other chamber', () => {
+    const portals = hole('portals')
+    const [x, y] = routeTarget(portals, ...portals.tee)
+    expect(y).toBeGreaterThan(330)
+    expect(Math.hypot(x - portals.portals[0].a[0], y - portals.portals[0].a[1])).toBeLessThan(60)
+  })
+  it('still finds a way from against a rail', () => {
+    const [x, y] = routeTarget(dogleg, 46, 554)
+    expect(y).toBeLessThan(300)
+    expect(x).toBeLessThan(160)
+  })
 })

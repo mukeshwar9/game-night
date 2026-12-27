@@ -7,7 +7,7 @@ import { GolfStage } from './minigolf3d/GolfStage'
 // draw-on-change loop live in minigolf3d/GolfStage.js, and three.js is only
 // ever pulled in through this lazy chunk.
 //
-// `onSurface({ el, toCourse })` hands the pointer surface to the aim hook;
+// `onSurface(surface)` hands the pointer surface and camera controls to the aim hook;
 // `onFail()` is called when WebGL cannot start or
 // its context is lost, so the caller can show its notice.
 
@@ -50,7 +50,7 @@ export default function MinigolfCourse3D({
       if (!document.fonts.check(BIG_FONT)) document.fonts.load(BIG_FONT).then(() => { if (!gone) stage.retheme() }, () => {})
     } catch { /* no FontFaceSet */ }
     stage.update(latest.current)
-    callbacks.current.onSurface?.({ el: stage.canvas, toCourse: stage.toCourse })
+    callbacks.current.onSurface?.(stage.surface)
     return () => {
       gone = true
       ro.disconnect()

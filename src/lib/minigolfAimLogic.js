@@ -76,3 +76,30 @@ export function bandPop(ms) {
   const u = ms / POP_MS
   return 1 + 0.12 * Math.sin(u * Math.PI) * (1 - u)
 }
+
+// ── the gesture ─────────────────────────────────────────────────────────────
+
+/** A drag that starts below this share of the view aims; above it looks around. */
+export const AIM_ZONE_TOP = 0.45
+/** Look-around turn per pixel of sideways drag, in radians. */
+export const LOOK_PER_PX = 0.006
+
+/** @param {number} y press height from the top of the view @param {number} height of the view */
+export const startsAim = (y, height) => y >= height * AIM_ZONE_TOP
+
+/** Drag length for a full pull, in px: 30% of the view, within a thumb's reach. @param {number} height */
+export const fullPullPx = (height) => Math.max(110, Math.min(260, height * 0.3))
+
+/**
+ * The shot direction for a pull seen from behind the ball: pulling straight
+ * down shoots along the camera's heading.
+ * @param {number} dx @param {number} dy drag in screen px @param {number} heading course angle
+ */
+export const pullAngle = (dx, dy, heading) => heading + Math.atan2(-dx, dy)
+
+// Speed rises slower than the pull, so short putts have room to be fine. It is
+// applied before the stroke is quantized: stored strokes keep meaning speed.
+const POWER_EXP = 1.3
+
+/** Stroke power (0..1 of top speed) for a pull (0..1). @param {number} pull */
+export const shotPower = (pull) => Math.pow(Math.max(0, Math.min(1, pull)), POWER_EXP)

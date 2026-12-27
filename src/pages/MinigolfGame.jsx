@@ -185,7 +185,7 @@ export default function MinigolfGame({ gameId, game, mySeat, players, onStart, o
         <div className="space-y-1.5">
           <p className="font-pixel text-sm text-retro-cta text-glow-cta">MINIGOLF</p>
           <p className="font-mono text-[11px] text-retro-dim leading-relaxed">
-            2–4 golfers take turns, fewest strokes wins.<br />Pull back anywhere on the course to putt.
+            2–4 golfers take turns, fewest strokes wins.<br />Pull back low on the course to putt.
           </p>
         </div>
 
@@ -281,7 +281,7 @@ export default function MinigolfGame({ gameId, game, mySeat, players, onStart, o
   const turnName = turnUid ? meta[turnUid]?.name ?? '?' : ''
   const showClock = secsLeft != null && (!turnOnline || waited >= CLOCK_WARN_MS)
   let statusText
-  if (myTurn) statusText = showClock ? `YOUR PUTT · ${secsLeft}s` : 'YOUR PUTT · DRAG ANYWHERE'
+  if (myTurn) statusText = showClock ? `YOUR PUTT · ${secsLeft}s` : 'YOUR PUTT · DRAG LOW'
   else if (turnUid && !turnOnline) statusText = `${turnName} OFFLINE · PICK-UP IN ${secsLeft}s`
   else if (turnUid) statusText = `${turnName} IS PUTTING${showClock ? ` · ${secsLeft}s` : '…'}`
   if (!amGolfer) statusText = `${statusText ?? ''}${statusText ? ' · ' : ''}WATCHING`

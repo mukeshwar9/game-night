@@ -481,9 +481,12 @@ export const GAME_RULES = {
   minigolf: {
     objective: 'Sink the ball on every hole in the fewest total strokes.',
     howToPlay: [
-      'Press anywhere on the course and pull back — the ball goes the opposite way. Longer pull, harder putt. Drag back to the start to cancel.',
+      'Drag from the lower part of the course and pull back — the ball goes the opposite way. Longer pull, harder putt; soft putts have extra room. Drag back to the start to cancel.',
+      'A ring round the ball fills as you pull and turns from soft to max. It shows power only, never where the ball will end up.',
+      'You putt from behind the ball, facing the cup or the way round to it. Drag higher up to look around, or press MAP for the whole hole.',
       'Each player plays the hole out before the next tees off; best score on a hole tees off first on the next.',
       'Banks off walls, bumpers kick, sand slows you, slopes roll you back, windmills and sliders keep moving. Water costs +1 and puts you back.',
+      'COASTAL: the ball runs further on links turf and fastest on boardwalk planks. Dunes and wet sand drag it, tide water counts as water, and rocks and barrels bounce it.',
       '6 strokes per hole — not in by then and the ball is picked up for a 7.',
       'Solo: PAR RUN (beat par, earn stars) or VS CPU. ONE PHONE for 2–4, passing it round, or an online room for 2–4.',
     ],

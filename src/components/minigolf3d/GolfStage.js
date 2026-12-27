@@ -2,14 +2,14 @@ import * as THREE from 'three'
 import { HOLES } from '../../lib/minigolfCourses'
 import { BALL_R } from '../../lib/minigolfPhysics'
 import {
-  K, FOV_DEG, courseToWorld, heightAt, rayToCourse, solveTeeCamera, followCamera, sinkCamera,
-  easePose, poseSettled, easeAlpha,
+  K, FOV_DEG, courseToWorld, heightAt, rayToCourse, solveTeeCamera, behindCamera, flyInPose,
+  restingRig, stepRig, hidesBall, easePose, poseSettled, easeAlpha,
 } from '../../lib/minigolf3dLogic'
 import { buildHole, readPalette } from './buildHole'
 import { RING_INNER, RING_OUTER, POINTER_LEN, POP_MS, bandPop, powerBand, ringArc } from '../../lib/minigolfAimLogic'
 
 // The imperative half of the 3D Minigolf view: owns the WebGL renderer, the
-// scene and the three camera rigs, and draws ONLY when something moved. The
+// scene and the cameras (behind the ball, the whole hole, the fly-in), and draws ONLY when something moved. The
 // React wrapper (MinigolfCourse3D) just feeds it the hole, balls, aim and
 // effects. Nothing here reads or writes game state.
 
@@ -18,7 +18,9 @@ const TRAIL_N = 10
 const BURST_N = 16
 const BURST_MS = 650
 const SINK_MS = 700
-const EASE_RATE = 7                  // camera easing, 1/s
+const EASE_RATE = 5                  // camera easing between views, 1/s
+const RIG_RATE = 16                  // behind the ball the rig already lags, 1/s
+const SWAP_MS = 800                  // how long a change of view keeps the slower ease
 
 const mix = (t) => t * t * (3 - 2 * t)
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
@@ -55,9 +57,13 @@ export class GolfStage {
     this.p = null
     this.sig = ''
     this.pose = null
-    this.target = null
     this.needSnap = true
-    this.heading = { vx: 0, vy: -1 }
+    this.rig = null
+    this.held = false
+    this.flyPending = false
+    this.flyMs = null
+    this.behind = false
+    this.swapAt = 0
     this.teeCache = new Map()
     this.raf = 0
     this.lastT = 0
@@ -72,6 +78,33 @@ export class GolfStage {
     this.palette = readPalette()
     this.applyPalette()
     this.makeDynamic()
+
+    /** What the aim hook may do with the view. */
+    this.surface = {
+      el: this.canvas,
+      toCourse: this.toCourse,
+      isMap: () => this.p?.cam?.mode === 'map',
+      heading: () => this.rig?.yaw ?? -Math.PI / 2,
+      hold: (on) => { this.held = on; this.requestDraw() },
+      look: (turn) => this.turnTo((this.rig?.yaw ?? 0) + turn, true),
+      face: (yaw) => this.turnTo(yaw, false),
+      skipIntro: () => this.skipIntro(),
+    }
+  }
+
+  turnTo(yaw, cut) {
+    if (!this.rig) return
+    this.rig = { ...this.rig, userYaw: true, target: yaw, yaw: cut ? yaw : this.rig.yaw }
+    this.requestDraw()
+  }
+
+  /** End the fly-in; true if one was running. */
+  skipIntro() {
+    const running = this.flyMs != null
+    this.flyPending = false
+    this.flyMs = null
+    if (running) { this.needSnap = true; this.requestDraw() }
+    return running
   }
 
   onContextLost = (e) => {
@@ -181,6 +214,10 @@ export class GolfStage {
     this.number = p.number ?? HOLES.indexOf(hole) + 1
     this.rebuild()
     this.needSnap = true
+    this.rig = null
+    this.held = false
+    this.flyPending = true
+    this.flyMs = null
     // Effects of the previous hole must not replay on this one.
     this.sinkKey = p.sink?.key ?? null
     this.burstKey = p.burst?.key ?? null
@@ -232,8 +269,9 @@ export class GolfStage {
       p.balls.map(x => `${x.key}:${x.x.toFixed(2)},${x.y.toFixed(2)},${x.seat},${x.dim ? 1 : 0},${x.scale ?? 1}`).join('|'),
       p.aim ? `${p.aim.x},${p.aim.y},${p.aim.angle.toFixed(4)},${p.aim.power.toFixed(3)}` : '',
       p.trail ? p.trail.map(t => `${t.x.toFixed(1)},${t.y.toFixed(1)}`).join('|') : '',
-      p.flashBumper, p.burst?.key ?? '', p.sink?.key ?? '', p.cam?.mode ?? 'tee',
+      p.flashBumper, p.burst?.key ?? '', p.sink?.key ?? '', p.cam?.mode ?? 'over',
       Math.round((p.cam?.vx ?? 0) * 10), Math.round((p.cam?.vy ?? 0) * 10),
+      (p.cam?.face ?? 0).toFixed(3), p.cam?.ready === false ? 0 : 1,
     ].join(';')
     if (sig === this.sig) return
     this.sig = sig
@@ -301,15 +339,57 @@ export class GolfStage {
       if (!burstKey) this.burst.forEach(m => { m.visible = false })
     }
 
-    // camera rig
-    const mode = p.cam?.mode ?? 'tee'
+    // A shot or another view ends the fly-in.
+    const mode = p.cam?.mode ?? 'over'
+    if (mode === 'follow' || mode === 'map') { this.flyPending = false; this.flyMs = null }
+    if (mode !== 'aim') this.held = false
+    const behind = mode === 'aim' || mode === 'follow'
+    if (behind !== this.behind) { this.behind = behind; this.swapAt = performance.now() }
+  }
+
+  /** The pose the view is heading for this frame; `more` while it keeps moving on its own. */
+  wantedPose(now, dt) {
+    const { p, hole } = this
+    const mode = p.cam?.mode ?? 'over'
     const ball = p.balls[0]
-    const speed = Math.hypot(p.cam?.vx ?? 0, p.cam?.vy ?? 0)
-    if (speed > 0.4) this.heading = { vx: p.cam.vx, vy: p.cam.vy }
-    if (mode === 'follow' && ball) this.target = followCamera(hole, ball.x, ball.y, this.heading.vx, this.heading.vy)
-    else if (mode === 'sink') this.target = sinkCamera(hole)
-    else this.target = this.teePose(p.landscape)
-    if (!this.pose) this.needSnap = true
+    if ((mode !== 'aim' && mode !== 'follow') || !ball) return { pose: this.teePose(p.landscape), more: false, rate: EASE_RATE }
+
+    const face = p.cam.face ?? -Math.PI / 2
+    if (!this.rig) this.rig = restingRig(ball.x, ball.y, face)
+    const next = stepRig(this.rig, { x: ball.x, y: ball.y, face, moving: mode === 'follow', vx: p.cam.vx, vy: p.cam.vy, held: this.held || !!p.aim && !this.rig.userYaw }, dt, p.reduced)
+    const { busy, ...rig } = next
+    this.rig = rig
+
+    // The fly-in waits until nothing covers the course.
+    if (this.flyPending && mode === 'aim' && p.cam.ready !== false) {
+      this.flyPending = false
+      this.flyMs = p.reduced ? null : 0
+    }
+    if (this.flyMs != null) {
+      // Counted in frames drawn, not wall time: the first frame of a hole can
+      // stall on shader compiles and would otherwise eat the whole fly-in.
+      const pose = flyInPose(hole, face, this.flyMs)
+      this.flyMs = pose ? this.flyMs + dt * 1000 : null
+      if (pose) return { pose, more: true, rate: 0 }
+    }
+    return { pose: behindCamera(hole, rig.x, rig.y, rig.yaw), more: busy, rate: now - this.swapAt < SWAP_MS ? EASE_RATE : RIG_RATE }
+  }
+
+  /** Fade a tall obstacle while it stands between the camera and the ball. */
+  clearView() {
+    const ball = this.p?.balls[0]
+    for (const t of this.built.tall ?? []) {
+      let hidden = false
+      if (ball) {
+        const w = courseToWorld(ball.x, ball.y)
+        hidden = hidesBall(this.camera.position, { x: w.x, y: heightAt(this.hole, ball.x, ball.y) + R0, z: w.z }, t)
+      }
+      t.group.traverse((o) => {
+        if (!o.material) return
+        o.material.transparent = true
+        o.material.opacity = hidden ? 0.25 : 1
+      })
+    }
   }
 
   applyAim(a) {
@@ -426,19 +506,23 @@ export class GolfStage {
     let more = this.stepEffects(performance.now())
     if (this.stepAim(performance.now())) more = true
 
-    if (this.target) {
-      if (!this.pose || this.needSnap || this.p?.reduced) {
-        this.pose = this.target
+    if (this.p) {
+      const want = this.wantedPose(now, dt)
+      if (want.more) more = true
+      if (!this.pose || this.needSnap || this.p.reduced || !want.rate) {
+        this.pose = want.pose
         this.needSnap = false
       } else {
-        this.pose = easePose(this.pose, this.target, easeAlpha(dt, EASE_RATE))
-        if (poseSettled(this.pose, this.target)) this.pose = this.target
+        this.pose = easePose(this.pose, want.pose, easeAlpha(dt, want.rate))
+        if (poseSettled(this.pose, want.pose)) this.pose = want.pose
         else more = true
       }
-      const { pos, look, up } = this.pose
+      const { pos, look, up, fov = FOV_DEG } = this.pose
       this.camera.position.set(pos.x, pos.y, pos.z)
       this.camera.up.set(up.x, up.y, up.z)
       this.camera.lookAt(look.x, look.y, look.z)
+      if (this.camera.fov !== fov) { this.camera.fov = fov; this.camera.updateProjectionMatrix() }
+      this.clearView()
     }
     this.renderer.render(this.scene, this.camera)
     if (more) this.requestDraw()

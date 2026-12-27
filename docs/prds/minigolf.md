@@ -1,6 +1,6 @@
 # PRD — Minigolf
 
-**One-liner:** turn-based top-down mini golf for 1–4 players. You pull back anywhere on the course to putt, bank off walls, and dodge windmills and water. Fewest strokes wins. Online rooms store only each stroke's integer inputs, and every client replays them through a deterministic sim (the Artillery model), so no WebRTC is needed.
+**One-liner:** turn-based mini golf for 1–4 players, played from behind the ball. You pull back to putt, bank off walls, and dodge windmills and water. Fewest strokes wins. Online rooms store only each stroke's integer inputs, and every client replays them through a deterministic sim (the Artillery model), so no WebRTC is needed.
 
 | | |
 |---|---|
@@ -40,9 +40,10 @@ Reference: the ask cites Minigolf in Moreno Maio's iOS app *2 Player Games: Offl
 
 ## Controls
 
-- Touch down **anywhere** on the course and pull back. The shot goes the opposite way.
-  - Power is drag length ÷ 137 world units (38% of course width).
-  - This solves thumb reach: a ball at the top of the screen is aimed from the bottom.
+- A drag that starts in the **lower 55%** of the course pulls back a putt. The shot goes the opposite way; pulling straight down shoots where the camera faces. A drag that starts higher turns the camera (look around). In MAP view every drag aims.
+  - Pull is drag length ÷ 30% of the course's height (110–260 px), capped at 1.
+  - Launch speed is max speed × pull^1.3, so short putts are finer to control. The curve is applied before quantizing: stored strokes still mean speed, and replays are unchanged.
+  - The ring shows the pull.
 - Cancel by any of:
   - dragging back inside the 12 px dead zone;
   - putting down a second finger;
@@ -51,6 +52,16 @@ Reference: the ask cites Minigolf in Moreno Maio's iOS app *2 Player Games: Offl
   A cancelled shot is never a wasted stroke.
 - Keyboard: ←/→ aim, ↑/↓ power, Space or Enter putts. Space/Enter on a focused button presses the button, not the putt.
 - `touch-action: none` applies on the course only.
+
+## Camera (`GolfStage.js`, rig maths in `minigolf3dLogic.js`)
+
+- **Hole start:** rests on the cup, then glides back to the tee. A tap or key skips it.
+- **Aiming:** low behind the ball, facing the cup if no wall or block is in the way, otherwise the furthest visible point of the bot's path to it (`routeTarget`).
+- **Rolling:** a lagged chase. After the ball stops the camera rests 0.35 s, then turns to face again.
+- **Holed, and between holes:** the whole hole from overhead.
+- **MAP:** a button toggles the whole-hole view; the next shot turns it off.
+- The lighthouse fades while it stands between the camera and the ball.
+- **Reduced motion:** no fly-in, and the camera cuts instead of turning.
 
 ## Physics (fixed step 1/120 s)
 
@@ -130,7 +141,8 @@ scores/{uid}: number                     // match tally, +1 per course won
 | `src/lib/detMath.js` (+test) | `mulberry32`, `detSin`, `detCos`, `TWO_PI`, moved out of `artilleryLogic.js`, which re-exports them |
 | `src/lib/minigolfCourses.js` (+test) | the 9 front holes and the 6 COASTAL holes, `COURSES`, `getCourse`, `coursePar` |
 | `src/lib/minigolfPhysics.js` (+test) | `quantizeShot`, `shotVelocity`, `simulateShot`, `moverGeometry`; `SURFACES` (friction/drag per surface), `surfaceAt`, circle zones, `BUMPERS` materials |
-| `src/lib/minigolfAimLogic.js` (+test) | power bands, ring arc, pointer, band pop |
+| `src/lib/minigolfAimLogic.js` (+test) | power bands, ring arc, pointer, band pop, aim zone, pull and power curve |
+| `src/lib/minigolf3dLogic.js` (+test) | world mapping, camera poses, the behind-ball rig, fly-in |
 | `src/lib/minigolfLogic.js` (+test) | `replayCourse`, `honoursOrder`, `standings`, `matchWinner`, `scoreName`, `holeStars`, `vsPar`; memoized sims |
 | `src/lib/minigolfBot.js` (+test) | BFS distance field (routes around walls, avoids water, follows portals); `botSearch` generator (time-sliced), `botShot` |
 | `src/lib/minigolfRoom.js` (+test) | `normalizeGolfOrder`, `normalizeGolfShots`, `shotKey`, `skipCount` |
@@ -139,7 +151,7 @@ scores/{uid}: number                     // match tally, +1 per course won
 | `src/lib/sounds.js` | `putt`, `boing`, `splash`, `warp`, `rattle`, `cup` |
 | `src/components/MinigolfPlay.jsx` | shared play surface: HUD, stroke playback at 120 steps/s (tap to fast-forward), banners, between-holes scorecard, chips, `renderDone` |
 | `src/components/MinigolfScorecard.jsx` | scorecard: under par circled, over par boxed, P = picked up |
-| `src/hooks/useGolfAim.js` | pointer pull-back, dead zone, second-finger cancel, keyboard |
+| `src/hooks/useGolfAim.js` | pointer pull-back and look-around, dead zone, second-finger cancel, keyboard |
 | `src/pages/MinigolfLocal.jsx` | `/solo/minigolf` (PAR RUN, VS BOT) and `/local/minigolf` (2–4 pass & play with HOLD TO START handoff), results |
 | `src/pages/MinigolfGame.jsx` | online nPlayer page: lobby, course and clock picks, stroke transaction, shot clock and away pick-ups, results, play again |
 | `src/lib/games.js` | registry entry (`nPlayer 2–4`, `custom`, `solo`, `Page`, `LocalPage`, `startRound`), `FIELD_NULLS`, `supportsLocalPlay` honours `LocalPage` |
