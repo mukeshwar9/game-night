@@ -3,9 +3,10 @@
 // gallery thumbnails, so a saved drawing is drawn exactly as it was played.
 //
 // Palette and brush widths: src/lib/sketchPalette.js.
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef } from 'react'
 import { PALETTE, BRUSH_WIDTHS, SCALE, toPolylinePoints } from '../lib/sketchPalette'
 import { fillCount, frameAt, strokeDash } from '../lib/sketchReplayLogic'
+import { fillRunsPath } from '../lib/sketchFillPath'
 
 // A map ({ pushId: item }) or an already ordered array, as [[key, item], ...]
 // in draw order (push ids sort chronologically).
@@ -14,30 +15,32 @@ function ordered(items) {
   return Object.entries(items || {}).sort(([a], [b]) => (a < b ? -1 : 1))
 }
 
+// The room re-renders many times a second while the artist draws, and the
+// results screen on every clock tick. A stored item never changes and keeps its
+// object identity, so memo skips every item already on screen.
+const FillShape = memo(function FillShape({ fill }) {
+  return <path d={fillRunsPath(fill.p || [], SCALE)} fill={PALETTE[fill.c] ?? PALETTE[0]} />
+})
+
+const StrokeShape = memo(function StrokeShape({ stroke }) {
+  return (
+    <polyline
+      points={toPolylinePoints(stroke.p || [])}
+      stroke={PALETTE[stroke.c] ?? PALETTE[0]}
+      strokeWidth={BRUSH_WIDTHS[stroke.w] ?? BRUSH_WIDTHS[2]}
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  )
+})
+
 // Fills first (behind), then strokes. Render inside an <svg viewBox="0 0 256 256">.
 export function DrawingLayers({ strokes, fills }) {
   return (
     <>
-      {ordered(fills).map(([key, f]) => {
-        const pts = f.p || []
-        const fillColor = PALETTE[f.c] ?? PALETTE[0]
-        const rects = []
-        for (let i = 0; i + 1 < pts.length; i += 2) {
-          rects.push(<rect key={i} x={pts[i] * SCALE} y={pts[i + 1] * SCALE} width={SCALE} height={SCALE} fill={fillColor} />)
-        }
-        return <g key={`f${key}`}>{rects}</g>
-      })}
-      {ordered(strokes).map(([key, s]) => (
-        <polyline
-          key={`s${key}`}
-          points={toPolylinePoints(s.p || [])}
-          stroke={PALETTE[s.c] ?? PALETTE[0]}
-          strokeWidth={BRUSH_WIDTHS[s.w] ?? BRUSH_WIDTHS[2]}
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ))}
+      {ordered(fills).map(([key, f]) => <FillShape key={`f${key}`} fill={f} />)}
+      {ordered(strokes).map(([key, s]) => <StrokeShape key={`s${key}`} stroke={s} />)}
     </>
   )
 }
