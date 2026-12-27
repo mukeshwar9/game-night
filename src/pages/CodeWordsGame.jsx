@@ -690,7 +690,7 @@ export default function CodeWordsGame({
                 <span className="absolute top-0 right-0.5 font-pixel text-[8px] text-retro-danger" title="Reveal failed verification">⚠</span>
               )}
               {marks.length > 0 && (
-                <span className={cn('absolute top-0 right-0.5 max-w-[calc(100%-0.9rem)] font-pixel text-[8px] truncate', TEAM_TEXT[myTeam])} aria-hidden="true" data-testid={`cw-marks-${i}`}>
+                <span className={cn('absolute top-0.5 right-0.5 max-w-[calc(100%-0.9rem)] font-pixel text-[8px] leading-none truncate', TEAM_TEXT[myTeam])} aria-hidden="true" data-testid={`cw-marks-${i}`}>
                   ✎{marks.length > 1 ? marks.length : nameOf(marks[0]).slice(0, 3).toUpperCase()}
                 </span>
               )}
@@ -724,7 +724,7 @@ export default function CodeWordsGame({
 
       {phase !== 'over' && myTeam && !amSpymaster && !amGuesser && (
         <p className="text-center font-mono text-[10px] text-retro-dim">
-          Tap a word to pencil-mark it for your team. A mark is not a guess.
+          Tap a word to pencil-mark it. It is not a guess.
         </p>
       )}
 
