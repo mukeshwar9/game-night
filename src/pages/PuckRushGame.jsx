@@ -11,14 +11,13 @@ import { useRealtimeGuest } from '../lib/realtime/useRealtimeGuest'
 import { RealtimeOverlay } from '../lib/realtime/realtimeStatus'
 import { showRealtimeOverlay } from '../lib/realtime/connectionLogic'
 import {
-  createState, step, getWinner, countSides, COURT_W, COURT_H, PUCK_R, PUCKS_EACH,
+  createState, step, getWinner, encodeSnapshot, countSides, COURT_W, COURT_H, PUCK_R, PUCKS_EACH,
 } from '../lib/puckrushLogic'
 import { sounds } from '../lib/sounds'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import useBusy from '@/hooks/useBusy'
 
-const r4 = (n) => Math.round(n * 1e4) / 1e4
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v)
 
 const NO_AIM = { X: null, O: null }
@@ -128,12 +127,6 @@ export default function PuckRushGame({
   const onEvent = useCallback((event) => sfx(event.type, event.by), [sfx])
   const readHostInput = useCallback(() => getInput('X'), [getInput])
   const buildView = useCallback((sim) => viewOf(sim, { X: getAim('X'), O: null }), [getAim])
-  const buildSnapshot = useCallback((sim) => ({
-    t: 's',
-    p: sim.pucks.flatMap((p) => [r4(p.x), r4(p.y), r4(p.vx), r4(p.vy)]),
-    h: [sim.held.X, sim.held.O],
-    q: sim.seq.O,
-  }), [])
 
   const hostConn = useRealtimeHost({
     gameId, mySymbol, isPublic, enabled: isHost && playing,
@@ -147,7 +140,7 @@ export default function PuckRushGame({
     onEvent,
     snapshotMs: 33,
     buildView,
-    buildSnapshot,
+    buildSnapshot: encodeSnapshot,
     getWinner,
     finishRound,
     setRender, initialRender,
@@ -167,7 +160,7 @@ export default function PuckRushGame({
     }
     // My own puck follows my finger with no round trip, and stays where I let
     // go until the host has applied that fling.
-    for (const f of input.f) if (f.q > snap.q && pucks[f.i]) pucks[f.i] = { x: f.x, y: f.y }
+    for (const f of input.f) if (f.q > snap.ack && pucks[f.i]) pucks[f.i] = { x: f.x, y: f.y }
     if (aim && pucks[aim.i]) pucks[aim.i] = { x: aim.to.x, y: aim.to.y }
     const held = { X: snap.h[0], O: aim ? aim.i : snap.h[1] }
     let x = 0

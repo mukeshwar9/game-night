@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { shouldIgnoreGameKey } from '../lib/keyGuard'
 
 // Captures local Tron cycle direction input from keyboard (arrows + WASD)
 // and touch swipe. Exposes getDir() → 'up'|'down'|'left'|'right'|null so the
@@ -26,6 +27,7 @@ export function useTronControls(arenaRef, enabled = true) {
     const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' }
 
     const onDown = (e) => {
+      if (shouldIgnoreGameKey(e)) return
       const dir = KEY_MAP[e.key]
       if (!dir) return
       e.preventDefault()

@@ -224,6 +224,18 @@ export const BOT_LEVELS = {
   hard: { waitMs: [700, 1400], aim: 0.07, power: [0.8, 1] },
 }
 
+const r4 = (n) => Math.round(n * 1e4) / 1e4
+
+/** The host's frame for the guest; `ack` is the guest's newest applied fling. */
+export function encodeSnapshot(sim) {
+  return {
+    t: 's',
+    p: sim.pucks.flatMap((p) => [r4(p.x), r4(p.y), r4(p.vx), r4(p.vy)]),
+    h: [sim.held.X, sim.held.O],
+    ack: sim.seq.O,
+  }
+}
+
 /**
  * One bot shot for `side`, or null when it has no resting puck to fling.
  * Picks a resting puck on its own half and aims at the gap, off by up to the

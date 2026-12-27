@@ -39,3 +39,25 @@ test('a spectator is counted and can react', async ({ browser }) => {
   await alice.context.close()
   await bob.context.close()
 })
+
+// Intent: watching these three rooms showed the app's error screen.
+for (const label of ['ARTILLERY', 'BATTLESHIP', 'CHECKERS']) {
+  test(`a third visitor can watch ${label}`, async ({ browser }) => {
+    const alice = await newPlayer(browser)
+    const bob = await newPlayer(browser)
+    const carol = await newPlayer(browser)
+    await onboard(alice.page, 'Alice')
+    const roomUrl = await createRoom(alice.page, label)
+    await joinViaInvite(bob.page, roomUrl, 'Bob')
+    await expect(bob.page.getByRole('button', { name: 'Room menu' })).toBeVisible()
+
+    await joinViaInvite(carol.page, roomUrl, 'Carol')
+    await expect(carol.page.getByText('ROUND IN PROGRESS')).toBeVisible()
+    for (const name of ['Alice', 'Bob']) await expect(carol.page.getByText(name, { exact: true })).toBeVisible()
+
+    expectNoPageErrors(alice, bob, carol)
+    await alice.context.close()
+    await bob.context.close()
+    await carol.context.close()
+  })
+}

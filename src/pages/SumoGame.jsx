@@ -13,14 +13,13 @@ import { useRealtimeGuest } from '../lib/realtime/useRealtimeGuest'
 import { RealtimeOverlay } from '../lib/realtime/realtimeStatus'
 import { showRealtimeOverlay } from '../lib/realtime/connectionLogic'
 import {
-  createState, step, getWinner,
+  createState, step, getWinner, encodeSnapshot,
   PUSH_IMPULSE, FRICTION, MAX_SPEED, START_RADIUS, RINGOUT_HOLD_MS,
 } from '../lib/sumoLogic'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import useBusy from '@/hooks/useBusy'
 
-const r4 = (n) => Math.round(n * 1e4) / 1e4
 
 const INITIAL_VIEW = {
   blobs: {
@@ -124,18 +123,6 @@ export default function SumoGame({
     onEvents([event], sim.blobs)
   }, [onEvents])
 
-  const buildSnapshot = useCallback((sim) => {
-    const X = sim.blobs.X
-    const O = sim.blobs.O
-    return {
-      t: 's',
-      X: [r4(X.x), r4(X.y), r4(X.vx), r4(X.vy), X.alive ? 1 : 0],
-      O: [r4(O.x), r4(O.y), r4(O.vx), r4(O.vy), O.alive ? 1 : 0],
-      r: r4(sim.arenaR),
-      st: r4(sim.t), // round elapsed time — 'st' (not 't') since 't' is the message-type discriminant
-    }
-  }, [])
-
   const finishRound = useCallback(async (winner) => {
     try {
       await runTransaction(ref(db, `games/${gameId}`), (current) => {
@@ -184,7 +171,7 @@ export default function SumoGame({
     onEvent,
     snapshotMs: 33,
     buildView,
-    buildSnapshot,
+    buildSnapshot: encodeSnapshot,
     getWinner,
     finishRound: finishAfterRingOut,
     setRender,
@@ -232,7 +219,7 @@ export default function SumoGame({
         [oppSide]: { x: ox, y: oy, vx: opp[2], vy: opp[3], alive: !!opp[4] },
       },
       arenaR: snap.r,
-      t: (snap.st ?? 0) + age,
+      t: (snap.clock ?? 0) + age,
       countdown: 0,
     }
     return {

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { shouldIgnoreGameKey } from '../lib/keyGuard'
 
 // Captures local paddle input from the keyboard and pointer drags, and turns
 // it into the sim's analog paddle intent via getDir(paddleY) → [-1, 1]. The
@@ -40,6 +41,7 @@ export function usePongControls(courtRef, enabled = true, { touchRef, viewRef } 
       return null
     }
     const onDown = (e) => {
+      if (shouldIgnoreGameKey(e)) return
       const w = which(e.key)
       if (!w) return
       keys.current[w] = true

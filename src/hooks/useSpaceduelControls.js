@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { shouldIgnoreGameKey } from '../lib/keyGuard'
 
 // Captures local Space Duel ship input from keyboard and on-screen touch
 // buttons (rendered by SpaceduelArena via the returned `touch` handlers).
@@ -33,6 +34,7 @@ export function useSpaceduelControls(arenaRef, enabled = true) {
     const isFire = (k) => k === ' ' || k === '/' || k === 'Spacebar'
 
     const onDown = (e) => {
+      if (shouldIgnoreGameKey(e)) return
       const k = e.key
       if (isLeft(k)) { leftRef.current = true; e.preventDefault() }
       else if (isRight(k)) { rightRef.current = true; e.preventDefault() }

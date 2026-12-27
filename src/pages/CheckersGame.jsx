@@ -115,7 +115,7 @@ export default function CheckersGame({
   if (isSpectator) {
     return (
       <div className="space-y-4">
-        <SpectatorCard />
+        <SpectatorCard game={game} />
         <div className="flex justify-center">
           <CheckersBoard board={board} disabled accent="p1" />
         </div>

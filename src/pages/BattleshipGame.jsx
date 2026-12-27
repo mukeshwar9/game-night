@@ -419,7 +419,7 @@ export default function BattleshipGame({
   if (isSpectator) {
     return (
       <div className="space-y-4">
-        <SpectatorCard />
+        <SpectatorCard game={game} />
         {phase === 'placing' ? (
           <p className="font-pixel text-[10px] text-retro-dim text-center arcade-blink py-6">
             RIVALS ARE DEPLOYING THEIR FLEETS…
