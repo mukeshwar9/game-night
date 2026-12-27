@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { createRoom, onboard, roomMenuPick } from './helpers'
 
 const manifest = JSON.parse(readFileSync(new URL('../../src/lib/ruleMedia.json', import.meta.url), 'utf8'))
 
@@ -57,4 +58,16 @@ test('an unsupported party game retains its text sheet', async ({ page }) => {
   await expect(sheet.getByRole('region', { name: 'Step by step' })).toHaveCount(0)
   await expect(sheet.getByText('OBJECTIVE', { exact: true })).toBeVisible()
   await expect(sheet.getByText('TO WIN', { exact: true })).toBeVisible()
+})
+
+// The room does not download the rules sheet until someone asks for it (cost
+// and speed audit), so it has to arrive from inside a room too.
+test('a room opens its rules sheet from the room menu', async ({ page }) => {
+  await onboard(page, 'ANA')
+  await createRoom(page, 'CONNECT FOUR')
+  await roomMenuPick(page, 'HOW TO PLAY')
+  const sheet = page.getByRole('dialog', { name: / rules$/ })
+  await expect(sheet.getByRole('region', { name: 'Step by step' })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
 })
