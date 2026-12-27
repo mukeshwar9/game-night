@@ -1,6 +1,7 @@
 // Online Battleship, two phones: a whole match, then a rematch in the same
 // room. The ask: two people can play to the end, see the right winner and play
-// again, hearing their own hits, misses and sinks.
+// again, hearing their own hits, misses and sinks. Both read whose turn it is
+// and the winner's name, and the revealed ships have one even outline.
 import { test, expect } from '@playwright/test'
 import { createRoom, expectNoPageErrors, joinViaInvite, newPlayer, onboard } from './helpers.js'
 
@@ -65,9 +66,56 @@ async function sinkAll(page, rows) {
   }
 }
 
-async function expectResult(winner, loser, winnerSeat) {
+async function expectTurn(shooter, waiting, shooterName) {
+  await expect(shooter.page.getByText('YOUR TURN', { exact: true })).toBeVisible()
+  await expect(waiting.page.getByText(`${shooterName}'S TURN`, { exact: true })).toBeVisible()
+}
+
+// Holds back everything a phone sends from its fleet reveal on, as a slow
+// connection would, so the verifying screen stays up until release().
+async function holdReveal(page, seat) {
+  const held = []
+  let open = false
+  let server
+  await page.routeWebSocket(/\/\.ws\?/, (ws) => {
+    server = ws.connectToServer()
+    ws.onMessage((message) => {
+      if (!open && (held.length || String(message).includes(`/round/reveal/${seat}`))) held.push(message)
+      else server.send(message)
+    })
+  })
+  return () => {
+    open = true
+    for (const message of held.splice(0)) server.send(message)
+  }
+}
+
+// How the targeting grid draws a revealed fleet lying in these rows.
+const revealedFleet = (page, rows) => page.evaluate(([names, above]) => {
+  const find = (name) => document.querySelector(`[data-testid="bs-cell-${name}"]`)
+  const hasShadow = (name) => getComputedStyle(find(name)).boxShadow.split(/,(?![^(]*\))/)
+    .some(shadow => shadow.trim() !== 'none' && !shadow.includes('rgba(0, 0, 0, 0)'))
+  const look = names.map((name) => {
+    const cell = getComputedStyle(find(name))
+    const join = getComputedStyle(find(name), '::after')
+    return {
+      name,
+      top: `${cell.borderTopWidth} ${cell.borderTopColor}`,
+      bottom: `${cell.borderBottomWidth} ${cell.borderBottomColor}`,
+      join: join.content === 'none' ? null : join.backgroundColor === cell.backgroundColor,
+    }
+  })
+  return {
+    edges: [...new Set(look.flatMap(({ top, bottom }) => [top, bottom]))],
+    patchyJoins: look.filter(({ join }) => join === false).map(({ name }) => name),
+    joins: look.filter(({ join }) => join !== null).length,
+    shadows: [...names, ...above].filter(hasShadow),
+  }
+}, [fleetCells(rows), ['A1', 'A2', 'A3', 'A4', 'A5']])
+
+async function expectResult(winner, loser, winnerName) {
   await expect(winner.page.getByText('YOU WIN!')).toBeVisible()
-  await expect(loser.page.getByText(`${winnerSeat} WINS!`)).toBeVisible()
+  await expect(loser.page.getByText(`${winnerName} WINS!`)).toBeVisible()
   for (const { page } of [winner, loser]) await expect(page.getByText('TRANSCRIPT VERIFIED ✓')).toBeVisible()
 }
 
@@ -75,6 +123,7 @@ test('two players finish a Battleship match and then a rematch', async ({ browse
   const alice = await newPlayer(browser)
   const bob = await newPlayer(browser)
   for (const { page } of [alice, bob]) await page.addInitScript(recordCues)
+  const releaseReveal = await holdReveal(bob.page, 'O')
 
   await test.step('Alice and Bob open a room', async () => {
     await onboard(alice.page, 'Alice')
@@ -101,18 +150,21 @@ test('two players finish a Battleship match and then a rematch', async ({ browse
   })
 
   await test.step('both lock in a fleet', async () => {
-    await deploy(alice.page, 'ABCDE')
+    await deploy(alice.page, 'BCDEF')
     await deploy(bob.page, 'FGHIJ')
     await expect(alice.page.getByText(/^YOUR SHOT/).first()).toBeVisible()
+    await expectTurn(alice, bob, 'ALICE')
   })
 
   await test.step('each player hears their own miss, hit and sink', async () => {
     await fire(alice.page, 'A10', 'miss')
     await expect.poll(() => shotCues(alice.page)).toEqual([MISS])
-    await fire(bob.page, 'E1', 'hit')
-    await fire(bob.page, 'E2', 'sunk')
+    await expectTurn(bob, alice, 'BOB')
+    await fire(bob.page, 'F1', 'hit')
+    await fire(bob.page, 'F2', 'sunk')
+    await fire(bob.page, 'B2', 'hit')
     await fire(bob.page, 'J10', 'miss')
-    await expect.poll(() => shotCues(bob.page)).toEqual([HIT, SUNK, MISS])
+    await expect.poll(() => shotCues(bob.page)).toEqual([HIT, SUNK, HIT, MISS])
   })
 
   await test.step('coming back to the room does not play the old results again', async () => {
@@ -132,7 +184,21 @@ test('two players finish a Battleship match and then a rematch', async ({ browse
 
   await test.step('Alice sinks the whole fleet and both see her win', async () => {
     await sinkAll(alice.page, 'FGHIJ')
-    await expectResult(alice, bob, 'X')
+    for (const { page } of [alice, bob]) {
+      await expect(page.getByText('FLEETS REVEALED — VERIFYING…')).toBeVisible()
+      await expect(page.getByText(/TURN$|YOUR SHOT|RIVAL AIMS/)).toHaveCount(0)
+    }
+    releaseReveal()
+    await expectResult(alice, bob, 'ALICE')
+  })
+
+  await test.step('Bob sees her hit, sunk and untouched ships in one even outline', async () => {
+    const { edges, joins, patchyJoins, shadows } = await revealedFleet(bob.page, 'BCDEF')
+    expect(edges).toHaveLength(1)
+    expect(edges[0]).toMatch(/^2px /)
+    expect(joins).toBe(12)
+    expect(patchyJoins).toEqual([])
+    expect(shadows).toEqual([])
   })
 
   await test.step('PLAY AGAIN opens an empty dock for both', async () => {
@@ -151,7 +217,7 @@ test('two players finish a Battleship match and then a rematch', async ({ browse
     await expect(alice.page.getByText(/^YOUR SHOT/).first()).toBeVisible()
     await fire(alice.page, 'J10', 'miss')
     await sinkAll(bob.page, 'FGHIJ')
-    await expectResult(bob, alice, 'O')
+    await expectResult(bob, alice, 'BOB')
   })
 
   expectNoPageErrors(alice, bob)
