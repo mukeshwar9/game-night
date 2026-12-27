@@ -559,14 +559,14 @@ describe('a close that Cloudflare fails after a block or a removal', () => {
     }
   })
 
-  test('a close that never answers is cut off and tried again', async (t) => {
+  test('a close that never answers is cut off and tried again', { timeout: 2000 }, async (t) => {
     const cutOff = AbortSignal.timeout
     mock.method(AbortSignal, 'timeout', () => cutOff.call(AbortSignal, 5))
     // Holds the event loop open, as a live socket would; the cut-off timer does not.
     const socket = setInterval(() => {}, 1000)
     t.after(() => clearInterval(socket))
     const { tries, block, sessions } = await party({
-      answer: (sid, mids, n, signal) => (n > 1 ? closedAll(mids) : new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)))),
+      answer: (sid, mids, n, signal) => (n > 1 ? closedAll(mids) : new Promise((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason)))),
     })
     await block()
     assert.deepEqual(tries, { S1: 2, S2: 2 })
