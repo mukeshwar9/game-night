@@ -165,8 +165,8 @@
         }
       ],
       "bytes": {
-        "light": 39662,
-        "dark": 32829
+        "light": 39754,
+        "dark": 32750
       },
       "sources": [
         "src/components/AirHockeyTable.jsx",
@@ -188,8 +188,8 @@
         "src/lib/turnedCourtLogic.js",
         "src/pages/AirHockeyDemo.jsx"
       ],
-      "sourceHash": "a3c752b7d39d",
-      "assetHash": "53659aae47a8"
+      "sourceHash": "fb75a55e7398",
+      "assetHash": "80a71d0c7e3f"
     },
     "animalstack": {
       "w": 202,
@@ -367,8 +367,8 @@
         }
       ],
       "bytes": {
-        "light": 63518,
-        "dark": 57564
+        "light": 63788,
+        "dark": 57243
       },
       "sources": [
         "src/components/ArcheryRange.jsx",
@@ -392,8 +392,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/ArcheryDemo.jsx"
       ],
-      "sourceHash": "1c8299d71b35",
-      "assetHash": "da2efa21e1bc"
+      "sourceHash": "5d4763916711",
+      "assetHash": "49749dcd0761"
     },
     "archery4": {
       "w": 154,
@@ -464,8 +464,8 @@
         }
       ],
       "bytes": {
-        "light": 53701,
-        "dark": 53104
+        "light": 53703,
+        "dark": 52507
       },
       "sources": [
         "src/components/ArcheryRange.jsx",
@@ -489,8 +489,8 @@
         "src/lib/soundsFestive.js",
         "src/pages/ArcheryDemo.jsx"
       ],
-      "sourceHash": "1c8299d71b35",
-      "assetHash": "5777776a8c04"
+      "sourceHash": "5d4763916711",
+      "assetHash": "a63a731ed2cb"
     },
     "artillery": {
       "w": 266,
@@ -4954,8 +4954,8 @@
         }
       ],
       "bytes": {
-        "light": 44030,
-        "dark": 38452
+        "light": 44217,
+        "dark": 38392
       },
       "sources": [
         "src/components/Avatar.jsx",
@@ -5017,8 +5017,8 @@
         "src/lib/trackLogic.js",
         "src/pages/demos/MathDemo.jsx"
       ],
-      "sourceHash": "7b63f5c57a13",
-      "assetHash": "8e2a7b9bf104"
+      "sourceHash": "1dc1b136a226",
+      "assetHash": "e3cb6b8cc8f5"
     },
     "minesweeper": {
       "w": 338,
@@ -8091,7 +8091,7 @@
               "h": 98
             },
             "w": 374,
-            "h": 288
+            "h": 306
           }
         },
         {
@@ -8133,13 +8133,13 @@
               "h": 98
             },
             "w": 374,
-            "h": 288
+            "h": 306
           }
         }
       ],
       "bytes": {
-        "light": 55126,
-        "dark": 48117
+        "light": 62183,
+        "dark": 48826
       },
       "sources": [
         "src/components/BottomSheet.jsx",
@@ -8178,8 +8178,8 @@
         "src/lib/wordDenylist.js",
         "src/pages/TriviaDemo.jsx"
       ],
-      "sourceHash": "49b6397a933a",
-      "assetHash": "1c6b91bf8f90"
+      "sourceHash": "de0ea6273cf6",
+      "assetHash": "f321c09e8a4c"
     },
     "tron": {
       "w": 268,
