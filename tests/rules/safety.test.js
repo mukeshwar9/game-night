@@ -123,6 +123,119 @@ describe('a player cannot step around the only-on-your-turn check', () => {
     }))
   })
 
+  // The other game keeps its own board rules, so it is where stones could be parked.
+  const parked = { gameType: 'checkers', currentTurn: 'O' }
+
+  it('refuses switching to another game and back over the old stones', async () => {
+    await put('games/g1', firstRound())
+    const x = as(ALICE).ref('games/g1')
+    await assertSucceeds(x.update(parked))
+    await assertFails(x.update({ gameType: 'tictactoe', currentTurn: 'X' }))
+    await assertFails(x.update({ gameType: 'tictactoe' }))
+    await assertSucceeds(x.update({ gameType: 'tictactoe', board: empty, lastMove: null, currentTurn: 'X' }))
+  })
+
+  it('refuses reopening a finished round over its stones, directly or through the waiting room', async () => {
+    await put('games/g1', firstRound({ status: 'finished', winner: 'draw' }))
+    const x = as(ALICE).ref('games/g1')
+    await assertFails(x.update({ status: 'playing', winner: null, currentTurn: 'X' }))
+    await assertFails(x.update({ status: 'playing' }))
+    await assertSucceeds(x.update({ status: 'waiting', winner: null, currentTurn: 'X' }))
+    await assertFails(x.update({ status: 'playing' }))
+  })
+
+  it('refuses removing the opponent and seating them again over the old stones', async () => {
+    await put('games/g1', firstRound({ hostUid: ALICE, partyRoom: true }))
+    const x = as(ALICE).ref('games/g1')
+    const removal = { 'kicked/bob': true, 'players/O': null, lastMove: null, currentTurn: 'X' }
+    await assertFails(x.update(removal))
+    await assertSucceeds(x.update({ ...removal, status: 'waiting' }))
+    await assertSucceeds(x.update({ 'kicked/bob': null }))
+    await assertSucceeds(as(BOB).ref('games/g1/queue/bob').set({ playerId: BOB, name: 'Bob', at: 1 }))
+    await assertFails(x.update({ 'players/O': bobSeat, 'queue/bob': null, status: 'playing' }))
+    await assertSucceeds(x.update({ 'players/O': bobSeat, 'queue/bob': null, status: 'playing', board: empty }))
+  })
+
+  it('refuses a move that also exchanges the seats, which would keep the turn', async () => {
+    await put('games/g1', firstRound())
+    const move = { 'board/4': 'O', lastMove: 4, currentTurn: 'X' }
+    await assertFails(as(BOB).ref('games/g1').update({ ...move, 'players/X': bobSeat, 'players/O': aliceSeat }))
+    await assertSucceeds(as(BOB).ref('games/g1').update(move))
+  })
+
+  it('refuses the party starter swap once a stone is down', async () => {
+    await put('games/g1', firstRound({ lastMove: null, starter: 'X', partyRoom: true, hostUid: ALICE, startsAt: Date.now() }))
+    await assertFails(as(ALICE).ref('games/g1').update({ currentTurn: 'X', starter: 'O' }))
+  })
+
+  it('refuses a removal marked before the stones went down', async () => {
+    await put('games/g1', firstRound({ hostUid: ALICE, kicked: { bob: true }, queue: { carol: { playerId: CAROL, name: 'Carol', at: 1 } } }))
+    const seated = { 'players/O': { name: 'Carol', joinedAt: 3, playerId: CAROL }, 'queue/carol': null }
+    await assertFails(as(BOB).ref('games/g1').update(seated))
+    await assertFails(as(ALICE).ref('games/g1').update({ ...seated, 'kicked/bob': true, lastMove: null, currentTurn: 'X' }))
+  })
+
+  it('refuses starting a round with nobody, or a seat that does not exist, on turn', async () => {
+    const opening = { board: empty, lastMove: null, winner: null, status: 'playing' }
+    const x = (id) => as(ALICE).ref(`games/${id}`)
+    await put('games/finished', firstRound({ status: 'finished', winner: 'draw' }))
+    await put('games/waiting', firstRound({ status: 'waiting', board: empty, lastMove: null }))
+    await put('games/switched', firstRound(parked))
+    for (const currentTurn of [null, 'alice']) {
+      await assertFails(x('finished').update({ ...opening, currentTurn }))
+      await assertFails(x('waiting').update({ status: 'playing', currentTurn }))
+      await assertFails(x('switched').update({ ...opening, gameType: 'tictactoe', currentTurn }))
+    }
+    // The turn can also be deleted first and the start left without one.
+    await assertSucceeds(x('waiting').update({ currentTurn: null }))
+    await assertFails(x('waiting').update({ status: 'playing' }))
+    await assertSucceeds(x('waiting').update({ status: 'playing', currentTurn: 'X' }))
+  })
+
+  it('refuses bringing a board won in another game back as a finished round', async () => {
+    const won = { board: board({ 0: 'X', 1: 'X', 2: 'X', 3: 'O', 4: 'O' }), lastMove: 2 }
+    const finish = { status: 'finished', winner: 'X', 'scores/X': 1 }
+    await put('games/g1', firstRound(parked))
+    const x = as(ALICE).ref('games/g1')
+    await assertSucceeds(x.update(won))
+    await assertFails(x.update({ gameType: 'tictactoe', ...finish }))
+    await assertSucceeds(x.update({ winner: 'X' }))
+    await assertSucceeds(x.update({ gameType: 'tictactoe', status: 'waiting' }))
+    await assertFails(x.update({ status: 'finished', 'scores/X': 1 }))
+    await assertFails(x.update({ status: 'finished' }))
+  })
+
+  it('refuses leaving a running round with nobody on turn', async () => {
+    await put('games/g1', firstRound())
+    await assertFails(as(BOB).ref('games/g1').update({ 'board/4': 'O', lastMove: 4, currentTurn: null }))
+  })
+
+  // The check is repeated on each field whose change can start a round, and
+  // each copy names every cell, so each way in is tried over each cell.
+  const carolNext = { carol: { playerId: CAROL, name: 'Carol', at: 1 } }
+  const waysToStart = {
+    'the first start': [{ status: 'waiting' }, () => ({ status: 'playing' })],
+    'a game switch': [{ gameType: 'checkers' }, (gameType) => ({ gameType })],
+    'the party starter swap': [{ partyRoom: true, startsAt: Date.now() + 60_000 }, () => ({ currentTurn: 'X' })],
+    'a removal': [{ hostUid: ALICE, queue: carolNext }, () => ({ 'kicked/bob': true, 'players/O': { name: 'Carol', joinedAt: 3, playerId: CAROL }, 'queue/carol': null })],
+  }
+
+  it.each(Object.entries(waysToStart))('refuses %s over a stone on any cell, and accepts it on the opening board', async (_, [before, change]) => {
+    for (const gameType of VERIFIED) {
+      const start = freshGameState(gameType).board
+      // Every cell of the largest board and of Reversi, whose centre opens
+      // filled; for the others the last cell shows how far the check reaches.
+      const cells = start.map((_, i) => i).filter((i) => ['gomoku', 'reversi'].includes(gameType) || i === start.length - 1)
+      const room = (board) => firstRound({ gameType, lastMove: null, board, ...before })
+      await put('games', {
+        opening: room(start),
+        ...Object.fromEntries(cells.map((i) => [`cell${i}`, room(start.map((cell, at) => (at !== i ? cell : cell === 'X' ? 'O' : 'X')))])),
+      })
+      await Promise.all(cells.map((i) => assertFails(as(ALICE).ref(`games/cell${i}`).update(change(gameType)))))
+      await assertSucceeds(as(ALICE).ref('games/opening').update(change(gameType)))
+    }
+  }, 30_000)
+
   it.each(VERIFIED)('accepts a new %s room, a rematch and a switch to it', async (type) => {
     const fresh = freshGameState(type)
     const room = { ...gameNode({ x: ALICE }), board: null, currentTurn: null, ...fresh, gameType: type }
