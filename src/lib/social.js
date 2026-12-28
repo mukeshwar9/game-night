@@ -394,7 +394,9 @@ export async function unblockUser(uid) {
 export function subscribeBlocks(cb) {
   const me = getUid()
   if (!db || !me) { cb({}); return () => {} }
-  return onValue(ref(db, `blocks/${me}`), snap => cb(snap.val() || {}), () => cb({}))
+  // A refused read says nothing about the list, so it is not reported as empty:
+  // block sync would take that as every block removed.
+  return onValue(ref(db, `blocks/${me}`), snap => cb(snap.val() || {}), () => {})
 }
 
 // ---- Game invites ----

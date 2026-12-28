@@ -11,8 +11,7 @@
 // worker does it for web ones.
 //
 // Inside the Capacitor shell there is no service worker or Notification API, so
-// the same four entry points (enablePush, resyncPush, disablePush,
-// checkPushPermission) delegate to native/nativePush.js, which loads
+// the FCM wrappers below delegate to native/nativePush.js, which loads
 // @capacitor-firebase/messaging with a dynamic import; nothing here imports
 // it, so the web bundle never carries it. Native push stays off behind
 // NATIVE_PUSH until the APNs key and real FCM config exist (docs/MOBILE.md).
@@ -94,6 +93,11 @@ import { ref, set, remove } from 'firebase/database'
 import { db } from './firebase'
 import { getUid } from './auth'
 
+// This browser's FCM token, kept so it can be taken off the account later: the
+// toggle only holds it for the page load that enabled notifications.
+const WEB_TOKEN_KEY = 'push-web-token'
+const stored = (key) => { try { return localStorage.getItem(key) } catch { return null } }
+
 // The native half, loaded only inside the shell.
 const nativePush = () => import('./native/nativePush')
 
@@ -153,6 +157,7 @@ async function registerToken(key) {
   const token = await getToken(getMessaging(), { vapidKey: key, serviceWorkerRegistration: reg })
   if (!token) throw new Error('no-token')
   await saveTokenRecord(token, 'web')
+  try { localStorage.setItem(WEB_TOKEN_KEY, token) } catch { /* ignore */ }
   return token
 }
 
@@ -179,13 +184,38 @@ export async function disablePush(token) {
     try { localStorage.removeItem('push-enabled') } catch { /* ignore */ }
     return
   }
-  const uid = getUid()
+  const known = token || stored(WEB_TOKEN_KEY)
+  // The record first: it needs the account that is signed in now.
+  await removeTokenRecord(known)
+  await deleteWebToken()
+  try {
+    localStorage.removeItem('push-enabled')
+    localStorage.removeItem(WEB_TOKEN_KEY)
+  } catch { /* ignore */ }
+}
+
+// Before signing out: take this device off the account. The notifications
+// setting stays, so whoever signs in next registers a fresh token. The record
+// and the token are dropped side by side, never one after the other: a removal
+// still waiting when sign-out goes ahead must not be followed by a delete of the
+// token the next account has registered. Offline, neither settles, so sign-out
+// waits only `waitMs`.
+export async function releasePush(waitMs = 4000) {
+  if (stored('push-enabled') !== '1' && !stored(WEB_TOKEN_KEY)) return
+  const release = isNative
+    ? nativePush().then(native => native.releaseNativePush())
+    : Promise.all([removeTokenRecord(stored(WEB_TOKEN_KEY)), deleteWebToken()])
+  let timer
+  await Promise.race([
+    release.catch(() => {}),
+    new Promise(resolve => { timer = setTimeout(resolve, waitMs) }),
+  ])
+  clearTimeout(timer)
+}
+
+async function deleteWebToken() {
   try {
     const { getMessaging, deleteToken } = await import('firebase/messaging')
-    if (token) await deleteToken(getMessaging(), token).catch(() => {})
+    await deleteToken(getMessaging())
   } catch { /* best effort */ }
-  if (db && uid && token) {
-    try { await remove(ref(db, `users/${uid}/fcmTokens/${await tokenHash(token)}`)) } catch { /* ignore */ }
-  }
-  try { localStorage.removeItem('push-enabled') } catch { /* ignore */ }
 }

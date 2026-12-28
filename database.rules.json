@@ -8,7 +8,7 @@
       "$gameId": {
         ".read": "auth != null",
         ".write": "auth != null && ((!data.exists() && newData.child('status').val() === 'waiting' && (newData.child('players').child('X').child('playerId').val() === auth.uid || newData.child('players').child(auth.uid).child('playerId').val() === auth.uid)) || (data.exists() && newData.exists() && (data.child('players').child('X').child('playerId').val() === auth.uid || data.child('players').child('O').child('playerId').val() === auth.uid || data.child('players').child(auth.uid).child('playerId').val() === auth.uid || data.child('queue').child(auth.uid).exists())) || (data.exists() && !newData.exists() && data.child('players').child('X').child('playerId').val() === auth.uid && !data.child('players').child('O').exists()))",
-        ".validate": "((newData.hasChildren(['gameType','status']) && (!data.exists() || newData.child('visibility').val() === data.child('visibility').val()) && (!data.child('players').child('X').child('playerId').exists() || newData.child('players').child('X').child('playerId').val() === data.child('players').child('X').child('playerId').val() || data.child('players').child('X').child('playerId').val() === auth.uid || newData.child('players').child('X').child('playerId').val() === data.child('players').child('X').child('playerId').val() || newData.child('players').child('O').child('playerId').val() === data.child('players').child('X').child('playerId').val() || newData.child('players').child(data.child('players').child('X').child('playerId').val()).child('playerId').val() === data.child('players').child('X').child('playerId').val() || newData.child('queue').child(data.child('players').child('X').child('playerId').val()).exists() || (newData.child('kicked').child(data.child('players').child('X').child('playerId').val()).val() === true && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('players').child('X').child('playerId').val()))) && (!data.child('players').child('O').child('playerId').exists() || newData.child('players').child('O').child('playerId').val() === data.child('players').child('O').child('playerId').val() || data.child('players').child('O').child('playerId').val() === auth.uid || newData.child('players').child('X').child('playerId').val() === data.child('players').child('O').child('playerId').val() || newData.child('players').child('O').child('playerId').val() === data.child('players').child('O').child('playerId').val() || newData.child('players').child(data.child('players').child('O').child('playerId').val()).child('playerId').val() === data.child('players').child('O').child('playerId').val() || newData.child('queue').child(data.child('players').child('O').child('playerId').val()).exists() || (newData.child('kicked').child(data.child('players').child('O').child('playerId').val()).val() === true && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('players').child('X').child('playerId').val()))))) && (!(data.child('diceRoll').exists() && data.child('diceRoll').child('i').val() === data.child('diceRollIndex').val()) || newData.child('diceRollIndex').val() === data.child('diceRollIndex').val() + 1 || (newData.child('diceRollIndex').val() === 0 && newData.child('diceScoreX').val() === 0 && newData.child('diceScoreO').val() === 0 && newData.child('diceTurnScore').val() === 0) || (!newData.child('diceRollIndex').exists() && newData.child('gameType').val() !== data.child('gameType').val()) || (newData.child('diceRoll').child('at').val() === data.child('diceRoll').child('at').val() && newData.child('diceRoll').child('i').val() === data.child('diceRoll').child('i').val() && newData.child('diceRollIndex').val() === data.child('diceRollIndex').val() && newData.child('currentTurn').val() === data.child('currentTurn').val() && newData.child('diceTurnScore').val() === data.child('diceTurnScore').val() && newData.child('diceScoreX').val() === data.child('diceScoreX').val() && newData.child('diceScoreO').val() === data.child('diceScoreO').val())) && (!data.child('diceRollIndex').exists() || newData.child('diceRollIndex').val() !== data.child('diceRollIndex').val() + 1 || (data.child('diceRoll').exists() && data.child('diceRoll').child('i').val() === data.child('diceRollIndex').val() && newData.child('diceRoll').child('i').val() === data.child('diceRoll').child('i').val() && newData.child('diceRoll').child('at').val() === data.child('diceRoll').child('at').val()))",
+        ".validate": "((newData.hasChildren(['gameType','status']) && (!data.exists() || newData.child('visibility').val() === data.child('visibility').val()) && (!data.child('players').child('X').child('playerId').exists() || newData.child('players').child('X').child('playerId').val() === data.child('players').child('X').child('playerId').val() || data.child('players').child('X').child('playerId').val() === auth.uid || newData.child('players').child('X').child('playerId').val() === data.child('players').child('X').child('playerId').val() || newData.child('players').child('O').child('playerId').val() === data.child('players').child('X').child('playerId').val() || newData.child('players').child(data.child('players').child('X').child('playerId').val()).child('playerId').val() === data.child('players').child('X').child('playerId').val() || newData.child('queue').child(data.child('players').child('X').child('playerId').val()).exists() || (newData.child('kicked').child(data.child('players').child('X').child('playerId').val()).val() === true && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('players').child('X').child('playerId').val()))) && (!data.child('players').child('O').child('playerId').exists() || newData.child('players').child('O').child('playerId').val() === data.child('players').child('O').child('playerId').val() || data.child('players').child('O').child('playerId').val() === auth.uid || newData.child('players').child('X').child('playerId').val() === data.child('players').child('O').child('playerId').val() || newData.child('players').child('O').child('playerId').val() === data.child('players').child('O').child('playerId').val() || newData.child('players').child(data.child('players').child('O').child('playerId').val()).child('playerId').val() === data.child('players').child('O').child('playerId').val() || newData.child('queue').child(data.child('players').child('O').child('playerId').val()).exists() || (newData.child('kicked').child(data.child('players').child('O').child('playerId').val()).val() === true && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('players').child('X').child('playerId').val()))))) && (!(data.child('diceRoll').exists() && data.child('diceRoll').child('i').val() === data.child('diceRollIndex').val()) || newData.child('diceRollIndex').val() === data.child('diceRollIndex').val() + 1 || (newData.child('diceRollIndex').val() === 0 && newData.child('diceScoreX').val() === 0 && newData.child('diceScoreO').val() === 0 && newData.child('diceTurnScore').val() === 0) || (!newData.child('diceRollIndex').exists() && newData.child('gameType').val() !== data.child('gameType').val()) || (newData.child('diceRoll').child('at').val() === data.child('diceRoll').child('at').val() && newData.child('diceRoll').child('i').val() === data.child('diceRoll').child('i').val() && newData.child('diceRollIndex').val() === data.child('diceRollIndex').val() && newData.child('currentTurn').val() === data.child('currentTurn').val() && newData.child('diceTurnScore').val() === data.child('diceTurnScore').val() && newData.child('diceScoreX').val() === data.child('diceScoreX').val() && newData.child('diceScoreO').val() === data.child('diceScoreO').val())) && (!data.child('diceRollIndex').exists() || newData.child('diceRollIndex').val() !== data.child('diceRollIndex').val() + 1 || (data.child('diceRoll').exists() && data.child('diceRoll').child('i').val() === data.child('diceRollIndex').val() && newData.child('diceRoll').child('i').val() === data.child('diceRoll').child('i').val() && newData.child('diceRoll').child('at').val() === data.child('diceRoll').child('at').val())) && (data.child('status').val() !== 'playing' || newData.child('gameType').val() !== data.child('gameType').val() || !(data.child('gameType').val() === 'tictactoe' || data.child('gameType').val() === 'tictactoe4' || data.child('gameType').val() === 'connectfour' || data.child('gameType').val() === 'connectfour5' || data.child('gameType').val() === 'gomoku' || data.child('gameType').val() === 'gomokuswap' || data.child('gameType').val() === 'hex' || data.child('gameType').val() === 'sim' || data.child('gameType').val() === 'reversi' || data.child('gameType').val() === 'orderchaos') || !data.child('currentTurn').exists() || data.child('players').child(data.child('currentTurn').val()).child('playerId').val() === auth.uid || (((data.child('players').child('X').child('playerId').exists() && newData.child('kicked').child(data.child('players').child('X').child('playerId').val()).val() === true && newData.child('players').child('X').child('playerId').val() !== data.child('players').child('X').child('playerId').val() && newData.child('players').child('O').child('playerId').val() !== data.child('players').child('X').child('playerId').val() && !newData.child('players').child(data.child('players').child('X').child('playerId').val()).exists() && !newData.child('queue').child(data.child('players').child('X').child('playerId').val()).exists()) || (data.child('players').child('O').child('playerId').exists() && newData.child('kicked').child(data.child('players').child('O').child('playerId').val()).val() === true && newData.child('players').child('X').child('playerId').val() !== data.child('players').child('O').child('playerId').val() && newData.child('players').child('O').child('playerId').val() !== data.child('players').child('O').child('playerId').val() && !newData.child('players').child(data.child('players').child('O').child('playerId').val()).exists() && !newData.child('queue').child(data.child('players').child('O').child('playerId').val()).exists())) && !newData.child('lastMove').exists() && !newData.child('winner').exists() && newData.child('status').val() !== 'finished') || (newData.child('players').child('X').child('playerId').val() === data.child('players').child('X').child('playerId').val() && newData.child('players').child('O').child('playerId').val() === data.child('players').child('O').child('playerId').val() && newData.child('partyRoom').val() === data.child('partyRoom').val() && (newData.child('currentTurn').val() === data.child('currentTurn').val() || (data.child('partyRoom').val() === true && !data.child('lastMove').exists() && data.child('startsAt').exists() && now < data.child('startsAt').val() + 10000)) && newData.child('lastMove').val() === data.child('lastMove').val() && ((newData.child('status').val() === 'playing' && newData.child('winner').val() === data.child('winner').val()) || (newData.child('status').val() === 'finished' && !data.child('presence').child(data.child('currentTurn').val()).child('conns').exists() && (data.child('presence').child(data.child('currentTurn').val()).child('leftAt').exists() || data.child('presence').child(data.child('currentTurn').val()).child('online').val() === false)))))",
         "gameType": {
           ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
         },
@@ -178,7 +178,7 @@
         },
         "board": {
           "$i": {
-            ".validate": "$i.matches(/^[0-9]{1,3}$/) && !newData.hasChildren() && (newData.isNumber() || newData.isString() && newData.val().length <= 16) && ((newData.parent().parent().child('gameType').val() !== 'tictactoe' && newData.parent().parent().child('gameType').val() !== 'tictactoe4' && newData.parent().parent().child('gameType').val() !== 'connectfour' && newData.parent().parent().child('gameType').val() !== 'connectfour5' && newData.parent().parent().child('gameType').val() !== 'gomoku' && newData.parent().parent().child('gameType').val() !== 'gomokuswap' && newData.parent().parent().child('gameType').val() !== 'hex' && newData.parent().parent().child('gameType').val() !== 'sim' && newData.parent().parent().child('gameType').val() !== 'reversi' && newData.parent().parent().child('gameType').val() !== 'orderchaos') || ((newData.val() === data.val() || data.parent().parent().child('status').val() !== 'playing' || !data.parent().parent().child('currentTurn').exists() || data.parent().parent().child('players').child(data.parent().parent().child('currentTurn').val()).child('playerId').val() === auth.uid || newData.parent().parent().child('gameType').val() !== data.parent().parent().child('gameType').val() || newData.parent().parent().child('scores').child('X').val() === 0 && newData.parent().parent().child('scores').child('O').val() === 0)))"
+            ".validate": "$i.matches(/^[0-9]{1,3}$/) && !newData.hasChildren() && (newData.isNumber() || newData.isString() && newData.val().length <= 16) && ((newData.parent().parent().child('gameType').val() !== 'tictactoe' && newData.parent().parent().child('gameType').val() !== 'tictactoe4' && newData.parent().parent().child('gameType').val() !== 'connectfour' && newData.parent().parent().child('gameType').val() !== 'connectfour5' && newData.parent().parent().child('gameType').val() !== 'gomoku' && newData.parent().parent().child('gameType').val() !== 'gomokuswap' && newData.parent().parent().child('gameType').val() !== 'hex' && newData.parent().parent().child('gameType').val() !== 'sim' && newData.parent().parent().child('gameType').val() !== 'reversi' && newData.parent().parent().child('gameType').val() !== 'orderchaos') || (((newData.val() === data.val() && newData.parent().parent().child('gameType').val() === data.parent().parent().child('gameType').val()) || (data.parent().parent().child('status').val() === 'playing' && newData.parent().parent().child('gameType').val() === data.parent().parent().child('gameType').val() && (!data.parent().parent().child('currentTurn').exists() || data.parent().parent().child('players').child(data.parent().parent().child('currentTurn').val()).child('playerId').val() === auth.uid)) || ((newData.val() === '' || (newData.parent().parent().child('gameType').val() === 'reversi' && ((($i === '27' || $i === '36') && newData.val() === 'X') || (($i === '28' || $i === '35') && newData.val() === 'O')))) && !newData.parent().parent().child('winner').exists() && newData.parent().parent().child('status').val() !== 'finished' && !newData.parent().parent().child('lastMove').exists() && (data.parent().parent().child('status').val() !== 'playing' || newData.parent().parent().child('gameType').val() !== data.parent().parent().child('gameType').val() || (newData.parent().parent().child('scores').child('X').val() === 0 && newData.parent().parent().child('scores').child('O').val() === 0))))))"
           },
           ".validate": "newData.hasChildren()"
         },
@@ -215,6 +215,9 @@
                 ".validate": "(newData.isNumber() && (newData.val() === data.val() || newData.parent().parent().child('playerId').val() === auth.uid || newData.parent().parent().child('playerId').val() !== data.parent().parent().child('playerId').val()))"
               },
               ".validate": "newData.hasChildren()"
+            },
+            "$other": {
+              ".validate": "false"
             }
           },
           ".validate": "newData.hasChildren()"
@@ -236,6 +239,9 @@
                 ".validate": "(newData.isNumber() && (newData.val() === data.val() || root.child('games').child($gameId).child('players').child($seat).child('playerId').val() === auth.uid))"
               },
               ".validate": "newData.hasChildren()"
+            },
+            "$other": {
+              ".validate": "false"
             }
           },
           ".validate": "newData.hasChildren()"
@@ -244,7 +250,16 @@
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && root.child('games').child($gameId).child('gameType').exists()",
             "$conn": {
-              ".validate": "(newData.hasChildren(['name','at']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('at').isNumber() && (newData.child('at').val() === data.child('at').val() || newData.child('at').val() <= now + 3600000))"
+              ".validate": "(newData.hasChildren(['name','at']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('at').isNumber() && (newData.child('at').val() === data.child('at').val() || newData.child('at').val() <= now + 3600000))",
+              "name": {
+                ".validate": "newData.isString()"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": "false"
+              }
             },
             ".validate": "newData.hasChildren()"
           },
@@ -270,6 +285,18 @@
             },
             "joinedAt": {
               ".validate": "newData.isNumber() && (newData.val() === data.val() || newData.val() <= now + 3600000)"
+            },
+            "playerId": {
+              ".validate": "newData.isString()"
+            },
+            "name": {
+              ".validate": "newData.isString()"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": "false"
             }
           },
           ".validate": "newData.hasChildren()"
@@ -286,6 +313,21 @@
             },
             "modReason": {
               ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "by": {
+              ".validate": "newData.isString()"
+            },
+            "name": {
+              ".validate": "newData.isString()"
+            },
+            "text": {
+              ".validate": "newData.isString()"
+            },
+            "ts": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": "false"
             }
           },
           ".validate": "newData.hasChildren()"
@@ -298,6 +340,18 @@
           },
           "spectator": {
             ".validate": "newData.isBoolean()"
+          },
+          "by": {
+            ".validate": "newData.isString()"
+          },
+          "glyph": {
+            ".validate": "newData.isString()"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": "false"
           }
         },
         "hostUid": {
@@ -453,6 +507,9 @@
             "$i": {
               ".validate": "newData.isString() && newData.val().length <= 128"
             }
+          },
+          "$other": {
+            ".validate": "false"
           }
         },
         "diceRoll": {
@@ -630,9 +687,9 @@
             "$roundId": {
               "$uid": {
                 "$f": {
-                  ".validate": "(((newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'typing' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'reaction' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'aim' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'math' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'minesweeper' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'pulprush' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'pulpharvest' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'firstcut') || ((newData.val() === data.val() || $uid === auth.uid || newData.hasChildren())))) && ((newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'sidekick' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'dustkick') || (($f === 'k' && (newData.hasChildren() || !newData.exists())) || ($f.matches(/^(z|x|v|s|ln|pp|bo|sh|sg|cu|ol|bm|kn|ks|ro|dn|dw|hk|pb|fin|at)$/) && newData.isNumber() && newData.val() >= -2000 && newData.val() <= 1000000000000000 && (newData.val() === data.val() || ($uid === auth.uid || $uid.matches(/^bot[0-9]$/)))))) && (newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'arrowsparty' || (($f === 'g' && (newData.hasChildren() || !newData.exists())) || ($f === 'm' && newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && (newData.val() === data.val() || (($uid === auth.uid || ($uid.matches(/^bot[1-3]$/) && auth.uid === newData.parent().parent().parent().parent().child('botHost').val())) && (!data.exists() || newData.val() > data.val())))) || ($f === 'fin' && newData.isNumber() && newData.val() > 0 && newData.val() <= 3600000 && (newData.val() === data.val() || (!data.exists() && ($uid === auth.uid || ($uid.matches(/^bot[1-3]$/) && auth.uid === newData.parent().parent().parent().parent().child('botHost').val()))))) || ($f === 'x' && newData.val() === 1 && (newData.val() === data.val() || (!data.exists() && ($uid === auth.uid || ($uid.matches(/^bot[1-3]$/) && auth.uid === newData.parent().parent().parent().parent().child('botHost').val()))))))) && (newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'chopchop' || (($uid === auth.uid || newData.val() === data.val()) && (($f === 'side' && (newData.val() === 'L' || newData.val() === 'R')) || ($f === 'chops' && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000 && (newData.val() === data.val() || ((!data.exists() || newData.val() > data.val()) && newData.val() <= (now - newData.parent().parent().parent().parent().child('startedAt').val()) * 0.012 + 12))) || (($f === 'bonks' || $f === 'streak' || $f === 'best') && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= newData.parent().child('chops').val() + 1) || ($f === 'cleared' && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= -1 && newData.val() <= newData.parent().child('chops').val()))))",
+                  ".validate": "(((newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'typing' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'reaction' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'aim' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'math' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'minesweeper' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'pulprush' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'pulpharvest' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'firstcut' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'bamboozle') || ((newData.val() === data.val() || $uid === auth.uid || newData.hasChildren())))) && ((newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'sidekick' && newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'dustkick') || (($f === 'k' && (newData.hasChildren() || !newData.exists())) || ($f.matches(/^(z|x|v|s|ln|pp|bo|sh|sg|cu|ol|bm|kn|ks|ro|dn|dw|hk|pb|fin|at)$/) && newData.isNumber() && newData.val() >= -2000 && newData.val() <= 1000000000000000 && (newData.val() === data.val() || ($uid === auth.uid || $uid.matches(/^bot[0-9]$/)))))) && (newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'arrowsparty' || (($f === 'g' && (newData.hasChildren() || !newData.exists())) || ($f === 'm' && newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && (newData.val() === data.val() || (($uid === auth.uid || ($uid.matches(/^bot[1-3]$/) && auth.uid === newData.parent().parent().parent().parent().child('botHost').val())) && (!data.exists() || newData.val() > data.val())))) || ($f === 'fin' && newData.isNumber() && newData.val() > 0 && newData.val() <= 3600000 && (newData.val() === data.val() || (!data.exists() && ($uid === auth.uid || ($uid.matches(/^bot[1-3]$/) && auth.uid === newData.parent().parent().parent().parent().child('botHost').val()))))) || ($f === 'x' && newData.val() === 1 && (newData.val() === data.val() || (!data.exists() && ($uid === auth.uid || ($uid.matches(/^bot[1-3]$/) && auth.uid === newData.parent().parent().parent().parent().child('botHost').val()))))))) && (newData.parent().parent().parent().parent().parent().child('gameType').val() !== 'chopchop' || (($uid === auth.uid || newData.val() === data.val()) && (($f === 'side' && (newData.val() === 'L' || newData.val() === 'R')) || ($f === 'chops' && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000 && (newData.val() === data.val() || ((!data.exists() || newData.val() > data.val()) && newData.val() <= (now - newData.parent().parent().parent().parent().child('startedAt').val()) * 0.012 + 12))) || (($f === 'bonks' || $f === 'streak' || $f === 'best') && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= newData.parent().child('chops').val() + 1) || ($f === 'cleared' && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= -1 && newData.val() <= newData.parent().child('chops').val()))))",
                   "$i": {
-                    ".validate": "(((newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'typing' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'reaction' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'aim' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'math' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'minesweeper' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'pulprush' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'pulpharvest' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'firstcut') || ((newData.val() === data.val() || $uid === auth.uid)))) && ((newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'sidekick' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'dustkick') || ($f === 'k' && $i.matches(/^[0-9]{1,5}$/) && newData.isString() && newData.val().length <= 40 && (newData.val() === data.val() || (!data.exists() && ($uid === auth.uid || $uid.matches(/^bot[0-9]$/)))))) && (newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'arrowsparty' || ($f === 'g' && $i.matches(/^[0-9]{1,2}$/) && newData.val() === true && (newData.val() === data.val() || (!data.exists() && ($uid === auth.uid || ($uid.matches(/^bot[1-3]$/) && auth.uid === newData.parent().parent().parent().parent().parent().child('botHost').val()))))))"
+                    ".validate": "(((newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'typing' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'reaction' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'aim' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'math' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'minesweeper' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'pulprush' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'pulpharvest' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'firstcut' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'bamboozle') || ((newData.val() === data.val() || $uid === auth.uid)))) && ((newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'sidekick' && newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'dustkick') || ($f === 'k' && $i.matches(/^[0-9]{1,5}$/) && newData.isString() && newData.val().length <= 40 && (newData.val() === data.val() || (!data.exists() && ($uid === auth.uid || $uid.matches(/^bot[0-9]$/)))))) && (newData.parent().parent().parent().parent().parent().parent().child('gameType').val() !== 'arrowsparty' || ($f === 'g' && $i.matches(/^[0-9]{1,2}$/) && newData.val() === true && (newData.val() === data.val() || (!data.exists() && ($uid === auth.uid || ($uid.matches(/^bot[1-3]$/) && auth.uid === newData.parent().parent().parent().parent().parent().child('botHost').val()))))))"
                   }
                 }
               }
@@ -640,16 +697,16 @@
           },
           "ready": {
             "$uid": {
-              ".validate": "((newData.parent().parent().parent().child('gameType').val() !== 'typing' && newData.parent().parent().parent().child('gameType').val() !== 'reaction' && newData.parent().parent().parent().child('gameType').val() !== 'aim' && newData.parent().parent().parent().child('gameType').val() !== 'math' && newData.parent().parent().parent().child('gameType').val() !== 'minesweeper' && newData.parent().parent().parent().child('gameType').val() !== 'pulprush' && newData.parent().parent().parent().child('gameType').val() !== 'pulpharvest' && newData.parent().parent().parent().child('gameType').val() !== 'firstcut') || ((newData.val() === true && (newData.val() === data.val() || $uid === auth.uid))))"
+              ".validate": "((newData.parent().parent().parent().child('gameType').val() !== 'typing' && newData.parent().parent().parent().child('gameType').val() !== 'reaction' && newData.parent().parent().parent().child('gameType').val() !== 'aim' && newData.parent().parent().parent().child('gameType').val() !== 'math' && newData.parent().parent().parent().child('gameType').val() !== 'minesweeper' && newData.parent().parent().parent().child('gameType').val() !== 'pulprush' && newData.parent().parent().parent().child('gameType').val() !== 'pulpharvest' && newData.parent().parent().parent().child('gameType').val() !== 'firstcut' && newData.parent().parent().parent().child('gameType').val() !== 'bamboozle') || ((newData.val() === true && (newData.val() === data.val() || $uid === auth.uid)))) && ((newData.parent().parent().parent().child('gameType').val() !== 'chopchop' && newData.parent().parent().parent().child('gameType').val() !== 'sidekick' && newData.parent().parent().parent().child('gameType').val() !== 'dustkick' && newData.parent().parent().parent().child('gameType').val() !== 'arrowsparty') || (newData.val() === true && (newData.val() === data.val() || $uid === auth.uid)))"
             }
           },
           "racers": {
             "$uid": {
-              ".validate": "((newData.parent().parent().parent().child('gameType').val() !== 'typing' && newData.parent().parent().parent().child('gameType').val() !== 'reaction' && newData.parent().parent().parent().child('gameType').val() !== 'aim' && newData.parent().parent().parent().child('gameType').val() !== 'math' && newData.parent().parent().parent().child('gameType').val() !== 'minesweeper' && newData.parent().parent().parent().child('gameType').val() !== 'pulprush' && newData.parent().parent().parent().child('gameType').val() !== 'pulpharvest' && newData.parent().parent().parent().child('gameType').val() !== 'firstcut') || (newData.val() === true))"
+              ".validate": "((newData.parent().parent().parent().child('gameType').val() !== 'typing' && newData.parent().parent().parent().child('gameType').val() !== 'reaction' && newData.parent().parent().parent().child('gameType').val() !== 'aim' && newData.parent().parent().parent().child('gameType').val() !== 'math' && newData.parent().parent().parent().child('gameType').val() !== 'minesweeper' && newData.parent().parent().parent().child('gameType').val() !== 'pulprush' && newData.parent().parent().parent().child('gameType').val() !== 'pulpharvest' && newData.parent().parent().parent().child('gameType').val() !== 'firstcut' && newData.parent().parent().parent().child('gameType').val() !== 'bamboozle') || (newData.val() === true))"
             }
           },
           "id": {
-            ".validate": "((newData.parent().parent().child('gameType').val() !== 'typing' && newData.parent().parent().child('gameType').val() !== 'reaction' && newData.parent().parent().child('gameType').val() !== 'aim' && newData.parent().parent().child('gameType').val() !== 'math' && newData.parent().parent().child('gameType').val() !== 'minesweeper' && newData.parent().parent().child('gameType').val() !== 'pulprush' && newData.parent().parent().child('gameType').val() !== 'pulpharvest' && newData.parent().parent().child('gameType').val() !== 'firstcut') || (newData.isString() && newData.val().length <= 64))"
+            ".validate": "((newData.parent().parent().child('gameType').val() !== 'typing' && newData.parent().parent().child('gameType').val() !== 'reaction' && newData.parent().parent().child('gameType').val() !== 'aim' && newData.parent().parent().child('gameType').val() !== 'math' && newData.parent().parent().child('gameType').val() !== 'minesweeper' && newData.parent().parent().child('gameType').val() !== 'pulprush' && newData.parent().parent().child('gameType').val() !== 'pulpharvest' && newData.parent().parent().child('gameType').val() !== 'firstcut' && newData.parent().parent().child('gameType').val() !== 'bamboozle') || (newData.isString() && newData.val().length <= 64))"
           },
           "startedAt": {
             ".validate": "newData.isNumber() && (newData.val() === data.val() || newData.val() <= now + 3600000)"
@@ -766,12 +823,12 @@
           },
           "clues": {
             "$uid": {
-              ".validate": "((newData.parent().parent().parent().child('gameType').val() !== 'justone') || ((newData.child('h').isString() && newData.child('h').val().matches(/^[0-9a-f]{64}$/) && data.exists() ? newData.child('h').val() === data.child('h').val() : $uid === auth.uid)))"
+              ".validate": "((newData.parent().parent().parent().child('gameType').val() !== 'justone') || ((newData.child('h').isString() && newData.child('h').val().matches(/^[0-9a-f]{64}$/) && (data.exists() ? newData.child('h').val() === data.child('h').val() : $uid === auth.uid))))"
             }
           },
           "enc": {
             "$uid": {
-              ".validate": "((newData.parent().parent().parent().child('gameType').val() !== 'justone') || ((newData.hasChildren(['iv','ct']) && newData.child('iv').isString() && newData.child('iv').val().length <= 32 && newData.child('ct').isString() && newData.child('ct').val().length <= 200 && data.exists() ? (newData.child('iv').val() === data.child('iv').val() && newData.child('ct').val() === data.child('ct').val()) : $uid === auth.uid)))"
+              ".validate": "((newData.parent().parent().parent().child('gameType').val() !== 'justone') || ((newData.hasChildren(['iv','ct']) && newData.child('iv').isString() && newData.child('iv').val().length <= 32 && newData.child('ct').isString() && newData.child('ct').val().length <= 200 && (data.exists() ? (newData.child('iv').val() === data.child('iv').val() && newData.child('ct').val() === data.child('ct').val()) : $uid === auth.uid))))"
             }
           },
           "wordCommit": {
@@ -833,7 +890,7 @@
           },
           "votes": {
             "$uid": {
-              ".validate": "((newData.parent().parent().parent().child('gameType').val() !== 'spyfair' && newData.parent().parent().parent().child('gameType').val() !== 'chameleon') || ((newData.isString() && newData.val().length <= 128 && data.exists() ? newData.val() === data.val() : $uid === auth.uid)))"
+              ".validate": "((newData.parent().parent().parent().child('gameType').val() !== 'spyfair' && newData.parent().parent().parent().child('gameType').val() !== 'chameleon') || ((newData.isString() && newData.val().length <= 128 && (data.exists() ? newData.val() === data.val() : $uid === auth.uid))))"
             }
           },
           "order": {
@@ -1292,6 +1349,27 @@
         },
         "updatedAt": {
           ".validate": "newData.isNumber() && (newData.val() === data.val() || newData.val() <= now + 300000)"
+        },
+        "gameId": {
+          ".validate": "newData.isString()"
+        },
+        "visibility": {
+          ".validate": "newData.isString()"
+        },
+        "hostUid": {
+          ".validate": "newData.isString()"
+        },
+        "hostName": {
+          ".validate": "newData.isString()"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "expiresAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": "false"
         }
       }
     },
@@ -1593,6 +1671,12 @@
           },
           "cap": {
             ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 8"
+          },
+          "fromUid": {
+            ".validate": "newData.isString()"
+          },
+          "$other": {
+            ".validate": "false"
           }
         }
       }
@@ -1764,6 +1848,12 @@
         },
         "chatContext": {
           ".validate": "newData.isString() && newData.val().length <= 1000"
+        },
+        "triage": {
+          ".validate": "data.exists()"
+        },
+        "$other": {
+          ".validate": "false"
         }
       }
     },

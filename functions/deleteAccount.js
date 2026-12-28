@@ -8,9 +8,25 @@ const logger = require('firebase-functions/logger')
 const { getDatabase } = require('firebase-admin/database')
 const { PADDLE_API_KEY, bindSecrets, secretValue, cancelSubscription } = require('./billing')
 
-// Every path that belongs to `uid`, given the friend uids and friend code read
-// from the account before it is cleared. Pure, so it is unit-tested.
-function accountPaths(uid, { friendUids = [], code = null } = {}) {
+const DAY_MS = 24 * 60 * 60 * 1000
+// No DAILY MEMORY result is dated before the feature shipped.
+const DAILY_MEMORY_FIRST_DAY = Date.parse('2026-10-01')
+
+// Every day `uid` could hold a DAILY MEMORY result (dailyMemory/{yyyy-mm-dd}/{uid}).
+// The rows are keyed by day first, and the days are computed rather than listed
+// so that no other player's results are downloaded. The key comes from the
+// player's device clock, hence the slack at both ends.
+function dailyMemoryDays(createdAt, now) {
+  const created = Date.parse(createdAt)
+  const first = Math.max(DAILY_MEMORY_FIRST_DAY, Number.isFinite(created) ? created - 2 * DAY_MS : 0)
+  const days = []
+  for (let t = first; t <= now + 2 * DAY_MS; t += DAY_MS) days.push(new Date(t).toISOString().slice(0, 10))
+  return days
+}
+
+// Every path that belongs to `uid`, given the friend uids, friend code and
+// DAILY MEMORY days of the account. Pure, so it is unit-tested.
+function accountPaths(uid, { friendUids = [], code = null, days = [] } = {}) {
   const paths = [
     `leaderboard/${uid}`, `users/${uid}`, `profiles/${uid}`, `presence/${uid}`,
     `friends/${uid}`, `friendRequests/${uid}`, `invites/${uid}`, `blocks/${uid}`, `voiceUsers/${uid}`,
@@ -23,6 +39,7 @@ function accountPaths(uid, { friendUids = [], code = null } = {}) {
   ]
   if (code) paths.push(`codes/${code}`)
   for (const friend of friendUids) paths.push(`friends/${friend}/${uid}`)
+  for (const day of days) paths.push(`dailyMemory/${day}/${uid}`)
   return paths
 }
 
@@ -44,9 +61,10 @@ exports.cleanupDeletedAccount = functionsV1.runWith({ maxInstances: 5, ...bindSe
   const friendUids = friends.exists() ? Object.keys(friends.val() || {}) : []
   const codeValue = typeof code.val() === 'string' ? code.val() : null
   const updates = {}
-  for (const path of accountPaths(uid, { friendUids, code: codeValue })) updates[path] = null
+  const days = dailyMemoryDays(user.metadata?.creationTime, Date.now())
+  for (const path of accountPaths(uid, { friendUids, code: codeValue, days })) updates[path] = null
   await root.update(updates)
   logger.info('account data removed', { uid, friends: friendUids.length, cancelledSubscription })
 })
 
-exports._test = { accountPaths }
+exports._test = { accountPaths, dailyMemoryDays }

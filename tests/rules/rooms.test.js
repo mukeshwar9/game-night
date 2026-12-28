@@ -242,7 +242,7 @@ describe('party presence', () => {
 
 describe('results: winner, scores, status', () => {
   it('lets a member declare the winner only while playing, and carry it unchanged afterwards', async () => {
-    const room = gameNode({ x: ALICE, o: BOB, status: 'playing' })
+    const room = gameNode({ x: ALICE, o: BOB, status: 'playing', extra: { currentTurn: 'O' } })
     await put('games/g1', room)
     await assertSucceeds(as(BOB).ref('games/g1').update({ status: 'finished', winner: 'O', 'scores/O': 1 }))
     const done = { ...room, status: 'finished', winner: 'O', scores: { X: 0, O: 1 } }
@@ -424,8 +424,8 @@ describe('verified board games: moves on your own turn', () => {
   })
 
   it('still lets either player reset the board: new match, switch, or between rounds', async () => {
-    await put('games/g1', ttt())
-    await assertSucceeds(as(ALICE).ref('games/g1').update({ board: Array(9).fill(''), 'scores/X': 0, 'scores/O': 0, currentTurn: 'X' }))
+    await put('games/g1', ttt({ status: 'finished', winner: 'X' }))
+    await assertSucceeds(as(ALICE).ref('games/g1').update({ board: Array(9).fill(''), status: 'playing', winner: null, 'scores/X': 0, 'scores/O': 0, currentTurn: 'X' }))
     await put('games/g2', ttt({ status: 'finished', winner: 'X' }))
     await assertSucceeds(as(ALICE).ref('games/g2').update({ board: Array(9).fill(''), status: 'playing', winner: null, currentTurn: 'O' }))
     await put('games/g3', ttt())
