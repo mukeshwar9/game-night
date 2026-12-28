@@ -1,7 +1,7 @@
 // Writes a modified client could make must be refused, and the writes the app
 // itself makes must still be accepted.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { freshGameState } from '../../src/lib/games.js'
+import { freshGameState, loadGameSetup } from '../../src/lib/games.js'
 import { kickPatch } from '../../src/lib/nightLogic.js'
 import { assertFails, assertSucceeds, dbAs, gameNode, partyNode, seed, rulesEnvFor } from './helpers.js'
 
@@ -14,6 +14,8 @@ const as = (uid) => dbAs(T.env, uid)
 const put = (path, value) => seed(T.env, path, value)
 
 const VERIFIED = ['tictactoe', 'tictactoe4', 'connectfour', 'connectfour5', 'gomoku', 'gomokuswap', 'hex', 'sim', 'reversi', 'orderchaos']
+// freshGameState throws until the game's setup chunk has loaded.
+beforeAll(() => Promise.all(VERIFIED.map(loadGameSetup)))
 const empty = ['', '', '', '', '', '', '', '', '']
 const board = (stones) => empty.map((_, i) => stones[i] || '')
 
