@@ -175,6 +175,36 @@ describe('a player cannot step around the only-on-your-turn check', () => {
     await assertFails(as(ALICE).ref('games/g1').update({ ...seated, 'kicked/bob': true, lastMove: null, currentTurn: 'X' }))
   })
 
+  it('refuses starting a round with nobody, or a seat that does not exist, on turn', async () => {
+    const opening = { board: empty, lastMove: null, winner: null, status: 'playing' }
+    const x = (id) => as(ALICE).ref(`games/${id}`)
+    await put('games/finished', firstRound({ status: 'finished', winner: 'draw' }))
+    await put('games/waiting', firstRound({ status: 'waiting', board: empty, lastMove: null }))
+    await put('games/switched', firstRound(parked))
+    for (const currentTurn of [null, 'alice']) {
+      await assertFails(x('finished').update({ ...opening, currentTurn }))
+      await assertFails(x('waiting').update({ status: 'playing', currentTurn }))
+      await assertFails(x('switched').update({ ...opening, gameType: 'tictactoe', currentTurn }))
+    }
+    // The turn can also be deleted first and the start left without one.
+    await assertSucceeds(x('waiting').update({ currentTurn: null }))
+    await assertFails(x('waiting').update({ status: 'playing' }))
+    await assertSucceeds(x('waiting').update({ status: 'playing', currentTurn: 'X' }))
+  })
+
+  it('refuses bringing a board won in another game back as a finished round', async () => {
+    const won = { board: board({ 0: 'X', 1: 'X', 2: 'X', 3: 'O', 4: 'O' }), lastMove: 2 }
+    const finish = { status: 'finished', winner: 'X', 'scores/X': 1 }
+    await put('games/g1', firstRound(parked))
+    const x = as(ALICE).ref('games/g1')
+    await assertSucceeds(x.update(won))
+    await assertFails(x.update({ gameType: 'tictactoe', ...finish }))
+    await assertSucceeds(x.update({ winner: 'X' }))
+    await assertSucceeds(x.update({ gameType: 'tictactoe', status: 'waiting' }))
+    await assertFails(x.update({ status: 'finished', 'scores/X': 1 }))
+    await assertFails(x.update({ status: 'finished' }))
+  })
+
   it('refuses leaving a running round with nobody on turn', async () => {
     await put('games/g1', firstRound())
     await assertFails(as(BOB).ref('games/g1').update({ 'board/4': 'O', lastMove: 4, currentTurn: null }))
