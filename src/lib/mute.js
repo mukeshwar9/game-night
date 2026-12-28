@@ -116,7 +116,10 @@ export function startBlockSync() {
     const onAccount = Object.keys(parsed).filter(uid => !unsaved.has(uid))
     if (first) {
       first = false
-      const missing = unsyncedMutes(getMutedMap(), parsed, savedBlocks(me))
+      // A block this device once saw saved, now missing, was lifted on another
+      // device: count it as on the account so it is not uploaded again.
+      const lifted = savedBlocks(me).map(uid => [uid, true])
+      const missing = unsyncedMutes(getMutedMap(), { ...Object.fromEntries(lifted), ...parsed })
       for (const [uid, entry] of Object.entries(missing)) {
         saveBlock(uid, entry.name).catch(() => { /* retried next boot */ })
         parsed[uid] = entry

@@ -228,16 +228,13 @@ export function mutedList(map) {
 }
 
 // Mutes held on this device that the account's synced block list (blocks/{uid})
-// never had — the ones to upload the first time the list is read, so a mute made
-// before blocks were synced, or while offline, is not lost. `saved` holds the
-// uids this device has seen on the account's list: one of those missing now was
-// unblocked on another device and stays unblocked.
-export function unsyncedMutes(local, remote, saved = []) {
+// does not have yet — the ones to upload the first time the list is read, so a
+// mute made before blocks were synced is not lost.
+export function unsyncedMutes(local, remote) {
   const have = remote || {}
-  const wasSaved = new Set(saved)
   const out = {}
   for (const [uid, entry] of Object.entries(local || {})) {
-    if (uid && !have[uid] && !wasSaved.has(uid)) out[uid] = entry
+    if (uid && !have[uid]) out[uid] = entry
   }
   return out
 }
