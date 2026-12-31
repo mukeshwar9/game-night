@@ -6,15 +6,17 @@
 //  voiceSfu            callable  ice | join | pull | renegotiate | close | leave | camOn | camOff
 //  voiceOnBlock        RTDB      blocks/{uid}/{blocked} created -> stop audio both ways
 //  voiceOnRemove       RTDB      games/{gameId}/removed/{uid} created -> drop them from voice
+//  voiceOnLeave        RTDB      voiceSessions/{gameId}/{uid}/ended/{sessionId} created -> close what that session pulled
 //
-// Both triggers try a close that Cloudflare fails or refuses again, up to
+// The triggers try a close that Cloudflare fails or refuses again, up to
 // CLOSE_WAITS_S, and keep the saved pull until it is closed or given up.
 //
 // Data (database.rules.json):
 //  voiceSessions/{gameId}/{uid}  server-only  { sessionId, trackName, mid, attempt, at, pulls: { [uid]: { mid } },
-//                                cam?: { trackName, mid, at }, vpulls: { [uid]: { mid } } }
-//     (cam is the camera track in the same session; vpulls are the video tracks this uid pulled.)
-//  voiceUsers/{uid}              server-only  { gameId }  (which room's voice a uid is in, for block/remove)
+//                                cam?: { trackName, mid, at }, vpulls: { [uid]: { mid } }, ended?: { [sessionId]: [mid] } }
+//     (cam is the camera track in the same session; vpulls are the video tracks this uid pulled; ended holds
+//     the pulls of sessions this uid left or replaced, until voiceOnLeave has closed them.)
+//  voiceUsers/{uid}              server-only  { gameId }  (the one room whose voice a uid is in, for block/remove)
 //  voice/{gameId}/{uid}          members read, owner writes  { on, muted, at, cam?, camAll? }  (the client directory)
 //
 // Camera (video): published in the same SFU session as the mic (camOn / camOff)
@@ -44,9 +46,9 @@ const { deployFlag } = require('./deployFlag')
 const CF_BASE = 'https://rtc.live.cloudflare.com/v1'
 const DEFAULT_ICE = [{ urls: 'stun:stun.cloudflare.com:3478' }]
 const TURN_TTL_S = 2 * 60 * 60
-// Seconds between the tries of a close after a block or a removal: eight tries
-// in about two minutes. With CLOSE_TRY_MS per try this bounds what a lasting
-// Cloudflare failure can cost, and it has to end inside CLOSE_TRIGGER_S.
+// Seconds between the tries of a close after a block, a removal or a leave:
+// eight tries in about two minutes. With CLOSE_TRY_MS per try this bounds what
+// a lasting Cloudflare failure can cost, and it has to end inside CLOSE_TRIGGER_S.
 const CLOSE_WAITS_S = [1, 2, 4, 8, 16, 32, 60]
 const CLOSE_TRY_MS = 5000
 const CLOSE_TRIGGER_S = 240
@@ -86,6 +88,7 @@ function makeCf({ appId, secret, turnKeyId = '', turnToken = '' }, fetchImpl = f
     if (!res.ok || json.errorCode) {
       const err = new Error(`cloudflare ${method} ${path.replace(/[A-Za-z0-9_-]{20,}/g, '…')} ${res.status} ${json.errorCode || ''}`)
       err.status = res.status
+      err.code = json.errorCode
       throw err
     }
     return json
@@ -147,6 +150,51 @@ async function closeForGood(cf, sessionId, mids, signal) {
   if (!mids.every(mid => closed.has(mid))) throw new Error('voice close refused')
 }
 
+/** The mids of every voice and camera a session record says it pulled. */
+const savedMids = (session) => [...Object.values(session?.pulls || {}), ...Object.values(session?.vpulls || {})].map(p => p?.mid).filter(Boolean)
+
+/**
+ * Puts `next` (a session record, or null) in place of the player's record in
+ * `gameId`. The pulls of the session it replaces move to `ended` in the same
+ * write, which starts voiceOnLeave: the server closes them itself, and does
+ * not count on the app to have done it.
+ */
+async function replaceSession({ db, gameId, uid, next }) {
+  await db.ref(`voiceSessions/${gameId}/${uid}`).transaction((was) => {
+    const mids = savedMids(was)
+    return { ...next, ended: { ...was?.ended, ...(was?.sessionId && mids.length ? { [was.sessionId]: mids } : {}) } }
+  })
+}
+
+/**
+ * Saves a player's new session and ends the one they had, here or in another
+ * room: a player has one session, in the room voiceUsers names. The session is
+ * saved before voiceUsers moves, so that of two joins at once, the one that
+ * moves voiceUsers on always finds the other's session to end.
+ */
+async function startSession({ db, gameId, uid, session }) {
+  await replaceSession({ db, gameId, uid, next: session })
+  let was = null
+  await db.ref(`voiceUsers/${uid}`).transaction((user) => {
+    was = user?.gameId || null
+    return { gameId }
+  })
+  if (was && was !== gameId) await replaceSession({ db, gameId: was, uid, next: null })
+}
+
+/**
+ * Saves what `sessionId` pulled in the player's record. False when the player
+ * left or joined again meanwhile: the record is then not this session's.
+ */
+async function savePulls({ db, gameId, uid, sessionId, pulled }) {
+  const { snapshot } = await db.ref(`voiceSessions/${gameId}/${uid}`).transaction((was) => {
+    if (was?.sessionId !== sessionId) return was
+    const of = (kind) => Object.fromEntries(pulled.filter(t => t.kind === kind).map(t => [t.uid, { mid: t.mid }]))
+    return { ...was, pulls: { ...was.pulls, ...of('audio') }, vpulls: { ...was.vpulls, ...of('video') } }
+  })
+  return snapshot.val()?.sessionId === sessionId
+}
+
 /**
  * One voiceSfu request. `db` (admin Database), `cf` (makeCf) and `now` are
  * injected so the whole flow is unit-tested against fakes.
@@ -162,7 +210,10 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
 
   const mineRef = db.ref(`voiceSessions/${gameId}/${uid}`)
   if (op === 'leave') {
-    await db.ref().update({ [`voiceSessions/${gameId}/${uid}`]: null, [`voiceUsers/${uid}`]: null })
+    // voiceUsers first: a session that a join saves in between is then ended
+    // here too, and never outlives its room in voiceUsers.
+    await db.ref(`voiceUsers/${uid}`).transaction(user => (user?.gameId === gameId ? null : user))
+    await replaceSession({ db, gameId, uid, next: null })
     return { ok: true }
   }
 
@@ -180,10 +231,7 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
     // Listen only (mic denied or declined): a session with nothing published,
     // so it can pull others but nobody can pull it.
     const { sessionId } = await cf.newSession()
-    await db.ref().update({
-      [`voiceSessions/${gameId}/${uid}`]: { sessionId, attempt, at: now, listen: true },
-      [`voiceUsers/${uid}`]: { gameId },
-    })
+    await startSession({ db, gameId, uid, session: { sessionId, attempt, at: now, listen: true } })
     return { sdp: null }
   }
 
@@ -193,10 +241,7 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
     const { sessionId } = await cf.newSession()
     const trackName = `mic-${attempt}`
     const res = await cf.pushTrack(sessionId, sdp, mid, trackName)
-    await db.ref().update({
-      [`voiceSessions/${gameId}/${uid}`]: { sessionId, trackName, mid, attempt, at: now },
-      [`voiceUsers/${uid}`]: { gameId },
-    })
+    await startSession({ db, gameId, uid, session: { sessionId, trackName, mid, attempt, at: now } })
     return { sdp: res.sessionDescription?.sdp || null }
   }
 
@@ -297,8 +342,7 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
   const sdp = res.requiresImmediateRenegotiation ? res.sessionDescription?.sdp || null : null
   if (!pulled.length) return { sdp, tracks: [] }
 
-  const pullPath = (t) => `voiceSessions/${gameId}/${uid}/${t.kind === 'video' ? 'vpulls' : 'pulls'}/${t.uid}`
-  await db.ref().update(Object.fromEntries(pulled.map(t => [pullPath(t), { mid: t.mid }])))
+  const saved = await savePulls({ db, gameId, uid, sessionId: mine.sessionId, pulled })
   // voiceOnBlock and voiceOnRemove can only close a pull that is already saved,
   // so blocks and removals are read again here. The save must stay first: a
   // block or removal is then either seen by this read or comes late enough for
@@ -308,17 +352,18 @@ async function handleVoice({ uid, data, db, cf, now = Date.now(), date = new Dat
     db.ref(`games/${gameId}/removed`).get(),
   ])
   const removed = removedSnap.val() || {}
-  const isCut = (t) => removed[uid] || removed[t.uid] || blockedNow(uid, t.uid) || blockedNow(t.uid, uid)
+  const isCut = (t) => !saved || removed[uid] || removed[t.uid] || blockedNow(uid, t.uid) || blockedNow(t.uid, uid)
   const cut = pulled.filter(isCut)
   if (cut.length) {
     // A close that fails has to fail the pull, so that the offer is never
     // handed out.
     await closeForGood(cf, mine.sessionId, cut.map(t => t.mid))
     // Path by path: a removed caller's record may hold older pulls that
-    // voiceOnRemove has yet to close. Once it has run, only these paths exist.
-    await db.ref().update(Object.fromEntries(cut.map(t => [pullPath(t), null])))
+    // voiceOnRemove has yet to close.
+    if (saved) await db.ref().update(Object.fromEntries(cut.map(t => [`voiceSessions/${gameId}/${uid}/${t.kind === 'video' ? 'vpulls' : 'pulls'}/${t.uid}`, null])))
   }
   if (removed[uid]) throw new HttpsError('permission-denied', 'removed')
+  if (!saved) throw new HttpsError('failed-precondition', 'stale-attempt')
   return { sdp, tracks: pulled.filter(t => !isCut(t)) }
 }
 
@@ -329,8 +374,9 @@ async function tryClose(cf, sessionId, mids) {
     await closeForGood(cf, sessionId, mids, AbortSignal.timeout(CLOSE_TRY_MS))
     return true
   } catch (e) {
-    // 410: the SFU has no live connection for this session any more.
-    if (e?.status === 410) return true
+    // The SFU has no live connection for this session any more. Its error codes
+    // page gives session_error that meaning, except with 425: still connecting.
+    if (e?.status === 410 || (e?.code === 'session_error' && e.status !== 425)) return true
     logger.warn('voice close failed', { error: e?.message })
     return false
   }
@@ -402,18 +448,25 @@ async function dropFromVoice({ gameId, uid, db, cf, wait = sleep }) {
     return Object.entries(all).map(([puller, s]) => {
       const at = `voiceSessions/${gameId}/${puller}`
       const own = puller === uid
-      const pulls = own
-        ? [...Object.values(s.pulls || {}), ...Object.values(s.vpulls || {})]
-        : [s.pulls?.[uid], s.vpulls?.[uid]]
+      const mids = savedMids(own ? s : { pulls: [s.pulls?.[uid]], vpulls: [s.vpulls?.[uid]] })
       return {
         own,
         sessionId: s.sessionId,
-        mids: s.sessionId ? pulls.map(p => p?.mid).filter(Boolean) : [],
+        mids: s.sessionId ? mids : [],
         forget: own ? { [at]: null } : { [`${at}/pulls/${uid}`]: null, [`${at}/vpulls/${uid}`]: null },
       }
     }).filter(p => p.own || p.mids.length)
   }
   await closeSavedPulls({ find, db, cf, wait })
+}
+
+/**
+ * Closes what a player's ended session pulled. Nothing makes such a pull wanted
+ * again, so unlike a block or a removal it reads nothing between the tries.
+ */
+async function closeEndedSession({ gameId, uid, sessionId, mids, db, cf, wait = sleep }) {
+  const pulls = [{ sessionId, mids, forget: { [`voiceSessions/${gameId}/${uid}/ended/${sessionId}`]: null } }]
+  return closeSavedPulls({ find: async () => pulls, db, cf, wait })
 }
 
 function liveCf() {
@@ -447,4 +500,11 @@ exports.voiceOnRemove = onValueCreated({ ref: 'games/{gameId}/removed/{uid}', ..
   return null
 })
 
-exports._test = { deployFlag, handleVoice, closePullsBetween, dropFromVoice, makeCf, voiceConfig, calls }
+exports.voiceOnLeave = onValueCreated({ ref: 'voiceSessions/{gameId}/{uid}/ended/{sessionId}', ...bindSecrets(), maxInstances: 5, timeoutSeconds: CLOSE_TRIGGER_S }, async (event) => {
+  const cf = liveCf()
+  if (!cf) return null
+  await closeEndedSession({ ...event.params, mids: event.data.val(), db: getDatabase(), cf }).catch(e => logger.warn('voiceOnLeave', { error: e?.message }))
+  return null
+})
+
+exports._test = { deployFlag, handleVoice, closePullsBetween, dropFromVoice, closeEndedSession, makeCf, voiceConfig, calls }
